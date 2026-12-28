@@ -173,11 +173,27 @@ type CredentialRefs struct {
 }
 
 // Host is a registered target (Q7–Q9).
+// Permissions are the security-relevant capabilities of a host. They only
+// narrow through inheritance: a group or per-call value can never grant a
+// capability the host itself does not have (Q9).
+type Permissions struct {
+	Su           bool `yaml:"su" json:"su"`
+	Sudo         bool `yaml:"sudo" json:"sudo"`
+	Root         bool `yaml:"root" json:"root"`
+	Shell        bool `yaml:"shell" json:"shell"`
+	AgentForward bool `yaml:"agent_forward" json:"agent_forward"`
+}
+
 type Host struct {
-	Name         string            `yaml:"name" json:"name"`
-	Address      string            `yaml:"address" json:"address"`
-	Port         int               `yaml:"port" json:"port"`
-	User         string            `yaml:"user" json:"user"`
+	Name    string   `yaml:"name" json:"name"`
+	Address string   `yaml:"address" json:"address"` // IP, CIDR or hostname
+	Aliases []string `yaml:"aliases" json:"aliases,omitempty"`
+	Port    int      `yaml:"port" json:"port"`
+	User    string   `yaml:"user" json:"user"`
+	// AllowedUsers lists further login names the host accepts; a per-call
+	// user must be the primary user or one of these (Q9).
+	AllowedUsers []string          `yaml:"allowed_users" json:"allowed_users,omitempty"`
+	Permissions  *Permissions      `yaml:"permissions" json:"permissions,omitempty"`
 	Groups       []string          `yaml:"groups" json:"groups,omitempty"`
 	Tags         map[string]string `yaml:"tags" json:"tags,omitempty"`
 	Attributes   map[string]string `yaml:"attributes" json:"attributes,omitempty"`
