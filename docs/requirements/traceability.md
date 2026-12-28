@@ -18,26 +18,26 @@
 |[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|待验收|7a7d482；最具体匹配、歧义停止（host_test）|
 |[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|待验收|ca73731；原生钥匙串优先 + 离线加密库（vault）；系统钥匙串 Linux/Windows NOT VERIFIED|
 |[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|待验收|ca73731；`cred.Describe` 仅元数据（TestDescribeNeverExposesSecrets）|
-|[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|未验证|原型 POC-03 通过，正式实现见主任务|
-|[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|未验证|原型 POC-03 通过，正式实现见主任务|
-|[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|未验证|原型 POC-03 通过，正式实现见主任务|
-|[Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|未验证|原型 POC-03 通过，正式实现见主任务|
-|[Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|未验证|原型 POC-03 通过，正式实现见主任务|
-|[Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|未验证|原型 POC-01 通过，正式实现见主任务|
-|[Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|待验收|a33e7e0；`internal/connpool` + connect 复用测试（TestPoolReusesOnlyIdenticalTargets、connpool_test）|
-|[Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|未验证|原型 POC-01 通过，正式实现见主任务|
-|[Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|未验证|—|
-|[Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|未验证|原型 POC-01 通过，正式实现见主任务|
-|[Q25](decisions.md#q25)|REQ-25|[04c](../tasks/phase-04.md#t04c)|AT-25|未验证|—|
-|[Q26](decisions.md#q26)|REQ-26|[04c](../tasks/phase-04.md#t04c)|AT-26|未验证|—|
-|[Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|未验证|原型 POC-08 通过，正式实现见主任务|
-|[Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|未验证|原型 POC-08 通过，正式实现见主任务|
-|[Q29](decisions.md#q29)|REQ-29|[05b](../tasks/phase-05.md#t05b)|AT-29|未验证|—|
-|[Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|未验证|原型 POC-04 通过，正式实现见主任务|
-|[Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|未验证|原型 POC-04 通过，正式实现见主任务|
-|[Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|未验证|原型 POC-04 通过，正式实现见主任务|
-|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|dc2c4b9；`client.register` 独立 client_id/token/human（daemon_test）|
-|[Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|未验证|—|
+||Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|待验收|`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual，31 测试）；9c78d9c|
+||Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|待验收|`internal/login`（隧道与交互两条路径，expect 分支/超时/人工介入）；9c78d9c|
+||Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|待验收|`internal/login`（敏感输入绑定可信阶段，步骤字段校验 `internal/config`）；9c78d9c|
+||Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|待验收|`internal/login`（Init/FailOn 条件，失败条件停止）；9c78d9c|
+||Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|待验收|`internal/session`（进入/退出/返回指定层并复核 whoami/hostname/pwd，未知身份暂停写入，7 测试）；9c78d9c|
+||Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|待验收|`internal/connpool`（同目标/用户/路径/权限复用，健康探测，5 测试）、`internal/connect`；a33e7e0|
+||Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|待验收|`internal/session`（Exec、持久 Shell、后台任务由任务引擎承载）；9c78d9c|
+||Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|待验收|`internal/session`（多命名会话、重复名拒绝）；9c78d9c|
+||Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|待验收|`internal/session`（客户端离开保留会话，记录持久化）；9c78d9c|
+||Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|待验收|`internal/session`（Daemon 重启恢复为 interrupted，Reconnect 逐级验证）；9c78d9c|
+||Q25](decisions.md#q25)|REQ-25|[04c](../tasks/phase-04.md#t04c)|AT-25|待验收|`internal/sshx` 保活失败计数、`internal/session` 空闲/授权期限回收与固定会话；9c78d9c|
+||Q26](decisions.md#q26)|REQ-26|[04c](../tasks/phase-04.md#t04c)|AT-26|待验收|`internal/session` Reconnect（L1 重连/L2 身份/L3 上下文/L4 终端分别报告，未知变更不重放）；9c78d9c|
+||Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|待验收|`internal/session` tmux off/auto/required（required 缺失明确失败）；9c78d9c|
+||Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|待验收|`internal/session/handover.go` Observe（实时/近期输出、认证输入隐藏）；f878bbc|
+||Q29](decisions.md#q29)|REQ-29|[05b](../tasks/phase-05.md#t05b)|AT-29|待验收|`internal/lease`、`internal/session` 租约过期后旧写入者 SESSION_TAKEN_OVER；f878bbc|
+||Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|待验收|`internal/session` RequestControl（人工强制接管，运行中命令保留）；f878bbc|
+||Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|待验收|`internal/session` 控制请求队列（排队/授予/超时/取消）；f878bbc|
+||Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|待验收|`internal/session` HandBack（复核层级/用户/目录，脱敏摘要与备注）；f878bbc|
+||Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|`internal/session` 多客户端身份与隔离（归属、人类/Agent 区分）；f878bbc|
+||Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|待验收|`internal/session` 跨 Agent 默认隔离、授权转移与接收方确认；f878bbc|
 |[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|未验证|—|
 |[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|未验证|—|
 |[Q37](decisions.md#q37)|REQ-37|[05a](../tasks/phase-05.md#t05a)|AT-37|未验证|—|
@@ -194,7 +194,7 @@
 |[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|待验收|dc2c4b9；`daemon.Stop` 优雅停机（CloseGrace）；会话恢复随 Phase 04|
 |[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|待验收|ca73731；迁移 SQL 内嵌（storage）；模板/Skills/帮助随 Phase 12/13 内嵌|
 |[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|未验证|—|
-|[Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|未验证|—|
+||Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|待验收|`internal/encoding`（UTF-8 默认，GBK/GB2312/GB18030/Big5/Latin-1 解码编码，14 测试）；9c78d9c|
 |[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|未验证|—|
 |[Q193](decisions.md#q193)|REQ-193|[13b](../tasks/phase-13.md#t13b)|AT-193|未验证|—|
 |[Q194](decisions.md#q194)|REQ-194|[13b](../tasks/phase-13.md#t13b)|AT-194|未验证|—|
@@ -235,10 +235,10 @@
 |[Q229](decisions.md#q229)|REQ-229|[02c](../tasks/phase-02.md#t02c)|AT-229|待验收|dc2c4b9；Daemon 建立会话身份（ClientID/Human）后进入策略|
 |[Q230](decisions.md#q230)|REQ-230|[05a](../tasks/phase-05.md#t05a)|AT-230|未验证|—|
 |[Q231](decisions.md#q231)|REQ-231|[02d](../tasks/phase-02.md#t02d)|AT-231|待验收|ca73731；`internal/event` 进程内事件 + audit 独立持久化|
-|[Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|未验证|—|
+||Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|待验收|`internal/session` 层级切换后复核能力与身份（paused 状态）；9c78d9c|
 |[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|待验收|dc2c4b9；策略层 PERMISSION_DENIED 与系统权限错误分离；远端权限错误透传随 Phase 05|
-|[Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|未验证|—|
-|[Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|未验证|—|
+||Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|待验收|`internal/login`、`internal/session`（身份不明拒绝继续）；9c78d9c|
+||Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|待验收|`internal/session` ReconnectReport（重连/上下文恢复/终端接回分别记录）；9c78d9c|
 |[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|未验证|—|
 |[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|未验证|—|
 |[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|

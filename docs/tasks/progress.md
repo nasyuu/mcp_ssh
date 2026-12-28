@@ -13,11 +13,11 @@
 |[03a 主机与目标](phase-03.md#t03a)|lead|待验收|7a7d482；`internal/host`（名称/别名/IP/CIDR、临时 IP、组继承只收窄、变更风险，10 测试）|
 |[03b 凭据与锁定](phase-03.md#t03b)|lead|待验收|ca73731；`internal/cred`（绑定解析、轮换、空闲锁定、无人值守，8 测试）；系统钥匙串 Linux/Windows NOT VERIFIED|
 |[03c 传输连接](phase-03.md#t03c)|lead|待验收|a33e7e0；`internal/connect`（策略先于凭据、逐跳绑定凭据、首连确认、变更阻断、连接池复用，9 测试）、`internal/connpool`（5 测试）、`internal/sshx` 懒加载密钥|
-|[04a 登录编排](phase-04.md#t04a)|待分派|计划中|—|
-|[04b 终端和层级](phase-04.md#t04b)|待分派|计划中|—|
-|[04c 保活与恢复](phase-04.md#t04c)|待分派|计划中|—|
+|[04a 登录编排](phase-04.md#t04a)|login/lead|待验收|9c78d9c；`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual、分支与超时策略、Init/FailOn 条件、人工介入、切用户前审批、身份不明拒绝继续，31 测试）；真实 sudo 提示与慢链路时序 NOT VERIFIED|
+|[04b 终端和层级](phase-04.md#t04b)|lead|待验收|9c78d9c、f878bbc；`internal/session`（多命名会话、Attach/观察、层级进入/退出/返回并复核身份、tmux off/auto/required、记录持久化与恢复为 interrupted，14 测试）、`internal/encoding`（UTF-8/GBK/GB2312/GB18030/Big5/Latin-1，14 测试）、`internal/termx` 可打印标记模式（tmux 内完成判定）；控制键/方向键/读屏由 CLI/TUI 阶段接入|
+|[04c 保活与恢复](phase-04.md#t04c)|lead|待验收|9c78d9c；会话保活失败标记 reconnecting、空闲/授权期限回收（固定与运行中豁免）、重连逐级验证并分别报告 L1–L4、空闲锁定复用 `internal/cred`|
 |[05a 任务执行](phase-05.md#t05a)|待分派|计划中|—|
-|[05b 交互与交接](phase-05.md#t05b)|待分派|计划中|—|
+|[05b 交互与交接](phase-05.md#t05b)|lead|进行中|f878bbc；`internal/session/handover.go`（只读观察与认证输入隐藏、租约过期失效、人工强制接管保留运行中命令、Agent 排队/超时/取消、交回复核与脱敏摘要、跨 Agent 隔离与授权转移，7 测试）；waiting_input/控制键随 05a 接入|
 |[05c 历史与增量](phase-05.md#t05c)|待分派|计划中|—|
 |[05d 审批与撤销](phase-05.md#t05d)|待分派|计划中|—|
 |[06a MCP 基础](phase-06.md#t06a)|待分派|计划中|—|
