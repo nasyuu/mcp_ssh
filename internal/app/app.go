@@ -94,6 +94,7 @@ type App struct {
 
 	taskExec *TaskExecutor
 	tasks    *task.Engine
+	history  *taskHistory
 
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
@@ -172,6 +173,12 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 	}
 	a.audit = al
 	a.events = event.New(event.Options{Now: now, Redact: a.redact.Text, Logger: log})
+	hist, err := newTaskHistory(filepath.Join(opts.DataDir, historyDir), func() *task.Engine { return a.tasks }, log)
+	if err != nil {
+		_ = a.Close()
+		return nil, fmt.Errorf("app: open task history: %w", err)
+	}
+	a.history = hist
 
 	if err := a.rebind(snap); err != nil {
 		_ = a.Close()
@@ -256,6 +263,7 @@ func (a *App) rebind(snap *config.Snapshot) error {
 			Limits:   taskLimits(cfg.Limits),
 			Now:      a.now,
 			Logger:   a.log,
+			Events:   a,
 		})
 		if err != nil {
 			return errcode.Wrap(errcode.CodeConfigInvalid, "task engine", err)

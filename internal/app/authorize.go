@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"time"
 
 	"mssh/internal/approval"
 	"mssh/internal/audit"
@@ -347,6 +348,14 @@ func (a *App) Reload(ctx context.Context) error {
 // Close stops sessions, the credential store, audit and storage.
 func (a *App) Close() error {
 	a.closeOnce.Do(func() {
+		if a.history != nil {
+			a.history.stop()
+		}
+		if a.tasks != nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			a.tasks.Shutdown(ctx)
+			cancel()
+		}
 		if a.sessions != nil {
 			_ = a.sessions.Close()
 		}
