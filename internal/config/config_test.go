@@ -1,6 +1,7 @@
 package config
 
 import (
+	"errors"
 	"strings"
 	"testing"
 	"time"
@@ -169,5 +170,31 @@ hosts:
 `
 	if _, err := LoadBytes([]byte(bad), "user"); err == nil {
 		t.Fatal("literal private key material must be rejected")
+	}
+}
+
+func TestCredentialStoreBackend(t *testing.T) {
+	cfg, err := LoadBytes([]byte("version: 1\n"), "user")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := cfg.CredentialStore.BackendOrDefault(); got != BackendAuto {
+		t.Fatalf("default backend = %q", got)
+	}
+	for _, backend := range []string{"system", "file"} {
+		cfg, err := LoadBytes([]byte("version: 1\ncredential_store:\n  backend: "+backend+"\n"), "user")
+		if err != nil {
+			t.Fatalf("backend %s: %v", backend, err)
+		}
+		if cfg.CredentialStore.Backend != backend {
+			t.Fatalf("backend = %q, want %q", cfg.CredentialStore.Backend, backend)
+		}
+	}
+	var verr *ValidationError
+	if _, err := LoadBytes([]byte("version: 1\ncredential_store:\n  backend: plaintext\n"), "user"); !errors.As(err, &verr) {
+		t.Fatalf("unknown backend must be a validation error, got %v", err)
+	}
+	if issues := verr.Issues; len(issues) != 1 || issues[0].Path != "credential_store.backend" {
+		t.Fatalf("issues = %+v", issues)
 	}
 }

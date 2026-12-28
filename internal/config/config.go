@@ -172,7 +172,6 @@ type CredentialRefs struct {
 	MFA           string `yaml:"mfa" json:"mfa"`
 }
 
-// Host is a registered target (Q7–Q9).
 // Permissions are the security-relevant capabilities of a host. They only
 // narrow through inheritance: a group or per-call value can never grant a
 // capability the host itself does not have (Q9).
@@ -184,6 +183,7 @@ type Permissions struct {
 	AgentForward bool `yaml:"agent_forward" json:"agent_forward"`
 }
 
+// Host is a registered target (Q7–Q9).
 type Host struct {
 	Name    string   `yaml:"name" json:"name"`
 	Address string   `yaml:"address" json:"address"` // IP, CIDR or hostname
@@ -277,21 +277,45 @@ type Limits struct {
 
 // Config is the complete configuration document.
 type Config struct {
-	Version         int            `yaml:"version" json:"version"`
-	Mode            Mode           `yaml:"mode" json:"mode"`
-	Language        string         `yaml:"language" json:"language"`
-	Timezone        string         `yaml:"timezone" json:"timezone"`
-	TrustedProjects []string       `yaml:"trusted_projects" json:"trusted_projects,omitempty"`
-	Daemon          Daemon         `yaml:"daemon" json:"daemon"`
-	Security        Security       `yaml:"security" json:"security"`
-	Redaction       Redaction      `yaml:"redaction" json:"redaction"`
-	Audit           Audit          `yaml:"audit" json:"audit"`
-	Hosts           []Host         `yaml:"hosts" json:"hosts,omitempty"`
-	Groups          []Group        `yaml:"groups" json:"groups,omitempty"`
-	LoginProfiles   []LoginProfile `yaml:"login_profiles" json:"login_profiles,omitempty"`
-	Clients         []Client       `yaml:"clients" json:"clients,omitempty"`
-	Policies        []Policy       `yaml:"policies" json:"policies,omitempty"`
-	Limits          Limits         `yaml:"limits" json:"limits"`
+	Version         int             `yaml:"version" json:"version"`
+	Mode            Mode            `yaml:"mode" json:"mode"`
+	Language        string          `yaml:"language" json:"language"`
+	Timezone        string          `yaml:"timezone" json:"timezone"`
+	TrustedProjects []string        `yaml:"trusted_projects" json:"trusted_projects,omitempty"`
+	CredentialStore CredentialStore `yaml:"credential_store" json:"credential_store"`
+	Daemon          Daemon          `yaml:"daemon" json:"daemon"`
+	Security        Security        `yaml:"security" json:"security"`
+	Redaction       Redaction       `yaml:"redaction" json:"redaction"`
+	Audit           Audit           `yaml:"audit" json:"audit"`
+	Hosts           []Host          `yaml:"hosts" json:"hosts,omitempty"`
+	Groups          []Group         `yaml:"groups" json:"groups,omitempty"`
+	LoginProfiles   []LoginProfile  `yaml:"login_profiles" json:"login_profiles,omitempty"`
+	Clients         []Client        `yaml:"clients" json:"clients,omitempty"`
+	Policies        []Policy        `yaml:"policies" json:"policies,omitempty"`
+	Limits          Limits          `yaml:"limits" json:"limits"`
+}
+
+// CredentialStore selects where secrets are kept (Q13).
+type CredentialStore struct {
+	// Backend is "auto" (native secure storage when available, otherwise the
+	// encrypted file store), "system" (native only) or "file" (encrypted file
+	// only).
+	Backend string `yaml:"backend" json:"backend" enum:"auto|system|file"`
+}
+
+// Credential store backends.
+const (
+	BackendAuto   = "auto"
+	BackendSystem = "system"
+	BackendFile   = "file"
+)
+
+// BackendOrDefault returns the configured backend or "auto".
+func (c CredentialStore) BackendOrDefault() string {
+	if c.Backend == "" {
+		return BackendAuto
+	}
+	return c.Backend
 }
 
 // Issue is one configuration problem.
@@ -328,11 +352,12 @@ func IsValidationError(err error) bool {
 // Defaults returns the built-in configuration every layer starts from.
 func Defaults() Config {
 	return Config{
-		Version:  Version,
-		Mode:     ModeReadonly,
-		Language: DefaultLanguage,
-		Timezone: "local",
-		Daemon:   Daemon{LogLevel: "info"},
+		Version:         Version,
+		Mode:            ModeReadonly,
+		Language:        DefaultLanguage,
+		Timezone:        "local",
+		CredentialStore: CredentialStore{Backend: BackendAuto},
+		Daemon:          Daemon{LogLevel: "info"},
 		Security: Security{
 			AgentForwarding: false,
 			AllowShell:      LevelL3,
@@ -394,6 +419,9 @@ func fillDefaults(raw Config, present map[string]bool) Config {
 	}
 	if cfg.Timezone == "" {
 		cfg.Timezone = d.Timezone
+	}
+	if cfg.CredentialStore.Backend == "" {
+		cfg.CredentialStore = d.CredentialStore
 	}
 	if cfg.Daemon.LogLevel == "" {
 		cfg.Daemon.LogLevel = d.Daemon.LogLevel
@@ -486,6 +514,11 @@ func (v *validator) addf(path, format string, args ...any) {
 func (v *validator) top(cfg Config) {
 	if cfg.Version != Version {
 		v.addf("version", "unsupported version %d (this build understands %d)", cfg.Version, Version)
+	}
+	switch cfg.CredentialStore.Backend {
+	case "", BackendAuto, BackendSystem, BackendFile:
+	default:
+		v.addf("credential_store.backend", "unknown credential store backend %q (want auto, system or file)", cfg.CredentialStore.Backend)
 	}
 	if !cfg.Mode.valid() {
 		v.addf("mode", "unknown mode %q", cfg.Mode)

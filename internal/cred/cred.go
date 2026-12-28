@@ -320,3 +320,29 @@ func ReadSecret(in io.Reader, out io.Writer, prompt string, terminal bool) ([]by
 	}
 	return []byte(strings.TrimRight(line, "\r\n")), nil
 }
+
+// Open opens the credential store selected by cfg under dataDir. The
+// "system" backend fails when the platform has no native secure storage;
+// "auto" prefers native storage and falls back to the encrypted file store
+// (an existing <dataDir>/vault.enc is always opened as the file store).
+func Open(ctx context.Context, dataDir string, cfg config.CredentialStore) (vault.Store, error) {
+	var backend vault.Backend
+	switch cfg.BackendOrDefault() {
+	case config.BackendSystem:
+		backend = vault.BackendSystem
+	case config.BackendFile:
+		backend = vault.BackendFile
+	default:
+		backend = vault.BackendAuto
+	}
+	return vault.Open(ctx, dataDir, backend)
+}
+
+// OpenService opens the store and wraps it with the configured lock policy.
+func OpenService(ctx context.Context, dataDir string, cfg config.Config, opts ...Option) (*Service, error) {
+	store, err := Open(ctx, dataDir, cfg.CredentialStore)
+	if err != nil {
+		return nil, err
+	}
+	return New(store, cfg.Security.Lock, opts...), nil
+}

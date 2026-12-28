@@ -64,6 +64,10 @@ type Target struct {
 	Params         Params
 	CredentialRefs config.CredentialRefs
 	Groups         []string // nearest first, including ancestors
+	// Hops are the jump hosts in dial order (nearest first, the target
+	// itself excluded). Each hop is resolved like a target of its own, so
+	// it carries its own user and credential references.
+	Hops []*Target
 }
 
 // Query selects hosts by combination; every set condition must match.
@@ -391,7 +395,48 @@ func (r *Registry) registered(h *config.Host, call Call) (*Target, error) {
 		}
 		creds = call.Credential
 	}
-	return &Target{Name: h.Name, Address: h.Address, Host: h, Params: p, CredentialRefs: creds, Groups: groups}, nil
+	hops, err := r.resolveHops(p.Jump, nil)
+	if err != nil {
+		return nil, err
+	}
+	return &Target{Name: h.Name, Address: h.Address, Host: h, Params: p, CredentialRefs: creds, Groups: groups, Hops: hops}, nil
+}
+
+// MaxJumpDepth bounds the length of a jump chain.
+const MaxJumpDepth = 8
+
+// resolveHops resolves a jump chain in dial order. A jump host may name
+// further jumps of its own; they are inserted in front of it. The same host
+// may not appear twice in one chain.
+func (r *Registry) resolveHops(chain []string, seen []string) ([]*Target, error) {
+	if len(chain) == 0 {
+		return nil, nil
+	}
+	var out []*Target
+	for _, name := range chain {
+		if contains(seen, name) {
+			return nil, fmt.Errorf("%w: jump chain revisits %q", ErrInvalid, name)
+		}
+		if len(seen)+len(out) >= MaxJumpDepth {
+			return nil, fmt.Errorf("%w: jump chain longer than %d hops", ErrInvalid, MaxJumpDepth)
+		}
+		h, ok := r.hosts[name]
+		if !ok {
+			return nil, fmt.Errorf("%w: jump host %q", ErrNotFound, name)
+		}
+		seen = append(seen, name)
+		inner, err := r.resolveHops(h.Jump, seen)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, inner...)
+		t, err := r.registered(h, Call{})
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, t)
+	}
+	return out, nil
 }
 
 // hostGroups lists the groups of a host, nearest first, then their ancestors.

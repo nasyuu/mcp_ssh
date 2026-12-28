@@ -44,6 +44,9 @@ type Error struct {
 // Error implements error.
 func (e *Error) Error() string {
 	if e.Cause != nil {
+		if e.Message == "" {
+			return e.Code + ": " + e.Cause.Error()
+		}
 		return e.Code + ": " + e.Message + ": " + e.Cause.Error()
 	}
 	return e.Code + ": " + e.Message

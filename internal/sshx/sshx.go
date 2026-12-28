@@ -551,7 +551,7 @@ func buildAuthMethods(ctx context.Context, methods []AuthMethod, secrets Secrets
 			}
 			out = append(out, ssh.Password(string(pw)))
 		case AuthPublicKey, AuthCertificate:
-			signer, err := loadSigner(ctx, secrets, m.KeyPath, m.KeyData, m.PassphraseRef)
+			signer, err := loadSigner(ctx, secrets, m)
 			if err != nil {
 				return fail(err)
 			}
@@ -605,23 +605,34 @@ func buildAuthMethods(ctx context.Context, methods []AuthMethod, secrets Secrets
 	return out, closers, nil
 }
 
-func loadSigner(ctx context.Context, secrets Secrets, keyPath string, keyData []byte, passRef string) (ssh.Signer, error) {
-	data := keyData
+func loadSigner(ctx context.Context, secrets Secrets, m AuthMethod) (ssh.Signer, error) {
+	data := m.KeyData
 	var err error
-	if len(data) == 0 && keyPath != "" {
-		data, err = os.ReadFile(keyPath)
+	if len(data) == 0 && m.KeyPath != "" {
+		data, err = os.ReadFile(m.KeyPath)
 		if err != nil {
 			return nil, err
 		}
+	}
+	if len(data) == 0 && m.CredentialRef != "" {
+		// Key material held by the credential service, resolved lazily so
+		// it only leaves the store for a hop that is actually dialled.
+		data, err = secrets.Resolve(ctx, m.CredentialRef)
+		if err != nil {
+			return nil, err
+		}
+		defer wipe(data)
 	}
 	if len(data) == 0 {
 		return nil, errors.New("no private key material")
 	}
-	if passRef != "" {
-		pass, err := secrets.Resolve(ctx, passRef)
+	defer wipe(data)
+	if m.PassphraseRef != "" {
+		pass, err := secrets.Resolve(ctx, m.PassphraseRef)
 		if err != nil {
 			return nil, err
 		}
+		defer wipe(pass)
 		return ssh.ParsePrivateKeyWithPassphrase(data, pass)
 	}
 	signer, err := ssh.ParsePrivateKey(data)
@@ -632,6 +643,13 @@ func loadSigner(ctx context.Context, secrets Secrets, keyPath string, keyData []
 		return nil, fmt.Errorf("private key is encrypted and no passphrase reference was given")
 	}
 	return nil, err
+}
+
+// wipe zeroes secret bytes (best effort; Go may have copied them).
+func wipe(b []byte) {
+	for i := range b {
+		b[i] = 0
+	}
 }
 
 // hostKeyCallback builds the policy: known_hosts match → ok; unknown → optional
