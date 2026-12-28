@@ -35,6 +35,7 @@ import (
 	"mssh/internal/session"
 	"mssh/internal/sshx"
 	"mssh/internal/storage"
+	"mssh/internal/task"
 	"mssh/internal/vault"
 )
 
@@ -90,6 +91,9 @@ type App struct {
 	approvals *approval.Service
 	connect   *connect.Service
 	sessions  *session.Manager
+
+	taskExec *TaskExecutor
+	tasks    *task.Engine
 
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
@@ -244,5 +248,24 @@ func (a *App) rebind(snap *config.Snapshot) error {
 	} else {
 		a.sessions.SetConnect(conn)
 	}
+	if a.tasks == nil {
+		a.taskExec = NewTaskExecutor(a)
+		var err error
+		a.tasks, err = task.New(task.Options{
+			Executor: a.taskExec,
+			Limits:   taskLimits(cfg.Limits),
+			Now:      a.now,
+			Logger:   a.log,
+		})
+		if err != nil {
+			return errcode.Wrap(errcode.CodeConfigInvalid, "task engine", err)
+		}
+	}
 	return nil
+}
+
+// taskLimits maps the configured concurrency ceilings to task engine
+// limits. Unset values (0) take the engine defaults.
+func taskLimits(l config.Limits) task.Limits {
+	return task.Limits{GlobalRunning: l.MaxConcurrentTasks}
 }

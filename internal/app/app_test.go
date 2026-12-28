@@ -36,6 +36,12 @@ const masterPass = "master-passphrase"
 
 func newFixture(t *testing.T, extra string) *fixture {
 	t.Helper()
+	return newFixtureWith(t, extra, "operations")
+}
+
+// newFixtureWith is newFixture with an explicit permission mode.
+func newFixtureWith(t *testing.T, extra, mode string) *fixture {
+	t.Helper()
 	env := sshtest.NewEnv(t)
 	srv := env.Start(t, sshtest.Options{
 		Hostname: "node",
@@ -47,7 +53,7 @@ func newFixture(t *testing.T, extra string) *fixture {
 	dataDir := t.TempDir()
 	writeFile(t, dataDir, "config.yaml", `
 version: 1
-mode: operations
+mode: `+mode+`
 credential_store:
   backend: file
 hosts:

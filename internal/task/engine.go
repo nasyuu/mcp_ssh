@@ -184,7 +184,7 @@ func (e *Engine) submitLocked(req Request) (Task, error) {
 	default:
 		return Task{}, coded(ErrInvalidSpec, "task: unknown schedule %q", req.Schedule)
 	}
-	if e.exec.Backend() != spec.Backend {
+	if e.exec.Backend() != spec.Backend && e.exec.Backend() != BackendMulti {
 		return Task{}, coded(ErrInvalidSpec, "task: executor serves backend %q, spec asks for %q", e.exec.Backend(), spec.Backend)
 	}
 	if key := idempotencyIndexKey(req.Domain, req.IdempotencyKey); key != "" {

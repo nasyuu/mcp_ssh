@@ -44,6 +44,10 @@ const (
 	BackendShell Backend = "shell"
 	// BackendTransfer moves files.
 	BackendTransfer Backend = "transfer"
+	// BackendMulti is the backend of an executor that dispatches to one
+	// executor per backend (the application's router). Specs are accepted
+	// with any backend the router supports.
+	BackendMulti Backend = "multi"
 )
 
 // Schedule controls how long Submit blocks for the caller (Q46). It is

@@ -3,6 +3,7 @@ package task
 import (
 	"context"
 	"sync"
+	"testing"
 	"time"
 )
 
@@ -219,4 +220,24 @@ func (r *eventRecorder) All() []recordedEvent {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return append([]recordedEvent(nil), r.events...)
+}
+
+// multiExec accepts every backend, like the application's router.
+type multiExec struct {
+	*fakeExec
+}
+
+func (m *multiExec) Backend() Backend { return BackendMulti }
+
+func TestMultiBackendExecutorAcceptsAnySpec(t *testing.T) {
+	base := newFakeExec()
+	eng, err := New(Options{Executor: &multiExec{fakeExec: base}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, b := range []Backend{BackendExec, BackendShell, BackendTransfer} {
+		if _, err := eng.Submit(context.Background(), Request{Spec: Spec{Backend: b, Command: "true", Target: "h"}, Approved: true, Client: "c"}); err != nil {
+			t.Fatalf("backend %s rejected by multi executor: %v", b, err)
+		}
+	}
 }

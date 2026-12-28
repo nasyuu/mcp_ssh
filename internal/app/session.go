@@ -248,3 +248,9 @@ func NormalizeSpec(spec string) (string, error) {
 	}
 	return s, nil
 }
+
+// ClientFromContext returns the client bound to ctx by WithClient.
+func ClientFromContext(ctx context.Context) (policy.ClientInfo, bool) {
+	c, ok := ctx.Value(clientKey{}).(policy.ClientInfo)
+	return c, ok
+}

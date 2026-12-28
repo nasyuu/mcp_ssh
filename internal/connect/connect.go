@@ -166,7 +166,20 @@ func (c *Connection) Close() error {
 	return c.Conn.Close()
 }
 
-// Exec runs a command on the connection.
+// StartExec starts cmd in a new session on the final hop without waiting
+// for it to finish. The connection must be held by the caller for as long as
+// the process runs.
+func (c *Connection) StartExec(ctx context.Context, cmd string, env map[string]string, opts ...sshx.ExecOption) (*sshx.ExecProcess, error) {
+	c.mu.Lock()
+	state := c.state
+	c.mu.Unlock()
+	if state != stateHeld {
+		return nil, errcode.New(errcode.CodeSessionExpired, "connection is no longer held by this request")
+	}
+	return c.Conn.StartExec(ctx, cmd, env, opts...)
+}
+
+// Exec runs cmd to completion on the final hop while the connection is held.
 func (c *Connection) Exec(ctx context.Context, cmd string, env map[string]string, opts ...sshx.ExecOption) (sshx.ExecResult, error) {
 	c.mu.Lock()
 	state := c.state
