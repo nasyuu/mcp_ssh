@@ -38,28 +38,28 @@
 ||Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|待验收|`internal/session` HandBack（复核层级/用户/目录，脱敏摘要与备注）；f878bbc|
 ||Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|`internal/session` 多客户端身份与隔离（归属、人类/Agent 区分）；f878bbc|
 ||Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|待验收|`internal/session` 跨 Agent 默认隔离、授权转移与接收方确认；f878bbc|
-|[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|未验证|—|
-|[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|未验证|—|
-|[Q37](decisions.md#q37)|REQ-37|[05a](../tasks/phase-05.md#t05a)|AT-37|未验证|—|
-|[Q38](decisions.md#q38)|REQ-38|[05a](../tasks/phase-05.md#t05a)|AT-38|未验证|—|
-|[Q39](decisions.md#q39)|REQ-39|[08b](../tasks/phase-08.md#t08b)|AT-39|未验证|原型 POC-02 通过，正式实现见主任务|
-|[Q40](decisions.md#q40)|REQ-40|[05a](../tasks/phase-05.md#t05a)|AT-40|未验证|原型 POC-02 通过，正式实现见主任务|
-|[Q41](decisions.md#q41)|REQ-41|[05a](../tasks/phase-05.md#t05a)|AT-41|未验证|原型 POC-02 通过，正式实现见主任务|
-|[Q42](decisions.md#q42)|REQ-42|[05b](../tasks/phase-05.md#t05b)|AT-42|未验证|原型 POC-02 通过，正式实现见主任务|
-|[Q43](decisions.md#q43)|REQ-43|[05b](../tasks/phase-05.md#t05b)|AT-43|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|待验收|966d9c9；`internal/app` ContextSummary（会话/任务/待审批摘要）+ 会话记录持久化|
+|[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|待验收|966d9c9；`internal/app` ContextSummary 输出 Markdown，无需模型即可恢复上下文|
+|[Q37](decisions.md#q37)|REQ-37|[05a](../tasks/phase-05.md#t05a)|AT-37|待验收|1de79de、bd03ee7；`task.Spec` Command/Program 两种形式，`executor.ExecCommand` 生成参数化命令|
+|[Q38](decisions.md#q38)|REQ-38|[05a](../tasks/phase-05.md#t05a)|AT-38|进行中|bd03ee7；exec 后端支持 cwd/env/超时，stdin/PTY/按任务编码待接入|
+|[Q39](decisions.md#q39)|REQ-39|[08b](../tasks/phase-08.md#t08b)|AT-39|待验收|bd03ee7、1de79de；`executor.Result` 统一退出码/信号/未知/耗时，`task.View` 输出有界|
+|[Q40](decisions.md#q40)|REQ-40|[05a](../tasks/phase-05.md#t05a)|AT-40|待验收|bd03ee7；仅退出回执判定完成，超时/中断分别标记 timed_out/cancelled|
+|[Q41](decisions.md#q41)|REQ-41|[05a](../tasks/phase-05.md#t05a)|AT-41|进行中|exec 后端 stdin 交互未接入；waiting_input 转人工随 daemon 终端接入|
+|[Q42](decisions.md#q42)|REQ-42|[05b](../tasks/phase-05.md#t05b)|AT-42|进行中|4a19c63 控制键/方向键/resize 参数表；daemon 终端屏幕接入进行中|
+|[Q43](decisions.md#q43)|REQ-43|[05b](../tasks/phase-05.md#t05b)|AT-43|待验收|9c78d9c；`internal/login` Expect 分支/模板（Branches/Send/Credential/Manual）|
 |[Q44](decisions.md#q44)|REQ-44|[11b](../tasks/phase-11.md#t11b)|AT-44|未验证|原型 POC-02 通过，正式实现见主任务|
-|[Q45](decisions.md#q45)|REQ-45|[05a](../tasks/phase-05.md#t05a)|AT-45|未验证|—|
-|[Q46](decisions.md#q46)|REQ-46|[05a](../tasks/phase-05.md#t05a)|AT-46|未验证|—|
-|[Q47](decisions.md#q47)|REQ-47|[05a](../tasks/phase-05.md#t05a)|AT-47|未验证|—|
-|[Q48](decisions.md#q48)|REQ-48|[05a](../tasks/phase-05.md#t05a)|AT-48|未验证|—|
-|[Q49](decisions.md#q49)|REQ-49|[05c](../tasks/phase-05.md#t05c)|AT-49|未验证|—|
+|[Q45](decisions.md#q45)|REQ-45|[05a](../tasks/phase-05.md#t05a)|AT-45|进行中|mcpserver mssh_exec mode=sync/async/auto 参数已定义；daemon 接入进行中|
+|[Q46](decisions.md#q46)|REQ-46|[05a](../tasks/phase-05.md#t05a)|AT-46|待验收|1de79de；`internal/task` 完整状态机与转移|
+|[Q47](decisions.md#q47)|REQ-47|[05a](../tasks/phase-05.md#t05a)|AT-47|待验收|1de79de、bd03ee7；unknown 仅在收到回执后转 succeeded/failed|
+|[Q48](decisions.md#q48)|REQ-48|[05a](../tasks/phase-05.md#t05a)|AT-48|待验收|bd03ee7；Interrupt interrupt/terminate/kill（INT/TERM/KILL 信号 + 关闭），确认后标记取消|
+|[Q49](decisions.md#q49)|REQ-49|[05c](../tasks/phase-05.md#t05c)|AT-49|待验收|966d9c9、1de79de；`internal/output` 游标、尾行、过滤，`App.Follow` 增量|
 |[Q50](decisions.md#q50)|REQ-50|[11a](../tasks/phase-11.md#t11a)|AT-50|未验证|—|
 |[Q51](decisions.md#q51)|REQ-51|[11a](../tasks/phase-11.md#t11a)|AT-51|未验证|原型 POC-07 通过，正式实现见主任务|
-|[Q52](decisions.md#q52)|REQ-52|[05a](../tasks/phase-05.md#t05a)|AT-52|未验证|—|
+|[Q52](decisions.md#q52)|REQ-52|[05a](../tasks/phase-05.md#t05a)|AT-52|待验收|1de79de；引擎全局/每主机/每客户端/每后端限额|
 |[Q53](decisions.md#q53)|REQ-53|[11b](../tasks/phase-11.md#t11b)|AT-53|未验证|—|
 |[Q54](decisions.md#q54)|REQ-54|[11b](../tasks/phase-11.md#t11b)|AT-54|未验证|—|
-|[Q55](decisions.md#q55)|REQ-55|[05a](../tasks/phase-05.md#t05a)|AT-55|未验证|—|
-|[Q56](decisions.md#q56)|REQ-56|[05c](../tasks/phase-05.md#t05c)|AT-56|未验证|—|
+|[Q55](decisions.md#q55)|REQ-55|[05a](../tasks/phase-05.md#t05a)|AT-55|待验收|1de79de；幂等键同域同请求返回旧任务，异参拒绝|
+|[Q56](decisions.md#q56)|REQ-56|[05c](../tasks/phase-05.md#t05c)|AT-56|待验收|1de79de、`internal/output`；head/tail/head_tail/range/filter/full/reference 有界视图|
 |[Q57](decisions.md#q57)|REQ-57|[07c](../tasks/phase-07.md#t07c)|AT-57|未验证|—|
 |[Q58](decisions.md#q58)|REQ-58|[07a](../tasks/phase-07.md#t07a)|AT-58|未验证|原型 POC-09 通过，正式实现见主任务|
 |[Q59](decisions.md#q59)|REQ-59|[07a](../tasks/phase-07.md#t07a)|AT-59|未验证|原型 POC-09 通过，正式实现见主任务|
@@ -130,13 +130,13 @@
 |[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
 |[Q125](decisions.md#q125)|REQ-125|[02c](../tasks/phase-02.md#t02c)|AT-125|待验收|dc2c4b9；未匹配按模式基线、custom 全拒绝（TestAskConvertsAllowAndUnmatchedIsDenied）|
 |[Q126](decisions.md#q126)|REQ-126|[02c](../tasks/phase-02.md#t02c)|AT-126|待验收|dc2c4b9；L1/L2/L3 shell 等级（TestShellLevelsAndPrivilege）|
-|[Q127](decisions.md#q127)|REQ-127|[05d](../tasks/phase-05.md#t05d)|AT-127|未验证|—|
+|[Q127](decisions.md#q127)|REQ-127|[05d](../tasks/phase-05.md#t05d)|AT-127|待验收|9b3113b；`policy.Request.HighRisk` 高危命令强制审批|
 |[Q128](decisions.md#q128)|REQ-128|[04a](../tasks/phase-04.md#t04a)|AT-128|未验证|—|
-|[Q129](decisions.md#q129)|REQ-129|[05d](../tasks/phase-05.md#t05d)|AT-129|未验证|—|
-|[Q130](decisions.md#q130)|REQ-130|[05d](../tasks/phase-05.md#t05d)|AT-130|未验证|—|
+|[Q129](decisions.md#q129)|REQ-129|[05d](../tasks/phase-05.md#t05d)|AT-129|待验收|f754741；审批仅人工可决定，自批/非人工拒绝（`approval.Service.Decide`）|
+|[Q130](decisions.md#q130)|REQ-130|[05d](../tasks/phase-05.md#t05d)|AT-130|待验收|f754741；once 作用域单次消费，plan hash 不匹配拒绝|
 |[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|未验证|—|
 |[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|未验证|—|
-|[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|未验证|—|
+|[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|进行中|966d9c9；恢复时未确认任务标记 unknown，暂停/撤权联动待办|
 |[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|待验收|ca73731；绑定取自实际目标/用户/阶段（TestResolveBindsCredentialToActualTargetUserAndStage）|
 |[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|待验收|a33e7e0；逐跳 known_hosts、首连人工确认、变更阻断（connect_test）；主机 CA（@cert-authority）未验证|
 |[Q136](decisions.md#q136)|REQ-136|[03b](../tasks/phase-03.md#t03b)|AT-136|待验收|ca73731；无人值守拒绝交互解锁（TestUnattendedModeRejectsInteractiveUnlock）|
@@ -180,7 +180,7 @@
 |[Q174](decisions.md#q174)|REQ-174|[02a](../tasks/phase-02.md#t02a)|AT-174|待验收|dc2c4b9；`init --portable` 与 `--data-dir`（cli_test）|
 |[Q175](decisions.md#q175)|REQ-175|[02b](../tasks/phase-02.md#t02b)|AT-175|待验收|dc2c4b9；Daemon `Router.Handle(method, humanOnly, fn)`|
 |[Q176](decisions.md#q176)|REQ-176|[13a](../tasks/phase-13.md#t13a)|AT-176|未验证|—|
-|[Q177](decisions.md#q177)|REQ-177|[05c](../tasks/phase-05.md#t05c)|AT-177|未验证|—|
+|[Q177](decisions.md#q177)|REQ-177|[05c](../tasks/phase-05.md#t05c)|AT-177|待验收|966d9c9；`App.Recover` 结算历史任务，会话记录中断后可重连|
 |[Q178](decisions.md#q178)|REQ-178|[02a](../tasks/phase-02.md#t02a)|AT-178|待验收|dc2c4b9；`internal/cli/init.go` 向导与 `--non-interactive`|
 |[Q179](decisions.md#q179)|REQ-179|[02a](../tasks/phase-02.md#t02a)|AT-179|待验收|dc2c4b9；`internal/ipc.AcquireSingleInstance`（ipc_test 单实例用例）、daemon.Start|
 |[Q180](decisions.md#q180)|REQ-180|[02a](../tasks/phase-02.md#t02a)|AT-180|待验收|dc2c4b9；`internal/daemon` start/stop/status、`EnsureRunning`|
@@ -233,7 +233,7 @@
 |[Q227](decisions.md#q227)|REQ-227|[02a](../tasks/phase-02.md#t02a)|AT-227|待验收|7a7d482；`internal/host.Resolve`（名称/别名/IP/CIDR/user@/临时 IP）|
 |[Q228](decisions.md#q228)|REQ-228|[03a](../tasks/phase-03.md#t03a)|AT-228|待验收|7a7d482；`host.Resolve` 统一目标语法|
 |[Q229](decisions.md#q229)|REQ-229|[02c](../tasks/phase-02.md#t02c)|AT-229|待验收|dc2c4b9；Daemon 建立会话身份（ClientID/Human）后进入策略|
-|[Q230](decisions.md#q230)|REQ-230|[05a](../tasks/phase-05.md#t05a)|AT-230|未验证|—|
+|[Q230](decisions.md#q230)|REQ-230|[05a](../tasks/phase-05.md#t05a)|AT-230|待验收|1de79de；`internal/task` 统一任务引擎|
 |[Q231](decisions.md#q231)|REQ-231|[02d](../tasks/phase-02.md#t02d)|AT-231|待验收|ca73731；`internal/event` 进程内事件 + audit 独立持久化|
 ||Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|待验收|`internal/session` 层级切换后复核能力与身份（paused 状态）；9c78d9c|
 |[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|待验收|dc2c4b9；策略层 PERMISSION_DENIED 与系统权限错误分离；远端权限错误透传随 Phase 05|

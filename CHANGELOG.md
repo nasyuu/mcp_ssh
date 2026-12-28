@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+### Phase 06（MCP 核心）
+
+- 新增 `internal/wire`（daemon 与入口共享的 JSON 结构）与 `internal/mcpserver`：8 个核心工具（discover/connect/session/exec/task/terminal/handover/approval_status）、工具分组预设（minimal/debug/…/full/custom）、严格 JSON Schema 校验（拒绝未知字段）、统一结果与稳定错误码信封（含 retryable/approval_available/approval_id/recovery）。
+
+### Phase 05（任务引擎、命令执行及人工接管）
+
+- 新增 `internal/task` 统一任务引擎：完整状态机、全局/主机/客户端/后端并发限额、幂等键、有界输出视图、事件发布与恢复。
+- 新增 `internal/executor`：exec 与持久 Shell 两种执行后端，退出回执判定（exit code / signal / unknown），超时与中断（interrupt/terminate/kill）。
+- 新增 `internal/shellparse`：Shell 原文解析，识别管道/重定向/sudo/su，给出 L1–L3 层级与风险等级，摘要脱敏。
+- `internal/app` 任务路由：命令分析→策略决策→审批→执行→审计；高危命令强制审批；任务历史脱敏持久化、恢复与上下文摘要。
+- `internal/session/handover.go`：只读观察、认证输入隐藏（按观察者独立隐藏）、租约过期失效、人工强制接管、Agent 排队、交回复核、跨 Agent 隔离与授权转移。
+- 修复：观察者共享隐藏标志导致多名观察者时可能看到认证输入。
+
+
+
 ### Added
 
 - 隔离 SSH 测试夹具 `internal/sshtest`：进程内回环 SSH 服务器（口令/公钥/键盘交互、PTY、exec、SFTP、受限 direct-tcpip）、`su`/`whoami`/`hostname`/`ssh`/`crash` shim，非 Unix 平台为存根（01a，Q202）。

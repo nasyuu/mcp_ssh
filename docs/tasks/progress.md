@@ -16,10 +16,10 @@
 |[04a 登录编排](phase-04.md#t04a)|login/lead|待验收|9c78d9c；`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual、分支与超时策略、Init/FailOn 条件、人工介入、切用户前审批、身份不明拒绝继续，31 测试）；真实 sudo 提示与慢链路时序 NOT VERIFIED|
 |[04b 终端和层级](phase-04.md#t04b)|lead|待验收|9c78d9c、f878bbc；`internal/session`（多命名会话、Attach/观察、层级进入/退出/返回并复核身份、tmux off/auto/required、记录持久化与恢复为 interrupted，14 测试）、`internal/encoding`（UTF-8/GBK/GB2312/GB18030/Big5/Latin-1，14 测试）、`internal/termx` 可打印标记模式（tmux 内完成判定）；控制键/方向键/读屏由 CLI/TUI 阶段接入|
 |[04c 保活与恢复](phase-04.md#t04c)|lead|待验收|9c78d9c；会话保活失败标记 reconnecting、空闲/授权期限回收（固定与运行中豁免）、重连逐级验证并分别报告 L1–L4、空闲锁定复用 `internal/cred`|
-|[05a 任务执行](phase-05.md#t05a)|待分派|计划中|—|
-|[05b 交互与交接](phase-05.md#t05b)|lead|进行中|f878bbc；`internal/session/handover.go`（只读观察与认证输入隐藏、租约过期失效、人工强制接管保留运行中命令、Agent 排队/超时/取消、交回复核与脱敏摘要、跨 Agent 隔离与授权转移，7 测试）；waiting_input/控制键随 05a 接入|
-|[05c 历史与增量](phase-05.md#t05c)|待分派|计划中|—|
-|[05d 审批与撤销](phase-05.md#t05d)|待分派|计划中|—|
+|[05a 任务执行](phase-05.md#t05a)|lead+taskengine|待验收|1de79de、bd03ee7、9b3113b、b484a10；`internal/task`（状态机、限额、幂等键、输出游标、恢复）、`internal/executor`（exec 与持久 Shell 后端、回执判定、中断/终止/强杀）、`internal/shellparse`（命令风险/层级/提权分析）、`internal/app/tasks.go`（策略→审批→任务→审计）；stdin/PTY 任务（Q38/Q41）待办|
+|[05b 交互与交接](phase-05.md#t05b)|lead|待验收|f878bbc、4a19c63；`internal/session/handover.go`（只读观察与认证输入隐藏、租约过期失效、人工强制接管保留运行中命令、Agent 排队/超时/取消、交回复核与脱敏摘要、跨 Agent 隔离与授权转移，7 测试）；控制键/方向键/resize 经 MCP 终端工具接入|
+|[05c 历史与增量](phase-05.md#t05c)|lead|待验收|966d9c9；任务历史持久化（脱敏、tmp+rename）、`App.Recover`（未完成任务标记 unknown）、`App.Follow` 增量输出、`App.ContextSummary` 无模型摘要|
+|[05d 审批与撤销](phase-05.md#t05d)|lead|待验收|f754741；`internal/app` 授权门：ALLOW/ASK/DENY→审批队列（人工确认、一次性消费、plan hash）、审计记录、提权步骤前置授权、转移授权|
 |[06a MCP 基础](phase-06.md#t06a)|待分派|计划中|—|
 |[06b 客户端与工具集](phase-06.md#t06b)|待分派|计划中|—|
 |[06c 异步与可选传输](phase-06.md#t06c)|待分派|计划中|—|

@@ -12,11 +12,13 @@
 
 ### 当前进度（2026-12-29）
 
-- 分支 `feat/phase-01-poc`（基于 `main` 1bad54e）：Phase 01 完成（77bd513 → 688c49e，报告在 `docs/reports/phase-01/`）；Phase 02（dc2c4b9、7617f5d、ca73731）与 Phase 03（7a7d482、ca73731、a33e7e0）完成。工作包 01a/01b、02a–02d、03a–03c 均为待验收。
+- 分支 `feat/phase-01-poc`（基于 `main` 1bad54e）：Phase 01 完成（77bd513 → 688c49e，报告在 `docs/reports/phase-01/`）；Phase 02（dc2c4b9、7617f5d、ca73731）与 Phase 03（7a7d482、ca73731、a33e7e0）完成。工作包 01a/01b、02a–02d、03a–03c、04a–04c、05a–05d 均为待验收。
 - 原型包（Phase 02 起将演进为正式模块）：`internal/sshx`（连接、跳板、主机密钥、保活、Exec）、`internal/termx`（持久 Shell、完成判定协议、中断恢复、逐行投递）、`internal/lease`（单写多读租约）、`internal/ipc`+`peercred`（帧协议、令牌认证、对端身份、单实例）、`internal/vault`+`redact`（凭据库、脱敏）、`internal/logx`（日志跟随）、`internal/filex`（传输通道原型）、`internal/session`（会话持有者原型）、`internal/mcpserver`（MCP 原型）、`internal/sshtest`（隔离 SSH 夹具，仅 Unix）。
 - 已知限制：`sshtest` 在 Windows 为存根；MCP Go SDK v1.9.1 无 Tasks 扩展，需自行处理 `tasks/*`；macOS `security` 的 stdin 交互模式需在目标 macOS 版本复核；POC-06 在一次并行全量运行中失败过一次（未复现，见报告）。
 - 正式模块：`internal/config`、`errcode`、`cli`、`daemon`、`policy`、`approval`、`storage`、`audit`、`event`、`host`、`cred`、`connect`、`connpool`；原型包 `sshx`/`termx`/`lease`/`ipc`/`vault`/`redact`/`logx`/`filex`/`session`/`mcpserver` 继续作为底层库使用。
-- 下一步：Phase 04（04a 登录编排 → 04b 终端和层级 → 04c 保活与恢复）：Login Profile 执行器（隧道/交互两路径、su/sudo 逐层验证）、会话管理器（命名会话、多客户端观察、租约接管/交回、脱敏摘要）、重连逐级验证。
+- Phase 04 完成（9c78d9c、f878bbc、f0a1e5c）：`internal/login`（Login Profile 执行、逐层验证）、`internal/session`（会话管理器、tmux、保活/重连、交接）、`internal/encoding`。Phase 05 完成（1de79de、bd03ee7、b484a10、9b3113b、966d9c9、f754741）：`internal/task`、`executor`、`shellparse`、`output`、`internal/app`（应用门面：配置→凭据→连接→会话→策略/审批→审计→任务）。工作包 04a–04c、05a–05d 均为待验收（05a 的 stdin/PTY 任务待办）。
+- 下一步：Phase 06（06a MCP 基础 4a19c63 已落地 `internal/mcpserver`+`internal/wire`；06b `internal/daemon` 业务 API 与 `internal/daemonclient`、客户端注册/Skills/配置生成；06c Streamable HTTP 与 Tasks 兼容）。
+- 已知限制补充：MCP Tasks 扩展需在 06c 以原始 JSON-RPC 处理 `tasks/*`；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。
 
