@@ -114,14 +114,14 @@ func TestPOC08_Recovery(t *testing.T) {
 			t.Fatalf("tmux required with tmux present: %v", err)
 		}
 		tmuxPath := filepath.Dir(tmuxExe)
-		poc08TMUX(t, srv, env, open, tmuxPath)
+		poc08TMUX(t, srv, open, tmuxPath)
 	}
 }
 
 // poc08TMUX runs a command inside a tmux session on the fixture host, drops
 // the SSH connection while it runs, reconnects and checks that the command
 // completed exactly once and that the re-attached view shows its result.
-func poc08TMUX(t *testing.T, srv *sshtest.Server, env *sshtest.Env, open func() *session.Holder, tmuxPath string) {
+func poc08TMUX(t *testing.T, srv *sshtest.Server, open func() *session.Holder, tmuxPath string) {
 	t.Helper()
 	ctx := context.Background()
 	run := func(h *session.Holder, cmd string) termx.RunResult {
