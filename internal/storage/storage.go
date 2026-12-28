@@ -47,6 +47,10 @@ var (
 	ErrDuplicate = errors.New("storage: duplicate record")
 	// ErrInvalid reports an argument or record the store refuses to persist.
 	ErrInvalid = errors.New("storage: invalid argument")
+	// ErrNotApproved reports a use of an approval that was not approved.
+	ErrNotApproved = errors.New("storage: approval is not approved")
+	// ErrAlreadyUsed reports that a once-scoped approval was consumed already.
+	ErrAlreadyUsed = errors.New("storage: approval already used")
 )
 
 const (
@@ -71,6 +75,9 @@ const (
 	// violations (SQLITE_CONSTRAINT); extended codes share its low byte.
 	sqliteConstraint = 19
 )
+
+// latestSchemaVersion is the version of the newest embedded migration.
+const latestSchemaVersion = 2
 
 // migrationFS holds the embedded schema migrations, one file per version.
 //
@@ -118,6 +125,10 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	}
 	return s, nil
 }
+
+// DB exposes the underlying database for repositories that live outside
+// this package (they must not change the schema).
+func (s *Store) DB() *sql.DB { return s.db }
 
 // Path returns the absolute path of the database file.
 func (s *Store) Path() string {

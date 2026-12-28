@@ -167,8 +167,8 @@ func TestMigrateIsIdempotentAndCreatesSchema(t *testing.T) {
 		if err != nil {
 			t.Fatalf("SchemaVersion #%d: %v", i+1, err)
 		}
-		if v != 1 {
-			t.Errorf("SchemaVersion after Migrate #%d = %d, want 1", i+1, v)
+		if v != latestSchemaVersion {
+			t.Errorf("SchemaVersion after Migrate #%d = %d, want %d", i+1, v, latestSchemaVersion)
 		}
 	}
 
@@ -176,17 +176,17 @@ func TestMigrateIsIdempotentAndCreatesSchema(t *testing.T) {
 	if err := s.db.QueryRowContext(testCtx(), "SELECT count(*) FROM schema_migrations").Scan(&count); err != nil {
 		t.Fatalf("count schema_migrations: %v", err)
 	}
-	if count != 1 {
-		t.Errorf("schema_migrations has %d rows, want 1", count)
+	if count != latestSchemaVersion {
+		t.Errorf("schema_migrations has %d rows, want %d", count, latestSchemaVersion)
 	}
 
 	var version int
 	var appliedAt string
-	if err := s.db.QueryRowContext(testCtx(), "SELECT version, applied_at FROM schema_migrations").Scan(&version, &appliedAt); err != nil {
+	if err := s.db.QueryRowContext(testCtx(), "SELECT max(version), max(applied_at) FROM schema_migrations").Scan(&version, &appliedAt); err != nil {
 		t.Fatalf("read schema_migrations: %v", err)
 	}
-	if version != 1 {
-		t.Errorf("recorded version = %d, want 1", version)
+	if version != latestSchemaVersion {
+		t.Errorf("recorded version = %d, want %d", version, latestSchemaVersion)
 	}
 	if _, err := time.Parse(time.RFC3339Nano, appliedAt); err != nil {
 		t.Errorf("applied_at %q is not an RFC 3339 timestamp: %v", appliedAt, err)
@@ -216,15 +216,15 @@ func TestMigrateSurvivesReopen(t *testing.T) {
 	if err != nil {
 		t.Fatalf("SchemaVersion: %v", err)
 	}
-	if v != 1 {
-		t.Errorf("SchemaVersion after reopen = %d, want 1", v)
+	if v != latestSchemaVersion {
+		t.Errorf("SchemaVersion after reopen = %d, want %d", v, latestSchemaVersion)
 	}
 	var count int
 	if err := reopened.db.QueryRowContext(testCtx(), "SELECT count(*) FROM schema_migrations").Scan(&count); err != nil {
 		t.Fatalf("count schema_migrations: %v", err)
 	}
-	if count != 1 {
-		t.Errorf("schema_migrations has %d rows after reopening, want 1", count)
+	if count != latestSchemaVersion {
+		t.Errorf("schema_migrations has %d rows after reopening, want %d", count, latestSchemaVersion)
 	}
 }
 

@@ -249,6 +249,10 @@ func (s *Service) requestFor(target *host.Target, client policy.ClientInfo, refs
 	}
 }
 
+// ClassifyTargetError maps registry errors to stable error codes for
+// callers that resolve targets themselves.
+func ClassifyTargetError(err error) error { return classifyResolution(err) }
+
 // classifyResolution maps registry errors to stable error codes.
 func classifyResolution(err error) error {
 	switch {

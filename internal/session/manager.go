@@ -618,6 +618,13 @@ func (s *Session) CloseReason() string {
 	return s.closeReason
 }
 
+// Client returns the identity of the client that owns the session.
+func (s *Session) Client() policy.ClientInfo {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.info
+}
+
 // Snapshot returns a copy of the session record (never secrets).
 func (s *Session) Snapshot() Record {
 	s.mu.Lock()
@@ -825,6 +832,14 @@ func (s *Session) ReturnTo(ctx context.Context, index int) error {
 	s.mu.Unlock()
 	s.m.persist(s)
 	return nil
+}
+
+// SetConnect replaces the connection service used for new dials and
+// reconnects after a configuration reload.
+func (m *Manager) SetConnect(c *connect.Service) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.opts.Connect = c
 }
 
 // Get returns a live session.

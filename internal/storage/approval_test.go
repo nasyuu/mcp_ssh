@@ -376,3 +376,35 @@ func TestApprovalGetUnknown(t *testing.T) {
 		t.Errorf("Cancel(unknown) error = %v, want ErrNotFound", err)
 	}
 }
+
+func TestApprovalMarkUsedIsPersistentAndSingleUse(t *testing.T) {
+	s, repo := newApprovalRepo(t)
+	ctx := t.Context()
+	rec, err := repo.Enqueue(ctx, pendingApproval("agent", "session.open", `{"target":"node"}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := repo.MarkUsed(ctx, rec.ID, time.Now()); !errors.Is(err, ErrNotApproved) {
+		t.Fatalf("pending approval marked used: %v", err)
+	}
+	if _, err := repo.Decide(ctx, rec.ID, "boss", true, "ok", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	used := time.Now().Add(time.Minute).Truncate(time.Second)
+	got, err := repo.MarkUsed(ctx, rec.ID, used)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.UsedAt.IsZero() || !got.UsedAt.Equal(used) {
+		t.Fatalf("UsedAt = %v, want %v", got.UsedAt, used)
+	}
+	// The usage survives a fresh repository on the same file.
+	fresh := NewApprovalRepo(s.db)
+	stored, err := fresh.Get(ctx, rec.ID)
+	if err != nil || stored.UsedAt.IsZero() || !stored.UsedAt.Equal(used) {
+		t.Fatalf("stored UsedAt = %v (%v), want %v", stored.UsedAt, err, used)
+	}
+	if _, err := fresh.MarkUsed(ctx, rec.ID, time.Now()); !errors.Is(err, ErrAlreadyUsed) {
+		t.Fatalf("second use accepted: %v", err)
+	}
+}

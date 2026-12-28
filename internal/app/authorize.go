@@ -1,0 +1,368 @@
+package app
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+
+	"mssh/internal/approval"
+	"mssh/internal/audit"
+	"mssh/internal/connect"
+	"mssh/internal/errcode"
+	"mssh/internal/event"
+	"mssh/internal/host"
+	"mssh/internal/policy"
+	"mssh/internal/redact"
+	"mssh/internal/session"
+	"mssh/internal/storage"
+)
+
+// ApprovalRequiredError reports that a human decision is needed before the
+// requested action may proceed (Q124).
+type ApprovalRequiredError struct {
+	ApprovalID string
+	Item       approval.Item
+}
+
+func (e *ApprovalRequiredError) Error() string {
+	return fmt.Sprintf("%s: %s requires approval (%s)", errcode.CodeApprovalRequired, e.Item.Action, e.ApprovalID)
+}
+
+// Unwrap exposes the stable error code.
+func (e *ApprovalRequiredError) Unwrap() error {
+	return errcode.New(errcode.CodeApprovalRequired, e.Item.Action+" requires approval")
+}
+
+// Authorization is the outcome of a policy decision for one request.
+type Authorization struct {
+	Decision   policy.Decision
+	ApprovalID string // approval consumed for this request ("" when none was needed)
+}
+
+// AuthorizeOptions carries the optional approval reference of a request.
+type AuthorizeOptions struct {
+	// ApprovalID references an approved item the caller presents to
+	// proceed (scope once) or to attach to a task/session (other scopes).
+	ApprovalID string
+	// PlanHash binds a plan approval to the exact content (Q132).
+	PlanHash string
+	// Reason is shown to the human approver.
+	Reason string
+}
+
+// Subject is the canonical description of what will be done; it is what the
+// human approves, so it must name the target, the identity and the detail.
+type Subject struct {
+	Action string
+	Target string
+	User   string
+	Detail map[string]string
+}
+
+// Encode serialises the subject for the approval queue.
+func (s Subject) Encode() string {
+	b, _ := json.Marshal(s)
+	return string(b)
+}
+
+// Authorize evaluates a request against the policy engine and the approval
+// queue (Q124): DENY is final, ALLOW proceeds, ASK requires an approval by
+// a human other than the requester before the action may run.
+func (a *App) Authorize(ctx context.Context, req policy.Request, subject Subject, opts AuthorizeOptions) (*Authorization, error) {
+	a.mu.RLock()
+	engine, approvals := a.engine, a.approvals
+	a.mu.RUnlock()
+	if engine == nil {
+		return nil, errcode.New(errcode.CodeUnavailable, "configuration not loaded")
+	}
+	dec := engine.Decide(req)
+	rec := audit.Record{
+		Time:       a.now(),
+		Class:      audit.ClassSecurity,
+		Actor:      actorOf(req.Client),
+		Action:     req.Action,
+		Target:     subject.Target,
+		RemoteUser: req.Identity,
+		Decision:   string(dec.Effect),
+		Reason:     dec.Reason,
+	}
+	switch dec.Effect {
+	case policy.Deny:
+		a.logRecord(ctx, rec)
+		return nil, errcode.New(errcode.CodePermissionDenied, dec.Reason)
+	case policy.Allow:
+		a.logRecord(ctx, rec)
+		return &Authorization{Decision: dec}, nil
+	case policy.Ask:
+	}
+	if !dec.Approvable {
+		a.logRecord(ctx, rec)
+		return nil, errcode.New(errcode.CodePermissionDenied, dec.Reason+" (not approvable in this mode)")
+	}
+	if req.Client.Human {
+		a.mu.RLock()
+		confirm := a.confirmHuman
+		a.mu.RUnlock()
+		if confirm != nil {
+			ok, err := confirm(ctx, req.Client, subject)
+			if err != nil {
+				rec.Result = "error"
+				rec.Detail = map[string]string{"error": err.Error()}
+				a.logRecord(ctx, rec)
+				return nil, errcode.Wrap(errcode.CodePermissionDenied, "confirmation failed", err)
+			}
+			if ok {
+				rec.Result = "confirmed"
+				rec.Detail = map[string]string{"confirmed_by": req.Client.Name}
+				a.logRecord(ctx, rec)
+				return &Authorization{Decision: dec}, nil
+			}
+			rec.Result = "declined"
+			a.logRecord(ctx, rec)
+			return nil, errcode.New(errcode.CodePermissionDenied, "operator declined "+req.Action)
+		}
+	}
+	if opts.ApprovalID != "" {
+		it, err := approvals.Consume(ctx, opts.ApprovalID, opts.PlanHash)
+		if err != nil {
+			a.logRecord(ctx, rec)
+			return nil, classifyApprovalErr(err)
+		}
+		if it.Action != req.Action || it.Requester != req.Client.Name {
+			a.logRecord(ctx, rec)
+			return nil, errcode.New(errcode.CodePermissionDenied, "approval does not match this request")
+		}
+		rec.ApprovalID = it.ID
+		rec.Result = "approved"
+		a.logRecord(ctx, rec)
+		return &Authorization{Decision: dec, ApprovalID: it.ID}, nil
+	}
+	it, err := approvals.Request(ctx, approval.Request{
+		Requester: req.Client.Name,
+		Action:    req.Action,
+		Subject:   subject.Encode(),
+		Reason:    opts.Reason,
+		Scope:     approval.ScopeOnce,
+		PlanHash:  opts.PlanHash,
+	})
+	if err != nil {
+		a.logRecord(ctx, rec)
+		return nil, errcode.Wrap(errcode.CodePermissionDenied, "approval could not be queued", err)
+	}
+	rec.ApprovalID = it.ID
+	rec.Result = "pending"
+	a.logRecord(ctx, rec)
+	return nil, &ApprovalRequiredError{ApprovalID: it.ID, Item: it}
+}
+
+func classifyApprovalErr(err error) error {
+	switch {
+	case errors.Is(err, approval.ErrNotFound):
+		return errcode.Wrap(errcode.CodePermissionDenied, "approval not found", err)
+	case errors.Is(err, approval.ErrNotApproved):
+		return errcode.Wrap(errcode.CodePermissionDenied, "approval was not granted", err)
+	case errors.Is(err, approval.ErrExpired):
+		return errcode.Wrap(errcode.CodePermissionDenied, "approval expired", err)
+	case errors.Is(err, approval.ErrAlreadyUsed):
+		return errcode.Wrap(errcode.CodePermissionDenied, "approval already used", err)
+	case errors.Is(err, approval.ErrPlanChanged):
+		return errcode.Wrap(errcode.CodePermissionDenied, "plan changed since approval", err)
+	default:
+		return err
+	}
+}
+
+// Approvals exposes the queue for human decisions.
+func (a *App) Approvals() *approval.Service {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.approvals
+}
+
+// Policy returns the active engine.
+func (a *App) Policy() *policy.Engine {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.engine
+}
+
+// Hosts returns the active host registry.
+func (a *App) Hosts() *host.Registry {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.hosts
+}
+
+// Redactor returns the shared redactor.
+func (a *App) Redactor() *redact.Redactor { return a.redact }
+
+func actorOf(c policy.ClientInfo) audit.Actor {
+	return audit.Actor{ClientID: c.Name, ClientKind: c.Kind}
+}
+
+func (a *App) logRecord(ctx context.Context, rec audit.Record) {
+	if a.audit == nil {
+		return
+	}
+	if err := a.audit.Log(ctx, rec); err != nil {
+		a.log.Warn("app: audit write failed", "action", rec.Action, "err", err)
+	}
+}
+
+// approveDecision is the hook the connection service calls for ASK
+// decisions: it queues an approval and returns APPROVAL_REQUIRED.
+// grantKey marks a context as carrying an authorization for one action,
+// target and client. Services that re-check the policy on the way to the
+// resource (connection dial) honour the grant instead of asking again.
+type grantKey struct{}
+
+type grant struct {
+	action, target, client string
+}
+
+// GrantContext returns a context that carries an authorization made by
+// Authorize for the given request and subject.
+func GrantContext(ctx context.Context, req policy.Request, subject Subject) context.Context {
+	return context.WithValue(ctx, grantKey{}, grant{action: req.Action, target: subject.Target, client: req.Client.Name})
+}
+
+func granted(ctx context.Context, req policy.Request, target string) bool {
+	g, ok := ctx.Value(grantKey{}).(grant)
+	return ok && g.action == req.Action && g.target == target && g.client == req.Client.Name
+}
+
+// ConfirmHuman lets a trusted human approve an ASK decision of their own
+// request interactively. Q124 requires a trusted human for every ASK; the
+// no-self-approval rule of the queue (Q129) governs agent requests, which
+// never reach this hook. A nil hook sends every ASK to the queue.
+type ConfirmHuman func(ctx context.Context, client policy.ClientInfo, subject Subject) (bool, error)
+
+// SetConfirmHuman installs the interactive confirmation hook.
+func (a *App) SetConfirmHuman(fn ConfirmHuman) {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.confirmHuman = fn
+}
+
+func (a *App) approveDecision(ctx context.Context, d policy.Decision, req policy.Request) error {
+	if d.Effect != policy.Ask || granted(ctx, req, req.Host.Name) {
+		return nil
+	}
+	_, err := a.Authorize(ctx, req, Subject{Action: req.Action, Target: req.Host.Name, User: req.Identity}, AuthorizeOptions{})
+	return err
+}
+
+// approvePrivilege is called before a session changes the remote user
+// (Q128): the privilege action is authorised against the policy and the
+// approval queue before any su/sudo line is sent.
+func (a *App) approvePrivilege(ctx context.Context, s *session.Session, req session.EnterRequest) error {
+	kind := policy.PrivilegeSu
+	action := policy.ActionPrivilegeSu
+	switch req.Kind {
+	case "sudo":
+		kind, action = policy.PrivilegeSudo, policy.ActionPrivilegeSudo
+	case "root":
+		kind, action = policy.PrivilegeRoot, policy.ActionPrivilegeRoot
+	}
+	hostName := s.Snapshot().Host
+	pr := policy.Request{
+		Action:    action,
+		Privilege: kind,
+		Identity:  req.User,
+		Client:    s.Client(),
+		Host:      policy.HostInfo{Name: hostName},
+		Shell:     policy.L2,
+	}
+	dec := a.engine.Decide(pr)
+	switch dec.Effect {
+	case policy.Deny:
+		return errcode.New(errcode.CodePermissionDenied, dec.Reason)
+	case policy.Allow:
+		return nil
+	case policy.Ask:
+		_, err := a.Authorize(ctx, pr, Subject{Action: action, Target: hostName, User: req.User}, AuthorizeOptions{Reason: "enter " + req.Kind + " layer as " + req.User})
+		return err
+	}
+	return nil
+}
+
+// authorizeTransfer decides whether a session may be handed to another
+// agent (Q34): the recipient must be a human, or the transfer must be
+// explicitly allowed by policy.
+func (a *App) authorizeTransfer(_ context.Context, _, to policy.ClientInfo) error {
+	if to.Human {
+		return nil
+	}
+	a.mu.RLock()
+	engine := a.engine
+	a.mu.RUnlock()
+	if engine == nil {
+		return errcode.New(errcode.CodePermissionDenied, "cross-agent transfer not permitted")
+	}
+	// The recipient is the one gaining access, so the rule is evaluated
+	// for the recipient.
+	dec := engine.Decide(policy.Request{Action: policy.ActionSessionTakeover, Client: to, Shell: policy.L1})
+	if dec.Effect == policy.Allow {
+		return nil
+	}
+	return errcode.New(errcode.CodePermissionDenied, "cross-agent transfer requires a human or an explicit allow rule")
+}
+
+// Unlock opens the credential store.
+func (a *App) Unlock(ctx context.Context, passphrase []byte, human bool) error {
+	return a.creds.Unlock(ctx, passphrase, human)
+}
+
+// Lock seals the credential store immediately; reason is one of the
+// cred.ReasonXXX constants.
+func (a *App) Lock(reason string) error { return a.creds.Lock(reason) }
+
+// Locked reports whether the credential store is sealed.
+func (a *App) Locked() bool { return a.creds.Locked() }
+
+// Events exposes the in-process event bus.
+func (a *App) Events() *event.Bus { return a.events }
+
+// Sessions exposes the session manager.
+func (a *App) Sessions() *session.Manager { return a.sessions }
+
+// Connect exposes the connection service.
+func (a *App) Connect() *connect.Service { return a.connect }
+
+// Store exposes the SQLite store.
+func (a *App) Store() *storage.Store { return a.store }
+
+// Audit exposes the audit logger.
+func (a *App) Audit() *audit.Logger { return a.audit }
+
+// Reload re-reads the configuration and rebinds the derived services.
+func (a *App) Reload(ctx context.Context) error {
+	if err := a.cfg.Reload(ctx); err != nil {
+		return err
+	}
+	return a.rebind(a.cfg.Snapshot())
+}
+
+// Close stops sessions, the credential store, audit and storage.
+func (a *App) Close() error {
+	a.closeOnce.Do(func() {
+		if a.sessions != nil {
+			_ = a.sessions.Close()
+		}
+		if a.audit != nil {
+			if err := a.audit.Close(); err != nil {
+				a.closeErr = err
+			}
+		}
+		if a.vault != nil {
+			_ = a.vault.Close()
+		}
+		if a.store != nil {
+			if err := a.store.Close(); err != nil && a.closeErr == nil {
+				a.closeErr = err
+			}
+		}
+	})
+	return a.closeErr
+}

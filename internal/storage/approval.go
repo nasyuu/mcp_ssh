@@ -50,6 +50,7 @@ type ApprovalRecord struct {
 	DecidedAt      time.Time
 	ExpiresAt      time.Time
 	DecisionReason string
+	UsedAt         time.Time // zero until a once-scoped approval is consumed (Q130)
 }
 
 // ApprovalRepo persists the approval queue. It enforces the queue's invariants
@@ -67,7 +68,7 @@ func NewApprovalRepo(db *sql.DB) *ApprovalRepo {
 }
 
 const approvalColumns = "id, requester, approver, action, subject, reason, scope, plan_hash, status, " +
-	"created_at, decided_at, expires_at, decision_reason"
+	"created_at, decided_at, expires_at, decision_reason, used_at"
 
 // Enqueue adds rec to the queue as a pending record and returns it with the
 // fields the store assigns: a random ID when rec.ID is empty and CreatedAt
@@ -100,10 +101,10 @@ func (r *ApprovalRepo) Enqueue(ctx context.Context, rec ApprovalRecord) (Approva
 	rec.DecidedAt = time.Time{}
 	rec.DecisionReason = ""
 
-	const q = "INSERT INTO approvals (" + approvalColumns + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+	const q = "INSERT INTO approvals (" + approvalColumns + ") VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
 	_, err := r.db.ExecContext(ctx, q,
 		rec.ID, rec.Requester, rec.Approver, rec.Action, rec.Subject, rec.Reason, rec.Scope, rec.PlanHash, rec.Status,
-		encodeTime(rec.CreatedAt), encodeNullTime(rec.DecidedAt), encodeNullTime(rec.ExpiresAt), rec.DecisionReason)
+		encodeTime(rec.CreatedAt), encodeNullTime(rec.DecidedAt), encodeNullTime(rec.ExpiresAt), rec.DecisionReason, encodeNullTime(rec.UsedAt))
 	if err != nil {
 		if isUniqueConstraintError(err) {
 			return ApprovalRecord{}, fmt.Errorf("%w: a pending approval for action %q and subject %q already exists",
@@ -170,6 +171,39 @@ func (r *ApprovalRepo) Decide(ctx context.Context, id, approver string, approve 
 		at = r.now()
 	}
 	return r.settle(ctx, id, settleParams{status: status, approver: approver, reason: reason, at: at})
+}
+
+// MarkUsed records the first use of an approved approval and returns the
+// updated record. Pending, denied, cancelled and expired records are not
+// usable (ErrNotApproved); an already used record fails with ErrAlreadyUsed.
+func (r *ApprovalRepo) MarkUsed(ctx context.Context, id string, at time.Time) (ApprovalRecord, error) {
+	if at.IsZero() {
+		at = r.now()
+	}
+	res, err := r.db.ExecContext(ctx, "UPDATE approvals SET used_at = ? WHERE id = ? AND status = ? AND used_at IS NULL",
+		encodeTime(at), id, StatusApproved)
+	if err != nil {
+		return ApprovalRecord{}, fmt.Errorf("storage: mark approval used: %w", err)
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return ApprovalRecord{}, fmt.Errorf("storage: mark approval used: %w", err)
+	}
+	switch n {
+	case 0:
+		rec, err := r.Get(ctx, id)
+		if err != nil {
+			return ApprovalRecord{}, err
+		}
+		if rec.Status != StatusApproved {
+			return ApprovalRecord{}, fmt.Errorf("%w: approval %q is %s", ErrNotApproved, id, rec.Status)
+		}
+		return ApprovalRecord{}, fmt.Errorf("%w: approval %q", ErrAlreadyUsed, id)
+	case 1:
+		return r.Get(ctx, id)
+	default:
+		return ApprovalRecord{}, fmt.Errorf("%w: %d rows changed for approval %q", ErrInvalid, n, id)
+	}
 }
 
 // Cancel withdraws the pending approval id at the given time (now when at is
@@ -271,10 +305,13 @@ func validScope(scope string) bool {
 func scanApproval(row scanner) (ApprovalRecord, error) {
 	var rec ApprovalRecord
 	var createdAt string
-	var decidedAt, expiresAt sql.NullString
+	var decidedAt, expiresAt, usedAt sql.NullString
 	err := row.Scan(&rec.ID, &rec.Requester, &rec.Approver, &rec.Action, &rec.Subject, &rec.Reason,
-		&rec.Scope, &rec.PlanHash, &rec.Status, &createdAt, &decidedAt, &expiresAt, &rec.DecisionReason)
+		&rec.Scope, &rec.PlanHash, &rec.Status, &createdAt, &decidedAt, &expiresAt, &rec.DecisionReason, &usedAt)
 	if err != nil {
+		return ApprovalRecord{}, err
+	}
+	if rec.UsedAt, err = decodeNullTime(usedAt); err != nil {
 		return ApprovalRecord{}, err
 	}
 	if rec.CreatedAt, err = decodeTime(createdAt); err != nil {
