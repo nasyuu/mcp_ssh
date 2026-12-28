@@ -1,0 +1,63 @@
+# MCP V1 工具契约草案
+
+默认启动 mssh mcp serve --preset debug。stdio 只写协议。协商客户端支持的协议和扩展，不支持 Tasks 时仍能按 task_id 轮询。Streamable HTTP 默认关闭，启用默认回环，网络启用前独立认证、加密与访问范围。管理操作不在远程接口暴露。
+
+## 工具目录
+
+以下名为候选基线。动作示意覆盖领域入口，最终 Schema 由实现者在 06a 固化，扩展随各模块交付。只注册可用工具。预设 minimal、debug、diagnosis、deployment、container、kubernetes、full、custom 与授权分别生效。未授权功能不得通过 discover 解锁。清单稳定排序，客户端不支持更新通知时重新发现。
+
+|组|工具|请求重点|返回重点|
+|---|---|---|---|
+|核心|mssh_discover|overview、describe、search|授权资源、能力及限制|
+|核心|mssh_connect|host、profile、credential 引用|session_id、已验证层级或待人工|
+|核心|mssh_session|list、context、enter、exit、release|身份、能力及控制状态|
+|核心|mssh_exec|session_id 或 target，command 或 program+args|task_id、状态与输出|
+|核心|mssh_task|status、output、follow、cancel|游标、进度和远端状态|
+|核心|mssh_terminal|screen、input、key、resize|屏幕、租约冲突或等待|
+|核心|mssh_log|query、watch、stats、checkpoint、trace|来源、缺口和游标|
+|核心|mssh_capture|start、mark、stop、summary、export|capture_id、窗口与证据|
+|核心|mssh_file_read|list、read、stat、search|版本、区间和内容|
+|核心|mssh_file_edit|preview、apply、history、rollback|diff、plan_id、冲突或回滚结果|
+|核心|mssh_service|status、logs、restart|实际目标及结果|
+|核心|mssh_handover|request、status、cancel|接管请求号及脱敏交接摘要|
+|扩展|mssh_host|list、group、import、add、update、delete|授权主机及配置差异|
+|扩展|mssh_credential_list|目标、用途筛选|仅可用引用和元数据|
+|扩展|mssh_transfer|upload、download、copy、resume|任务、进度及校验|
+|扩展|mssh_archive|list、create、extract|归档清单及目标|
+|扩展|mssh_sync|diff、preview、apply|变更计划及统计|
+|扩展|mssh_batch|targets、strategy、operation|父任务与逐目标结果|
+|扩展|mssh_workflow|template、version、params|步骤状态和回滚|
+|扩展|mssh_container|list、inspect、exec、stats、生命周期及镜像|运行时、容器和能力|
+|扩展|mssh_compose|项目、服务、动作|项目状态及任务|
+|扩展|mssh_k8s|集群、命名空间、资源、动作|UID、选择范围、查询或变更计划|
+|扩展|mssh_helm|release、namespace、动作|版本和部署任务|
+|扩展|mssh_diagnose|scope、checks|证据、候选原因及未检项|
+|扩展|mssh_tunnel|open、status、close|授权端点、任务及期限|
+|扩展|mssh_plan|create、show、apply、cancel|冻结范围和审批状态|
+|扩展|mssh_approval_status|approval_id|只查询处理结果|
+|扩展|mssh_audit|时间、目标、任务过滤|脱敏且有权查看的记录|
+
+## 参数与兼容
+
+- 参数默认拒绝未知字段，动作使用枚举及分支校验。exec 的 command 和 program 互斥，session_id 与显式目标不得产生歧义。不得传密码。写请求带幂等键，终端输入带当前租约。调用者声明的 actor 无授权效力。
+- 默认 compact，另有 summary、normal、verbose。大结果先返回限制、truncated、游标或受控引用，未知总数省略。structuredContent 匹配 outputSchema，content 同时提供兼容的 JSON 文本。执行错误 isError 为 true，协议层错误按协商版本处理。
+- 示例为业务载荷，省略协议外壳。等待结束时仍在执行的请求返回已受理状态。ok 表示本次调用是否受理或查询成功，任务结论看 status 与 remote_state。
+
+```json
+{"name":"mssh_exec","arguments":{"session_id":"s1","command":"pwd","mode":"auto","timeout":30}}
+```
+```json
+{"ok":true,"task_id":"t1","status":"running","remote_state":"running","meta":{"truncated":false}}
+```
+```json
+{"name":"mssh_task","arguments":{"action":"output","task_id":"t1","cursor":"c1"}}
+```
+```json
+{"ok":false,"status":"denied","error":{"code":"PERMISSION_DENIED","retryable":false,"approval_available":false}}
+```
+
+支持 mssh://hosts、mssh://sessions/s1、mssh://tasks/t1/output、mssh://captures/c1/summary、mssh://plans/p1/diff、mssh://services/backend。每读重新授权并提供等价 Tool。事件断开后按[游标续读](events.md)。错误映射见[错误码](error-codes.md)。
+
+## 配套交付
+
+客户端配置生成覆盖 Codex、Claude Code、Claude Desktop、Cursor、VS Code、通用 JSON 和内部 Agent。默认预览，显式合并，保留原配置。提供 mssh、mssh-debug、mssh-log-analysis、mssh-deployment、mssh-k8s-diagnosis、mssh-environment-check 六套通用 Skills。每套附触发条件、所需工具、拒绝或降级条件及一个可复现示例。
