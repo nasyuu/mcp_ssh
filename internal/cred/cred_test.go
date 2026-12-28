@@ -79,9 +79,16 @@ func TestResolveBindsCredentialToActualTargetUserAndStage(t *testing.T) {
 		t.Fatalf("expected ErrUnbound for another host, got %v", err)
 	}
 	// A kind the host does not reference is not found.
-	_, err = svc.Resolve(ctx, target("ops"), cred.Request{Kind: vault.KindToken, Stage: "ssh"})
+	noMFA := target("ops")
+	noMFA.CredentialRefs.MFA = ""
+	_, err = svc.Resolve(ctx, noMFA, cred.Request{Kind: vault.KindToken, Stage: "mfa"})
 	if !errors.Is(err, cred.ErrNoReference) {
 		t.Fatalf("expected ErrNoReference, got %v", err)
+	}
+	// A configured MFA reference that was never stored is "not found".
+	_, err = svc.Resolve(ctx, target("ops"), cred.Request{Kind: vault.KindToken, Stage: "mfa"})
+	if !errors.Is(err, vault.ErrNotFound) {
+		t.Fatalf("expected ErrNotFound, got %v", err)
 	}
 	// A reference that is configured but missing in the store surfaces as
 	// not found without any fallback to another credential.
@@ -274,5 +281,25 @@ func TestReadSecretHidesInputWhenTerminal(t *testing.T) {
 	got, _ = cred.ReadSecret(&in, &out, "", false)
 	if string(got) != "  spaced  " {
 		t.Fatalf("trailing newline must be trimmed only: %q", got)
+	}
+}
+
+func TestResolveTokenUsesMFAReference(t *testing.T) {
+	f := open(t)
+	svc := cred.New(f.store, config.LockPolicy{})
+	tgt := host.Target{Name: "app1", Address: "10.1.0.11", Params: host.Params{User: "deploy"}, CredentialRefs: config.CredentialRefs{MFA: "app1-mfa"}}
+	if err := svc.Store(context.Background(), vault.Ref{Name: "app1-mfa", Kind: vault.KindToken, Target: "app1", User: "deploy", Stage: "mfa"}, []byte("998877"), cred.StoreOptions{Bind: true}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.Resolve(context.Background(), tgt, cred.Request{Kind: vault.KindToken, Stage: "mfa"})
+	if err != nil {
+		t.Fatalf("resolve token: %v", err)
+	}
+	if string(got) != "998877" {
+		t.Fatalf("secret mismatch: %q", got)
+	}
+	// A token bound to another stage is refused.
+	if _, err := svc.Resolve(context.Background(), tgt, cred.Request{Kind: vault.KindToken, Stage: "ssh"}); !errors.Is(err, vault.ErrUnbound) {
+		t.Fatalf("token for another stage: %v", err)
 	}
 }

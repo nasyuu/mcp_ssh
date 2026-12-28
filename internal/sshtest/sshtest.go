@@ -64,6 +64,9 @@ type Options struct {
 	Logger          *slog.Logger
 	HostKey         ssh.Signer // generated (ed25519) when nil
 	InteractiveAuth bool       // advertise keyboard-interactive (password + optional MFA)
+	// ExtraPath is prepended to the shells' PATH (for example the directory
+	// holding a tmux binary so tmux modes can be exercised end to end).
+	ExtraPath []string
 }
 
 // Env owns the temporary root directory shared by every server of one test:
@@ -71,6 +74,7 @@ type Options struct {
 // the per-user home directories.
 type Env struct {
 	root       string
+	tmuxDir    string // short private path for tmux sockets (macOS limits sun_path to 104 bytes)
 	mu         sync.Mutex
 	seq        int
 	servers    []*Server
@@ -82,11 +86,29 @@ func NewEnv(t testing.TB) *Env {
 	t.Helper()
 	root := t.TempDir()
 	e := &Env{root: root}
+	if dir, err := os.MkdirTemp("", "mssh-tmux-"); err == nil {
+		e.tmuxDir = dir
+	} else {
+		t.Fatalf("sshtest: tmux socket dir: %v", err)
+	}
 	if err := e.writeShims(); err != nil {
 		t.Fatalf("sshtest: write shims: %v", err)
 	}
+	t.Cleanup(e.killTMUX)
 	t.Cleanup(e.Close)
 	return e
+}
+
+// killTMUX stops any tmux server the fixture shells may have started
+// (best effort; the socket directory is private to the environment).
+func (e *Env) killTMUX() {
+	if e.tmuxDir == "" {
+		return
+	}
+	cmd := exec.Command("tmux", "kill-server")
+	cmd.Env = append(os.Environ(), "TMUX_TMPDIR="+e.tmuxDir)
+	_ = cmd.Run()
+	_ = os.RemoveAll(e.tmuxDir)
 }
 
 // Root returns the environment's temporary root directory.
@@ -111,12 +133,20 @@ func (e *Env) Close() {
 	for _, s := range servers {
 		_ = s.Close()
 	}
+	if e.tmuxDir != "" {
+		_ = os.RemoveAll(e.tmuxDir)
+	}
 }
 
 // Start starts a server on 127.0.0.1 with an ephemeral port. The server is
 // closed automatically when the test ends.
 func (e *Env) Start(t testing.TB, opt Options) *Server {
 	t.Helper()
+	if len(opt.ExtraPath) > 0 {
+		if err := e.writeTMUXShim(opt.ExtraPath); err != nil {
+			t.Fatalf("sshtest: tmux shim: %v", err)
+		}
+	}
 	e.mu.Lock()
 	e.seq++
 	host := opt.Hostname
@@ -545,8 +575,12 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		"HOME=" + u.Home,
 		"USER=" + u.Name,
 		"LOGNAME=" + u.Name,
-		"PATH=" + filepath.Join(u.Home, "bin") + ":" + filepath.Join(sess.server.env.root, "bin") + ":/usr/bin:/bin",
+		"PATH=" + filepath.Join(sess.server.env.root, "bin") + ":" + strings.Join(sess.server.opts.ExtraPath, ":") + ":" + filepath.Join(u.Home, "bin") + ":/usr/bin:/bin",
 		"SHELL=/bin/sh",
+		// tmux, when present, must never reach the operator's own tmux
+		// server: a private socket directory inside the fixture home keeps it
+		// isolated (the directory is created when the home is set up).
+		"TMUX_TMPDIR=" + sess.server.env.tmuxDir,
 		"TERM=" + term,
 		"PS1=" + u.Prompt,
 		"LANG=en_US.UTF-8",
@@ -900,6 +934,29 @@ const crashShim = `#!/bin/sh
 kill -9 "$PPID" 2>/dev/null
 sleep 5
 `
+
+// writeTMUXShim installs a tmux wrapper in the shared bin directory that
+// runs the real tmux found on ExtraPath with a fixture configuration: a
+// predictable shell inside the session and a status line long enough to
+// show the session name.
+func (e *Env) writeTMUXShim(extra []string) error {
+	for _, dir := range extra {
+		real := filepath.Join(dir, "tmux")
+		if _, err := os.Stat(real); err != nil {
+			continue
+		}
+		conf := filepath.Join(e.root, "tmux.conf")
+		if err := os.WriteFile(conf, []byte("set -g default-shell /bin/sh\nset -g status-left-length 80\nset -g escape-time 0\n"), 0o644); err != nil {
+			return err
+		}
+		shim := "#!/bin/sh\nexec " + real + " -f " + conf + " \"$@\"\n"
+		if err := os.WriteFile(filepath.Join(e.root, "bin", "tmux"), []byte(shim), 0o755); err != nil {
+			return err
+		}
+		return nil
+	}
+	return nil
+}
 
 func (e *Env) writeShims() error {
 	bin := filepath.Join(e.root, "bin")

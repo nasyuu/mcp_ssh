@@ -66,13 +66,26 @@ type Options struct {
 	Timeout time.Duration
 	// Keepalive interval; 0 disables.
 	Keepalive time.Duration
-	Logger    *slog.Logger
+	// KeepaliveFailures: consecutive unanswered probes before the transport
+	// is considered lost; 0 = sshx.DefaultKeepaliveFailures.
+	KeepaliveFailures int
+	Logger            *slog.Logger
 }
 
 // Service dials targets through the shared use case.
 type Service struct {
+	mu     sync.Mutex
 	opts   Options
 	logger *slog.Logger
+}
+
+// SetKeepalive updates the keepalive policy applied to connections opened
+// afterwards. It is called when the configuration is reloaded.
+func (s *Service) SetKeepalive(interval time.Duration, failures int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.opts.Keepalive = interval
+	s.opts.KeepaliveFailures = failures
 }
 
 // New creates a service.
@@ -86,6 +99,17 @@ func New(opts Options) *Service {
 
 // Connection is an established, authorised connection to a target. Several
 // Connection values may share one transport when their keys are identical.
+// poolHealth verifies a pooled transport before reuse: a connection that
+// was dropped by the server while it sat in the pool must never be handed
+// out again (Q20 reuse only identical *live* paths).
+func poolHealth(c *sshx.Conn) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	return c.Ping(ctx)
+}
+
+// Connection wraps a dialled target with its verified path and the policy
+// decision that allowed it.
 type Connection struct {
 	Target   *host.Target
 	Conn     *sshx.Conn
@@ -178,6 +202,7 @@ func (s *Service) Dial(ctx context.Context, spec string, call host.Call, client 
 
 	key := poolKey(target)
 	if s.opts.Pool != nil {
+		s.opts.Pool.SetHealth(poolHealth)
 		if conn, ok := s.opts.Pool.Acquire(key); ok {
 			return s.wrap(target, conn, key, decision), nil
 		}
@@ -345,14 +370,28 @@ func (r *refSecrets) Resolve(ctx context.Context, ref string) ([]byte, error) {
 // sshxOptions builds the dial options for target: every hop gets only the
 // credential kinds the host lists, in the order private key, certificate,
 // agent, password, interactive.
+type keepalivePolicy struct {
+	interval time.Duration
+	failures int
+}
+
+func (s *Service) keepalive() (interval time.Duration, failures int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.opts.Keepalive, s.opts.KeepaliveFailures
+}
+
 func (s *Service) sshxOptions(ctx context.Context, target *host.Target) (sshx.Options, error) {
 	hops := append(append([]*host.Target(nil), target.Hops...), target)
+	ka := keepalivePolicy{}
+	ka.interval, ka.failures = s.keepalive()
 	opts := sshx.Options{
-		Secrets:        &refSecrets{svc: s, hops: hops, stage: "ssh"},
-		KnownHostsFile: s.opts.KnownHostsFile,
-		Timeout:        s.opts.Timeout,
-		Keepalive:      s.opts.Keepalive,
-		Logger:         s.logger,
+		Secrets:           &refSecrets{svc: s, hops: hops, stage: "ssh"},
+		KnownHostsFile:    s.opts.KnownHostsFile,
+		Timeout:           s.opts.Timeout,
+		Keepalive:         ka.interval,
+		KeepaliveFailures: ka.failures,
+		Logger:            s.logger,
 	}
 	if s.opts.ConfirmHostKey != nil {
 		confirm := s.opts.ConfirmHostKey

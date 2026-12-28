@@ -96,6 +96,14 @@ func closedConn(c *sshx.Conn) bool {
 	}
 }
 
+// SetHealth installs (or removes, with nil) the probe run before a pooled
+// connection is handed out again.
+func (p *Pool) SetHealth(h func(*sshx.Conn) error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	p.opts.Health = h
+}
+
 // healthy reports whether the connection can still be used.
 func (p *Pool) healthy(c *sshx.Conn) bool {
 	if closedConn(c) {

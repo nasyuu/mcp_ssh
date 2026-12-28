@@ -44,6 +44,7 @@ type Options struct {
 	Logger          *slog.Logger
 	HostKey         ssh.Signer
 	InteractiveAuth bool
+	ExtraPath       []string
 }
 
 // Env owns the temporary root directory shared by the servers of one test.

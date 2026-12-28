@@ -42,6 +42,7 @@ import (
 
 	"golang.org/x/crypto/ssh"
 
+	"mssh/internal/encoding"
 	"mssh/internal/sshx"
 )
 
@@ -63,17 +64,22 @@ type Options struct {
 	RecentBytes  int           // raw output kept for Recent(); default 1 MiB
 	ReadyTimeout time.Duration // default 10s
 	Logger       *slog.Logger
+	Encoding     string // character encoding of the target; default "utf-8" (see internal/encoding)
 }
 
 // Shell is a persistent remote shell. All methods are safe for concurrent use;
 // only one Run may be active at a time.
 type Shell struct {
-	sess  *ssh.Session
-	stdin io.WriteCloser
+	markerMu sync.Mutex
+	markers  MarkerMode
+	sess     *ssh.Session
+	stdin    io.WriteCloser
 
 	out     *stream
-	writeMu sync.Mutex // serialises writes to the PTY
-	runMu   sync.Mutex // ensures a single active Run
+	writeMu sync.Mutex     // serialises writes to the PTY
+	runMu   sync.Mutex     // ensures a single active Run
+	enc     string         // normalised target encoding; "utf-8" means no conversion
+	outDec  io.WriteCloser // non-nil when the target's stdout is decoded to UTF-8
 
 	closeOnce sync.Once
 	logger    *slog.Logger
@@ -107,6 +113,13 @@ type RunResult struct {
 func Open(ctx context.Context, opt Options) (*Shell, error) {
 	if opt.Conn == nil {
 		return nil, errors.New("termx: Conn is required")
+	}
+	enc := encoding.UTF8
+	if opt.Encoding != "" {
+		var err error
+		if enc, err = encoding.Normalize(opt.Encoding); err != nil {
+			return nil, fmt.Errorf("termx: %w", err)
+		}
 	}
 	term := opt.Term
 	if term == "" {
@@ -152,9 +165,21 @@ func Open(ctx context.Context, opt Options) (*Shell, error) {
 		sess:   sess,
 		stdin:  stdin,
 		out:    newStream(opt.RecentBytes),
+		enc:    enc,
 		logger: logger,
 	}
 	s.sess.Stdout = writerFunc(s.out.feed)
+	if enc != encoding.UTF8 {
+		// Everything downstream of the session's stdout (ring, subscribers,
+		// run buffers, WaitFor) sees UTF-8.
+		dec, err := encoding.NewDecodeWriter(s.sess.Stdout, enc)
+		if err != nil {
+			_ = sess.Close()
+			return nil, fmt.Errorf("termx: %w", err)
+		}
+		s.outDec = dec
+		s.sess.Stdout = dec
+	}
 	if err := sess.Shell(); err != nil {
 		_ = sess.Close()
 		return nil, fmt.Errorf("termx: start shell: %w", err)
@@ -163,8 +188,9 @@ func Open(ctx context.Context, opt Options) (*Shell, error) {
 	// The shell is ready only once it executes a probe; start-up output
 	// (motd, profile scripts) does not count.
 	probe := newRunState(newNonce(), RunOptions{})
+	probe.markers = s.markerMode()
 	s.out.setRun(probe)
-	if err := s.write([]byte("printf '\\036" + probe.nonce + ":start\\036\\n'; printf '\\036" + probe.nonce + ":%d\\036\\n' $?\n")); err != nil {
+	if err := s.write([]byte("printf '" + s.markers.startText(probe.nonce) + "\\n'; " + s.markers.printf(probe.nonce, "%d") + " $?\n")); err != nil {
 		_ = s.Close()
 		return nil, err
 	}
@@ -193,6 +219,10 @@ func (s *Shell) readLoop() {
 	// Wait returns when the channel closes (EOF or the shell exiting with a
 	// status); stdout is fed by the session's copy goroutine meanwhile.
 	err := s.sess.Wait()
+	if s.outDec != nil {
+		// Flushes a trailing partial sequence as U+FFFD; a no-op afterwards.
+		_ = s.outDec.Close()
+	}
 	s.out.close(err)
 }
 
@@ -214,6 +244,43 @@ func (s *Shell) Send(b []byte) error {
 		return ErrClosed
 	}
 	return s.write(b)
+}
+
+// Encoding returns the normalised character encoding of the target
+// ("utf-8" unless Options.Encoding was set).
+func (s *Shell) Encoding() string { return s.enc }
+
+// SendText writes UTF-8 text to the shell's stdin, converted to the target's
+// character encoding. Use Send for bytes that must reach the target as
+// they are.
+func (s *Shell) SendText(text string) error {
+	if s.out.isClosed() {
+		return ErrClosed
+	}
+	b, err := encoding.Encode(text, s.enc)
+	if err != nil {
+		return fmt.Errorf("termx: %w", err)
+	}
+	return s.write(b)
+}
+
+// encodeCommand converts a UTF-8 command to the target's character encoding
+// and returns it as raw bytes in a string. Run converts the command and not
+// the wrapped shell text built around it: the wrapper is ASCII (the markers
+// in particular must stay byte-identical), and a chunk boundary may fall
+// inside a multi-byte character, which an encoder would turn into '?'.
+// QuoteChunks and wrap treat the string as bytes; none of the supported
+// encodings uses a control byte inside a multi-byte sequence, so the
+// wrapper's newline handling stays valid on the converted text.
+func (s *Shell) encodeCommand(cmd string) (string, error) {
+	if s.enc == encoding.UTF8 {
+		return cmd, nil
+	}
+	b, err := encoding.Encode(cmd, s.enc)
+	if err != nil {
+		return "", fmt.Errorf("termx: %w", err)
+	}
+	return string(b), nil
 }
 
 func (s *Shell) write(b []byte) error {
@@ -308,10 +375,15 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 		grace = 3 * time.Second
 	}
 	r := newRunState(newNonce(), opt)
+	r.markers = s.markerMode()
 	s.out.setRun(r)
 	defer s.out.setRun(nil)
 	start := time.Now()
-	if err := s.writePaced([]byte(s.wrap(r.nonce, cmd))); err != nil {
+	cmdText, err := s.encodeCommand(cmd)
+	if err != nil {
+		return RunResult{Unknown: true}, fmt.Errorf("termx: %w", err)
+	}
+	if err := s.writePaced([]byte(s.wrap(r.nonce, cmdText))); err != nil {
 		return RunResult{Unknown: true}, err
 	}
 	res, how := s.await(ctx, r, opt.Timeout)
@@ -344,12 +416,79 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 	}
 }
 
+// SetMarkerMode switches the marker framing for subsequent runs. It is used
+// when the shell starts running inside a terminal multiplexer that drops
+// control characters (tmux); it must not be called while a run is in flight.
+func (s *Shell) SetMarkerMode(m MarkerMode) {
+	s.markerMu.Lock()
+	defer s.markerMu.Unlock()
+	s.markers = m
+}
+
+// markerMode returns the marker framing currently in use.
+func (s *Shell) markerMode() MarkerMode {
+	s.markerMu.Lock()
+	defer s.markerMu.Unlock()
+	return s.markers
+}
+
 // maxChunk is the longest run of command bytes carried on one physical input
 // line. It must stay well below the canonical-mode line limit of every
 // supported platform (macOS 1024, Linux 4096) once the quoting (two bytes),
 // the continuation (one byte) and the wrapper prefix are added, and small
 // enough that one line fits the typeahead budget of readline-style editors.
 const maxChunk = 400
+
+// MarkerMode selects how the completion markers are framed on the wire.
+type MarkerMode int
+
+const (
+	// MarkersControl frames markers with the record-separator byte
+	// (\x1e). The byte is never part of ordinary command output or of the
+	// echo of the input, so a marker cannot be forged by accident.
+	MarkersControl MarkerMode = iota
+	// MarkersPrintable frames markers with printable text, one marker per
+	// line. Terminal multiplexers (tmux) drop control characters such as
+	// the record separator when they render a pane, so this mode is used
+	// once the shell runs inside one.
+	MarkersPrintable
+)
+
+// start returns the start marker as it appears on the wire.
+func (m MarkerMode) start(nonce string) string {
+	if m == MarkersPrintable {
+		return "<<MSSH:" + nonce + ":start>>"
+	}
+	return "\x1e" + nonce + ":start\x1e"
+}
+
+// startText returns the printf format text that prints the start marker.
+func (m MarkerMode) startText(nonce string) string {
+	if m == MarkersPrintable {
+		return "<<MSSH:" + nonce + ":start>>"
+	}
+	return "\\036" + nonce + ":start\\036"
+}
+
+// printf returns the shell text that prints an end marker whose status is
+// produced by the given printf format argument (for example "%d" or a
+// literal word such as "intr").
+func (m MarkerMode) printf(nonce, status string) string {
+	if m == MarkersPrintable {
+		return "printf '<<MSSH:" + nonce + ":" + status + ">>\\n'"
+	}
+	return "printf '\\036" + nonce + ":" + status + "\\036\\n'"
+}
+
+// endPattern returns the regular expression matching an end marker. The
+// printable form must occupy a whole line: the echo of the input line
+// contains the same text followed by a backslash, never a newline.
+func (m MarkerMode) endPattern() string {
+	if m == MarkersPrintable {
+		return `<<MSSH:([0-9a-f]{32}):(-?\d+|intr)>>\r?\n`
+	}
+	return `\x1e([0-9a-f]{32}):(-?\d+|intr)\x1e`
+}
 
 // wrap builds the input sent to the shell for one run. The command is carried
 // in single-quoted chunks joined by backslash-newline continuations and
@@ -362,7 +501,7 @@ func (s *Shell) wrap(nonce, cmd string) string {
 	cmd = strings.ReplaceAll(cmd, "\r\n", "\n")
 	cmd = strings.TrimSuffix(cmd, "\n")
 	var b strings.Builder
-	b.WriteString("printf '\\036" + nonce + ":start\\036\\n'; eval \"$(printf '%s' ")
+	b.WriteString("printf '" + s.markers.startText(nonce) + "\\n'; eval \"$(printf '%s' ")
 	chunks := QuoteChunks(cmd, maxChunk)
 	for i, c := range chunks {
 		b.WriteByte('\'')
@@ -372,7 +511,7 @@ func (s *Shell) wrap(nonce, cmd string) string {
 			b.WriteString("\\\n")
 		}
 	}
-	b.WriteString(")\"; printf '\\036" + nonce + ":%d\\036\\n' $?\n")
+	b.WriteString(")\"; " + s.markers.printf(nonce, "%d") + " $?\n")
 	return b.String()
 }
 
@@ -381,6 +520,11 @@ func (s *Shell) wrap(nonce, cmd string) string {
 // becomes the four-byte sequence: close quote, backslash, quote, reopen quote.
 // Newlines are kept verbatim: inside single quotes they end the physical line
 // but not the string, so the tty limit applies only to the text between them.
+// The command is handled as bytes: a multi-byte character is never rewritten,
+// although a chunk boundary may fall inside one (the chunks are joined again
+// before the shell parses the command). With a non-UTF-8 target encoding the
+// bytes are not UTF-8 at all, which is why no transformation may look at the
+// chunked text as characters.
 func QuoteChunks(cmd string, max int) []string {
 	if max <= 4 {
 		max = 4
@@ -389,20 +533,20 @@ func QuoteChunks(cmd string, max int) []string {
 	var cur strings.Builder
 	for i := 0; i < len(cmd); i++ {
 		c := cmd[i]
-		var lit string
-		switch c {
-		case '\'':
-			lit = `'\''`
-		case '\n':
-			lit = "\n"
-		default:
-			lit = string(c)
+		// Bytes the quoted form of c adds to the chunk.
+		n := 1
+		if c == '\'' {
+			n = len(`'\''`)
 		}
-		if cur.Len() > 0 && cur.Len()+len(lit) > max {
+		if cur.Len() > 0 && cur.Len()+n > max {
 			chunks = append(chunks, cur.String())
 			cur.Reset()
 		}
-		cur.WriteString(lit)
+		if c == '\'' {
+			cur.WriteString(`'\''`)
+		} else {
+			cur.WriteByte(c)
+		}
 		if c == '\n' {
 			// The physical line ends here; start a fresh budget for the next
 			// one so a long multi-line command is not split unnecessarily.
@@ -475,12 +619,12 @@ func (s *Shell) interrupt(ctx context.Context, r *runState, res RunResult, start
 	// Everything the shell echoes from here on (the probe line, ^C) is not
 	// command output: remember the buffer position and cut there.
 	r.markCut()
-	_ = s.write([]byte("printf '\\036" + r.nonce + ":%d\\036\\n' $?\n"))
+	_ = s.write([]byte(r.markers.printf(r.nonce, "%d") + " $?\n"))
 	if waitRun(ctx, s, r, probeGrace) {
 		res, _ = r.result()
 		// A command that reads stdin may have consumed the wrapper's final
 		// line; drop that literal text from its output.
-		res.Output = strings.ReplaceAll(res.Output, ")\"; printf '\\036"+r.nonce+":%d\\036\\n' $?", "")
+		res.Output = strings.ReplaceAll(res.Output, ")\"; "+r.markers.printf(r.nonce, "%d")+" $?", "")
 		// The command itself was not interrupted, so TimedOut and Cancelled
 		// stay false; Recovered says how the status was obtained.
 		res.Recovered = true
@@ -495,7 +639,7 @@ func (s *Shell) interrupt(ctx context.Context, r *runState, res RunResult, start
 		// it a marker that reports "interrupted" so the shell's state is
 		// re-established.
 		_ = s.write([]byte{0x03})
-		_ = s.write([]byte("printf '\\036" + r.nonce + ":intr\\036\\n'\n"))
+		_ = s.write([]byte(r.markers.printf(r.nonce, "intr") + "\n"))
 		waitRun(ctx, s, r, grace)
 		res, _ = r.result()
 	}
@@ -780,11 +924,15 @@ func (w *waiter) close() { w.once.Do(func() { close(w.found) }) }
 
 // ---------------------------------------------------------------- runState
 
-var endMarkerRe = regexp.MustCompile(`\x1e([0-9a-f]{32}):(-?\d+|intr)\x1e`)
+var (
+	endMarkerRe          = regexp.MustCompile(MarkersControl.endPattern())
+	endMarkerPrintableRe = regexp.MustCompile(MarkersPrintable.endPattern())
+)
 
 type runState struct {
-	nonce string
-	opts  RunOptions
+	nonce   string
+	opts    RunOptions
+	markers MarkerMode
 
 	mu        sync.Mutex
 	buf       []byte
@@ -800,6 +948,13 @@ type runState struct {
 
 func newRunState(nonce string, opts RunOptions) *runState {
 	return &runState{nonce: nonce, opts: opts, done: make(chan struct{}), res: RunResult{}}
+}
+
+func (r *runState) endRe() *regexp.Regexp {
+	if r.markers == MarkersPrintable {
+		return endMarkerPrintableRe
+	}
+	return endMarkerRe
 }
 
 func (r *runState) feed(p []byte) {
@@ -828,8 +983,25 @@ func (r *runState) feed(p []byte) {
 		r.truncated = true
 	}
 	if !r.started {
-		startMarker := []byte("\x1e" + r.nonce + ":start\x1e")
+		startMarker := []byte(r.markers.start(r.nonce))
 		idx := bytes.Index(r.buf, startMarker)
+		for idx >= 0 {
+			after := idx + len(startMarker)
+			if r.markers != MarkersPrintable {
+				break
+			}
+			// A real start marker is a whole line; the echoed input
+			// contains the same text followed by a backslash, so skip
+			// occurrences that are not followed by a newline.
+			if bytes.HasPrefix(r.buf[after:], []byte("\r\n")) || bytes.HasPrefix(r.buf[after:], []byte("\n")) {
+				break
+			}
+			next := bytes.Index(r.buf[after:], startMarker)
+			if next < 0 {
+				return
+			}
+			idx = after + next
+		}
 		if idx < 0 {
 			return
 		}
@@ -846,7 +1018,7 @@ func (r *runState) feed(p []byte) {
 		// The end marker may already be in this same chunk: fall through.
 	}
 	from := 0
-	loc := endMarkerRe.FindSubmatchIndex(r.buf[from:])
+	loc := r.endRe().FindSubmatchIndex(r.buf[from:])
 	for loc != nil {
 		for i := range loc {
 			loc[i] += from
@@ -880,7 +1052,7 @@ func (r *runState) feed(p []byte) {
 		}
 		// Another run's marker (e.g. a stale one): keep scanning past it.
 		from = loc[1]
-		loc = endMarkerRe.FindSubmatchIndex(r.buf[from:])
+		loc = r.endRe().FindSubmatchIndex(r.buf[from:])
 	}
 }
 

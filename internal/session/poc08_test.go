@@ -99,18 +99,18 @@ func TestPOC08_Recovery(t *testing.T) {
 	tmuxExe, tmuxErr := exec.LookPath("tmux")
 	switch {
 	case errors.Is(tmuxErr, exec.ErrNotFound):
-		if err := session.CheckTMUX("required"); !errors.Is(err, session.ErrTMUXRequired) {
+		if err := session.CheckTMUX("required", t.TempDir()); !errors.Is(err, session.ErrTMUXRequired) {
 			t.Fatalf("tmux required without tmux: %v", err)
 		}
 		t.Logf("POC\t08\ttmux required without tmux → explicit error\tPASS\tErrTMUXRequired (host has no tmux)")
-		if err := session.CheckTMUX("auto"); err != nil {
+		if err := session.CheckTMUX("auto", t.TempDir()); err != nil {
 			t.Fatalf("tmux auto without tmux: %v", err)
 		}
 		t.Logf("POC\t08\ttmux detach/reattach path\tNOT VERIFIED\ttmux is not installed on this host; auto mode tolerated the absence")
 	case tmuxErr != nil:
 		t.Fatalf("look up tmux: %v", tmuxErr)
 	default:
-		if err := session.CheckTMUX("required"); err != nil {
+		if err := session.CheckTMUX("required", os.Getenv("PATH")); err != nil {
 			t.Fatalf("tmux required with tmux present: %v", err)
 		}
 		tmuxPath := filepath.Dir(tmuxExe)

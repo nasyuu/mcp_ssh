@@ -260,8 +260,15 @@ type Options struct {
 	HostKeyConfirm func(HostKeyChallenge) error
 	Timeout        time.Duration // per hop; default 15s
 	Keepalive      time.Duration // 0 disables
-	Logger         *slog.Logger
+	// KeepaliveFailures is the number of consecutive unanswered probes
+	// before the connection is shut down; 0 means DefaultKeepaliveFailures.
+	KeepaliveFailures int
+	Logger            *slog.Logger
 }
+
+// DefaultKeepaliveFailures is the number of consecutive unanswered keepalive
+// probes after which a connection is considered lost.
+const DefaultKeepaliveFailures = 3
 
 // String implements fmt.Stringer. Secrets are never included: the secret
 // store appears as its type, credentials as their references.
@@ -324,7 +331,7 @@ func Dial(ctx context.Context, opt Options) (*Conn, error) {
 	c.ident = c.path[len(c.path)-1]
 	if opt.Keepalive > 0 {
 		c.keepaliveStop = make(chan struct{})
-		go c.keepaliveLoop(opt.Keepalive)
+		go c.keepaliveLoop(opt.Keepalive, keepaliveFailures(opt.KeepaliveFailures))
 	}
 	// Surface a lost transport: Wait returns once the connection's read loop
 	// ends (remote close, reset, or a keepalive shutdown closing the client).
@@ -972,9 +979,32 @@ func (c *Conn) Path() []Identity {
 	return append([]Identity(nil), c.path...)
 }
 
-// Done is closed when the connection is no longer usable: by Close, by the
-// keepalive watchdog after repeated failures, when the remote side drops the
-// connection, or when the context of Dial is cancelled.
+// Ping sends a keepalive-style global request and waits for the reply or
+// the context. It is the cheap liveness check used before a pooled
+// connection is handed out again.
+func (c *Conn) Ping(ctx context.Context) error {
+	done := make(chan error, 1)
+	go func() {
+		_, _, err := c.client.SendRequest("keepalive@openssh.com", true, nil)
+		done <- err
+	}()
+	select {
+	case err := <-done:
+		if err != nil {
+			return fmt.Errorf("%w: %v", ErrConnectionLost, err)
+		}
+		return nil
+	case <-ctx.Done():
+		return ctx.Err()
+	case <-c.done:
+		return ErrConnectionLost
+	}
+}
+
+// Done returns a channel that is closed once the connection is no longer
+// usable: by Close, by the keepalive watchdog after repeated failures, when
+// the remote side drops the connection, or when the context of Dial is
+// cancelled.
 func (c *Conn) Done() <-chan struct{} { return c.done }
 
 // Close closes every connection of the path. It is idempotent. The first
@@ -1023,10 +1053,9 @@ func (c *Conn) shutdown(reason error) error {
 
 // Keepalive policy: a probe that is still unanswered one reply window later
 // counts as a miss, and so does a transport error; the connection is shut
-// down after maxKeepaliveFailures consecutive misses. Any reply, including a
+// down after the configured number of consecutive misses. Any reply, including a
 // failure reply to the unknown request type, proves the transport is alive.
 const (
-	maxKeepaliveFailures    = 3
 	minKeepaliveReplyWindow = time.Second
 	tcpKeepAlivePeriod      = 30 * time.Second
 )
@@ -1035,7 +1064,14 @@ const (
 // is shut down. SendRequest with wantReply blocks until the reply or the end
 // of the connection, so each probe runs in its own goroutine and is judged by
 // the clock instead of blocking the loop.
-func (c *Conn) keepaliveLoop(interval time.Duration) {
+func keepaliveFailures(n int) int {
+	if n <= 0 {
+		return DefaultKeepaliveFailures
+	}
+	return n
+}
+
+func (c *Conn) keepaliveLoop(interval time.Duration, maxFailures int) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
 	window := max(interval, minKeepaliveReplyWindow)
@@ -1049,7 +1085,7 @@ func (c *Conn) keepaliveLoop(interval time.Duration) {
 	miss := func(err error) bool {
 		failures++
 		c.logger.Debug("sshx: keepalive failed", "attempt", failures, "err", err)
-		if failures < maxKeepaliveFailures {
+		if failures < maxFailures {
 			return false
 		}
 		_ = c.shutdown(fmt.Errorf("%w: %d consecutive probes failed: %v", ErrKeepalive, failures, err))

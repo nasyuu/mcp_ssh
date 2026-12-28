@@ -202,6 +202,10 @@ func refFor(t host.Target, req Request) (vault.Ref, error) {
 		name = t.CredentialRefs.KeyPassphrase
 	case vault.KindKeyboardInteractive:
 		name = t.CredentialRefs.Interactive
+	case vault.KindToken:
+		// Verification codes (MFA) are resolved from the host's mfa
+		// reference, bound to the stage that asked for them.
+		name = t.CredentialRefs.MFA
 	default:
 		return vault.Ref{}, fmt.Errorf("%w: %q", ErrNoReference, req.Kind)
 	}
@@ -232,6 +236,24 @@ func (s *Service) Resolve(ctx context.Context, t host.Target, req Request) ([]by
 		return nil, err
 	}
 	secret, err := s.store.Get(ctx, ref)
+	if err != nil {
+		return nil, err
+	}
+	_ = s.NoteActivity()
+	return secret, nil
+}
+
+// ResolveNamed returns the secret stored under an explicit reference name
+// for the given user and stage. The vault enforces the binding, so a
+// reference issued for another user or stage is refused (Q13, Q135).
+func (s *Service) ResolveNamed(ctx context.Context, target, ref string, kind vault.Kind, user, stage string) ([]byte, error) {
+	if err := s.CheckLock(); err != nil && !errors.Is(err, ErrLockedIdle) {
+		return nil, err
+	}
+	if target == "" || user == "" || ref == "" {
+		return nil, ErrNotBound
+	}
+	secret, err := s.store.Get(ctx, vault.Ref{Name: ref, Kind: kind, Target: target, User: user, Stage: stage})
 	if err != nil {
 		return nil, err
 	}

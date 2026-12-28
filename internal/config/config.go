@@ -132,6 +132,34 @@ type Security struct {
 	Unattended      bool       `yaml:"unattended" json:"unattended"`
 }
 
+// SessionSettings holds keepalive, idle reclamation and tmux defaults
+// (Q25, Q27). A pinned or running session is exempt from idle reclamation
+// but never from its authorisation deadline.
+type SessionSettings struct {
+	Keepalive         Duration `yaml:"keepalive" json:"keepalive"`
+	IdleConnection    Duration `yaml:"idle_connection" json:"idle_connection"`
+	IdleShell         Duration `yaml:"idle_shell" json:"idle_shell"`
+	RecordRetention   Duration `yaml:"record_retention" json:"record_retention"`
+	Tmux              string   `yaml:"tmux" json:"tmux" enum:"off|auto|required"`
+	KeepaliveFailures int      `yaml:"keepalive_failures" json:"keepalive_failures,omitempty"`
+}
+
+// Defaults for SessionSettings.
+const (
+	DefaultKeepalive         = 30 * time.Second
+	DefaultIdleConnection    = 10 * time.Minute
+	DefaultIdleShell         = 8 * time.Hour
+	DefaultRecordRetention   = 7 * 24 * time.Hour
+	DefaultKeepaliveFailures = 3
+)
+
+// Tmux modes.
+const (
+	TmuxOff      = "off"
+	TmuxAuto     = "auto"
+	TmuxRequired = "required"
+)
+
 // Daemon holds daemon-level settings.
 type Daemon struct {
 	SocketDir   string   `yaml:"socket_dir" json:"socket_dir"`
@@ -194,6 +222,9 @@ type Host struct {
 	// user must be the primary user or one of these (Q9).
 	AllowedUsers []string          `yaml:"allowed_users" json:"allowed_users,omitempty"`
 	Permissions  *Permissions      `yaml:"permissions" json:"permissions,omitempty"`
+	Tmux         string            `yaml:"tmux" json:"tmux,omitempty"` // off | auto | required
+	Init         []string          `yaml:"init" json:"init,omitempty"`
+	FailOn       []string          `yaml:"fail_on" json:"fail_on,omitempty"`
 	Groups       []string          `yaml:"groups" json:"groups,omitempty"`
 	Tags         map[string]string `yaml:"tags" json:"tags,omitempty"`
 	Attributes   map[string]string `yaml:"attributes" json:"attributes,omitempty"`
@@ -211,24 +242,45 @@ type Group struct {
 	Parents  []string          `yaml:"parents" json:"parents,omitempty"`
 	Tags     map[string]string `yaml:"tags" json:"tags,omitempty"`
 	Defaults map[string]string `yaml:"defaults" json:"defaults,omitempty"`
+	Init     []string          `yaml:"init" json:"init,omitempty"`
+	FailOn   []string          `yaml:"fail_on" json:"fail_on,omitempty"`
 }
 
 // LoginStep is one step of a login profile (Q15–Q19). The step vocabulary is
 // interpreted by the login orchestrator; config only validates structure.
 type LoginStep struct {
-	Action  string   `yaml:"action" json:"action"` // ssh | su | sudo | expect | wait | manual
-	User    string   `yaml:"user" json:"user"`
-	Host    string   `yaml:"host" json:"host"`
-	Expect  string   `yaml:"expect" json:"expect"`
-	Send    string   `yaml:"send" json:"send"` // may reference credentials as "${credential:name}"
-	Timeout Duration `yaml:"timeout" json:"timeout"`
-	Profile string   `yaml:"profile" json:"profile"`
+	Action     string         `yaml:"action" json:"action"` // ssh | su | sudo | expect | wait | manual
+	User       string         `yaml:"user" json:"user"`
+	Host       string         `yaml:"host" json:"host"`
+	Port       int            `yaml:"port" json:"port,omitempty"`
+	Expect     string         `yaml:"expect" json:"expect"`
+	Branches   []ExpectBranch `yaml:"branches" json:"branches,omitempty"`
+	Send       string         `yaml:"send" json:"send"` // may reference credentials as "${credential:name}"
+	Credential string         `yaml:"credential" json:"credential,omitempty"`
+	OnTimeout  string         `yaml:"on_timeout" json:"on_timeout,omitempty"` // fail | manual | continue
+	Timeout    Duration       `yaml:"timeout" json:"timeout"`
+	SkipVerify bool           `yaml:"skip_verify" json:"skip_verify,omitempty"`
+	Profile    string         `yaml:"profile" json:"profile"`
 }
 
-// LoginProfile is a parameterised login flow.
+// ExpectBranch is one branch of an expect step (Q17): the first pattern
+// seen on the terminal selects the branch. A branch sends text, fails with
+// a message, or hands the session to a human.
+type ExpectBranch struct {
+	Match      string `yaml:"match" json:"match"`
+	Send       string `yaml:"send" json:"send,omitempty"`
+	Credential string `yaml:"credential" json:"credential,omitempty"`
+	Fail       string `yaml:"fail" json:"fail,omitempty"`
+	Manual     bool   `yaml:"manual" json:"manual,omitempty"`
+}
+
+// LoginProfile is a parameterised login flow. Init commands run after the
+// last step; FailOn patterns abort the login when seen (Q18).
 type LoginProfile struct {
-	Name  string      `yaml:"name" json:"name"`
-	Steps []LoginStep `yaml:"steps" json:"steps,omitempty"`
+	Name   string      `yaml:"name" json:"name"`
+	Steps  []LoginStep `yaml:"steps" json:"steps,omitempty"`
+	Init   []string    `yaml:"init" json:"init,omitempty"`
+	FailOn []string    `yaml:"fail_on" json:"fail_on,omitempty"`
 }
 
 // Client is a registered client (Q142).
@@ -284,6 +336,7 @@ type Config struct {
 	TrustedProjects []string        `yaml:"trusted_projects" json:"trusted_projects,omitempty"`
 	CredentialStore CredentialStore `yaml:"credential_store" json:"credential_store"`
 	Daemon          Daemon          `yaml:"daemon" json:"daemon"`
+	Sessions        SessionSettings `yaml:"sessions" json:"sessions"`
 	Security        Security        `yaml:"security" json:"security"`
 	Redaction       Redaction       `yaml:"redaction" json:"redaction"`
 	Audit           Audit           `yaml:"audit" json:"audit"`
@@ -358,6 +411,14 @@ func Defaults() Config {
 		Timezone:        "local",
 		CredentialStore: CredentialStore{Backend: BackendAuto},
 		Daemon:          Daemon{LogLevel: "info"},
+		Sessions: SessionSettings{
+			Keepalive:         Duration{DefaultKeepalive},
+			IdleConnection:    Duration{DefaultIdleConnection},
+			IdleShell:         Duration{DefaultIdleShell},
+			RecordRetention:   Duration{DefaultRecordRetention},
+			Tmux:              TmuxOff,
+			KeepaliveFailures: DefaultKeepaliveFailures,
+		},
 		Security: Security{
 			AgentForwarding: false,
 			AllowShell:      LevelL3,
@@ -452,6 +513,24 @@ func fillDefaults(raw Config, present map[string]bool) Config {
 				cfg.Audit.Retention[k] = v
 			}
 		}
+	}
+	if !set("sessions.keepalive") {
+		cfg.Sessions.Keepalive = d.Sessions.Keepalive
+	}
+	if !set("sessions.idle_connection") {
+		cfg.Sessions.IdleConnection = d.Sessions.IdleConnection
+	}
+	if !set("sessions.idle_shell") {
+		cfg.Sessions.IdleShell = d.Sessions.IdleShell
+	}
+	if !set("sessions.record_retention") {
+		cfg.Sessions.RecordRetention = d.Sessions.RecordRetention
+	}
+	if !set("sessions.tmux") {
+		cfg.Sessions.Tmux = d.Sessions.Tmux
+	}
+	if !set("sessions.keepalive_failures") {
+		cfg.Sessions.KeepaliveFailures = d.Sessions.KeepaliveFailures
 	}
 	if !set("limits.max_concurrent_tasks") {
 		cfg.Limits.MaxConcurrentTasks = d.Limits.MaxConcurrentTasks
@@ -565,6 +644,7 @@ func (v *validator) top(cfg Config) {
 	hosts, groups, profiles, clients := v.indexes(cfg)
 	v.hosts(cfg, hosts, groups, profiles)
 	v.groups(cfg, groups)
+	v.sessionAndHostSettings(cfg)
 	v.loginProfiles(cfg, profiles)
 	v.policies(cfg, clients)
 }
@@ -679,6 +759,39 @@ func (v *validator) groups(cfg Config, groups map[string]int) {
 	}
 }
 
+func (v *validator) sessionAndHostSettings(cfg Config) {
+	switch cfg.Sessions.Tmux {
+	case TmuxOff, TmuxAuto, TmuxRequired:
+	default:
+		v.addf("sessions.tmux", "must be off, auto or required")
+	}
+	if cfg.Sessions.Keepalive.Duration < 0 || cfg.Sessions.IdleConnection.Duration < 0 || cfg.Sessions.IdleShell.Duration < 0 {
+		v.addf("sessions", "durations must not be negative")
+	}
+	if cfg.Sessions.KeepaliveFailures < 1 {
+		v.addf("sessions.keepalive_failures", "must be at least 1")
+	}
+	checkPatterns := func(where string, pats []string) {
+		for k, f := range pats {
+			if _, err := regexp.Compile(f); err != nil {
+				v.addf(fmt.Sprintf("%s.fail_on[%d]", where, k), "invalid pattern: %v", err)
+			}
+		}
+	}
+	for i, h := range cfg.Hosts {
+		path := fmt.Sprintf("hosts[%d]", i)
+		switch h.Tmux {
+		case "", TmuxOff, TmuxAuto, TmuxRequired:
+		default:
+			v.addf(path+".tmux", "must be off, auto or required")
+		}
+		checkPatterns(path, h.FailOn)
+	}
+	for i, g := range cfg.Groups {
+		checkPatterns(fmt.Sprintf("groups[%d]", i), g.FailOn)
+	}
+}
+
 func (v *validator) loginProfiles(cfg Config, _ map[string]int) {
 	for i, p := range cfg.LoginProfiles {
 		path := fmt.Sprintf("login_profiles[%d]", i)
@@ -700,6 +813,38 @@ func (v *validator) loginProfiles(cfg Config, _ map[string]int) {
 			}
 			if s.Timeout.Duration < 0 {
 				v.addf(sp+".timeout", "must not be negative")
+			}
+			switch s.OnTimeout {
+			case "", "fail", "manual", "continue":
+			default:
+				v.addf(sp+".on_timeout", "must be fail, manual or continue")
+			}
+			if (s.Action == "expect" || s.Action == "wait") && s.Expect == "" && len(s.Branches) == 0 {
+				v.addf(sp+".expect", "required for %s steps without branches", s.Action)
+			}
+			for k, b := range s.Branches {
+				bp := fmt.Sprintf("%s.branches[%d]", sp, k)
+				if b.Match == "" {
+					v.addf(bp+".match", "required")
+					continue
+				}
+				if _, err := regexp.Compile(b.Match); err != nil {
+					v.addf(bp+".match", "invalid pattern: %v", err)
+				}
+				choices := 0
+				for _, set := range []bool{b.Send != "" || b.Credential != "", b.Fail != "", b.Manual} {
+					if set {
+						choices++
+					}
+				}
+				if choices != 1 {
+					v.addf(bp, "exactly one of send, fail or manual is required")
+				}
+			}
+		}
+		for k, f := range p.FailOn {
+			if _, err := regexp.Compile(f); err != nil {
+				v.addf(fmt.Sprintf("%s.fail_on[%d]", path, k), "invalid pattern: %v", err)
 			}
 		}
 	}

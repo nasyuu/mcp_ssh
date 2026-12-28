@@ -8,7 +8,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"os/exec"
+	"os"
+	"path/filepath"
 	"sync"
 
 	"mssh/internal/termx"
@@ -77,6 +78,9 @@ func (h *Holder) LastResult() (termx.RunResult, bool) {
 	return *h.last, true
 }
 
+// Shell returns the underlying terminal.
+func (h *Holder) Shell() *termx.Shell { return h.sh }
+
 // Done is closed when the underlying shell has ended.
 func (h *Holder) Done() <-chan struct{} { return h.sh.Done() }
 
@@ -96,23 +100,27 @@ func (h *Holder) Close() error {
 // degrading (Q25).
 var ErrTMUXRequired = errors.New("session: tmux is required for this host but is not installed")
 
-// lookPath is swapped in tests.
-var lookPath = exec.LookPath
-
-func tmuxAvailable() bool {
-	_, err := lookPath("tmux")
-	return err == nil
+func tmuxAvailableIn(path string) bool {
+	if path == "" {
+		path = os.Getenv("PATH")
+	}
+	for _, dir := range filepath.SplitList(path) {
+		if _, err := os.Stat(filepath.Join(dir, "tmux")); err == nil {
+			return true
+		}
+	}
+	return false
 }
 
-// CheckTMUX validates the tmux mode against the host capability.
-func CheckTMUX(mode string) error {
+// CheckTMUX validates the tmux mode against the local tmux capability.
+func CheckTMUX(mode, path string) error {
 	switch mode {
 	case "", "off":
 		return nil
 	case "auto":
 		return nil
 	case "required":
-		if !tmuxAvailable() {
+		if !tmuxAvailableIn(path) {
 			return fmt.Errorf("%w", ErrTMUXRequired)
 		}
 		return nil

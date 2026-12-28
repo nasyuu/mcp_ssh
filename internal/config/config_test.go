@@ -198,3 +198,61 @@ func TestCredentialStoreBackend(t *testing.T) {
 		t.Fatalf("issues = %+v", issues)
 	}
 }
+
+func TestSessionDefaultsAndTmuxModes(t *testing.T) {
+	cfg, err := LoadBytes([]byte("version: 1\nsessions:\n  tmux: auto\n"), "test")
+	if err != nil {
+		t.Fatalf("load: %v", err)
+	}
+	if cfg.Sessions.Tmux != TmuxAuto {
+		t.Fatalf("tmux = %q", cfg.Sessions.Tmux)
+	}
+	if cfg.Sessions.Keepalive.Duration != DefaultKeepalive || cfg.Sessions.IdleShell.Duration != DefaultIdleShell {
+		t.Fatalf("session defaults not filled: %+v", cfg.Sessions)
+	}
+	if _, err := LoadBytes([]byte("version: 1\nsessions:\n  tmux: sometimes\n"), "test"); err == nil || !strings.Contains(err.Error(), "sessions.tmux") {
+		t.Fatalf("invalid tmux mode accepted: %v", err)
+	}
+	if _, err := LoadBytes([]byte("version: 1\nhosts:\n  - name: a\n    address: 10.0.0.1\n    tmux: maybe\n"), "test"); err == nil || !strings.Contains(err.Error(), "hosts[0].tmux") {
+		t.Fatalf("invalid host tmux mode accepted: %v", err)
+	}
+}
+
+func TestLoginStepBranchesAndTimeoutPolicy(t *testing.T) {
+	doc := `version: 1
+mode: debug
+login_profiles:
+  - name: su-flow
+    fail_on:
+      - "Permission denied"
+      - "["
+    steps:
+      - action: expect
+        branches:
+          - match: "Password:"
+            credential: su-pw
+          - match: "Verification code:"
+            manual: true
+        on_timeout: manual
+        timeout: 30s
+      - action: su
+        user: app
+        skip_verify: true
+`
+	_, err := LoadBytes([]byte(doc), "test")
+	if err == nil || !strings.Contains(err.Error(), "fail_on[1]") {
+		t.Fatalf("invalid fail_on pattern accepted: %v", err)
+	}
+	doc = strings.Replace(doc, "      - \"[\"\n", "", 1)
+	cfg, err := LoadBytes([]byte(doc), "test")
+	if err != nil {
+		t.Fatalf("valid branches rejected: %v", err)
+	}
+	if len(cfg.LoginProfiles[0].Steps[0].Branches) != 2 || cfg.LoginProfiles[0].Steps[1].SkipVerify != true {
+		t.Fatalf("branches not decoded: %+v", cfg.LoginProfiles[0].Steps)
+	}
+	bad := strings.Replace(doc, "manual: true", "manual: true\n            fail: boom", 1)
+	if _, err := LoadBytes([]byte(bad), "test"); err == nil || !strings.Contains(err.Error(), "exactly one") {
+		t.Fatalf("branch with two outcomes accepted: %v", err)
+	}
+}
