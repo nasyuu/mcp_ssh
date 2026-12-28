@@ -1,0 +1,122 @@
+// Package session owns persistent interactive sessions on behalf of
+// clients: the daemon holds the connection, clients attach and detach
+// without affecting the session (Q3, Q21-Q24), and every write goes
+// through the single-writer lease.
+package session
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os/exec"
+	"sync"
+
+	"mssh/internal/termx"
+)
+
+// Holder owns one persistent shell. Clients attach as viewers; detaching
+// a viewer never closes the shell.
+type Holder struct {
+	sh     *termx.Shell
+	mu     sync.Mutex
+	last   *termx.RunResult
+	closed bool
+}
+
+// NewHolder takes ownership of sh.
+func NewHolder(sh *termx.Shell) *Holder { return &Holder{sh: sh} }
+
+// Viewer is a client-side attachment. Output arrives as raw chunks; slow
+// consumers lose chunks and must fall back to Recent.
+type Viewer struct {
+	ch      <-chan []byte
+	recent  func() []byte
+	send    func([]byte) error
+	release func()
+}
+
+// Output receives live output. The channel is closed when the viewer is
+// detached or the session ends.
+func (v *Viewer) Output() <-chan []byte { return v.ch }
+
+// Recent returns the session's recent output ring.
+func (v *Viewer) Recent() []byte { return v.recent() }
+
+// Send writes to the session's stdin. It must be guarded by the writer
+// lease by the caller.
+func (v *Viewer) Send(b []byte) error { return v.send(b) }
+
+// Detach releases the viewer; the session keeps running.
+func (v *Viewer) Detach() { v.release() }
+
+// Attach returns a new viewer for the session.
+func (h *Holder) Attach() *Viewer {
+	ch, cancel := h.sh.Subscribe()
+	v := &Viewer{ch: ch, recent: h.sh.Recent, send: h.sh.Send, release: cancel}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	return v
+}
+
+// Run executes a command in the session and records the latest result.
+func (h *Holder) Run(ctx context.Context, cmd string, opt termx.RunOptions) (termx.RunResult, error) {
+	res, err := h.sh.Run(ctx, cmd, opt)
+	h.mu.Lock()
+	h.last = &res
+	h.mu.Unlock()
+	return res, err
+}
+
+// LastResult reports the outcome of the most recent Run.
+func (h *Holder) LastResult() (termx.RunResult, bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.last == nil {
+		return termx.RunResult{}, false
+	}
+	return *h.last, true
+}
+
+// Done is closed when the underlying shell has ended.
+func (h *Holder) Done() <-chan struct{} { return h.sh.Done() }
+
+// Close ends the session.
+func (h *Holder) Close() error {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	if h.closed {
+		return nil
+	}
+	h.closed = true
+	return h.sh.Close()
+}
+
+// ErrTMUXRequired reports that the tmux mode is "required" but tmux is not installed.
+// Without tmux the session must fail explicitly instead of silently
+// degrading (Q25).
+var ErrTMUXRequired = errors.New("session: tmux is required for this host but is not installed")
+
+// lookPath is swapped in tests.
+var lookPath = exec.LookPath
+
+func tmuxAvailable() bool {
+	_, err := lookPath("tmux")
+	return err == nil
+}
+
+// CheckTMUX validates the tmux mode against the host capability.
+func CheckTMUX(mode string) error {
+	switch mode {
+	case "", "off":
+		return nil
+	case "auto":
+		return nil
+	case "required":
+		if !tmuxAvailable() {
+			return fmt.Errorf("%w", ErrTMUXRequired)
+		}
+		return nil
+	default:
+		return fmt.Errorf("session: unknown tmux mode %q", mode)
+	}
+}

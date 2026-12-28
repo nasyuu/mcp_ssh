@@ -64,11 +64,17 @@ type SuProfile struct {
 
 // Options configures one fixture server.
 type Options struct {
-	Hostname        string // defaults to node-a, node-b, ... per environment
-	Users           []User
-	Su              map[string]SuProfile // key: target user name
-	DisableSFTP     bool
-	DisableExec     bool
+	Hostname    string // defaults to node-a, node-b, ... per environment
+	Users       []User
+	Su          map[string]SuProfile // key: target user name
+	DisableSFTP bool
+	DisableExec bool
+	// SFTPRoot is the directory the sftp view is rooted at. Empty roots the
+	// view at the session user's home (remote "/" is the home directory);
+	// a non-empty path gives every user the same view (remote "/" is
+	// SFTPRoot), so paths of different users can be addressed in one
+	// session.
+	SFTPRoot        string
 	Motd            string
 	Logger          *slog.Logger
 	HostKey         ssh.Signer // generated (ed25519) when nil
@@ -254,6 +260,13 @@ func (s *Server) User(name string) (User, bool) {
 		return User{}, false
 	}
 	return *u, true
+}
+
+func (s *Server) sftpRoot(home string) string {
+	if s.opts.SFTPRoot != "" {
+		return s.opts.SFTPRoot
+	}
+	return home
 }
 
 // DropConnections closes every live TCP connection without notice (simulates
@@ -484,7 +497,7 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 			started = true
 			_ = req.Reply(true, nil)
 			go func() {
-				rs := sftp.NewRequestServer(ch, newSFTPHandlers(sess.home()))
+				rs := sftp.NewRequestServer(ch, newSFTPHandlers(s.sftpRoot(sess.home())))
 				_ = rs.Serve()
 				_ = rs.Close()
 			}()
