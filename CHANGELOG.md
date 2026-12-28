@@ -15,6 +15,8 @@
 - `internal/logx`：日志跟随、轮转/截断处理、有界缓冲与检查点（01b，Q58–Q66）。
 - POC-01～10 证据测试、`scripts/poc-evidence.sh`、Phase 01 自测报告（01a/01b，Q238）。
 - 工程工具链：`Makefile`、`.golangci.yml`（gofmt/goimports/vet/staticcheck/lint/race/coverage/交叉编译）。
+- Phase 02 工程骨架（02a–02d）：`internal/config`（YAML 分层加载 builtin<system<user<受信项目<环境<CLI、安全项只收窄、热加载、JSON 导入导出与 Schema）、`internal/errcode`（稳定错误码与 CLI 退出码）、`internal/cli`（`mssh`/`mcp-ssh`、`config`、`init`）、`internal/daemon`（单实例、客户端注册/令牌/撤销、审批路由）、`internal/policy`（模式基线、ALLOW/ASK/DENY、shell 等级、人工专属动作）、`internal/approval`（审批队列、禁自批、作用域、一次消费）、`internal/storage`（SQLite 状态）、`internal/audit`（哈希链审计、轮转、保留、降级、导出）、`internal/event`（进程内事件总线）。
+- Phase 03 主机、凭据、连接：`internal/host`（目标登记、分组继承只收窄、临时 IP、变更风险、跳板链）、`internal/cred`（凭据绑定解析、轮换、空闲/锁屏/挂起锁定、无人值守）、`internal/connect`（共享连接用例：策略先于凭据、逐跳绑定凭据、首连确认、变更阻断）、`internal/connpool`（同域复用、按主机限额、空闲回收）（03a–03c，Q7–Q14、Q21、Q134–Q137、Q228）。
 
 ### Fixed
 

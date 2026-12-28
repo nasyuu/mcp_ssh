@@ -4,27 +4,27 @@
 
 |决策|需求|主任务|用例|状态|证据|
 |---|---|---|---|---|---|
-|[Q1](decisions.md#q1)|REQ-1|[02a](../tasks/phase-02.md#t02a)|AT-1|未验证|—|
-|[Q2](decisions.md#q2)|REQ-2|[02b](../tasks/phase-02.md#t02b)|AT-2|未验证|—|
-|[Q3](decisions.md#q3)|REQ-3|[02b](../tasks/phase-02.md#t02b)|AT-3|未验证|—|
+|[Q1](decisions.md#q1)|REQ-1|[02a](../tasks/phase-02.md#t02a)|AT-1|待验收|dc2c4b9；cmd/mssh、cmd/mcp-ssh 单二进制（`make build`）|
+|[Q2](decisions.md#q2)|REQ-2|[02b](../tasks/phase-02.md#t02b)|AT-2|待验收|dc2c4b9；`internal/daemon` 本地 Unix socket|
+|[Q3](decisions.md#q3)|REQ-3|[02b](../tasks/phase-02.md#t02b)|AT-3|待验收|dc2c4b9；会话归属 Daemon（路由层）；客户端离开保留随 Phase 04 会话实现验证|
 |[Q4](decisions.md#q4)|REQ-4|[13a](../tasks/phase-13.md#t13a)|AT-4|未验证|—|
-|[Q5](decisions.md#q5)|REQ-5|[02c](../tasks/phase-02.md#t02c)|AT-5|未验证|—|
+|[Q5](decisions.md#q5)|REQ-5|[02c](../tasks/phase-02.md#t02c)|AT-5|待验收|dc2c4b9；策略引擎为独立用例包，`internal/connect` 为首个共享用例|
 |[Q6](decisions.md#q6)|REQ-6|[06a](../tasks/phase-06.md#t06a)|AT-6|未验证|—|
-|[Q7](decisions.md#q7)|REQ-7|[03a](../tasks/phase-03.md#t03a)|AT-7|未验证|—|
-|[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|未验证|—|
-|[Q9](decisions.md#q9)|REQ-9|[03a](../tasks/phase-03.md#t03a)|AT-9|未验证|—|
-|[Q10](decisions.md#q10)|REQ-10|[03a](../tasks/phase-03.md#t03a)|AT-10|未验证|—|
-|[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|未验证|原型 POC-10 通过，正式实现见主任务|
-|[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|未验证|原型 POC-10 通过，正式实现见主任务|
-|[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|未验证|原型 POC-10 通过，正式实现见主任务|
-|[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|未验证|—|
+|[Q7](decisions.md#q7)|REQ-7|[03a](../tasks/phase-03.md#t03a)|AT-7|待验收|7a7d482；`host.Resolve` 临时 IP 不登记|
+|[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|待验收|7a7d482；多级分组/标签/属性（host_test）|
+|[Q9](decisions.md#q9)|REQ-9|[03a](../tasks/phase-03.md#t03a)|AT-9|待验收|7a7d482；参数优先级与权限只收窄（host_test）|
+|[Q10](decisions.md#q10)|REQ-10|[03a](../tasks/phase-03.md#t03a)|AT-10|待验收|7a7d482；`host.Risk`/`Apply` 需审批（host_test）|
+|[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|待验收|ca73731；`cred.Rotate`（TestRotationIsVisibleToTheNextConnection）|
+|[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|待验收|7a7d482；最具体匹配、歧义停止（host_test）|
+|[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|待验收|ca73731；原生钥匙串优先 + 离线加密库（vault）；系统钥匙串 Linux/Windows NOT VERIFIED|
+|[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|待验收|ca73731；`cred.Describe` 仅元数据（TestDescribeNeverExposesSecrets）|
 |[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|未验证|原型 POC-03 通过，正式实现见主任务|
 |[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|未验证|原型 POC-03 通过，正式实现见主任务|
 |[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|未验证|原型 POC-03 通过，正式实现见主任务|
 |[Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|未验证|原型 POC-03 通过，正式实现见主任务|
 |[Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|未验证|原型 POC-03 通过，正式实现见主任务|
 |[Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|未验证|原型 POC-01 通过，正式实现见主任务|
-|[Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|未验证|—|
+|[Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|待验收|a33e7e0；`internal/connpool` + connect 复用测试（TestPoolReusesOnlyIdenticalTargets、connpool_test）|
 |[Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|未验证|原型 POC-01 通过，正式实现见主任务|
 |[Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|未验证|—|
 |[Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|未验证|原型 POC-01 通过，正式实现见主任务|
@@ -36,7 +36,7 @@
 |[Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|未验证|原型 POC-04 通过，正式实现见主任务|
 |[Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|未验证|原型 POC-04 通过，正式实现见主任务|
 |[Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|未验证|原型 POC-04 通过，正式实现见主任务|
-|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|未验证|原型 POC-04 通过，正式实现见主任务|
+|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|dc2c4b9；`client.register` 独立 client_id/token/human（daemon_test）|
 |[Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|未验证|—|
 |[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|未验证|—|
 |[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|未验证|—|
@@ -126,10 +126,10 @@
 |[Q120](decisions.md#q120)|REQ-120|[10b](../tasks/phase-10.md#t10b)|AT-120|未验证|—|
 |[Q121](decisions.md#q121)|REQ-121|[10b](../tasks/phase-10.md#t10b)|AT-121|未验证|—|
 |[Q122](decisions.md#q122)|REQ-122|[11b](../tasks/phase-11.md#t11b)|AT-122|未验证|—|
-|[Q123](decisions.md#q123)|REQ-123|[02c](../tasks/phase-02.md#t02c)|AT-123|未验证|—|
-|[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|未验证|—|
-|[Q125](decisions.md#q125)|REQ-125|[02c](../tasks/phase-02.md#t02c)|AT-125|未验证|—|
-|[Q126](decisions.md#q126)|REQ-126|[02c](../tasks/phase-02.md#t02c)|AT-126|未验证|—|
+|[Q123](decisions.md#q123)|REQ-123|[02c](../tasks/phase-02.md#t02c)|AT-123|待验收|dc2c4b9；`internal/policy` 模式基线（TestModeBaselines）|
+|[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
+|[Q125](decisions.md#q125)|REQ-125|[02c](../tasks/phase-02.md#t02c)|AT-125|待验收|dc2c4b9；未匹配按模式基线、custom 全拒绝（TestAskConvertsAllowAndUnmatchedIsDenied）|
+|[Q126](decisions.md#q126)|REQ-126|[02c](../tasks/phase-02.md#t02c)|AT-126|待验收|dc2c4b9；L1/L2/L3 shell 等级（TestShellLevelsAndPrivilege）|
 |[Q127](decisions.md#q127)|REQ-127|[05d](../tasks/phase-05.md#t05d)|AT-127|未验证|—|
 |[Q128](decisions.md#q128)|REQ-128|[04a](../tasks/phase-04.md#t04a)|AT-128|未验证|—|
 |[Q129](decisions.md#q129)|REQ-129|[05d](../tasks/phase-05.md#t05d)|AT-129|未验证|—|
@@ -137,20 +137,20 @@
 |[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|未验证|—|
 |[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|未验证|—|
 |[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|未验证|—|
-|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|未验证|原型 POC-10 通过，正式实现见主任务|
-|[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|未验证|—|
-|[Q136](decisions.md#q136)|REQ-136|[03b](../tasks/phase-03.md#t03b)|AT-136|未验证|—|
-|[Q137](decisions.md#q137)|REQ-137|[03c](../tasks/phase-03.md#t03c)|AT-137|未验证|—|
-|[Q138](decisions.md#q138)|REQ-138|[02d](../tasks/phase-02.md#t02d)|AT-138|未验证|—|
-|[Q139](decisions.md#q139)|REQ-139|[02c](../tasks/phase-02.md#t02c)|AT-139|未验证|—|
+|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|待验收|ca73731；绑定取自实际目标/用户/阶段（TestResolveBindsCredentialToActualTargetUserAndStage）|
+|[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|待验收|a33e7e0；逐跳 known_hosts、首连人工确认、变更阻断（connect_test）；主机 CA（@cert-authority）未验证|
+|[Q136](decisions.md#q136)|REQ-136|[03b](../tasks/phase-03.md#t03b)|AT-136|待验收|ca73731；无人值守拒绝交互解锁（TestUnattendedModeRejectsInteractiveUnlock）|
+|[Q137](decisions.md#q137)|REQ-137|[03c](../tasks/phase-03.md#t03c)|AT-137|待验收|a33e7e0；密码/私钥/加密私钥/Agent/交互+MFA（sshx_test、connect_test）；证书仅 sshx 单元级，Agent 转发默认关于会话层落实|
+|[Q138](decisions.md#q138)|REQ-138|[02d](../tasks/phase-02.md#t02d)|AT-138|待验收|7617f5d；`internal/audit` 记录字段齐全（audit_test）|
+|[Q139](decisions.md#q139)|REQ-139|[02c](../tasks/phase-02.md#t02c)|AT-139|待验收|dc2c4b9；`internal/approval` 禁自批、作用域 once/task/session/time/plan/template、过期|
 |[Q140](decisions.md#q140)|REQ-140|[09a](../tasks/phase-09.md#t09a)|AT-140|未验证|—|
-|[Q141](decisions.md#q141)|REQ-141|[02b](../tasks/phase-02.md#t02b)|AT-141|未验证|原型 POC-05 通过，正式实现见主任务|
-|[Q142](decisions.md#q142)|REQ-142|[02b](../tasks/phase-02.md#t02b)|AT-142|未验证|—|
-|[Q143](decisions.md#q143)|REQ-143|[02c](../tasks/phase-02.md#t02c)|AT-143|未验证|—|
-|[Q144](decisions.md#q144)|REQ-144|[02d](../tasks/phase-02.md#t02d)|AT-144|未验证|—|
+|[Q141](decisions.md#q141)|REQ-141|[02b](../tasks/phase-02.md#t02b)|AT-141|待验收|688c49e、dc2c4b9；`internal/peercred` + ipc 对端 uid 校验、fail-closed（ipc_test）|
+|[Q142](decisions.md#q142)|REQ-142|[02b](../tasks/phase-02.md#t02b)|AT-142|待验收|dc2c4b9；`client.register/list/revoke`（daemon_test 撤销后会话被关闭）|
+|[Q143](decisions.md#q143)|REQ-143|[02c](../tasks/phase-02.md#t02c)|AT-143|待验收|ca73731；`internal/cred` 绑定目标/用户/阶段（cred_test）|
+|[Q144](decisions.md#q144)|REQ-144|[02d](../tasks/phase-02.md#t02d)|AT-144|待验收|7617f5d；哈希链校验、轮转、保留、低磁盘降级（rotate_test/tamper_test/degraded_unix_test）|
 |[Q145](decisions.md#q145)|REQ-145|[12a](../tasks/phase-12.md#t12a)|AT-145|未验证|—|
-|[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|未验证|原型 POC-05 通过，正式实现见主任务|
-|[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|未验证|—|
+|[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|待验收|7617f5d；`audit.Export` JSON/CSV/Markdown（export_test）|
+|[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|未验证|—|
 |[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|未验证|—|
 |[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|—|
@@ -177,22 +177,22 @@
 |[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|未验证|—|
 |[Q172](decisions.md#q172)|REQ-172|[13a](../tasks/phase-13.md#t13a)|AT-172|未验证|—|
 |[Q173](decisions.md#q173)|REQ-173|[13a](../tasks/phase-13.md#t13a)|AT-173|未验证|—|
-|[Q174](decisions.md#q174)|REQ-174|[02a](../tasks/phase-02.md#t02a)|AT-174|未验证|—|
-|[Q175](decisions.md#q175)|REQ-175|[02b](../tasks/phase-02.md#t02b)|AT-175|未验证|—|
+|[Q174](decisions.md#q174)|REQ-174|[02a](../tasks/phase-02.md#t02a)|AT-174|待验收|dc2c4b9；`init --portable` 与 `--data-dir`（cli_test）|
+|[Q175](decisions.md#q175)|REQ-175|[02b](../tasks/phase-02.md#t02b)|AT-175|待验收|dc2c4b9；Daemon `Router.Handle(method, humanOnly, fn)`|
 |[Q176](decisions.md#q176)|REQ-176|[13a](../tasks/phase-13.md#t13a)|AT-176|未验证|—|
 |[Q177](decisions.md#q177)|REQ-177|[05c](../tasks/phase-05.md#t05c)|AT-177|未验证|—|
-|[Q178](decisions.md#q178)|REQ-178|[02a](../tasks/phase-02.md#t02a)|AT-178|未验证|—|
-|[Q179](decisions.md#q179)|REQ-179|[02a](../tasks/phase-02.md#t02a)|AT-179|未验证|—|
-|[Q180](decisions.md#q180)|REQ-180|[02a](../tasks/phase-02.md#t02a)|AT-180|未验证|—|
+|[Q178](decisions.md#q178)|REQ-178|[02a](../tasks/phase-02.md#t02a)|AT-178|待验收|dc2c4b9；`internal/cli/init.go` 向导与 `--non-interactive`|
+|[Q179](decisions.md#q179)|REQ-179|[02a](../tasks/phase-02.md#t02a)|AT-179|待验收|dc2c4b9；`internal/ipc.AcquireSingleInstance`（ipc_test 单实例用例）、daemon.Start|
+|[Q180](decisions.md#q180)|REQ-180|[02a](../tasks/phase-02.md#t02a)|AT-180|待验收|dc2c4b9；`internal/daemon` start/stop/status、`EnsureRunning`|
 |[Q181](decisions.md#q181)|REQ-181|[12b](../tasks/phase-12.md#t12b)|AT-181|未验证|—|
-|[Q182](decisions.md#q182)|REQ-182|[02a](../tasks/phase-02.md#t02a)|AT-182|未验证|—|
-|[Q183](decisions.md#q183)|REQ-183|[02d](../tasks/phase-02.md#t02d)|AT-183|未验证|—|
+|[Q182](decisions.md#q182)|REQ-182|[02a](../tasks/phase-02.md#t02a)|AT-182|待验收|dc2c4b9；`internal/config` loader/manager/schema、`config export/import/schema`（schema_test 用 jsonschema-go 校验）|
+|[Q183](decisions.md#q183)|REQ-183|[02d](../tasks/phase-02.md#t02d)|AT-183|待验收|ca73731；`internal/storage` SQLite（WAL、0600、迁移）|
 |[Q184](decisions.md#q184)|REQ-184|[13b](../tasks/phase-13.md#t13b)|AT-184|未验证|—|
 |[Q185](decisions.md#q185)|REQ-185|[13b](../tasks/phase-13.md#t13b)|AT-185|未验证|—|
 |[Q186](decisions.md#q186)|REQ-186|[00a](../tasks/phase-00.md#t00a)|AT-186|文档待复核|—|
 |[Q187](decisions.md#q187)|REQ-187|[01b](../tasks/phase-01.md#t01b)|AT-187|待验收|688c49e；docs/reports/phase-01/README.md 依赖评审|
-|[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|未验证|—|
-|[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|未验证|—|
+|[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|待验收|dc2c4b9；`daemon.Stop` 优雅停机（CloseGrace）；会话恢复随 Phase 04|
+|[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|待验收|ca73731；迁移 SQL 内嵌（storage）；模板/Skills/帮助随 Phase 12/13 内嵌|
 |[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|未验证|—|
 |[Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|未验证|—|
 |[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|未验证|—|
@@ -201,7 +201,7 @@
 |[Q195](decisions.md#q195)|REQ-195|[00b](../tasks/phase-00.md#t00b)|AT-195|文档待复核|—|
 |[Q196](decisions.md#q196)|REQ-196|[00b](../tasks/phase-00.md#t00b)|AT-196|文档待复核|—|
 |[Q197](decisions.md#q197)|REQ-197|[00b](../tasks/phase-00.md#t00b)|AT-197|文档待复核|—|
-|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|未验证|—|
+|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|计划中|计划中：六包构建 `make cross` 已有，签名/校验随 Phase 13|
 |[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|未验证|—|
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
 |[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
@@ -230,13 +230,13 @@
 |[Q224](decisions.md#q224)|REQ-224|[14d](../tasks/phase-14.md#t14d)|AT-224|未验证|—|
 |[Q225](decisions.md#q225)|REQ-225|[00a](../tasks/phase-00.md#t00a)|AT-225|文档待复核|—|
 |[Q226](decisions.md#q226)|REQ-226|[00a](../tasks/phase-00.md#t00a)|AT-226|文档待复核|—|
-|[Q227](decisions.md#q227)|REQ-227|[02a](../tasks/phase-02.md#t02a)|AT-227|未验证|—|
-|[Q228](decisions.md#q228)|REQ-228|[03a](../tasks/phase-03.md#t03a)|AT-228|未验证|—|
-|[Q229](decisions.md#q229)|REQ-229|[02c](../tasks/phase-02.md#t02c)|AT-229|未验证|—|
+|[Q227](decisions.md#q227)|REQ-227|[02a](../tasks/phase-02.md#t02a)|AT-227|待验收|7a7d482；`internal/host.Resolve`（名称/别名/IP/CIDR/user@/临时 IP）|
+|[Q228](decisions.md#q228)|REQ-228|[03a](../tasks/phase-03.md#t03a)|AT-228|待验收|7a7d482；`host.Resolve` 统一目标语法|
+|[Q229](decisions.md#q229)|REQ-229|[02c](../tasks/phase-02.md#t02c)|AT-229|待验收|dc2c4b9；Daemon 建立会话身份（ClientID/Human）后进入策略|
 |[Q230](decisions.md#q230)|REQ-230|[05a](../tasks/phase-05.md#t05a)|AT-230|未验证|—|
-|[Q231](decisions.md#q231)|REQ-231|[02d](../tasks/phase-02.md#t02d)|AT-231|未验证|—|
+|[Q231](decisions.md#q231)|REQ-231|[02d](../tasks/phase-02.md#t02d)|AT-231|待验收|ca73731；`internal/event` 进程内事件 + audit 独立持久化|
 |[Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|未验证|—|
-|[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|未验证|—|
+|[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|待验收|dc2c4b9；策略层 PERMISSION_DENIED 与系统权限错误分离；远端权限错误透传随 Phase 05|
 |[Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|未验证|—|
 |[Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|未验证|—|
 |[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|未验证|—|
