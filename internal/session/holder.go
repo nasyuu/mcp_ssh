@@ -24,7 +24,7 @@ type Holder struct {
 	mu     sync.Mutex
 	last   *termx.RunResult
 	closed bool
-	hidden atomic.Bool // authentication input in progress: hide output until end of line
+	hidden atomic.Uint64 // generation counter: bumped when an authentication answer is sent
 }
 
 // NewHolder takes ownership of sh.
@@ -55,7 +55,9 @@ func (v *Viewer) Detach() { v.release() }
 
 // HideInput hides the output produced until the end of the current line
 // from every viewer, so an authentication answer is never shown (Q28).
-func (h *Holder) HideInput() { h.hidden.Store(true) }
+// Each viewer tracks the hide generation on its own: a viewer that is slow
+// must not reveal the line because a faster viewer already saw the newline.
+func (h *Holder) HideInput() { h.hidden.Add(1) }
 
 // Attach returns a new viewer for the session.
 func (h *Holder) Attach() *Viewer {
@@ -63,13 +65,20 @@ func (h *Holder) Attach() *Viewer {
 	ch := make(chan []byte, 64)
 	go func() {
 		defer close(ch)
+		var (
+			seen   = h.hidden.Load()
+			hidden bool
+		)
 		for b := range src {
-			if h.hidden.Load() {
+			if gen := h.hidden.Load(); gen != seen {
+				seen, hidden = gen, true
+			}
+			if hidden {
 				i := bytes.IndexByte(b, '\n')
 				if i < 0 {
 					continue
 				}
-				h.hidden.Store(false)
+				hidden = false
 				select {
 				case ch <- []byte(HiddenInput):
 				default:
