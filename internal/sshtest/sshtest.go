@@ -472,6 +472,46 @@ type session struct {
 	mu     sync.Mutex
 	proc   *os.Process
 	master *os.File
+	// execPid is the process group leader of a running exec command
+	// (zero for shells); "signal" requests are forwarded to it.
+	execPid int
+}
+
+// signalByName maps RFC 4254 signal names to local signals.
+var signalByName = map[string]syscall.Signal{
+	"ABRT": syscall.SIGABRT, "ALRM": syscall.SIGALRM, "FPE": syscall.SIGFPE, "HUP": syscall.SIGHUP,
+	"INT": syscall.SIGINT, "KILL": syscall.SIGKILL, "PIPE": syscall.SIGPIPE, "QUIT": syscall.SIGQUIT,
+	"TERM": syscall.SIGTERM, "USR1": syscall.SIGUSR1, "USR2": syscall.SIGUSR2,
+}
+
+// rfcSignalName renders a local signal with its RFC 4254 name.
+func rfcSignalName(sig syscall.Signal) string {
+	for name, s := range signalByName {
+		if s == sig {
+			return name
+		}
+	}
+	return sig.String()
+}
+
+// forwardSignal delivers a client signal request to the session's process
+// group, like a real sshd would (Q48 end-to-end evidence).
+func (sess *session) forwardSignal(name string) error {
+	sig, ok := signalByName[name]
+	if !ok {
+		return fmt.Errorf("unknown signal %q", name)
+	}
+	sess.mu.Lock()
+	pid := sess.execPid
+	proc := sess.proc
+	sess.mu.Unlock()
+	if pid == 0 && proc != nil {
+		pid = proc.Pid
+	}
+	if pid == 0 {
+		return errors.New("no process to signal")
+	}
+	return syscall.Kill(-pid, sig)
 }
 
 func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Request) {
@@ -547,7 +587,14 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 			}
 			sess.mu.Unlock()
 			_ = req.Reply(err == nil, nil)
-		case "xon-xoff", "signal", "break":
+		case "signal":
+			var p struct{ Signal string }
+			err := fmt.Errorf("bad signal payload")
+			if ssh.Unmarshal(req.Payload, &p) == nil {
+				err = sess.forwardSignal(p.Signal)
+			}
+			_ = req.Reply(err == nil, nil)
+		case "xon-xoff", "break":
 			_ = req.Reply(true, nil)
 		default:
 			_ = req.Reply(false, nil)
@@ -587,6 +634,9 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		"MSSHTEST_USER=" + u.Name,
 		"MSSHTEST_HOST=" + sess.server.hostname,
 		"MSSHTEST_KNOWN_HOSTS=" + sess.server.env.KnownHostsFile(),
+		// The fixture server runs inside the test binary; the crash shim must
+		// never kill it when a non-PTY exec optimises into the shim itself.
+		"MSSHTEST_SERVER_PID=" + strconv.Itoa(os.Getpid()),
 		"MSSHTEST_ROOT=" + sess.server.env.root,
 	}
 	env = append(env, envs...)
@@ -605,7 +655,22 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		cmd.Stdin = ch
 		cmd.Stdout = ch
 		cmd.Stderr = ch
-		err := cmd.Run()
+		if err := cmd.Start(); err != nil {
+			writeExitStatus(ch, err)
+			_ = ch.CloseWrite()
+			_ = ch.Close()
+			return
+		}
+		sess.mu.Lock()
+		sess.execPid = cmd.Process.Pid
+		sess.mu.Unlock()
+		sess.server.mu.Lock()
+		sess.server.procs = append(sess.server.procs, cmd.Process)
+		sess.server.mu.Unlock()
+		err := cmd.Wait()
+		sess.mu.Lock()
+		sess.execPid = 0
+		sess.mu.Unlock()
 		writeExitStatus(ch, err)
 		_ = ch.CloseWrite()
 		_ = ch.Close()
@@ -683,7 +748,7 @@ func writeExitStatus(ch ssh.Channel, err error) {
 				CoreDumped bool
 				Error      string
 				Lang       string
-			}{Signal: ws.Signal().String(), CoreDumped: ws.CoreDump(), Error: "", Lang: "en"}))
+			}{Signal: rfcSignalName(ws.Signal()), CoreDumped: ws.CoreDump(), Error: "", Lang: "en"}))
 			return
 		}
 		_, _ = ch.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{uint32(ee.ExitCode())}))
@@ -930,8 +995,16 @@ exec /usr/bin/ssh -F /dev/null -o "UserKnownHostsFile=$MSSHTEST_KNOWN_HOSTS" -o 
 `
 
 const crashShim = `#!/bin/sh
-# mssh isolated fixture: kill the login shell so the channel closes abruptly.
-kill -9 "$PPID" 2>/dev/null
+# mssh isolated fixture: close the session abruptly, without an exit status.
+# In a login shell the shim kills the shell (its parent). When the shim
+# itself was exec'ed directly (non-PTY exec of a single command), its parent
+# is the fixture server, which must survive: then it only kills itself.
+if [ "$PPID" = "${MSSHTEST_SERVER_PID:-}" ]; then
+  kill -9 "$$" 2>/dev/null
+else
+  kill -9 "$PPID" 2>/dev/null
+  kill -9 "$$" 2>/dev/null
+fi
 sleep 5
 `
 

@@ -1,0 +1,422 @@
+// Package executor connects the task engine to real remote work: one
+// executor runs commands on SSH exec channels, the other runs them in a
+// persistent shell session. Both report receipts (exit code, signal,
+// unknown) exactly as observed and implement the engine's Interrupt
+// contract (Q48): a stop is confirmed only when the remote side ended.
+package executor
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"strings"
+	"sync"
+	"time"
+
+	"mssh/internal/errcode"
+	"mssh/internal/session"
+	"mssh/internal/sshx"
+	"mssh/internal/task"
+	"mssh/internal/termx"
+)
+
+// ExecConn is the part of an SSH connection the exec executor uses.
+type ExecConn interface {
+	StartExec(ctx context.Context, cmd string, env map[string]string, opts ...sshx.ExecOption) (*sshx.ExecProcess, error)
+}
+
+// ExecDial acquires a connection for target (host name or address) and
+// returns it together with a function that gives it back.
+type ExecDial func(ctx context.Context, target string) (conn ExecConn, release func(), err error)
+
+// Exec runs each task on its own exec channel.
+type Exec struct {
+	Dial       ExecDial
+	MaxOutput  int
+	Logger     *slog.Logger
+	DefaultEnv map[string]string
+
+	mu   sync.Mutex
+	runs map[task.ID]*execRun
+}
+
+type execRun struct {
+	proc     *sshx.ExecProcess
+	signaled string
+}
+
+// NewExec creates an exec executor.
+func NewExec(dial ExecDial) *Exec {
+	return &Exec{Dial: dial, runs: map[task.ID]*execRun{}}
+}
+
+// Backend implements task.Executor.
+func (e *Exec) Backend() task.Backend { return task.BackendExec }
+
+// ExecCommand renders the shell text of spec for `sh -c`.
+func ExecCommand(spec task.Spec) (string, error) {
+	cmd, err := commandOf(spec)
+	if err != nil {
+		return "", err
+	}
+	var b strings.Builder
+	// Environment variables are exported in the command itself: servers
+	// commonly reject env requests, and sh semantics then match what the
+	// user would see in an interactive shell.
+	keys := make([]string, 0, len(spec.Env))
+	for _, kv := range spec.Env {
+		eq := strings.IndexByte(kv, '=')
+		if eq <= 0 {
+			return "", fmt.Errorf("%w: env entry %q is not KEY=VALUE", task.ErrInvalidSpec, kv)
+		}
+		k, v := kv[:eq], kv[eq+1:]
+		if strings.ContainsAny(k, "'\" \t") {
+			return "", fmt.Errorf("%w: invalid env name %q", task.ErrInvalidSpec, k)
+		}
+		keys = append(keys, fmt.Sprintf("export %s=%s\n", k, shQuote(v)))
+	}
+	for _, k := range keys {
+		b.WriteString(k)
+	}
+	if spec.Cwd != "" {
+		b.WriteString("cd -- " + shQuote(spec.Cwd) + " && ")
+	}
+	b.WriteString(cmd)
+	return b.String(), nil
+}
+
+// commandOf renders the command text: shell text as-is, program
+// arguments as a single-quoted command line.
+func commandOf(spec task.Spec) (string, error) {
+	if len(spec.Argv) > 0 {
+		parts := make([]string, len(spec.Argv))
+		for i, a := range spec.Argv {
+			parts[i] = shQuote(a)
+		}
+		return strings.Join(parts, " "), nil
+	}
+	if strings.TrimSpace(spec.Command) == "" {
+		return "", fmt.Errorf("%w: empty command", task.ErrInvalidSpec)
+	}
+	return spec.Command, nil
+}
+
+// shQuote quotes s as a single-quoted shell word.
+func shQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// Exec implements task.Executor.
+func (e *Exec) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
+	if spec.Backend != "" && spec.Backend != task.BackendExec {
+		return task.Result{}, fmt.Errorf("%w: exec backend got %q", task.ErrInvalidSpec, spec.Backend)
+	}
+	if spec.User != "" {
+		return task.Result{}, fmt.Errorf("%w: exec backend runs as the login user; use a session to run as %q", task.ErrInvalidSpec, spec.User)
+	}
+	if spec.Stdin != "" || spec.PTY {
+		return task.Result{}, fmt.Errorf("%w: exec backend does not support stdin or a PTY; use a session", task.ErrInvalidSpec)
+	}
+	cmd, err := ExecCommand(spec)
+	if err != nil {
+		return task.Result{}, err
+	}
+	if spec.Target == "" {
+		return task.Result{}, fmt.Errorf("%w: target is required", task.ErrInvalidSpec)
+	}
+	if e.Dial == nil {
+		return task.Result{}, errcode.Wrap(errcode.CodeInternal, "executor: no dial function", nil)
+	}
+	runCtx := ctx
+	if spec.Timeout > 0 {
+		var cancel context.CancelFunc
+		runCtx, cancel = context.WithTimeout(ctx, spec.Timeout)
+		defer cancel()
+	}
+	// The connection is acquired with the caller's context: the deadline
+	// must only end the command, not tear down a pooled transport.
+	conn, release, err := e.Dial(ctx, spec.Target)
+	if err != nil {
+		return task.Result{}, err
+	}
+	defer release()
+
+	env := map[string]string{}
+	for k, v := range e.DefaultEnv {
+		env[k] = v
+	}
+	proc, err := conn.StartExec(runCtx, cmd, env)
+	if err != nil {
+		return task.Result{}, err
+	}
+	// When the deadline or the engine ends the run, ask the remote side to
+	// terminate and, if needed, close the channel.
+	stop := context.AfterFunc(runCtx, func() { proc.Stop(e.grace()) })
+	defer stop()
+	id, _ := task.IDFromContext(ctx)
+	run := &execRun{proc: proc}
+	e.mu.Lock()
+	e.runs[id] = run
+	e.mu.Unlock()
+	defer func() {
+		e.mu.Lock()
+		delete(e.runs, id)
+		e.mu.Unlock()
+	}()
+
+	res, err := proc.Wait()
+	out := task.Result{Duration: time.Duration(res.DurationMS) * time.Millisecond}
+	out.Output = append(out.Output, res.Stdout...)
+	if res.Stderr != "" {
+		if len(out.Output) > 0 && out.Output[len(out.Output)-1] != '\n' {
+			out.Output = append(out.Output, '\n')
+		}
+		out.Output = append(out.Output, res.Stderr...)
+		out.Merged = true
+	}
+	out.Truncated = res.StdoutTruncated || res.StderrTruncated
+	if res.ExitCode != nil {
+		code := *res.ExitCode
+		out.ExitCode = &code
+	}
+	out.Signaled, out.Signal = res.Signaled, res.Signal
+	if (run.signaled != "" || runCtx.Err() != nil) && (res.ExitCode != nil || res.Signaled) {
+		// The task was interrupted or its deadline passed and the receipt
+		// proves the process ended.
+		out.ConfirmedStop = true
+	}
+	switch {
+	case errors.Is(err, sshx.ErrExitUnknown):
+		out.Unknown = true
+		out.Error = err
+	case errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled):
+		if !out.ConfirmedStop {
+			out.Unknown = true
+		}
+		out.Error = err
+	case err != nil:
+		out.Error = err
+	}
+	if runCtx.Err() != nil && out.Error == nil {
+		// The deadline ended the command: the receipt still describes how
+		// the remote side ended, but the command did not finish on its own.
+		out.Error = runCtx.Err()
+	}
+	return out, nil
+}
+
+func (e *Exec) grace() time.Duration { return 2 * time.Second }
+
+// InFlight reports whether the executor is currently running task id.
+func (e *Exec) InFlight(id task.ID) bool {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	return e.runs[id] != nil
+}
+
+// Interrupt implements task.Executor. interrupt sends SIGINT, terminate
+// SIGTERM and kill SIGKILL; detach is not available on an exec channel.
+func (e *Exec) Interrupt(id task.ID, mode string) (bool, error) {
+	e.mu.Lock()
+	run := e.runs[id]
+	e.mu.Unlock()
+	if run == nil {
+		return false, nil
+	}
+	var sig string
+	switch mode {
+	case task.ModeInterrupt:
+		sig = "INT"
+	case task.ModeTerminate:
+		sig = "TERM"
+	case task.ModeKill:
+		sig = "KILL"
+	default:
+		return false, fmt.Errorf("%w: exec backend cannot %s", task.ErrNotCancellable, mode)
+	}
+	e.mu.Lock()
+	run.signaled = sig
+	e.mu.Unlock()
+	if err := run.proc.Signal(sig); err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// ShellHandle is the part of a persistent shell the shell executor uses.
+type ShellHandle interface {
+	Run(ctx context.Context, cmd string, opts termx.RunOptions) (termx.RunResult, error)
+	Send(b []byte) error
+	Done() <-chan struct{}
+	Close() error
+}
+
+// ShellProvider returns the persistent shell of a session.
+type ShellProvider func(ctx context.Context, sessionID string) (ShellHandle, error)
+
+// Shell runs tasks inside a persistent shell session, so directory,
+// environment and login layers persist between tasks.
+type Shell struct {
+	Shells     ShellProvider
+	Grace      time.Duration
+	Logger     *slog.Logger
+	MaxOutput  int
+	DefaultEnv map[string]string
+
+	mu   sync.Mutex
+	runs map[task.ID]*shellRun
+}
+
+type shellRun struct {
+	sh       ShellHandle
+	cancel   context.CancelFunc
+	signaled bool
+}
+
+// NewShell creates a shell executor.
+func NewShell(shells ShellProvider) *Shell {
+	return &Shell{Shells: shells, runs: map[task.ID]*shellRun{}}
+}
+
+// Backend implements task.Executor.
+func (s *Shell) Backend() task.Backend { return task.BackendShell }
+
+// Exec implements task.Executor.
+func (s *Shell) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
+	if spec.Backend != "" && spec.Backend != task.BackendShell {
+		return task.Result{}, fmt.Errorf("%w: shell backend got %q", task.ErrInvalidSpec, spec.Backend)
+	}
+	if spec.Session == "" {
+		return task.Result{}, fmt.Errorf("%w: session is required for the shell backend", task.ErrInvalidSpec)
+	}
+	if spec.User != "" {
+		return task.Result{}, fmt.Errorf("%w: shell backend runs in the session's current user", task.ErrInvalidSpec)
+	}
+	cmd, err := ExecCommand(spec)
+	if err != nil {
+		return task.Result{}, err
+	}
+	sh, err := s.Shells(ctx, spec.Session)
+	if err != nil {
+		return task.Result{}, err
+	}
+	runCtx, cancel := context.WithCancel(ctx)
+	defer cancel()
+	id, _ := task.IDFromContext(ctx)
+	run := &shellRun{sh: sh, cancel: cancel}
+	s.mu.Lock()
+	s.runs[id] = run
+	s.mu.Unlock()
+	defer func() {
+		s.mu.Lock()
+		delete(s.runs, id)
+		s.mu.Unlock()
+	}()
+
+	timeout := spec.Timeout
+	if timeout <= 0 {
+		timeout = time.Hour
+	}
+	res, err := sh.Run(runCtx, cmd, termx.RunOptions{Timeout: timeout, MaxOutputBytes: s.maxOutput()})
+	out := task.Result{Duration: res.Duration}
+	out.Output = append(out.Output, res.Output...)
+	out.ExitCode = res.ExitCode
+	out.Truncated = res.Truncated
+	out.Merged = true
+	switch {
+	case res.Unknown:
+		out.Unknown = true
+		if err != nil {
+			out.Error = err
+		}
+	case res.ShellExited:
+		out.ConfirmedStop = true
+		if err != nil {
+			out.Error = err
+		}
+	case res.TimedOut:
+		out.Error = err
+		if res.ExitCode != nil {
+			out.ConfirmedStop = true
+		}
+	case err != nil:
+		out.Error = err
+	}
+	if run.signaled && res.ExitCode != nil {
+		out.ConfirmedStop = true
+	}
+	return out, nil
+}
+
+func (s *Shell) maxOutput() int {
+	if s.MaxOutput > 0 {
+		return s.MaxOutput
+	}
+	return 8 << 20
+}
+
+// Interrupt implements task.Executor. interrupt and terminate send ^C to
+// the foreground job of the shell; kill closes the shell when ^C does not
+// end it within the grace period, which hangs up every process on the PTY.
+func (s *Shell) Interrupt(id task.ID, mode string) (bool, error) {
+	s.mu.Lock()
+	run := s.runs[id]
+	s.mu.Unlock()
+	if run == nil {
+		return false, nil
+	}
+	switch mode {
+	case task.ModeInterrupt, task.ModeTerminate, task.ModeKill:
+	default:
+		return false, fmt.Errorf("%w: shell backend cannot %s", task.ErrNotCancellable, mode)
+	}
+	s.mu.Lock()
+	run.signaled = true
+	s.mu.Unlock()
+	if err := run.sh.Send([]byte{0x03}); err != nil {
+		return false, err
+	}
+	if mode == task.ModeKill {
+		go func() {
+			select {
+			case <-run.sh.Done():
+			case <-time.After(s.grace()):
+				_ = run.sh.Close()
+			}
+		}()
+	}
+	return true, nil
+}
+
+// InFlight reports whether the executor is currently running task id.
+func (s *Shell) InFlight(id task.ID) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.runs[id] != nil
+}
+
+func (s *Shell) grace() time.Duration {
+	if s.Grace > 0 {
+		return s.Grace
+	}
+	return 3 * time.Second
+}
+
+// SessionShell adapts a *session.Session to ShellHandle for the shell
+// executor.
+type SessionShell struct{ S *session.Session }
+
+// Run implements ShellHandle.
+func (s SessionShell) Run(ctx context.Context, cmd string, opts termx.RunOptions) (termx.RunResult, error) {
+	return s.S.Run(ctx, cmd, opts)
+}
+
+// Send implements ShellHandle.
+func (s SessionShell) Send(b []byte) error { return s.S.Send(b) }
+
+// Done implements ShellHandle.
+func (s SessionShell) Done() <-chan struct{} { return s.S.Done() }
+
+// Close implements ShellHandle.
+func (s SessionShell) Close() error { return s.S.Close() }

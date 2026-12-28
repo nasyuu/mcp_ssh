@@ -814,52 +814,151 @@ func WithCancelGrace(d time.Duration) ExecOption {
 // so far. Output is capped at MaxStdoutBytes/MaxStderrBytes: the rest is
 // drained and counted, never kept, so a remote firehose cannot exhaust memory.
 // A process killed by a signal reports Signaled and Signal with a nil ExitCode.
-func (c *Conn) Exec(ctx context.Context, cmd string, env map[string]string, opts ...ExecOption) (ExecResult, error) {
-	start := time.Now()
+// ExecProcess is a running exec channel.
+//
+// Wait blocks until the remote
+// command has ended (or the channel closed) and returns its receipt;
+// Signal and Close let the caller stop it. Every method is safe to call
+// from any goroutine; Signal after Wait has returned is a no-op.
+type ExecProcess struct {
+	start     time.Time
+	cfg       ExecOptions
+	stdout    *limitedBuffer
+	stderr    *limitedBuffer
+	sessionCh chan *ssh.Session
+	runErr    chan error
+	finished  chan struct{} // closed once runErr holds the outcome
+	closeOnce sync.Once
+}
+
+// StartExec starts cmd on a new channel without waiting for it.
+func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string, opts ...ExecOption) (*ExecProcess, error) {
 	cfg := ExecOptions{MaxStdoutBytes: DefaultMaxOutputBytes, MaxStderrBytes: DefaultMaxOutputBytes, CancelGrace: defaultCancelGrace}
 	for _, opt := range opts {
 		if opt != nil {
 			opt(&cfg)
 		}
 	}
-	stdout := &limitedBuffer{max: cfg.MaxStdoutBytes}
-	stderr := &limitedBuffer{max: cfg.MaxStderrBytes}
 	if err := ctx.Err(); err != nil {
-		return ExecResult{}, fmt.Errorf("sshx: exec not started: %w", err)
+		return nil, fmt.Errorf("sshx: exec not started: %w", err)
 	}
-
-	// The session runs in its own goroutine so ctx can end a command that
-	// ignores it; the session is published as soon as it exists so that
-	// cancellation can signal it even while it is still being set up.
-	sessionCh := make(chan *ssh.Session, 1)
-	runErr := make(chan error, 1)
-	finished := make(chan struct{}) // closed once runErr holds the outcome
+	p := &ExecProcess{
+		start:     time.Now(),
+		cfg:       cfg,
+		stdout:    &limitedBuffer{max: cfg.MaxStdoutBytes},
+		stderr:    &limitedBuffer{max: cfg.MaxStderrBytes},
+		sessionCh: make(chan *ssh.Session, 1),
+		runErr:    make(chan error, 1),
+		finished:  make(chan struct{}),
+	}
+	// The session runs in its own goroutine so the caller can end a
+	// command that ignores signals; the session is published as soon as it
+	// exists so that Stop can signal it even while it is being set up.
 	go func() {
-		defer close(finished)
+		defer close(p.finished)
 		sess, err := c.NewSession()
 		if err != nil {
-			runErr <- err
+			p.runErr <- err
 			return
 		}
-		sessionCh <- sess
+		p.sessionCh <- sess
 		defer func() { _ = sess.Close() }()
 		for k, v := range env {
-			// Servers may reject env requests; ignore (set them in the command instead).
+			// Servers may reject env requests; ignore (set them in the
+			// command instead).
 			_ = sess.Setenv(k, v)
 		}
-		sess.Stdout = stdout
-		sess.Stderr = stderr
-		runErr <- sess.Run(cmd)
+		sess.Stdout = p.stdout
+		sess.Stderr = p.stderr
+		p.runErr <- sess.Run(cmd)
 	}()
+	return p, nil
+}
 
-	select {
-	case err := <-runErr:
-		return finishExec(stdout, stderr, start, err, nil)
-	case <-ctx.Done():
-		ctxErr := ctx.Err()
-		cancelExec(sessionCh, finished, cfg.CancelGrace)
-		return finishExec(stdout, stderr, start, nil, ctxErr)
+// Exec runs cmd and waits for it or for ctx to end. On cancellation the
+// remote process is asked to terminate and the channel is closed after
+// the configured grace period; the result then describes a ctx-aborted
+// run.
+func (c *Conn) Exec(ctx context.Context, cmd string, env map[string]string, opts ...ExecOption) (ExecResult, error) {
+	p, err := c.StartExec(ctx, cmd, env, opts...)
+	if err != nil {
+		return ExecResult{}, err
 	}
+	if ctx.Done() != nil {
+		stop := context.AfterFunc(ctx, func() { p.Stop(p.cfg.CancelGrace) })
+		defer stop()
+	}
+	res, err := p.Wait()
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		// The context ended the command: whatever status the server
+		// reported afterwards describes the interruption, not the command.
+		return res, fmt.Errorf("sshx: exec aborted: %w", ctxErr)
+	}
+	return res, err
+}
+
+// Wait blocks until the command has ended and returns its receipt. Wait
+// may be called more than once; every call returns the same result.
+func (p *ExecProcess) Wait() (ExecResult, error) {
+	runErr := <-p.runErr
+	return finishExec(p.stdout, p.stderr, p.start, runErr, nil)
+}
+
+// Signal sends an RFC 4254 signal request to the remote process
+// ("INT", "TERM", "KILL", ...). It reports whether the server accepted
+// the request; acceptance does not prove the process stopped.
+func (p *ExecProcess) Signal(sig string) error {
+	select {
+	case <-p.finished:
+		return ErrClosed
+	default:
+	}
+	var sess *ssh.Session
+	timer := time.NewTimer(p.cfg.CancelGrace)
+	defer timer.Stop()
+	for sess == nil {
+		select {
+		case sess = <-p.sessionCh:
+			p.sessionCh <- sess // keep it for later callers
+		case <-p.finished:
+			return ErrClosed
+		case <-timer.C:
+			return ErrClosed
+		}
+	}
+	// Writes on a stalled transport can block: signal from a helper so the
+	// caller is not held hostage by the network.
+	done := make(chan error, 1)
+	go func() { done <- sess.Signal(ssh.Signal(sig)) }()
+	select {
+	case err := <-done:
+		return err
+	case <-time.After(p.cfg.CancelGrace):
+		return ErrTimeout
+	}
+}
+
+// Stop asks the remote process to terminate and, when it has not ended
+// within grace, closes the channel. It is idempotent.
+func (p *ExecProcess) Stop(grace time.Duration) {
+	p.closeOnce.Do(func() {
+		go func() {
+			_ = p.Signal("TERM")
+			timer := time.NewTimer(grace)
+			defer timer.Stop()
+			select {
+			case <-p.finished:
+				return
+			case <-timer.C:
+			}
+			select {
+			case sess := <-p.sessionCh:
+				p.sessionCh <- sess
+				_ = sess.Close()
+			case <-time.After(grace):
+			}
+		}()
+	})
 }
 
 // finishExec assembles the result from the output collected so far and
@@ -895,42 +994,6 @@ func finishExec(stdout, stderr *limitedBuffer, start time.Time, runErr, ctxErr e
 		return res, fmt.Errorf("%w: %v", ErrExitUnknown, runErr)
 	}
 	return res, classifyHandshakeError(runErr)
-}
-
-// cancelExec ends a running command after its context is done: it asks the
-// remote side to terminate the process (RFC 4254 signal) and, when that is
-// not honoured within grace, closes the session channel so Run returns even
-// with a server that neither forwards signals nor exits. Every step is
-// bounded by grace, so the caller always gets its connection back. finished
-// is closed once the command's outcome is available; the outcome itself is
-// not read here because the context already decided the result.
-func cancelExec(session <-chan *ssh.Session, finished <-chan struct{}, grace time.Duration) {
-	timer := time.NewTimer(grace)
-	defer timer.Stop()
-	var sess *ssh.Session
-	for sess == nil {
-		select {
-		case sess = <-session:
-		case <-finished:
-			return // the command ended, or the session never opened
-		case <-timer.C:
-			return // the server never opened the session: nothing to signal
-		}
-	}
-	// Writes on a stalled transport can block: signal and close from helpers
-	// so this always returns within the grace periods.
-	go func() { _ = sess.Signal(ssh.SIGTERM) }()
-	timer.Reset(grace)
-	select {
-	case <-finished:
-		return
-	case <-timer.C:
-	}
-	go func() { _ = sess.Close() }()
-	select {
-	case <-finished:
-	case <-time.After(grace):
-	}
 }
 
 // limitedBuffer keeps the first max bytes written to it, drains and counts

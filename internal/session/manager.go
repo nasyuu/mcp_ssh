@@ -232,6 +232,7 @@ type Session struct {
 	info     policy.ClientInfo
 	holder   *Holder
 	conn     *connect.Connection
+	closed   chan struct{} // closed by closeWith
 	leases   *lease.Manager
 	viewers  int
 	active   int  // commands in flight
@@ -1000,6 +1001,9 @@ func (s *Session) closeWith(reason string) {
 	s.rec.CloseReason = reason
 	h, c := s.holder, s.conn
 	s.holder = nil
+	if s.closed != nil {
+		close(s.closed)
+	}
 	s.mu.Unlock()
 	if h != nil {
 		_ = h.Close()
@@ -1007,6 +1011,38 @@ func (s *Session) closeWith(reason string) {
 	if c != nil {
 		_ = c.Close()
 	}
+}
+
+// Done returns a channel that is closed when the session ends, whichever
+// way it ended.
+func (s *Session) Done() <-chan struct{} {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.closed == nil {
+		s.closed = make(chan struct{})
+		if s.status == StatusClosed {
+			close(s.closed)
+		}
+	}
+	return s.closed
+}
+
+// Send writes raw bytes to the session's shell. It is only allowed while
+// the session is writable (holder present, identity verified); a paused
+// session refuses the write (Q234).
+func (s *Session) Send(b []byte) error {
+	s.mu.Lock()
+	h := s.holder
+	if h == nil || s.status != StatusReady {
+		s.mu.Unlock()
+		return errcode.Wrap(errcode.CodeSessionExpired, "", ErrNotReady)
+	}
+	if s.paused {
+		s.mu.Unlock()
+		return errcode.Wrap(errcode.CodePermissionDenied, "", ErrWritePaused)
+	}
+	s.mu.Unlock()
+	return h.Shell().Send(b)
 }
 
 // Close ends the session.

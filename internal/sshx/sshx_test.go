@@ -1035,3 +1035,36 @@ func handleRawSession(ch ssh.Channel, reqs <-chan *ssh.Request) {
 		return
 	}
 }
+
+func TestStartExecSignalStopsTheCommand(t *testing.T) {
+	_, _, c := dialFixture(t)
+	p, err := c.StartExec(t.Context(), "sleep 30", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(300 * time.Millisecond)
+	if err := p.Signal("INT"); err != nil {
+		t.Fatalf("signal: %v", err)
+	}
+	waited := make(chan sshx.ExecResult, 1)
+	go func() {
+		res, _ := p.Wait()
+		waited <- res
+	}()
+	var res sshx.ExecResult
+	select {
+	case res = <-waited:
+	case <-time.After(5 * time.Second):
+		t.Fatal("interrupted command did not end")
+	}
+	if !res.Signaled || res.Signal != "INT" {
+		t.Fatalf("receipt = %+v, want exit-signal INT", res)
+	}
+	if err := p.Signal("TERM"); !errors.Is(err, sshx.ErrClosed) {
+		t.Fatalf("signal after exit = %v, want ErrClosed", err)
+	}
+	// The connection stays usable.
+	if out, err := c.Exec(t.Context(), "echo alive", nil); err != nil || strings.TrimSpace(out.Stdout) != "alive" {
+		t.Fatalf("exec after signal: %q %v", out.Stdout, err)
+	}
+}

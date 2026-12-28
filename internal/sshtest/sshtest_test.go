@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"crypto/ed25519"
 	"crypto/rand"
+	"errors"
 	"io"
 	"net"
 	"os"
@@ -455,5 +456,39 @@ func TestCrashShimClosesChannel(t *testing.T) {
 		}
 	case <-time.After(5 * time.Second):
 		t.Fatal("session did not end after the shell crashed")
+	}
+}
+
+func TestExecSignalIsForwarded(t *testing.T) {
+	env := sshtest.NewEnv(t)
+	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
+	c := dial(t, s.Addr(), "ops", ssh.Password("ops-pass"))
+	sess, err := c.NewSession()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = sess.Close() }()
+	if err := sess.Start("sleep 30"); err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	time.Sleep(300 * time.Millisecond)
+	if ok, err := sess.SendRequest("signal", true, ssh.Marshal(struct{ Signal string }{"INT"})); err != nil || !ok {
+		t.Fatalf("signal: %v %v", ok, err)
+	}
+	done := make(chan error, 1)
+	go func() { done <- sess.Wait() }()
+	select {
+	case err := <-done:
+		var ee *ssh.ExitError
+		if err == nil || !errors.As(err, &ee) {
+			t.Fatalf("interrupted command: %v", err)
+		}
+		// Either the server reports exit-signal INT or the shell exits
+		// with 128+2 after the child was interrupted.
+		if ee.Signal() != "INT" && ee.ExitStatus() != 130 {
+			t.Fatalf("unexpected wait message: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("signal did not stop the command")
 	}
 }
