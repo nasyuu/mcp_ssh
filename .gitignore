@@ -1,0 +1,10 @@
+/bin/
+/dist/
+/coverage.out
+/coverage.html
+*.test
+*.prof
+*.pprof
+/.mssh/
+/tmp/
+.DS_Store

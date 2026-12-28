@@ -1,0 +1,192 @@
+package ipc
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net"
+	"sync"
+	"sync/atomic"
+	"unicode/utf8"
+)
+
+// Conn frames a stream connection with length-prefixed JSON frames. See the
+// package documentation for the wire format and concurrency rules.
+type Conn struct {
+	conn      net.Conn
+	maxRead   atomic.Int64
+	maxWrite  atomic.Int64
+	writeMu   sync.Mutex
+	closeOnce sync.Once
+	closeErr  error
+	done      chan struct{}
+}
+
+// NewConn wraps nc with a limit of maxFrame bytes per frame. maxFrame <= 0
+// selects DefaultMaxFrame; values above HardMaxFrame are clamped.
+func NewConn(nc net.Conn, maxFrame int) *Conn {
+	if maxFrame <= 0 {
+		maxFrame = DefaultMaxFrame
+	}
+	if maxFrame > HardMaxFrame {
+		maxFrame = HardMaxFrame
+	}
+	c := &Conn{conn: nc, done: make(chan struct{})}
+	c.maxRead.Store(int64(maxFrame))
+	c.maxWrite.Store(int64(maxFrame))
+	return c
+}
+
+// ReadFrame reads one frame. It must not be called concurrently with another
+// ReadFrame on the same Conn. Cancelling ctx closes the connection.
+func (c *Conn) ReadFrame(ctx context.Context) (Frame, error) {
+	stop := c.watch(ctx)
+	defer stop()
+
+	var hdr [4]byte
+	if _, err := io.ReadFull(c.conn, hdr[:]); err != nil {
+		return Frame{}, c.readError(ctx, err)
+	}
+	size := binary.BigEndian.Uint32(hdr[:])
+	if limit := c.maxRead.Load(); int64(size) > limit {
+		_ = c.Close()
+		return Frame{}, fmt.Errorf("%w: %d bytes exceeds limit %d", ErrFrameTooLarge, size, limit)
+	}
+	if size == 0 {
+		return Frame{}, fmt.Errorf("%w: empty frame body", ErrInvalidFrame)
+	}
+	body := make([]byte, size)
+	if _, err := io.ReadFull(c.conn, body); err != nil {
+		return Frame{}, c.readError(ctx, err)
+	}
+	if !utf8.Valid(body) {
+		return Frame{}, fmt.Errorf("%w: body is not valid UTF-8", ErrInvalidFrame)
+	}
+	var f Frame
+	if err := json.Unmarshal(body, &f); err != nil {
+		return Frame{}, fmt.Errorf("%w: %v", ErrInvalidFrame, err)
+	}
+	if !validType(f.Type) {
+		return Frame{}, fmt.Errorf("%w: unknown frame type %q", ErrInvalidFrame, f.Type)
+	}
+	return f, nil
+}
+
+// WriteFrame encodes and writes f. It may be called from several goroutines;
+// frames are written whole. A frame larger than the write limit fails with
+// ErrFrameTooLarge and the connection stays open. Cancelling ctx closes the
+// connection.
+func (c *Conn) WriteFrame(ctx context.Context, f Frame) error {
+	if !validType(f.Type) {
+		return fmt.Errorf("%w: unknown frame type %q", ErrInvalidFrame, f.Type)
+	}
+	body, err := json.Marshal(f)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrInvalidFrame, err)
+	}
+	if limit := c.maxWrite.Load(); int64(len(body)) > limit {
+		return fmt.Errorf("%w: %d bytes exceeds limit %d", ErrFrameTooLarge, len(body), limit)
+	}
+	buf := make([]byte, 4+len(body))
+	binary.BigEndian.PutUint32(buf[:4], uint32(len(body)))
+	copy(buf[4:], body)
+
+	c.writeMu.Lock()
+	defer c.writeMu.Unlock()
+	select {
+	case <-c.done:
+		return ErrClosed
+	default:
+	}
+	stop := c.watch(ctx)
+	defer stop()
+	if _, err := c.conn.Write(buf); err != nil {
+		return c.writeError(ctx, err)
+	}
+	return nil
+}
+
+// SetMaxFrame adjusts the read and write limits after negotiation. Values
+// must be in (0, HardMaxFrame].
+func (c *Conn) SetMaxFrame(read, write int) error {
+	if read <= 0 || read > HardMaxFrame {
+		return fmt.Errorf("ipc: read limit %d out of range", read)
+	}
+	if write <= 0 || write > HardMaxFrame {
+		return fmt.Errorf("ipc: write limit %d out of range", write)
+	}
+	c.maxRead.Store(int64(read))
+	c.maxWrite.Store(int64(write))
+	return nil
+}
+
+// MaxFrame reports the current read and write limits.
+func (c *Conn) MaxFrame() (read, write int) {
+	return int(c.maxRead.Load()), int(c.maxWrite.Load())
+}
+
+// Done is closed when the connection is closed.
+func (c *Conn) Done() <-chan struct{} {
+	return c.done
+}
+
+// NetConn returns the underlying stream connection.
+func (c *Conn) NetConn() net.Conn {
+	return c.conn
+}
+
+// Close closes the connection and unblocks pending reads and writes. It is
+// idempotent.
+func (c *Conn) Close() error {
+	c.closeOnce.Do(func() {
+		close(c.done)
+		c.closeErr = c.conn.Close()
+	})
+	return c.closeErr
+}
+
+// watch closes the underlying connection when ctx is done. The returned
+// function must be called before the operation reports its result so that a
+// cancelled operation is never mistaken for success.
+func (c *Conn) watch(ctx context.Context) (stop func()) {
+	if ctx.Done() == nil {
+		return func() {}
+	}
+	finished := make(chan struct{})
+	go func() {
+		select {
+		case <-ctx.Done():
+			_ = c.conn.Close()
+		case <-finished:
+		}
+	}()
+	return func() { close(finished) }
+}
+
+func (c *Conn) readError(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+		return ErrClosed
+	}
+	return fmt.Errorf("%w: %v", ErrClosed, err)
+}
+
+func (c *Conn) writeError(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return ctx.Err()
+	}
+	return fmt.Errorf("%w: %v", ErrClosed, err)
+}
+
+func validType(t string) bool {
+	switch t {
+	case TypeHello, TypeWelcome, TypeRequest, TypeResponse, TypeEvent:
+		return true
+	}
+	return false
+}

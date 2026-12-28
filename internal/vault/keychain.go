@@ -1,0 +1,321 @@
+package vault
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+)
+
+// runner executes a platform tool. exitCode is only meaningful when err is
+// nil; it is -1 when the process could not be run.
+type runner func(ctx context.Context, stdin []byte, name string, args ...string) (stdout []byte, exitCode int, err error)
+
+// keychainBackend adapts one operating system's secure storage.
+type keychainBackend interface {
+	// available reports whether the platform tool can be used.
+	available() bool
+	// put stores payload under account, replacing an existing item.
+	put(ctx context.Context, account string, payload []byte) error
+	// get returns the stored payload or ErrNotFound.
+	get(ctx context.Context, account string) ([]byte, error)
+	// delete removes the item or returns ErrNotFound.
+	delete(ctx context.Context, account string) error
+	// list returns every account of this service. Backends without
+	// enumeration return an error wrapping ErrUnsupportedList.
+	list(ctx context.Context) ([]string, error)
+}
+
+// keychainState is the mutable part of KeychainStore; it lives behind a
+// pointer so copying a KeychainStore value never copies a lock.
+type keychainState struct {
+	mu     sync.Mutex
+	closed bool
+}
+
+// KeychainStore stores credentials in the operating system's secure storage
+// (macOS Keychain, Linux Secret Service, Windows Credential Manager). The
+// platform grants access to the logged-in user only, so there is no
+// passphrase: Lock is a no-op and Unlock accepts any passphrase.
+//
+// On macOS and Linux the secret is stored base64-encoded because
+// `security -w` and secret-tool handle text; on Windows the raw bytes go
+// into the credential blob.
+type KeychainStore struct {
+	service string
+	backend keychainBackend
+	state   *keychainState
+	logger  *slog.Logger
+}
+
+// KeychainOption configures a KeychainStore in OpenKeychainStore.
+type KeychainOption func(*KeychainStore)
+
+// WithKeychainLogger attaches a logger that receives an entry per operation.
+// Only references and lengths are logged, never secrets.
+func WithKeychainLogger(logger *slog.Logger) KeychainOption {
+	return func(s *KeychainStore) {
+		if logger != nil {
+			s.logger = logger
+		}
+	}
+}
+
+// newKeychainStore wires a backend into a KeychainStore after validating
+// the service name.
+func newKeychainStore(service string, backend keychainBackend, opts ...KeychainOption) (*KeychainStore, error) {
+	if err := validateService(service); err != nil {
+		return nil, err
+	}
+	s := &KeychainStore{service: service, backend: backend, state: &keychainState{}}
+	for _, opt := range opts {
+		opt(s)
+	}
+	return s, nil
+}
+
+// OpenKeychainStore opens the system secure storage under service. It does
+// not contact the keychain; the first Put, Get, Delete or List does.
+func OpenKeychainStore(service string, opts ...KeychainOption) (*KeychainStore, error) {
+	if err := validateService(service); err != nil {
+		return nil, err
+	}
+	backend := newSystemBackend(service)
+	if backend == nil {
+		return nil, fmt.Errorf("%w: no keychain backend for %s", ErrBackendUnavailable, runtime.GOOS)
+	}
+	return newKeychainStore(service, backend, opts...)
+}
+
+func validateService(service string) error {
+	switch {
+	case service == "":
+		return fmt.Errorf("%w: service name must not be empty", ErrInvalidService)
+	case len(service) > maxFieldLen:
+		return fmt.Errorf("%w: service name is longer than %d bytes", ErrInvalidService, maxFieldLen)
+	case strings.ContainsAny(service, "/|\\"):
+		return fmt.Errorf("%w: service name must not contain '/', '|' or '\\'", ErrInvalidService)
+	case hasControl(service):
+		return fmt.Errorf("%w: service name must not contain control characters", ErrInvalidService)
+	}
+	return nil
+}
+
+// Service returns the keychain service name.
+func (s *KeychainStore) Service() string { return s.service }
+
+func (s *KeychainStore) ready(ctx context.Context) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	if s.state.closed {
+		return ErrClosed
+	}
+	return nil
+}
+
+// Put stores secret under ref in the keychain.
+func (s *KeychainStore) Put(ctx context.Context, ref Ref, secret []byte) error {
+	if err := validateRef(ref); err != nil {
+		return err
+	}
+	if len(secret) == 0 {
+		return ErrEmptySecret
+	}
+	if err := s.ready(ctx); err != nil {
+		return err
+	}
+	account := accountFor(ref)
+	payload := []byte(encodePayload(secret))
+	if err := s.backend.put(ctx, account, payload); err != nil {
+		return fmt.Errorf("vault: keychain put %q: %w", account, err)
+	}
+	s.log("credential stored", ref, len(secret))
+	return nil
+}
+
+// Get returns the secret bound to exactly ref.
+func (s *KeychainStore) Get(ctx context.Context, ref Ref) ([]byte, error) {
+	if err := validateRef(ref); err != nil {
+		return nil, err
+	}
+	if err := s.ready(ctx); err != nil {
+		return nil, err
+	}
+	account := accountFor(ref)
+	payload, err := s.backend.get(ctx, account)
+	if errors.Is(err, ErrNotFound) {
+		return nil, s.unboundOrNotFound(ctx, ref)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
+	}
+	secret, err := decodePayload(payload)
+	if err != nil {
+		return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
+	}
+	s.log("credential read", ref, len(secret))
+	return secret, nil
+}
+
+// Delete removes the entry bound to exactly ref.
+func (s *KeychainStore) Delete(ctx context.Context, ref Ref) error {
+	if err := validateRef(ref); err != nil {
+		return err
+	}
+	if err := s.ready(ctx); err != nil {
+		return err
+	}
+	account := accountFor(ref)
+	err := s.backend.delete(ctx, account)
+	if errors.Is(err, ErrNotFound) {
+		return s.unboundOrNotFound(ctx, ref)
+	}
+	if err != nil {
+		return fmt.Errorf("vault: keychain delete %q: %w", account, err)
+	}
+	s.log("credential deleted", ref, 0)
+	return nil
+}
+
+// unboundOrNotFound turns a missing account into ErrUnbound when an entry
+// with the same Name and Kind exists under a different binding, and into
+// ErrNotFound otherwise. Backends that cannot enumerate report ErrNotFound.
+func (s *KeychainStore) unboundOrNotFound(ctx context.Context, ref Ref) error {
+	accounts, err := s.backend.list(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: %q", ErrNotFound, ref.Name)
+	}
+	for _, account := range accounts {
+		stored, err := refFromAccount(account)
+		if err != nil || stored.Name != ref.Name || stored.Kind != ref.Kind {
+			continue
+		}
+		return unboundError(ref, stored)
+	}
+	return fmt.Errorf("%w: %q (%s)", ErrNotFound, ref.Name, ref.Kind)
+}
+
+// List returns metadata for every entry of this service. Length is the
+// number of runes of the stored secret; the secret itself is decoded only
+// to be counted and is wiped immediately.
+func (s *KeychainStore) List(ctx context.Context) ([]Metadata, error) {
+	if err := s.ready(ctx); err != nil {
+		return nil, err
+	}
+	accounts, err := s.backend.list(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var meta []Metadata
+	for _, account := range accounts {
+		stored, err := refFromAccount(account)
+		if err != nil {
+			s.logDebug("skipping malformed keychain account", account)
+			continue
+		}
+		payload, err := s.backend.get(ctx, account)
+		if errors.Is(err, ErrNotFound) {
+			continue // removed between list and get
+		}
+		if err != nil {
+			return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
+		}
+		secret, err := decodePayload(payload)
+		if err != nil {
+			return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
+		}
+		meta = append(meta, Metadata{Ref: stored, Length: runeCount(secret)})
+		Wipe(secret)
+	}
+	sort.Slice(meta, func(i, j int) bool {
+		if meta[i].Ref.Name != meta[j].Ref.Name {
+			return meta[i].Ref.Name < meta[j].Ref.Name
+		}
+		return meta[i].Ref.Kind < meta[j].Ref.Kind
+	})
+	return meta, nil
+}
+
+// Lock is a no-op: the keychain is protected by the user session.
+func (s *KeychainStore) Lock() error {
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	if s.state.closed {
+		return ErrClosed
+	}
+	return nil
+}
+
+// Unlock is a no-op that accepts any non-empty passphrase; access is granted
+// by the operating system's user session.
+func (s *KeychainStore) Unlock(ctx context.Context, passphrase []byte) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if len(passphrase) == 0 {
+		return ErrEmptyPassphrase
+	}
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	if s.state.closed {
+		return ErrClosed
+	}
+	return nil
+}
+
+// Locked always reports false while the store is open.
+func (s *KeychainStore) Locked() bool {
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	return s.state.closed
+}
+
+// Close marks the store unusable; it does not remove any keychain item.
+func (s *KeychainStore) Close() error {
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	s.state.closed = true
+	return nil
+}
+
+// String renders the store without touching the keychain.
+func (s KeychainStore) String() string {
+	s.state.mu.Lock()
+	defer s.state.mu.Unlock()
+	return fmt.Sprintf("KeychainStore{service:%q closed:%t}", s.service, s.state.closed)
+}
+
+// GoString implements fmt.GoStringer.
+func (s KeychainStore) GoString() string { return s.String() }
+
+func runeCount(b []byte) int {
+	n := 0
+	for range string(b) {
+		n++
+	}
+	return n
+}
+
+func (s *KeychainStore) log(msg string, ref Ref, length int) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.LogAttrs(context.Background(), slog.LevelInfo, "vault: "+msg,
+		slog.String("name", ref.Name), slog.String("kind", string(ref.Kind)),
+		slog.String("target", ref.Target), slog.String("user", ref.User),
+		slog.String("stage", ref.Stage), slog.Int("length", length))
+}
+
+func (s *KeychainStore) logDebug(msg, account string) {
+	if s.logger == nil {
+		return
+	}
+	s.logger.Debug("vault: "+msg, slog.String("account", account))
+}
