@@ -1,5 +1,5 @@
 # 当前状态
 
-阶段 00 的需求与架构文档已整理，Q1～Q249 均获用户确认。产品实现、原型、客户端联调及发布验收尚未开始。文档命令、性能指标、工具清单均为目标。
+Phase 01（技术原型与基础测试环境）已完成开发与自测，工作包 01a/01b 标记"待验收"，见 [Phase 01 自测报告](../reports/phase-01/README.md)与证据表 `docs/reports/phase-01/poc-evidence.tsv`。十项 POC 在本机隔离 SSH 夹具上全部通过；Windows/Linux 运行时、真实系统钥匙串为 NOT VERIFIED。分支 `feat/phase-01-poc` 尚未合并到 `main`。
 
-**下一项为 01a**。开发由用户安排的其他 Agent 执行，原需求协作者负责后续独立验收。先读[交接单](handover.md)，进展只在[任务进度](../tasks/progress.md)维护。
+**当前进行 Phase 02（工程骨架、配置、存储、IPC）**，从 02a 开始。开发按 [autonomous-development.md](autonomous-development.md) 持续推进到 Phase 14；进展只在[任务进度](../tasks/progress.md)维护，交接见[交接单](handover.md)。

@@ -10,6 +10,13 @@
 
 ## 分工与交回
 
+### 当前进度（2026-12-29）
+
+- 分支 `feat/phase-01-poc`（基于 `main` 1bad54e）：Phase 01 完成，提交 77bd513 → 688c49e。工作包 01a/01b 待验收，报告在 `docs/reports/phase-01/`。
+- 原型包（Phase 02 起将演进为正式模块）：`internal/sshx`（连接、跳板、主机密钥、保活、Exec）、`internal/termx`（持久 Shell、完成判定协议、中断恢复、逐行投递）、`internal/lease`（单写多读租约）、`internal/ipc`+`peercred`（帧协议、令牌认证、对端身份、单实例）、`internal/vault`+`redact`（凭据库、脱敏）、`internal/logx`（日志跟随）、`internal/filex`（传输通道原型）、`internal/session`（会话持有者原型）、`internal/mcpserver`（MCP 原型）、`internal/sshtest`（隔离 SSH 夹具，仅 Unix）。
+- 已知限制：`sshtest` 在 Windows 为存根；MCP Go SDK v1.9.1 无 Tasks 扩展，需自行处理 `tasks/*`；macOS `security` 的 stdin 交互模式需在目标 macOS 版本复核；POC-06 在一次并行全量运行中失败过一次（未复现，见报告）。
+- 下一步：Phase 02（02a 工程及配置 → 02b Daemon 与 IPC → 02c 授权与上下文 → 02d 持久化与审计）。原型包按架构文档迁入正式目录并补齐测试，原型证据测试保留。
+
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。
 
 开工记录任务、负责人、基线提交和范围。交回时给出以下内容。

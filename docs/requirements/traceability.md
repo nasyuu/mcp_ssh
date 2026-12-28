@@ -14,62 +14,62 @@
 |[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|未验证|—|
 |[Q9](decisions.md#q9)|REQ-9|[03a](../tasks/phase-03.md#t03a)|AT-9|未验证|—|
 |[Q10](decisions.md#q10)|REQ-10|[03a](../tasks/phase-03.md#t03a)|AT-10|未验证|—|
-|[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|未验证|—|
-|[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|未验证|—|
-|[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|未验证|—|
+|[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|未验证|原型 POC-10 通过，正式实现见主任务|
+|[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|未验证|原型 POC-10 通过，正式实现见主任务|
+|[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|未验证|原型 POC-10 通过，正式实现见主任务|
 |[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|未验证|—|
-|[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|未验证|—|
-|[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|未验证|—|
-|[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|未验证|—|
-|[Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|未验证|—|
-|[Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|未验证|—|
-|[Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|未验证|—|
+|[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|未验证|原型 POC-03 通过，正式实现见主任务|
+|[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|未验证|原型 POC-03 通过，正式实现见主任务|
+|[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|未验证|原型 POC-03 通过，正式实现见主任务|
+|[Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|未验证|原型 POC-03 通过，正式实现见主任务|
+|[Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|未验证|原型 POC-03 通过，正式实现见主任务|
+|[Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|未验证|原型 POC-01 通过，正式实现见主任务|
 |[Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|未验证|—|
-|[Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|未验证|—|
+|[Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|未验证|原型 POC-01 通过，正式实现见主任务|
 |[Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|未验证|—|
-|[Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|未验证|—|
+|[Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|未验证|原型 POC-01 通过，正式实现见主任务|
 |[Q25](decisions.md#q25)|REQ-25|[04c](../tasks/phase-04.md#t04c)|AT-25|未验证|—|
 |[Q26](decisions.md#q26)|REQ-26|[04c](../tasks/phase-04.md#t04c)|AT-26|未验证|—|
-|[Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|未验证|—|
-|[Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|未验证|—|
+|[Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|未验证|原型 POC-08 通过，正式实现见主任务|
+|[Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|未验证|原型 POC-08 通过，正式实现见主任务|
 |[Q29](decisions.md#q29)|REQ-29|[05b](../tasks/phase-05.md#t05b)|AT-29|未验证|—|
-|[Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|未验证|—|
-|[Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|未验证|—|
-|[Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|未验证|—|
-|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|未验证|—|
+|[Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|未验证|原型 POC-04 通过，正式实现见主任务|
+|[Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|未验证|原型 POC-04 通过，正式实现见主任务|
+|[Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|未验证|原型 POC-04 通过，正式实现见主任务|
+|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|未验证|原型 POC-04 通过，正式实现见主任务|
 |[Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|未验证|—|
 |[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|未验证|—|
 |[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|未验证|—|
 |[Q37](decisions.md#q37)|REQ-37|[05a](../tasks/phase-05.md#t05a)|AT-37|未验证|—|
 |[Q38](decisions.md#q38)|REQ-38|[05a](../tasks/phase-05.md#t05a)|AT-38|未验证|—|
-|[Q39](decisions.md#q39)|REQ-39|[08b](../tasks/phase-08.md#t08b)|AT-39|未验证|—|
-|[Q40](decisions.md#q40)|REQ-40|[05a](../tasks/phase-05.md#t05a)|AT-40|未验证|—|
-|[Q41](decisions.md#q41)|REQ-41|[05a](../tasks/phase-05.md#t05a)|AT-41|未验证|—|
-|[Q42](decisions.md#q42)|REQ-42|[05b](../tasks/phase-05.md#t05b)|AT-42|未验证|—|
-|[Q43](decisions.md#q43)|REQ-43|[05b](../tasks/phase-05.md#t05b)|AT-43|未验证|—|
-|[Q44](decisions.md#q44)|REQ-44|[11b](../tasks/phase-11.md#t11b)|AT-44|未验证|—|
+|[Q39](decisions.md#q39)|REQ-39|[08b](../tasks/phase-08.md#t08b)|AT-39|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q40](decisions.md#q40)|REQ-40|[05a](../tasks/phase-05.md#t05a)|AT-40|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q41](decisions.md#q41)|REQ-41|[05a](../tasks/phase-05.md#t05a)|AT-41|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q42](decisions.md#q42)|REQ-42|[05b](../tasks/phase-05.md#t05b)|AT-42|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q43](decisions.md#q43)|REQ-43|[05b](../tasks/phase-05.md#t05b)|AT-43|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q44](decisions.md#q44)|REQ-44|[11b](../tasks/phase-11.md#t11b)|AT-44|未验证|原型 POC-02 通过，正式实现见主任务|
 |[Q45](decisions.md#q45)|REQ-45|[05a](../tasks/phase-05.md#t05a)|AT-45|未验证|—|
 |[Q46](decisions.md#q46)|REQ-46|[05a](../tasks/phase-05.md#t05a)|AT-46|未验证|—|
 |[Q47](decisions.md#q47)|REQ-47|[05a](../tasks/phase-05.md#t05a)|AT-47|未验证|—|
 |[Q48](decisions.md#q48)|REQ-48|[05a](../tasks/phase-05.md#t05a)|AT-48|未验证|—|
 |[Q49](decisions.md#q49)|REQ-49|[05c](../tasks/phase-05.md#t05c)|AT-49|未验证|—|
 |[Q50](decisions.md#q50)|REQ-50|[11a](../tasks/phase-11.md#t11a)|AT-50|未验证|—|
-|[Q51](decisions.md#q51)|REQ-51|[11a](../tasks/phase-11.md#t11a)|AT-51|未验证|—|
+|[Q51](decisions.md#q51)|REQ-51|[11a](../tasks/phase-11.md#t11a)|AT-51|未验证|原型 POC-07 通过，正式实现见主任务|
 |[Q52](decisions.md#q52)|REQ-52|[05a](../tasks/phase-05.md#t05a)|AT-52|未验证|—|
 |[Q53](decisions.md#q53)|REQ-53|[11b](../tasks/phase-11.md#t11b)|AT-53|未验证|—|
 |[Q54](decisions.md#q54)|REQ-54|[11b](../tasks/phase-11.md#t11b)|AT-54|未验证|—|
 |[Q55](decisions.md#q55)|REQ-55|[05a](../tasks/phase-05.md#t05a)|AT-55|未验证|—|
 |[Q56](decisions.md#q56)|REQ-56|[05c](../tasks/phase-05.md#t05c)|AT-56|未验证|—|
 |[Q57](decisions.md#q57)|REQ-57|[07c](../tasks/phase-07.md#t07c)|AT-57|未验证|—|
-|[Q58](decisions.md#q58)|REQ-58|[07a](../tasks/phase-07.md#t07a)|AT-58|未验证|—|
-|[Q59](decisions.md#q59)|REQ-59|[07a](../tasks/phase-07.md#t07a)|AT-59|未验证|—|
-|[Q60](decisions.md#q60)|REQ-60|[07a](../tasks/phase-07.md#t07a)|AT-60|未验证|—|
-|[Q61](decisions.md#q61)|REQ-61|[07a](../tasks/phase-07.md#t07a)|AT-61|未验证|—|
-|[Q62](decisions.md#q62)|REQ-62|[07a](../tasks/phase-07.md#t07a)|AT-62|未验证|—|
-|[Q63](decisions.md#q63)|REQ-63|[07a](../tasks/phase-07.md#t07a)|AT-63|未验证|—|
-|[Q64](decisions.md#q64)|REQ-64|[07a](../tasks/phase-07.md#t07a)|AT-64|未验证|—|
-|[Q65](decisions.md#q65)|REQ-65|[07b](../tasks/phase-07.md#t07b)|AT-65|未验证|—|
-|[Q66](decisions.md#q66)|REQ-66|[07b](../tasks/phase-07.md#t07b)|AT-66|未验证|—|
+|[Q58](decisions.md#q58)|REQ-58|[07a](../tasks/phase-07.md#t07a)|AT-58|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q59](decisions.md#q59)|REQ-59|[07a](../tasks/phase-07.md#t07a)|AT-59|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q60](decisions.md#q60)|REQ-60|[07a](../tasks/phase-07.md#t07a)|AT-60|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q61](decisions.md#q61)|REQ-61|[07a](../tasks/phase-07.md#t07a)|AT-61|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q62](decisions.md#q62)|REQ-62|[07a](../tasks/phase-07.md#t07a)|AT-62|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q63](decisions.md#q63)|REQ-63|[07a](../tasks/phase-07.md#t07a)|AT-63|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q64](decisions.md#q64)|REQ-64|[07a](../tasks/phase-07.md#t07a)|AT-64|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q65](decisions.md#q65)|REQ-65|[07b](../tasks/phase-07.md#t07b)|AT-65|未验证|原型 POC-09 通过，正式实现见主任务|
+|[Q66](decisions.md#q66)|REQ-66|[07b](../tasks/phase-07.md#t07b)|AT-66|未验证|原型 POC-09 通过，正式实现见主任务|
 |[Q67](decisions.md#q67)|REQ-67|[07b](../tasks/phase-07.md#t07b)|AT-67|未验证|—|
 |[Q68](decisions.md#q68)|REQ-68|[07b](../tasks/phase-07.md#t07b)|AT-68|未验证|—|
 |[Q69](decisions.md#q69)|REQ-69|[07c](../tasks/phase-07.md#t07c)|AT-69|未验证|—|
@@ -84,10 +84,10 @@
 |[Q78](decisions.md#q78)|REQ-78|[08a](../tasks/phase-08.md#t08a)|AT-78|未验证|—|
 |[Q79](decisions.md#q79)|REQ-79|[08a](../tasks/phase-08.md#t08a)|AT-79|未验证|—|
 |[Q80](decisions.md#q80)|REQ-80|[08a](../tasks/phase-08.md#t08a)|AT-80|未验证|—|
-|[Q81](decisions.md#q81)|REQ-81|[08a](../tasks/phase-08.md#t08a)|AT-81|未验证|—|
+|[Q81](decisions.md#q81)|REQ-81|[08a](../tasks/phase-08.md#t08a)|AT-81|未验证|原型 POC-06 通过，正式实现见主任务|
 |[Q82](decisions.md#q82)|REQ-82|[08a](../tasks/phase-08.md#t08a)|AT-82|未验证|—|
 |[Q83](decisions.md#q83)|REQ-83|[08a](../tasks/phase-08.md#t08a)|AT-83|未验证|—|
-|[Q84](decisions.md#q84)|REQ-84|[08a](../tasks/phase-08.md#t08a)|AT-84|未验证|—|
+|[Q84](decisions.md#q84)|REQ-84|[08a](../tasks/phase-08.md#t08a)|AT-84|未验证|原型 POC-06 通过，正式实现见主任务|
 |[Q85](decisions.md#q85)|REQ-85|[08b](../tasks/phase-08.md#t08b)|AT-85|未验证|—|
 |[Q86](decisions.md#q86)|REQ-86|[08b](../tasks/phase-08.md#t08b)|AT-86|未验证|—|
 |[Q87](decisions.md#q87)|REQ-87|[08b](../tasks/phase-08.md#t08b)|AT-87|未验证|—|
@@ -98,7 +98,7 @@
 |[Q92](decisions.md#q92)|REQ-92|[10a](../tasks/phase-10.md#t10a)|AT-92|未验证|—|
 |[Q93](decisions.md#q93)|REQ-93|[08c](../tasks/phase-08.md#t08c)|AT-93|未验证|—|
 |[Q94](decisions.md#q94)|REQ-94|[08c](../tasks/phase-08.md#t08c)|AT-94|未验证|—|
-|[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|未验证|—|
+|[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|未验证|原型 POC-06 通过，正式实现见主任务|
 |[Q96](decisions.md#q96)|REQ-96|[08a](../tasks/phase-08.md#t08a)|AT-96|未验证|—|
 |[Q97](decisions.md#q97)|REQ-97|[08c](../tasks/phase-08.md#t08c)|AT-97|未验证|—|
 |[Q98](decisions.md#q98)|REQ-98|[09a](../tasks/phase-09.md#t09a)|AT-98|未验证|—|
@@ -137,19 +137,19 @@
 |[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|未验证|—|
 |[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|未验证|—|
 |[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|未验证|—|
-|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|未验证|—|
+|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|未验证|原型 POC-10 通过，正式实现见主任务|
 |[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|未验证|—|
 |[Q136](decisions.md#q136)|REQ-136|[03b](../tasks/phase-03.md#t03b)|AT-136|未验证|—|
 |[Q137](decisions.md#q137)|REQ-137|[03c](../tasks/phase-03.md#t03c)|AT-137|未验证|—|
 |[Q138](decisions.md#q138)|REQ-138|[02d](../tasks/phase-02.md#t02d)|AT-138|未验证|—|
 |[Q139](decisions.md#q139)|REQ-139|[02c](../tasks/phase-02.md#t02c)|AT-139|未验证|—|
 |[Q140](decisions.md#q140)|REQ-140|[09a](../tasks/phase-09.md#t09a)|AT-140|未验证|—|
-|[Q141](decisions.md#q141)|REQ-141|[02b](../tasks/phase-02.md#t02b)|AT-141|未验证|—|
+|[Q141](decisions.md#q141)|REQ-141|[02b](../tasks/phase-02.md#t02b)|AT-141|未验证|原型 POC-05 通过，正式实现见主任务|
 |[Q142](decisions.md#q142)|REQ-142|[02b](../tasks/phase-02.md#t02b)|AT-142|未验证|—|
 |[Q143](decisions.md#q143)|REQ-143|[02c](../tasks/phase-02.md#t02c)|AT-143|未验证|—|
 |[Q144](decisions.md#q144)|REQ-144|[02d](../tasks/phase-02.md#t02d)|AT-144|未验证|—|
 |[Q145](decisions.md#q145)|REQ-145|[12a](../tasks/phase-12.md#t12a)|AT-145|未验证|—|
-|[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|未验证|—|
+|[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|未验证|原型 POC-05 通过，正式实现见主任务|
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|未验证|—|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|未验证|—|
 |[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|未验证|—|
@@ -163,8 +163,8 @@
 |[Q157](decisions.md#q157)|REQ-157|[06c](../tasks/phase-06.md#t06c)|AT-157|未验证|—|
 |[Q158](decisions.md#q158)|REQ-158|[06c](../tasks/phase-06.md#t06c)|AT-158|未验证|—|
 |[Q159](decisions.md#q159)|REQ-159|[06c](../tasks/phase-06.md#t06c)|AT-159|未验证|—|
-|[Q160](decisions.md#q160)|REQ-160|[12b](../tasks/phase-12.md#t12b)|AT-160|未验证|—|
-|[Q161](decisions.md#q161)|REQ-161|[12a](../tasks/phase-12.md#t12a)|AT-161|未验证|—|
+|[Q160](decisions.md#q160)|REQ-160|[12b](../tasks/phase-12.md#t12b)|AT-160|未验证|原型 POC-07 通过，正式实现见主任务|
+|[Q161](decisions.md#q161)|REQ-161|[12a](../tasks/phase-12.md#t12a)|AT-161|未验证|原型 POC-07 通过，正式实现见主任务|
 |[Q162](decisions.md#q162)|REQ-162|[12a](../tasks/phase-12.md#t12a)|AT-162|未验证|—|
 |[Q163](decisions.md#q163)|REQ-163|[12b](../tasks/phase-12.md#t12b)|AT-163|未验证|—|
 |[Q164](decisions.md#q164)|REQ-164|[12b](../tasks/phase-12.md#t12b)|AT-164|未验证|—|
@@ -190,7 +190,7 @@
 |[Q184](decisions.md#q184)|REQ-184|[13b](../tasks/phase-13.md#t13b)|AT-184|未验证|—|
 |[Q185](decisions.md#q185)|REQ-185|[13b](../tasks/phase-13.md#t13b)|AT-185|未验证|—|
 |[Q186](decisions.md#q186)|REQ-186|[00a](../tasks/phase-00.md#t00a)|AT-186|文档待复核|—|
-|[Q187](decisions.md#q187)|REQ-187|[01b](../tasks/phase-01.md#t01b)|AT-187|未验证|—|
+|[Q187](decisions.md#q187)|REQ-187|[01b](../tasks/phase-01.md#t01b)|AT-187|待验收|688c49e；docs/reports/phase-01/README.md 依赖评审|
 |[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|未验证|—|
 |[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|未验证|—|
 |[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|未验证|—|
@@ -203,9 +203,9 @@
 |[Q197](decisions.md#q197)|REQ-197|[00b](../tasks/phase-00.md#t00b)|AT-197|文档待复核|—|
 |[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|未验证|—|
 |[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|未验证|—|
-|[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|未验证|—|
+|[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
 |[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
-|[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|未验证|—|
+|[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
 |[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|未验证|—|
 |[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|未验证|—|
 |[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|未验证|—|
@@ -241,8 +241,8 @@
 |[Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|未验证|—|
 |[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|未验证|—|
 |[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|未验证|—|
-|[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|未验证|—|
-|[Q239](decisions.md#q239)|REQ-239|[01a](../tasks/phase-01.md#t01a)|AT-239|未验证|—|
+|[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|
+|[Q239](decisions.md#q239)|REQ-239|[01a](../tasks/phase-01.md#t01a)|AT-239|待验收|813479c；internal/termx/poc_test.go TestPOC03_MultiLevelLogin、TestPOC04_*|
 |[Q240](decisions.md#q240)|REQ-240|[00b](../tasks/phase-00.md#t00b)|AT-240|文档待复核|—|
 |[Q241](decisions.md#q241)|REQ-241|[13b](../tasks/phase-13.md#t13b)|AT-241|未验证|—|
 |[Q242](decisions.md#q242)|REQ-242|[00b](../tasks/phase-00.md#t00b)|AT-242|文档待复核|—|

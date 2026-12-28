@@ -4,9 +4,9 @@
 |---|---|---|---|
 |[00a 产品范围](phase-00.md#t00a)|文档协作者|文档待复核|—|
 |[00b 交接基线](phase-00.md#t00b)|文档协作者|文档待复核|—|
-|[01a 首条 SSH 链路](phase-01.md#t01a)|待分派|计划中|—|
-|[01b 可行性与依赖评审](phase-01.md#t01b)|待分派|计划中|—|
-|[02a 工程及配置](phase-02.md#t02a)|待分派|计划中|—|
+|[01a 首条 SSH 链路](phase-01.md#t01a)|lead|待验收|分支 `feat/phase-01-poc`，提交 77bd513、813479c、688c49e；`internal/sshtest`、`internal/sshx`、`internal/termx`、`internal/lease`；POC-01～04 证据 `docs/reports/phase-01/poc-evidence.tsv`，报告 `docs/reports/phase-01/README.md`|
+|[01b 可行性与依赖评审](phase-01.md#t01b)|lead|待验收|提交 77bd513、3bd7408、eab7772、7f230da、688c49e；`internal/{ipc,peercred,logx,vault,redact,filex,session,mcpserver}`；POC-05～10（Windows/Linux 运行时、真实钥匙串 NOT VERIFIED）；依赖评审见报告|
+|[02a 工程及配置](phase-02.md#t02a)|lead|进行中|—|
 |[02b Daemon 与 IPC](phase-02.md#t02b)|待分派|计划中|—|
 |[02c 授权与上下文](phase-02.md#t02c)|待分派|计划中|—|
 |[02d 持久化与审计](phase-02.md#t02d)|待分派|计划中|—|
