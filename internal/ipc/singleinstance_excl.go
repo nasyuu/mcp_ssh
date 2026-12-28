@@ -1,4 +1,4 @@
-//go:build !unix
+//go:build !unix && !windows
 
 package ipc
 
@@ -9,8 +9,8 @@ import (
 )
 
 // acquireLock claims lockPath by creating it exclusively; this platform has
-// no flock. A leftover lock file is stale when the pid recorded beside it
-// is dead, in which case it is replaced.
+// neither flock nor LockFileEx. A leftover lock file is stale when the pid
+// recorded beside it is dead, in which case it is replaced.
 func acquireLock(lockPath, pidPath string) (func(), error) {
 	f, err := os.OpenFile(lockPath, os.O_RDWR|os.O_CREATE|os.O_EXCL, 0o600)
 	if err == nil {

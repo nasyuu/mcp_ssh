@@ -8,12 +8,14 @@ import (
 	"fmt"
 	"net"
 	"os"
-	"strings"
+	"os/user"
 	"sync"
 	"sync/atomic"
 	"syscall"
 	"time"
 	"unsafe"
+
+	"golang.org/x/sys/windows"
 )
 
 // Named-pipe plumbing. The standard library has no pipe listener, so the
@@ -43,9 +45,6 @@ const (
 	errorNoData               = syscall.Errno(232)
 	pipeBufferSize            = 64 * 1024
 )
-
-// pipeNamePrefix is the only accepted form of ServerOptions.Path on Windows.
-const pipeNamePrefix = `\\.\pipe\`
 
 type pipeAddr string
 
@@ -81,22 +80,30 @@ type pipeListener struct {
 	addr      pipeAddr
 }
 
-// listenEndpoint claims the pipe name. FILE_FLAG_FIRST_PIPE_INSTANCE makes
-// CreateNamedPipe fail with ERROR_ACCESS_DENIED when a daemon already owns
-// the name; unlike a socket file, a pipe name disappears with its last
+// listenEndpoint claims the pipe name resolved for the current user (see
+// pipeNameFor) and protects every instance with an ACL that admits only
+// SYSTEM and the current user (see pipeSDDL), which closes out pipe
+// squatting and other users' connections. FILE_FLAG_FIRST_PIPE_INSTANCE
+// makes CreateNamedPipe fail with ERROR_ACCESS_DENIED when a daemon already
+// owns the name; unlike a socket file, a pipe name disappears with its last
 // handle, so there is no stale-endpoint case.
 func listenEndpoint(path string) (net.Listener, error) {
-	if !strings.HasPrefix(path, pipeNamePrefix) {
-		return nil, fmt.Errorf("ipc: pipe name %q must start with %s", path, pipeNamePrefix)
+	name, err := resolvePipeName(path)
+	if err != nil {
+		return nil, err
 	}
-	h, err := createNamedPipe(path, true)
+	securityAttributes, err := currentPipeSecurityAttributes()
+	if err != nil {
+		return nil, err
+	}
+	h, err := createNamedPipe(name, true, securityAttributes)
 	if err != nil {
 		if errors.Is(err, syscall.ERROR_ACCESS_DENIED) {
-			return nil, fmt.Errorf("%w: %s is owned by a live daemon", ErrAlreadyRunning, path)
+			return nil, fmt.Errorf("%w: %s is owned by a live daemon", ErrAlreadyRunning, name)
 		}
-		return nil, fmt.Errorf("ipc: creating pipe %s: %w", path, err)
+		return nil, fmt.Errorf("ipc: creating pipe %s: %w", name, err)
 	}
-	return &pipeListener{name: path, next: h, addr: pipeAddr(path)}, nil
+	return &pipeListener{name: name, next: h, addr: pipeAddr(name)}, nil
 }
 
 // Accept blocks until a client connects or Close is called.
@@ -112,7 +119,11 @@ func (l *pipeListener) Accept() (net.Conn, error) {
 		}
 		if h == 0 {
 			var err error
-			if h, err = createNamedPipe(l.name, false); err != nil {
+			securityAttributes, err := currentPipeSecurityAttributes()
+			if err != nil {
+				return nil, err
+			}
+			if h, err = createNamedPipe(l.name, false, securityAttributes); err != nil {
 				return nil, fmt.Errorf("ipc: creating pipe instance: %w", err)
 			}
 		}
@@ -212,34 +223,137 @@ func (l *pipeListener) Close() error {
 // Addr returns the pipe name.
 func (l *pipeListener) Addr() net.Addr { return l.addr }
 
-// dialEndpoint opens the client end of the named pipe. ERROR_PIPE_BUSY means
-// every server instance is taken; the daemon creates a new instance per
-// Accept, so a short retry resolves it.
+// dialEndpoint opens the client end of the named pipe and verifies that the
+// server process runs as the current user before the connection is handed
+// out, so a pipe planted by another user is rejected before any credential
+// is sent. ERROR_PIPE_BUSY means every server instance is taken; the daemon
+// creates a new instance per Accept, so a short retry resolves it.
 func dialEndpoint(ctx context.Context, path string, timeout time.Duration) (net.Conn, error) {
+	name, err := resolvePipeName(path)
+	if err != nil {
+		return nil, err
+	}
 	deadline := time.Now().Add(timeout)
 	for {
-		h, err := openPipe(path)
+		h, err := openPipe(name)
 		if err == nil {
-			return &pipeConn{f: os.NewFile(uintptr(h), path), name: path}, nil
+			if err := verifyPipeServer(h); err != nil {
+				_ = syscall.CloseHandle(h)
+				return nil, fmt.Errorf("ipc: dialing %s: %w", name, err)
+			}
+			return &pipeConn{f: os.NewFile(uintptr(h), name), name: name}, nil
 		}
 		if !errors.Is(err, errorPipeBusy) {
-			return nil, fmt.Errorf("ipc: dialing %s: %w", path, err)
+			return nil, fmt.Errorf("ipc: dialing %s: %w", name, err)
 		}
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
 		if time.Now().After(deadline) {
-			return nil, fmt.Errorf("ipc: dialing %s: %w", path, err)
+			return nil, fmt.Errorf("ipc: dialing %s: %w", name, err)
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
 }
 
-// peerIdentityOf cannot report credentials on Windows; the listener's
-// first-instance flag and the pipe's ACL stand in for the uid check.
+// peerIdentityOf cannot report kernel credentials on Windows. The pipe's
+// per-user name and ACL and the server-process check in dialEndpoint stand
+// in for it, so Peer() stays empty and peercred.Supported is false.
 func peerIdentityOf(net.Conn) PeerIdentity { return PeerIdentity{} }
 
-func createNamedPipe(path string, first bool) (syscall.Handle, error) {
+// endpointOwnedByCurrentUser has no file to inspect for a named pipe: the
+// ownership guarantee comes from pipeNameFor, pipeSDDL and verifyPipeServer.
+func endpointOwnedByCurrentUser(string) bool { return true }
+
+// resolvePipeName maps the configured name to the current user's pipe.
+func resolvePipeName(path string) (string, error) {
+	sid, err := currentUserSID()
+	if err != nil {
+		return "", fmt.Errorf("ipc: resolving the current user for the pipe name: %w", err)
+	}
+	name, err := pipeNameFor(path, sid)
+	if err != nil {
+		return "", fmt.Errorf("ipc: pipe name %q: %w", path, err)
+	}
+	return name, nil
+}
+
+// currentUserSID returns the SID of the calling user in string form
+// (S-1-5-21-...), which is what os/user reports as the uid on Windows.
+func currentUserSID() (string, error) {
+	u, err := user.Current()
+	if err != nil {
+		return "", err
+	}
+	return u.Uid, nil
+}
+
+// currentPipeSecurityAttributes builds the ACL every server pipe instance
+// is created with: full access for SYSTEM and the current user only.
+func currentPipeSecurityAttributes() (*windows.SecurityAttributes, error) {
+	sid, err := currentUserSID()
+	if err != nil {
+		return nil, fmt.Errorf("ipc: resolving the current user for the pipe ACL: %w", err)
+	}
+	sd, err := windows.SecurityDescriptorFromString(pipeSDDL(sid))
+	if err != nil {
+		return nil, fmt.Errorf("ipc: building the pipe security descriptor: %w", err)
+	}
+	return &windows.SecurityAttributes{
+		Length:             uint32(unsafe.Sizeof(windows.SecurityAttributes{})),
+		SecurityDescriptor: sd,
+	}, nil
+}
+
+// verifyPipeServer checks that the process serving the pipe runs as the
+// current user. The pipe ACL already limits who may create it; this guards
+// the client against a pipe that exists under the user's own name but was
+// not created by the daemon's user, and reports a rejection the client
+// turns into PEER_REJECTED.
+func verifyPipeServer(h syscall.Handle) error {
+	var serverPID uint32
+	if err := windows.GetNamedPipeServerProcessId(windows.Handle(h), &serverPID); err != nil {
+		return fmt.Errorf("ipc: identifying the pipe server process: %w", err)
+	}
+	same, err := processRunsAsCurrentUser(serverPID)
+	if err != nil {
+		return fmt.Errorf("ipc: checking the pipe server process %d: %w", serverPID, err)
+	}
+	if !same {
+		return peerRejected("pipe server runs as a different user")
+	}
+	return nil
+}
+
+// processRunsAsCurrentUser reports whether pid holds a token whose user is
+// the calling user.
+func processRunsAsCurrentUser(pid uint32) (bool, error) {
+	wantSID, err := currentUserSID()
+	if err != nil {
+		return false, err
+	}
+	want, err := windows.StringToSid(wantSID)
+	if err != nil {
+		return false, err
+	}
+	ph, err := windows.OpenProcess(windows.PROCESS_QUERY_LIMITED_INFORMATION, false, pid)
+	if err != nil {
+		return false, err
+	}
+	defer func() { _ = windows.CloseHandle(ph) }()
+	var token windows.Token
+	if err := windows.OpenProcessToken(ph, windows.TOKEN_QUERY, &token); err != nil {
+		return false, err
+	}
+	defer func() { _ = token.Close() }()
+	tu, err := token.GetTokenUser()
+	if err != nil {
+		return false, err
+	}
+	return tu.User.Sid.Equals(want), nil
+}
+
+func createNamedPipe(path string, first bool, securityAttributes *windows.SecurityAttributes) (syscall.Handle, error) {
 	name, err := syscall.UTF16PtrFromString(path)
 	if err != nil {
 		return 0, err
@@ -256,7 +370,7 @@ func createNamedPipe(path string, first bool) (syscall.Handle, error) {
 		uintptr(pipeUnlimitedInstances),
 		uintptr(pipeBufferSize),
 		uintptr(pipeBufferSize),
-		0,
+		uintptr(unsafe.Pointer(securityAttributes)),
 		0,
 	)
 	if syscall.Handle(h) == syscall.InvalidHandle {

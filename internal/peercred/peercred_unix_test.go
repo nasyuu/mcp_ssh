@@ -39,6 +39,9 @@ func TestPOC05_PeercredUnixSocketPair(t *testing.T) {
 	if got, want := id.PID, int32(os.Getpid()); got != want {
 		t.Errorf("PID = %d, want %d", got, want)
 	}
+	if !id.PIDOK {
+		t.Errorf("PIDOK = false, want true: the kernel reported a pid for the socket pair")
+	}
 }
 
 // TestPOC05_PeercredInvalidFD checks that an invalid descriptor reports an

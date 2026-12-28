@@ -3,8 +3,11 @@
 // strict host-key policy (known_hosts, optional trust-on-first-use confirmation,
 // hard failure on key change before any credential is sent), pluggable
 // authentication (password, private key with passphrase, ssh-agent,
-// keyboard-interactive, certificate), a keepalive watchdog and an exec helper
-// that reports exit status faithfully (nil when unavailable).
+// keyboard-interactive, certificate), a keepalive watchdog that gives up on a
+// server that stops answering, a lost-connection signal, and an exec helper
+// bounded by its context and output caps that reports exit status faithfully
+// (nil when unavailable). Formatting the configuration types (Options, Target,
+// AuthMethod, MapSecrets) never reveals secrets.
 package sshx
 
 import (
@@ -16,6 +19,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -39,6 +43,8 @@ const (
 
 // AuthMethod describes one authentication attempt. Secrets are never stored
 // here, only references resolved through Secrets at the moment they are used.
+// Inline key material and certificates are the exception: they are redacted by
+// String, GoString and LogValue, which show sizes instead.
 type AuthMethod struct {
 	Type          AuthType
 	CredentialRef string // password, key material or token reference
@@ -49,6 +55,39 @@ type AuthMethod struct {
 	AgentSocket   string // explicit agent socket; never falls back to the environment
 	Interactive   InteractiveAnswerer
 }
+
+// String implements fmt.Stringer. Credentials, key material, certificates and
+// passphrases never appear: references and byte counts only.
+func (m AuthMethod) String() string {
+	var b strings.Builder
+	b.WriteString("auth[")
+	b.WriteString(string(m.Type))
+	for _, part := range [][2]string{
+		{" ref=", m.CredentialRef}, {" key_path=", m.KeyPath}, {" passphrase_ref=", m.PassphraseRef}, {" agent_socket=", m.AgentSocket},
+	} {
+		if part[1] != "" {
+			b.WriteString(part[0])
+			b.WriteString(part[1])
+		}
+	}
+	if len(m.KeyData) > 0 {
+		fmt.Fprintf(&b, " key_data=%dB", len(m.KeyData))
+	}
+	if len(m.Certificate) > 0 {
+		fmt.Fprintf(&b, " certificate=%dB", len(m.Certificate))
+	}
+	if m.Interactive != nil {
+		b.WriteString(" interactive")
+	}
+	b.WriteByte(']')
+	return b.String()
+}
+
+// GoString implements fmt.GoStringer with the same redaction as String.
+func (m AuthMethod) GoString() string { return "sshx.AuthMethod(" + m.String() + ")" }
+
+// LogValue implements slog.LogValuer with the same redaction as String.
+func (m AuthMethod) LogValue() slog.Value { return slog.StringValue(m.String()) }
 
 // InteractiveAnswerer answers keyboard-interactive prompts. Implementations
 // must only answer prompts that belong to the expected authentication stage.
@@ -72,6 +111,22 @@ type Secrets interface {
 
 // MapSecrets is an in-memory Secrets implementation for tests and tools.
 type MapSecrets map[string]string
+
+// String implements fmt.Stringer: it lists the references, never the values.
+func (m MapSecrets) String() string {
+	refs := make([]string, 0, len(m))
+	for ref := range m {
+		refs = append(refs, ref)
+	}
+	slices.Sort(refs)
+	return "MapSecrets{refs=[" + strings.Join(refs, " ") + "]}"
+}
+
+// GoString implements fmt.GoStringer with the same redaction as String.
+func (m MapSecrets) GoString() string { return "sshx." + m.String() }
+
+// LogValue implements slog.LogValuer with the same redaction as String.
+func (m MapSecrets) LogValue() slog.Value { return slog.StringValue(m.String()) }
 
 // Resolve implements Secrets.
 func (m MapSecrets) Resolve(_ context.Context, ref string) ([]byte, error) {
@@ -99,13 +154,39 @@ func (t Target) Address() string {
 	return net.JoinHostPort(t.Host, fmt.Sprint(port))
 }
 
+// String implements fmt.Stringer: user@host:port and the redacted auth methods.
+func (t Target) String() string {
+	if len(t.Auth) == 0 {
+		return t.User + "@" + t.Address()
+	}
+	auths := make([]string, len(t.Auth))
+	for i := range t.Auth {
+		auths[i] = t.Auth[i].String()
+	}
+	return t.User + "@" + t.Address() + " auth=[" + strings.Join(auths, ", ") + "]"
+}
+
+// GoString implements fmt.GoStringer with the same redaction as String.
+func (t Target) GoString() string { return "sshx.Target(" + t.String() + ")" }
+
+// LogValue implements slog.LogValuer with the same redaction as String.
+func (t Target) LogValue() slog.Value { return slog.StringValue(t.String()) }
+
 // Identity describes a verified hop of an established connection path.
 type Identity struct {
 	Host        string
-	Port        int
+	Port        int // effective port: 22 when Target.Port was 0
 	User        string
 	HostKey     ssh.PublicKey
 	Fingerprint string
+}
+
+// effectivePort resolves the default port of a hop.
+func effectivePort(port int) int {
+	if port == 0 {
+		return 22
+	}
+	return port
 }
 
 // HostKeyChallenge is presented to Options.HostKeyConfirm for unknown hosts.
@@ -153,7 +234,8 @@ func (e *HopError) Error() string {
 // Unwrap implements errors.Unwrap.
 func (e *HopError) Unwrap() error { return e.Err }
 
-// Errors reported by Dial. All are wrapped; use errors.Is.
+// Errors reported by Dial, and by Close once the connection ended
+// unexpectedly. All are wrapped; use errors.Is.
 var (
 	ErrHostKeyUnknown  = errors.New("sshx: host key is not in known_hosts")
 	ErrHostKeyChanged  = errors.New("sshx: host key has changed")
@@ -162,6 +244,7 @@ var (
 	ErrConnect         = errors.New("sshx: connection failed")
 	ErrTimeout         = errors.New("sshx: timed out")
 	ErrKeepalive       = errors.New("sshx: keepalive failed")
+	ErrConnectionLost  = errors.New("sshx: connection lost")
 	ErrClosed          = errors.New("sshx: connection closed")
 	ErrNoAuthMethods   = errors.New("sshx: no authentication methods configured")
 	ErrHostKeyRejected = errors.New("sshx: host key rejected by user")
@@ -173,12 +256,29 @@ type Options struct {
 	Target         Target
 	Jumps          []Target // ordered jump hosts in front of Target
 	Secrets        Secrets
-	KnownHostsFile string // written with 0600 when missing
+	KnownHostsFile string // created with 0600 when missing; an existing file's permissions are left alone
 	HostKeyConfirm func(HostKeyChallenge) error
 	Timeout        time.Duration // per hop; default 15s
 	Keepalive      time.Duration // 0 disables
 	Logger         *slog.Logger
 }
+
+// String implements fmt.Stringer. Secrets are never included: the secret
+// store appears as its type, credentials as their references.
+func (o Options) String() string {
+	jumps := make([]string, len(o.Jumps))
+	for i := range o.Jumps {
+		jumps[i] = o.Jumps[i].String()
+	}
+	return fmt.Sprintf("Options{target=%s jumps=[%s] secrets=%T known_hosts=%s timeout=%s keepalive=%s host_key_confirm=%t}",
+		o.Target.String(), strings.Join(jumps, ", "), o.Secrets, o.KnownHostsFile, o.Timeout, o.Keepalive, o.HostKeyConfirm != nil)
+}
+
+// GoString implements fmt.GoStringer with the same redaction as String.
+func (o Options) GoString() string { return "sshx." + o.String() }
+
+// LogValue implements slog.LogValuer with the same redaction as String.
+func (o Options) LogValue() slog.Value { return slog.StringValue(o.String()) }
 
 // Conn is an established SSH connection to the final target of a path.
 type Conn struct {
@@ -196,7 +296,11 @@ type Conn struct {
 	logger        *slog.Logger
 }
 
-// Dial establishes the connection path and authenticates to every hop.
+// Dial establishes the connection path and authenticates to every hop. Each
+// hop gets at most Timeout for its TCP connect, its handshake and, for
+// tunnelled hops, the direct-tcpip dial through the previous hop; a context
+// deadline or cancellation ends a dial in progress. On failure every
+// connection established so far is closed and the error is a *HopError.
 func Dial(ctx context.Context, opt Options) (*Conn, error) {
 	logger := opt.Logger
 	if logger == nil {
@@ -212,74 +316,25 @@ func Dial(ctx context.Context, opt Options) (*Conn, error) {
 	hops := append(append([]Target{}, opt.Jumps...), opt.Target)
 
 	c := &Conn{done: make(chan struct{}), logger: logger}
-	var hopAddr string
-	for i, hop := range hops {
-		if len(hop.Auth) == 0 {
-			return nil, &HopError{Index: i, Host: hop.Host, User: hop.User, Err: ErrNoAuthMethods}
-		}
-		auth, authClosers, err := buildAuthMethods(ctx, hop.Auth, opt.Secrets)
-		if err != nil {
-			return nil, &HopError{Index: i, Host: hop.Host, User: hop.User, Err: err}
-		}
-		closeAuthClosers := func() {
-			for _, cl := range authClosers {
-				_ = cl.Close()
-			}
-		}
-		var verified ssh.PublicKey
-		hostKeyCB, err := hostKeyCallback(opt.KnownHostsFile, opt.HostKeyConfirm, &verified)
-		if err != nil {
-			return nil, err
-		}
-		addr := hop.Address()
-		cfg := &ssh.ClientConfig{
-			User:            hop.User,
-			Auth:            auth,
-			HostKeyCallback: hostKeyCB,
-			Timeout:         timeout,
-		}
-		var (
-			rawConn net.Conn
-			client  *ssh.Client
-		)
-		if i == 0 {
-			rawConn, err = net.DialTimeout("tcp", addr, timeout)
-			if err != nil {
-				closeAuthClosers()
-				return nil, &HopError{Index: i, Host: hop.Host, User: hop.User, Err: fmt.Errorf("%w: %s: %v", ErrConnect, addr, err)}
-			}
-			client, err = handshake(ctx, rawConn, addr, cfg)
-		} else {
-			// direct-tcpip through the previous hop
-			var tun net.Conn
-			tun, err = c.client.Dial("tcp", addr)
-			if err != nil {
-				closeAuthClosers()
-				return nil, &HopError{Index: i, Host: hop.Host, User: hop.User, Err: fmt.Errorf("%w: via %s: %v", ErrConnect, hopAddr, err)}
-			}
-			rawConn = tun
-			client, err = handshake(ctx, tun, addr, cfg)
-		}
-		closeAuthClosers()
-		if err != nil {
-			_ = rawConn.Close()
-			_ = c.Close()
-			return nil, &HopError{Index: i, Host: hop.Host, User: hop.User, Err: classifyHandshakeError(err)}
-		}
-		ident := Identity{Host: hop.Host, Port: hop.Port, User: hop.User, HostKey: verified}
-		if verified != nil {
-			ident.Fingerprint = ssh.FingerprintSHA256(verified)
-		}
-		c.path = append(c.path, ident)
-		c.client = client
-		c.raw = append(c.raw, rawConn)
-		hopAddr = addr
+	if err := dialHops(ctx, c, hops, opt, timeout); err != nil {
+		// Release the hops already established; the caller never sees c.
+		_ = c.shutdown(nil)
+		return nil, err
 	}
 	c.ident = c.path[len(c.path)-1]
 	if opt.Keepalive > 0 {
 		c.keepaliveStop = make(chan struct{})
 		go c.keepaliveLoop(opt.Keepalive)
 	}
+	// Surface a lost transport: Wait returns once the connection's read loop
+	// ends (remote close, reset, or a keepalive shutdown closing the client).
+	go func() {
+		err := c.client.Wait()
+		if err == nil {
+			err = errors.New("connection closed")
+		}
+		_ = c.shutdown(fmt.Errorf("%w: %v", ErrConnectionLost, err))
+	}()
 	// Stop when the context is cancelled.
 	go func() {
 		select {
@@ -289,6 +344,108 @@ func Dial(ctx context.Context, opt Options) (*Conn, error) {
 		}
 	}()
 	return c, nil
+}
+
+// dialHops connects and authenticates every hop in order, appending the
+// verified identity of each one to c. Any failure is a *HopError naming the
+// hop that failed; connections of earlier hops are left to the caller.
+func dialHops(ctx context.Context, c *Conn, hops []Target, opt Options, timeout time.Duration) error {
+	var hopAddr string
+	for i, hop := range hops {
+		hopErr := func(err error) error {
+			return &HopError{Index: i, Host: hop.Host, User: hop.User, Err: err}
+		}
+		if err := ctx.Err(); err != nil {
+			return hopErr(err)
+		}
+		if len(hop.Auth) == 0 {
+			return hopErr(ErrNoAuthMethods)
+		}
+		auth, authClosers, err := buildAuthMethods(ctx, hop.Auth, opt.Secrets)
+		if err != nil {
+			return hopErr(err)
+		}
+		closeAuthClosers := func() {
+			for _, cl := range authClosers {
+				_ = cl.Close()
+			}
+		}
+		var verified ssh.PublicKey
+		hostKeyCB, err := hostKeyCallback(opt.KnownHostsFile, opt.HostKeyConfirm, &verified)
+		if err != nil {
+			closeAuthClosers()
+			return hopErr(err)
+		}
+		addr := hop.Address()
+		cfg := &ssh.ClientConfig{
+			User:            hop.User,
+			Auth:            auth,
+			HostKeyCallback: hostKeyCB,
+			Timeout:         timeout,
+		}
+		rawConn, client, err := dialHop(ctx, c.client, i == 0, addr, hopAddr, timeout, cfg)
+		closeAuthClosers()
+		if err != nil {
+			return hopErr(err)
+		}
+		ident := Identity{Host: hop.Host, Port: effectivePort(hop.Port), User: hop.User, HostKey: verified}
+		if verified != nil {
+			ident.Fingerprint = ssh.FingerprintSHA256(verified)
+		}
+		c.path = append(c.path, ident)
+		c.client = client
+		c.raw = append(c.raw, rawConn)
+		hopAddr = addr
+	}
+	return nil
+}
+
+// dialHop connects to one hop, directly for the first and through the previous
+// hop's direct-tcpip channel otherwise, then completes the SSH handshake. On
+// failure the new raw connection is closed; earlier hops are left to the caller.
+func dialHop(ctx context.Context, prev *ssh.Client, direct bool, addr, via string, timeout time.Duration, cfg *ssh.ClientConfig) (net.Conn, *ssh.Client, error) {
+	var (
+		rawConn net.Conn
+		err     error
+	)
+	if direct {
+		dialer := net.Dialer{Timeout: timeout}
+		rawConn, err = dialer.DialContext(ctx, "tcp", addr)
+		if err != nil {
+			if cerr := ctx.Err(); cerr != nil {
+				return nil, nil, cerr
+			}
+			var netErr net.Error
+			if errors.As(err, &netErr) && netErr.Timeout() {
+				return nil, nil, fmt.Errorf("%w: %s: %v", ErrTimeout, addr, err)
+			}
+			return nil, nil, fmt.Errorf("%w: %s: %v", ErrConnect, addr, err)
+		}
+		// Kernel keepalive probes notice a silently dropped peer even without
+		// a keepalive watchdog.
+		setTCPKeepAlive(rawConn)
+	} else {
+		// direct-tcpip through the previous hop, bounded like every other phase.
+		dialCtx, cancel := context.WithTimeout(ctx, timeout)
+		tun, derr := prev.DialContext(dialCtx, "tcp", addr)
+		cancel()
+		if derr != nil {
+			if cerr := ctx.Err(); cerr != nil {
+				return nil, nil, cerr
+			}
+			if errors.Is(derr, context.DeadlineExceeded) {
+				return nil, nil, fmt.Errorf("%w: %s via %s: no reply within %s", ErrTimeout, addr, via, timeout)
+			}
+			return nil, nil, fmt.Errorf("%w: via %s: %v", ErrConnect, via, derr)
+		}
+		rawConn = tun
+	}
+	client, err := handshake(ctx, rawConn, addr, cfg, timeout)
+	if err != nil {
+		_ = rawConn.Close()
+		return nil, nil, err
+	}
+	return rawConn, client, nil
 }
 
 func classifyHandshakeError(err error) error {
@@ -307,13 +464,62 @@ func classifyHandshakeError(err error) error {
 	}
 }
 
-func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientConfig) (*ssh.Client, error) {
-	if deadline, ok := ctx.Deadline(); ok {
-		_ = raw.SetDeadline(deadline)
-	}
+// handshake runs the SSH handshake on raw, finishing within timeout or at the
+// context deadline, whichever comes first. ssh.ClientConfig.Timeout is only
+// honoured by ssh.Dial, so the bound is enforced here: with a deadline on the
+// TCP connection and, because tunnelled connections do not support deadlines,
+// with a watchdog that closes the connection when time is up.
+func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientConfig, timeout time.Duration) (*ssh.Client, error) {
+	started := time.Now()
+	// Timeout bounds the handshake; the context watcher below ends it earlier
+	// when ctx is done, so the two never race for the same instant.
+	deadline := time.Now().Add(timeout)
+	_ = raw.SetDeadline(deadline) // fails only on tunnelled connections, which the watchdog covers
+	expired := make(chan struct{})
+	watchdog := time.AfterFunc(time.Until(deadline), func() {
+		_ = raw.Close()
+		close(expired)
+	})
+	stopWatch := make(chan struct{})
+	watcherDone := make(chan struct{})
+	go func() {
+		defer close(watcherDone)
+		// Closing the connection is the only way to interrupt NewClientConn.
+		select {
+		case <-ctx.Done():
+			_ = raw.Close()
+		case <-stopWatch:
+		}
+	}()
 	cc, chans, reqs, err := ssh.NewClientConn(raw, addr, cfg)
+	close(stopWatch)
+	<-watcherDone
+	watchdog.Stop()
+	took := time.Since(started).Round(time.Millisecond)
 	if err != nil {
-		return nil, err
+		if cerr := ctx.Err(); cerr != nil {
+			return nil, cerr
+		}
+		select {
+		case <-expired:
+			return nil, fmt.Errorf("%w: %s: handshake did not complete within %s", ErrTimeout, addr, took)
+		default:
+			return nil, classifyHandshakeError(err)
+		}
+	}
+	// The watchdog may have fired just as the handshake succeeded: the
+	// connection is already closed, so it must not be handed out as usable.
+	select {
+	case <-expired:
+		_ = cc.Close()
+		_ = raw.Close()
+		return nil, fmt.Errorf("%w: %s: handshake did not complete within %s", ErrTimeout, addr, took)
+	default:
+	}
+	if cerr := ctx.Err(); cerr != nil {
+		_ = cc.Close()
+		_ = raw.Close()
+		return nil, cerr
 	}
 	_ = raw.SetDeadline(time.Time{})
 	return ssh.NewClient(cc, chans, reqs), nil
@@ -324,22 +530,30 @@ func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientCo
 // secret values live only for the duration of the handshake.
 func buildAuthMethods(ctx context.Context, methods []AuthMethod, secrets Secrets) ([]ssh.AuthMethod, []io.Closer, error) {
 	var closers []io.Closer
+	// Agent connections opened for earlier methods of this hop must not
+	// outlive a failure caused by a later one.
+	fail := func(err error) ([]ssh.AuthMethod, []io.Closer, error) {
+		for _, cl := range closers {
+			_ = cl.Close()
+		}
+		return nil, nil, err
+	}
 	out := make([]ssh.AuthMethod, 0, len(methods))
 	for _, m := range methods {
 		switch m.Type {
 		case AuthPassword:
 			if m.CredentialRef == "" {
-				return nil, nil, fmt.Errorf("password auth needs a credential reference")
+				return fail(errors.New("password auth needs a credential reference"))
 			}
 			pw, err := secrets.Resolve(ctx, m.CredentialRef)
 			if err != nil {
-				return nil, nil, err
+				return fail(err)
 			}
 			out = append(out, ssh.Password(string(pw)))
 		case AuthPublicKey, AuthCertificate:
 			signer, err := loadSigner(ctx, secrets, m.KeyPath, m.KeyData, m.PassphraseRef)
 			if err != nil {
-				return nil, nil, err
+				return fail(err)
 			}
 			if m.Type == AuthPublicKey {
 				out = append(out, ssh.PublicKeys(signer))
@@ -347,30 +561,30 @@ func buildAuthMethods(ctx context.Context, methods []AuthMethod, secrets Secrets
 			}
 			pub, err := ssh.ParsePublicKey(m.Certificate)
 			if err != nil {
-				return nil, nil, fmt.Errorf("certificate: %w", err)
+				return fail(fmt.Errorf("certificate: %w", err))
 			}
 			cert, ok := pub.(*ssh.Certificate)
 			if !ok {
-				return nil, nil, errors.New("credential is not an SSH certificate")
+				return fail(errors.New("credential is not an SSH certificate"))
 			}
 			certSigner, err := ssh.NewCertSigner(cert, signer)
 			if err != nil {
-				return nil, nil, err
+				return fail(err)
 			}
 			out = append(out, ssh.PublicKeys(certSigner))
 		case AuthAgent:
 			if m.AgentSocket == "" {
-				return nil, nil, fmt.Errorf("%w: agent socket not configured", ErrAuthFailed)
+				return fail(fmt.Errorf("%w: agent socket not configured", ErrAuthFailed))
 			}
 			conn, err := net.Dial("unix", m.AgentSocket)
 			if err != nil {
-				return nil, nil, fmt.Errorf("%w: ssh-agent unavailable: %v", ErrAuthFailed, err)
+				return fail(fmt.Errorf("%w: ssh-agent unavailable: %v", ErrAuthFailed, err))
 			}
 			agentClient := agent.NewClient(conn)
 			signers, err := agentClient.Signers()
 			if err != nil {
 				_ = conn.Close()
-				return nil, nil, fmt.Errorf("%w: ssh-agent: %v", ErrAuthFailed, err)
+				return fail(fmt.Errorf("%w: ssh-agent: %v", ErrAuthFailed, err))
 			}
 			// The agent connection must outlive the handshake (signers sign
 			// through it); it is closed once the hop is authenticated.
@@ -385,7 +599,7 @@ func buildAuthMethods(ctx context.Context, methods []AuthMethod, secrets Secrets
 				return answerer.Answer(ctx, instruction, questions, echos)
 			}))
 		default:
-			return nil, nil, fmt.Errorf("unsupported auth type %q", m.Type)
+			return fail(fmt.Errorf("unsupported auth type %q", m.Type))
 		}
 	}
 	return out, closers, nil
@@ -512,53 +726,224 @@ func (c *Conn) DialTCP(addr string) (net.Conn, error) {
 
 // ExecResult reports a command execution on the final hop.
 type ExecResult struct {
-	Stdout     string
-	Stderr     string
-	ExitCode   *int // nil when the exit status could not be obtained
-	Signaled   bool
-	Signal     string
-	DurationMS int64
+	Stdout          string
+	Stderr          string
+	ExitCode        *int // nil when the exit status could not be obtained or the process was killed by a signal
+	Signaled        bool // the process was killed by a signal; Signal names it
+	Signal          string
+	StdoutTruncated bool  // more than the stdout cap was produced; Stdout holds the first bytes
+	StderrTruncated bool  // more than the stderr cap was produced; Stderr holds the first bytes
+	StdoutBytes     int64 // total bytes the command wrote to stdout, including those not kept
+	StderrBytes     int64 // total bytes the command wrote to stderr, including those not kept
+	DurationMS      int64
 }
 
-// Exec runs a command in a new session and collects its output.
-func (c *Conn) Exec(_ context.Context, cmd string, env map[string]string) (ExecResult, error) {
+// DefaultMaxOutputBytes caps the stdout and the stderr that Exec keeps when
+// no ExecOption overrides it (the same default as termx.RunOptions).
+const DefaultMaxOutputBytes = 8 << 20
+
+// defaultCancelGrace is how long a command gets to exit after Exec sent it
+// TERM on context cancellation before its session is closed underneath it.
+const defaultCancelGrace = 2 * time.Second
+
+// ExecOptions bounds the resources one Exec may consume. The zero value
+// selects the defaults.
+type ExecOptions struct {
+	MaxStdoutBytes int           // bytes of stdout kept in ExecResult.Stdout; default DefaultMaxOutputBytes
+	MaxStderrBytes int           // bytes of stderr kept in ExecResult.Stderr; default DefaultMaxOutputBytes
+	CancelGrace    time.Duration // grace period after TERM on cancellation; default 2s
+}
+
+// ExecOption customises Exec.
+type ExecOption func(*ExecOptions)
+
+// WithMaxOutputBytes caps the stdout and the stderr that Exec keeps at n
+// bytes each.
+func WithMaxOutputBytes(n int) ExecOption {
+	return func(o *ExecOptions) { o.MaxStdoutBytes, o.MaxStderrBytes = n, n }
+}
+
+// WithMaxStdoutBytes caps the stdout that Exec keeps at n bytes.
+func WithMaxStdoutBytes(n int) ExecOption {
+	return func(o *ExecOptions) { o.MaxStdoutBytes = n }
+}
+
+// WithMaxStderrBytes caps the stderr that Exec keeps at n bytes.
+func WithMaxStderrBytes(n int) ExecOption {
+	return func(o *ExecOptions) { o.MaxStderrBytes = n }
+}
+
+// WithCancelGrace sets how long a command gets to exit after Exec sent it
+// TERM on context cancellation before its session is closed.
+func WithCancelGrace(d time.Duration) ExecOption {
+	return func(o *ExecOptions) { o.CancelGrace = d }
+}
+
+// Exec runs cmd in a new session on the final hop and collects its output.
+// Values in env are requested as environment variables; servers may reject
+// them (set them in the command when they matter).
+//
+// The command is bounded by ctx: when ctx ends, Exec sends the remote process
+// TERM, waits up to CancelGrace for it to exit and then closes the session,
+// returning an error that wraps ctx.Err() together with the output collected
+// so far. Output is capped at MaxStdoutBytes/MaxStderrBytes: the rest is
+// drained and counted, never kept, so a remote firehose cannot exhaust memory.
+// A process killed by a signal reports Signaled and Signal with a nil ExitCode.
+func (c *Conn) Exec(ctx context.Context, cmd string, env map[string]string, opts ...ExecOption) (ExecResult, error) {
 	start := time.Now()
-	sess, err := c.NewSession()
-	if err != nil {
-		return ExecResult{}, err
+	cfg := ExecOptions{MaxStdoutBytes: DefaultMaxOutputBytes, MaxStderrBytes: DefaultMaxOutputBytes, CancelGrace: defaultCancelGrace}
+	for _, opt := range opts {
+		if opt != nil {
+			opt(&cfg)
+		}
 	}
-	defer func() { _ = sess.Close() }()
-	for k, v := range env {
-		// Servers may reject env requests; ignore (set in the command instead).
-		_ = sess.Setenv(k, v)
+	stdout := &limitedBuffer{max: cfg.MaxStdoutBytes}
+	stderr := &limitedBuffer{max: cfg.MaxStderrBytes}
+	if err := ctx.Err(); err != nil {
+		return ExecResult{}, fmt.Errorf("sshx: exec not started: %w", err)
 	}
-	var stdout, stderr strings.Builder
-	sess.Stdout = &stdout
-	sess.Stderr = &stderr
-	runErr := sess.Run(cmd)
-	res := ExecResult{Stdout: stdout.String(), Stderr: stderr.String(), DurationMS: time.Since(start).Milliseconds()}
-	if runErr != nil {
-		var ee *ssh.ExitError
-		if errors.As(runErr, &ee) {
-			code := ee.ExitStatus()
-			res.ExitCode = &code
-			if sig := ee.Signal(); sig != "" {
-				res.Signaled = true
-				res.Signal = sig
-			}
+
+	// The session runs in its own goroutine so ctx can end a command that
+	// ignores it; the session is published as soon as it exists so that
+	// cancellation can signal it even while it is still being set up.
+	sessionCh := make(chan *ssh.Session, 1)
+	runErr := make(chan error, 1)
+	finished := make(chan struct{}) // closed once runErr holds the outcome
+	go func() {
+		defer close(finished)
+		sess, err := c.NewSession()
+		if err != nil {
+			runErr <- err
+			return
+		}
+		sessionCh <- sess
+		defer func() { _ = sess.Close() }()
+		for k, v := range env {
+			// Servers may reject env requests; ignore (set them in the command instead).
+			_ = sess.Setenv(k, v)
+		}
+		sess.Stdout = stdout
+		sess.Stderr = stderr
+		runErr <- sess.Run(cmd)
+	}()
+
+	select {
+	case err := <-runErr:
+		return finishExec(stdout, stderr, start, err, nil)
+	case <-ctx.Done():
+		ctxErr := ctx.Err()
+		cancelExec(sessionCh, finished, cfg.CancelGrace)
+		return finishExec(stdout, stderr, start, nil, ctxErr)
+	}
+}
+
+// finishExec assembles the result from the output collected so far and
+// classifies how the command ended. ctxErr is set when the context ended the
+// command, in which case the exit status carries no information.
+func finishExec(stdout, stderr *limitedBuffer, start time.Time, runErr, ctxErr error) (ExecResult, error) {
+	res := ExecResult{DurationMS: time.Since(start).Milliseconds()}
+	res.Stdout, res.StdoutTruncated, res.StdoutBytes = stdout.snapshot()
+	res.Stderr, res.StderrTruncated, res.StderrBytes = stderr.snapshot()
+	if ctxErr != nil {
+		return res, fmt.Errorf("sshx: exec aborted: %w", ctxErr)
+	}
+	if runErr == nil {
+		zero := 0
+		res.ExitCode = &zero
+		return res, nil
+	}
+	var ee *ssh.ExitError
+	if errors.As(runErr, &ee) {
+		if sig := ee.Signal(); sig != "" {
+			// exit-signal: the server reported a signal, not an exit status.
+			res.Signaled, res.Signal = true, sig
 			return res, nil
 		}
-		var missing *ssh.ExitMissingError
-		if errors.As(runErr, &missing) {
-			// Channel closed without exit-status or exit-signal: the outcome is
-			// genuinely unknown and must not be reported as success.
-			return res, fmt.Errorf("%w: %v", ErrExitUnknown, runErr)
-		}
-		return res, classifyHandshakeError(runErr)
+		code := ee.ExitStatus()
+		res.ExitCode = &code
+		return res, nil
 	}
-	zero := 0
-	res.ExitCode = &zero
-	return res, nil
+	var missing *ssh.ExitMissingError
+	if errors.As(runErr, &missing) {
+		// Channel closed without exit-status or exit-signal: the outcome is
+		// genuinely unknown and must not be reported as success.
+		return res, fmt.Errorf("%w: %v", ErrExitUnknown, runErr)
+	}
+	return res, classifyHandshakeError(runErr)
+}
+
+// cancelExec ends a running command after its context is done: it asks the
+// remote side to terminate the process (RFC 4254 signal) and, when that is
+// not honoured within grace, closes the session channel so Run returns even
+// with a server that neither forwards signals nor exits. Every step is
+// bounded by grace, so the caller always gets its connection back. finished
+// is closed once the command's outcome is available; the outcome itself is
+// not read here because the context already decided the result.
+func cancelExec(session <-chan *ssh.Session, finished <-chan struct{}, grace time.Duration) {
+	timer := time.NewTimer(grace)
+	defer timer.Stop()
+	var sess *ssh.Session
+	for sess == nil {
+		select {
+		case sess = <-session:
+		case <-finished:
+			return // the command ended, or the session never opened
+		case <-timer.C:
+			return // the server never opened the session: nothing to signal
+		}
+	}
+	// Writes on a stalled transport can block: signal and close from helpers
+	// so this always returns within the grace periods.
+	go func() { _ = sess.Signal(ssh.SIGTERM) }()
+	timer.Reset(grace)
+	select {
+	case <-finished:
+		return
+	case <-timer.C:
+	}
+	go func() { _ = sess.Close() }()
+	select {
+	case <-finished:
+	case <-time.After(grace):
+	}
+}
+
+// limitedBuffer keeps the first max bytes written to it, drains and counts
+// the rest, and never fails a writer: the command still runs to completion
+// and reports its exit status while memory stays bounded by the cap.
+type limitedBuffer struct {
+	mu        sync.Mutex
+	max       int
+	buf       []byte
+	total     int64
+	truncated bool
+}
+
+// Write implements io.Writer.
+func (b *limitedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.total += int64(len(p))
+	if room := b.max - len(b.buf); room < len(p) {
+		b.truncated = true
+		if room > 0 {
+			b.buf = append(b.buf, p[:room]...)
+		}
+		return len(p), nil
+	}
+	b.buf = append(b.buf, p...)
+	return len(p), nil
+}
+
+// WriteString implements io.StringWriter.
+func (b *limitedBuffer) WriteString(s string) (int, error) { return b.Write([]byte(s)) }
+
+// snapshot returns the kept bytes, whether anything was dropped, and the
+// total number of bytes written so far.
+func (b *limitedBuffer) snapshot() (string, bool, int64) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return string(b.buf), b.truncated, b.total
 }
 
 // Identity returns the verified identity of the final hop.
@@ -569,50 +954,97 @@ func (c *Conn) Path() []Identity {
 	return append([]Identity(nil), c.path...)
 }
 
-// Done is closed when the connection is closed, by Close, by the keepalive
-// watchdog after repeated failures, or by a context cancellation.
+// Done is closed when the connection is no longer usable: by Close, by the
+// keepalive watchdog after repeated failures, when the remote side drops the
+// connection, or when the context of Dial is cancelled.
 func (c *Conn) Done() <-chan struct{} { return c.done }
 
-// Close closes every connection of the path. It is idempotent.
-func (c *Conn) Close() error {
+// Close closes every connection of the path. It is idempotent. The first
+// close returns the teardown error; later calls return the reason the
+// connection was shut down (nil for a local Close, ErrKeepalive or
+// ErrConnectionLost otherwise).
+func (c *Conn) Close() error { return c.shutdown(nil) }
+
+// shutdown tears the connection down once. The first caller wins: it records
+// reason (nil for a local Close) before closing anything, so a keepalive
+// failure or a lost transport is never overwritten by a concurrent Close.
+// It returns reason, or the teardown error when reason is nil.
+func (c *Conn) shutdown(reason error) error {
 	c.mu.Lock()
 	if c.closed {
+		err := c.closeErr
 		c.mu.Unlock()
-		return c.closeErr
+		return err
 	}
 	c.closed = true
+	c.closeErr = reason
+	client, raw, stop := c.client, c.raw, c.keepaliveStop
 	c.mu.Unlock()
-	if c.keepaliveStop != nil {
-		select {
-		case <-c.keepaliveStop:
-		default:
-			close(c.keepaliveStop)
-		}
+	if stop != nil {
+		close(stop)
 	}
 	var first error
-	if c.client != nil {
-		first = c.client.Close()
-	}
-	for _, r := range c.raw {
-		if err := r.Close(); err != nil && first == nil {
-			first = err
+	// Closing the client closes the transport's connection and, with the read
+	// loop ending, every direct-tcpip channel of a tunnelled hop, so the raw
+	// connections only need closing when there is no client to do it.
+	if client != nil {
+		first = client.Close()
+	} else {
+		for _, r := range raw {
+			if err := r.Close(); err != nil && first == nil {
+				first = err
+			}
 		}
 	}
 	c.closeOnce.Do(func() { close(c.done) })
+	if reason != nil {
+		return reason
+	}
 	return first
 }
 
+// Keepalive policy: a probe that is still unanswered one reply window later
+// counts as a miss, and so does a transport error; the connection is shut
+// down after maxKeepaliveFailures consecutive misses. Any reply, including a
+// failure reply to the unknown request type, proves the transport is alive.
+const (
+	maxKeepaliveFailures    = 3
+	minKeepaliveReplyWindow = time.Second
+	tcpKeepAlivePeriod      = 30 * time.Second
+)
+
+// keepaliveLoop sends a keepalive probe every interval until the connection
+// is shut down. SendRequest with wantReply blocks until the reply or the end
+// of the connection, so each probe runs in its own goroutine and is judged by
+// the clock instead of blocking the loop.
 func (c *Conn) keepaliveLoop(interval time.Duration) {
 	ticker := time.NewTicker(interval)
 	defer ticker.Stop()
+	window := max(interval, minKeepaliveReplyWindow)
+	type probe struct {
+		result chan error
+		sent   time.Time
+	}
+	var pending probe
+	pending.result = make(chan error, 1)
 	failures := 0
+	miss := func(err error) bool {
+		failures++
+		c.logger.Debug("sshx: keepalive failed", "attempt", failures, "err", err)
+		if failures < maxKeepaliveFailures {
+			return false
+		}
+		_ = c.shutdown(fmt.Errorf("%w: %d consecutive probes failed: %v", ErrKeepalive, failures, err))
+		return true
+	}
 	for {
+		var now time.Time
 		select {
 		case <-c.keepaliveStop:
 			return
 		case <-c.done:
 			return
-		case <-ticker.C:
+		case now = <-ticker.C:
 		}
 		c.mu.Lock()
 		closed := c.closed
@@ -620,23 +1052,42 @@ func (c *Conn) keepaliveLoop(interval time.Duration) {
 		if closed {
 			return
 		}
-		// Any reply (even a failure reply to the unknown request type) proves
-		// the transport is alive; only a transport error counts as a miss.
-		_, _, err := c.client.SendRequest("keepalive@openssh.com", true, nil)
-		if err == nil {
-			failures = 0
-			continue
+		if !pending.sent.IsZero() {
+			select {
+			case err := <-pending.result:
+				pending = probe{result: make(chan error, 1)}
+				if err != nil {
+					if miss(err) {
+						return
+					}
+				} else {
+					failures = 0
+				}
+			default:
+				if now.Sub(pending.sent) < window {
+					continue // still within the reply window
+				}
+				pending = probe{result: make(chan error, 1)}
+				if miss(errors.New("no reply within " + window.String())) {
+					return
+				}
+			}
 		}
-		failures++
-		c.logger.Debug("sshx: keepalive failed", "attempt", failures, "err", err)
-		if failures >= 3 {
-			c.mu.Lock()
-			c.closed = true
-			c.closeErr = fmt.Errorf("%w: %v", ErrKeepalive, err)
-			c.mu.Unlock()
-			_ = c.client.Close()
-			c.closeOnce.Do(func() { close(c.done) })
-			return
-		}
+		// Only one probe is in flight at a time.
+		pending.sent = time.Now()
+		result := pending.result
+		go func() {
+			_, _, err := c.client.SendRequest("keepalive@openssh.com", true, nil)
+			result <- err
+		}()
+	}
+}
+
+// setTCPKeepAlive enables kernel keepalive probes on a TCP connection so a
+// silently dropped peer is noticed even without an sshx keepalive interval.
+func setTCPKeepAlive(conn net.Conn) {
+	if tcp, ok := conn.(*net.TCPConn); ok {
+		_ = tcp.SetKeepAlive(true)
+		_ = tcp.SetKeepAlivePeriod(tcpKeepAlivePeriod)
 	}
 }

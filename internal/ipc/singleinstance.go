@@ -17,13 +17,18 @@ const (
 )
 
 // AcquireSingleInstance claims the daemon lock for dir. On unix it takes an
-// exclusive flock on <dir>/daemon.lock; elsewhere it relies on exclusive
-// creation of that file. The owning pid is written atomically to
-// <dir>/daemon.pid. A second acquisition fails with ErrAlreadyRunning. A pid
-// file naming a dead process is treated as stale and overwritten; one naming
-// a live process that is not the caller is honoured even when the lock is
-// free, because a live daemon that lost its lock must not be duplicated.
-// The returned release function is idempotent.
+// exclusive flock on <dir>/daemon.lock; on Windows it takes an exclusive
+// LockFileEx on the same file; on other platforms it relies on exclusive
+// creation of the file. The lock is the single source of truth: the kernel
+// drops it when the holder exits, so a crashed daemon never blocks a
+// restart. The owning pid is written atomically to <dir>/daemon.pid for
+// diagnostics and is always rewritten on acquisition. It is deliberately
+// not consulted before taking the lock: pids are reused, so a pid file left
+// by a crashed daemon can name an unrelated live process, and refusing to
+// start on that basis would block the daemon until someone edits the file
+// by hand. The trade-off is that a live daemon whose lock file was deleted
+// underneath it can be duplicated. A second acquisition fails with
+// ErrAlreadyRunning. The returned release function is idempotent.
 func AcquireSingleInstance(dir string) (release func(), err error) {
 	if dir == "" {
 		return nil, errors.New("ipc: instance directory is required")
@@ -37,10 +42,6 @@ func AcquireSingleInstance(dir string) (release func(), err error) {
 	unlock, err := acquireLock(lockPath, pidPath)
 	if err != nil {
 		return nil, err
-	}
-	if pid, ok := readPID(pidPath); ok && pid != os.Getpid() && pidAlive(pid) {
-		unlock()
-		return nil, fmt.Errorf("%w: pid %d is recorded in %s and still running", ErrAlreadyRunning, pid, pidPath)
 	}
 	if err := writePID(pidPath); err != nil {
 		unlock()

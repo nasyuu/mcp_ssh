@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -527,14 +528,18 @@ func TestPOC05_SingleInstanceLock(t *testing.T) {
 	}
 	release2()
 
-	// A dead pid in the pid file is stale: the lock can be taken over.
-	if err := os.WriteFile(filepath.Join(dir, "daemon.pid"), []byte("999999"), 0o600); err != nil {
+	// A pid file left behind by a crashed daemon names a process that no
+	// longer exists: the lock can be taken over and the file is rewritten.
+	// The pid is one of a real child process that has been reaped, so the
+	// test does not depend on a guessed "impossible" pid.
+	deadPID := reapedChildPID(t)
+	if err := os.WriteFile(filepath.Join(dir, "daemon.pid"), []byte(fmt.Sprint(deadPID)), 0o600); err != nil {
 		t.Fatal(err)
 	}
 	removeLockFile(t, dir)
 	release3, err := ipc.AcquireSingleInstance(dir)
 	if err != nil {
-		t.Fatalf("AcquireSingleInstance over stale pid: %v", err)
+		t.Fatalf("AcquireSingleInstance over the pid of a dead process: %v", err)
 	}
 	if got := readPIDFile(t, dir); got != fmt.Sprint(os.Getpid()) {
 		t.Fatalf("pid file not refreshed: %q", got)
@@ -544,12 +549,32 @@ func TestPOC05_SingleInstanceLock(t *testing.T) {
 		t.Fatalf("pid file still present after release: %v", err)
 	}
 
-	// A live pid that is not ours is honoured even when the lock is gone.
+	// A live pid that is not ours must not block start when the lock is
+	// free: pids are reused, and a daemon crash leaves its pid file behind
+	// for an unrelated process to inherit. The lock is authoritative and
+	// the pid file is rewritten.
 	removeLockFile(t, dir)
 	if err := os.WriteFile(filepath.Join(dir, "daemon.pid"), []byte(fmt.Sprint(os.Getppid())), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := ipc.AcquireSingleInstance(dir); !errors.Is(err, ipc.ErrAlreadyRunning) {
-		t.Fatalf("AcquireSingleInstance with live foreign pid error = %v, want ErrAlreadyRunning", err)
+	release4, err := ipc.AcquireSingleInstance(dir)
+	if err != nil {
+		t.Fatalf("AcquireSingleInstance with a live foreign pid in the pid file: %v, want the lock to be authoritative", err)
 	}
+	if got := readPIDFile(t, dir); got != fmt.Sprint(os.Getpid()) {
+		t.Fatalf("pid file not rewritten over the foreign pid: %q", got)
+	}
+	release4()
+}
+
+// reapedChildPID returns the pid of a child process that has exited and been
+// waited for, so the pid is guaranteed not to be running (barring immediate
+// reuse by the OS).
+func reapedChildPID(t *testing.T) int {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], "-test.run=^$")
+	if err := cmd.Run(); err != nil {
+		t.Fatalf("starting helper child process: %v", err)
+	}
+	return cmd.Process.Pid
 }

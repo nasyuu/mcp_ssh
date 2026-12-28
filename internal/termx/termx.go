@@ -15,6 +15,15 @@
 // real marker; a command that stays silent or prints a prompt never counts as
 // complete, and a connection that drops before the marker yields an "unknown"
 // outcome rather than a guessed exit code.
+//
+// The command travels to the shell through the PTY as terminal input, which
+// has two hard limits: the line discipline silently truncates long input
+// lines (1024 bytes on macOS, 4096 on Linux), and line-editing shells such as
+// bash's readline drop typeahead when more than a few hundred bytes are
+// queued at once. wrap therefore splits the command into short single-quoted
+// chunks joined by backslash-newline continuations (no physical line exceeds
+// the limit), and writePaced sends one line at a time, waiting for the shell
+// to consume it before sending the next.
 package termx
 
 import (
@@ -170,7 +179,7 @@ func Open(ctx context.Context, opt Options) (*Shell, error) {
 		return nil, ctx.Err()
 	case <-s.out.closedCh():
 		_ = s.Close()
-		return nil, fmt.Errorf("%w: %v", ErrStartTimeout, s.out.err())
+		return nil, fmt.Errorf("%w: %v", ErrNotConnected, s.out.err())
 	}
 	s.out.setRun(nil)
 	return s, nil
@@ -217,18 +226,54 @@ func (s *Shell) write(b []byte) error {
 	return nil
 }
 
+// Line pacing parameters (see writePaced).
+const (
+	lineEchoWait      = 1 * time.Second      // how long to wait for the shell to echo a sent line
+	lineQuietPeriod   = 4 * time.Millisecond // output silence that means the line has been digested
+	lineActivityPoll  = 2 * time.Millisecond
+	lineNoEchoSpacing = 10 * time.Millisecond // fallback when the terminal does not echo
+)
+
+// writePaced sends input one physical line at a time. After each line it
+// waits until the terminal echoes it and then falls silent again, which
+// means the shell has consumed the line, before sending the next one. A
+// shell that has echo disabled never answers; the caller then falls back to
+// a fixed spacing. Lines are split at '\n' exactly as the terminal would.
+func (s *Shell) writePaced(b []byte) error {
+	for len(b) > 0 {
+		n := bytes.IndexByte(b, '\n')
+		if n < 0 {
+			n = len(b) - 1
+		}
+		line := b[:n+1]
+		b = b[n+1:]
+		before := s.out.bytesIn()
+		if err := s.write(line); err != nil {
+			return err
+		}
+		if !s.out.waitQuiesce(before, lineEchoWait, lineQuietPeriod, lineActivityPoll) {
+			time.Sleep(lineNoEchoSpacing)
+		}
+	}
+	return nil
+}
+
 // WaitFor blocks until pattern appears in the output stream (scanning from
-// now), the timeout elapses or the shell closes.
+// now), the timeout elapses (0 = no limit) or the shell closes.
 func (s *Shell) WaitFor(ctx context.Context, pattern []byte, timeout time.Duration) error {
 	w := newWaiter(pattern)
 	s.out.addWatcher(w)
 	defer s.out.removeWatcher(w)
-	timer := time.NewTimer(timeout)
-	defer timer.Stop()
+	var timer <-chan time.Time
+	if timeout > 0 {
+		t := time.NewTimer(timeout)
+		defer t.Stop()
+		timer = t.C
+	}
 	select {
 	case <-w.found:
 		return nil
-	case <-timer.C:
+	case <-timer:
 		return fmt.Errorf("termx: timed out waiting for %q", pattern)
 	case <-ctx.Done():
 		return ctx.Err()
@@ -244,9 +289,13 @@ func (s *Shell) Recent() []byte { return s.out.recent() }
 // consumers; use Recent to catch up. Call cancel to stop.
 func (s *Shell) Subscribe() (<-chan []byte, func()) { return s.out.subscribe() }
 
-// Run executes cmd in the persistent shell and returns its outcome.
+// Run executes cmd in the persistent shell and returns its outcome. Only one
+// Run may be active at a time: a second call while one is running fails with
+// ErrBusy instead of waiting.
 func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult, error) {
-	s.runMu.Lock()
+	if !s.runMu.TryLock() {
+		return RunResult{Unknown: true}, ErrBusy
+	}
 	defer s.runMu.Unlock()
 	if s.out.isClosed() {
 		return RunResult{Unknown: true}, ErrClosed
@@ -262,7 +311,7 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 	s.out.setRun(r)
 	defer s.out.setRun(nil)
 	start := time.Now()
-	if err := s.write([]byte(s.wrap(r.nonce, cmd))); err != nil {
+	if err := s.writePaced([]byte(s.wrap(r.nonce, cmd))); err != nil {
 		return RunResult{Unknown: true}, err
 	}
 	res, how := s.await(ctx, r, opt.Timeout)
@@ -295,17 +344,74 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 	}
 }
 
-// wrap builds the line(s) sent to the shell for one run. The command is
-// delivered through a quoted here-document and eval so that the shell parses
-// the whole input (multi-line commands included) before executing anything;
-// the PTY therefore echoes every input line before the start marker is
-// printed, and the captured output window contains only the command's own
-// output. eval runs in the current shell, so cd/export/state changes persist.
+// maxChunk is the longest run of command bytes carried on one physical input
+// line. It must stay well below the canonical-mode line limit of every
+// supported platform (macOS 1024, Linux 4096) once the quoting (two bytes),
+// the continuation (one byte) and the wrapper prefix are added, and small
+// enough that one line fits the typeahead budget of readline-style editors.
+const maxChunk = 400
+
+// wrap builds the input sent to the shell for one run. The command is carried
+// in single-quoted chunks joined by backslash-newline continuations and
+// reassembled with printf, then evaluated so that the shell parses the whole
+// input (multi-line commands included) before executing anything; the PTY
+// therefore echoes every input line before the start marker is printed, and
+// the captured output window contains only the command's own output. eval
+// runs in the current shell, so cd/export/state changes persist.
 func (s *Shell) wrap(nonce, cmd string) string {
 	cmd = strings.ReplaceAll(cmd, "\r\n", "\n")
 	cmd = strings.TrimSuffix(cmd, "\n")
-	eof := "MSSH_EOF_" + nonce
-	return "printf '\\036" + nonce + ":start\\036\\n'; eval \"$(cat <<'" + eof + "'\n" + cmd + "\n" + eof + "\n)\"; printf '\\036" + nonce + ":%d\\036\\n' $?\n"
+	var b strings.Builder
+	b.WriteString("printf '\\036" + nonce + ":start\\036\\n'; eval \"$(printf '%s' ")
+	chunks := QuoteChunks(cmd, maxChunk)
+	for i, c := range chunks {
+		b.WriteByte('\'')
+		b.WriteString(c)
+		b.WriteByte('\'')
+		if i < len(chunks)-1 {
+			b.WriteString("\\\n")
+		}
+	}
+	b.WriteString(")\"; printf '\\036" + nonce + ":%d\\036\\n' $?\n")
+	return b.String()
+}
+
+// QuoteChunks splits cmd into pieces that, once single-quoted, each fit on one
+// physical input line of at most max bytes. A single quote inside the command
+// becomes the four-byte sequence: close quote, backslash, quote, reopen quote.
+// Newlines are kept verbatim: inside single quotes they end the physical line
+// but not the string, so the tty limit applies only to the text between them.
+func QuoteChunks(cmd string, max int) []string {
+	if max <= 4 {
+		max = 4
+	}
+	var chunks []string
+	var cur strings.Builder
+	for i := 0; i < len(cmd); i++ {
+		c := cmd[i]
+		var lit string
+		switch c {
+		case '\'':
+			lit = `'\''`
+		case '\n':
+			lit = "\n"
+		default:
+			lit = string(c)
+		}
+		if cur.Len() > 0 && cur.Len()+len(lit) > max {
+			chunks = append(chunks, cur.String())
+			cur.Reset()
+		}
+		cur.WriteString(lit)
+		if c == '\n' {
+			// The physical line ends here; start a fresh budget for the next
+			// one so a long multi-line command is not split unnecessarily.
+			chunks = append(chunks, cur.String())
+			cur.Reset()
+		}
+	}
+	chunks = append(chunks, cur.String())
+	return chunks
 }
 
 type awaitOutcome int
@@ -356,6 +462,12 @@ func (s *Shell) await(ctx context.Context, r *runState, timeout time.Duration) (
 //     real exit code rather than a guess.
 //  3. If the shell still does not answer, the outcome is unknown.
 func (s *Shell) interrupt(ctx context.Context, r *runState, res RunResult, start time.Time, grace time.Duration, timedOut bool) (RunResult, error) {
+	// The recovery sequence is bounded by its own timers and must run to
+	// completion even when the caller's context is already cancelled,
+	// otherwise the command would be left running with no reported status.
+	if ctx.Err() != nil {
+		ctx = context.Background()
+	}
 	probeGrace := grace
 	if probeGrace > time.Second {
 		probeGrace = time.Second
@@ -369,6 +481,8 @@ func (s *Shell) interrupt(ctx context.Context, r *runState, res RunResult, start
 		// A command that reads stdin may have consumed the wrapper's final
 		// line; drop that literal text from its output.
 		res.Output = strings.ReplaceAll(res.Output, ")\"; printf '\\036"+r.nonce+":%d\\036\\n' $?", "")
+		// The command itself was not interrupted, so TimedOut and Cancelled
+		// stay false; Recovered says how the status was obtained.
 		res.Recovered = true
 		res.Duration = time.Since(start)
 		return res, nil
@@ -447,16 +561,18 @@ func newNonce() string {
 // ---------------------------------------------------------------- stream
 
 type stream struct {
-	mu       sync.Mutex
-	ring     []byte
-	max      int
-	subs     map[chan<- []byte]struct{}
-	watchers map[*waiter]struct{}
-	run      *runState
-	closed   bool
-	closeErr error
-	closedC  chan struct{}
-	once     sync.Once
+	mu        sync.Mutex
+	ring      []byte
+	max       int
+	inTotal   int // total bytes received (monotonic, used for pacing)
+	lastCount int // bytes seen by the last waitQuiesce poll
+	subs      map[chan<- []byte]struct{}
+	watchers  map[*waiter]struct{}
+	run       *runState
+	closed    bool
+	closeErr  error
+	closedC   chan struct{}
+	once      sync.Once
 }
 
 func newStream(max int) *stream {
@@ -468,6 +584,7 @@ func newStream(max int) *stream {
 
 func (s *stream) feed(p []byte) {
 	s.mu.Lock()
+	s.inTotal += len(p)
 	s.ring = append(s.ring, p...)
 	if len(s.ring) > s.max {
 		s.ring = append([]byte(nil), s.ring[len(s.ring)-s.max:]...)
@@ -556,6 +673,41 @@ func (s *stream) recent() []byte {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return append([]byte(nil), s.ring...)
+}
+
+// bytesIn reports how many output bytes the stream has received so far.
+func (s *stream) bytesIn() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.inTotal
+}
+
+// waitQuiesce blocks until the stream has received more than the given number
+// of bytes and then no further output arrived for quiet, or the timeout
+// elapses, or the stream closes. It returns true when new output arrived.
+func (s *stream) waitQuiesce(above int, timeout, quiet, poll time.Duration) bool {
+	deadline := time.Now().Add(timeout)
+	var last time.Time
+	for {
+		n := s.bytesIn()
+		if n > above {
+			if last.IsZero() || n > s.lastCount {
+				s.lastCount = n
+				last = time.Now()
+			}
+			if time.Since(last) >= quiet {
+				return true
+			}
+		}
+		if s.isClosed() || !time.Now().Before(deadline) {
+			return n > above
+		}
+		sleep := poll
+		if d := time.Until(deadline); d < sleep {
+			sleep = d
+		}
+		time.Sleep(sleep)
+	}
 }
 
 func (s *stream) subscribe() (<-chan []byte, func()) {
@@ -664,6 +816,14 @@ func (r *runState) feed(p []byte) {
 		limit = 8 << 20
 	}
 	if len(r.buf) > limit {
+		d := len(r.buf) - limit
+		if r.hasCut {
+			if r.cut > d {
+				r.cut -= d
+			} else {
+				r.cut = 0
+			}
+		}
 		r.buf = append([]byte(nil), r.buf[len(r.buf)-limit:]...)
 		r.truncated = true
 	}

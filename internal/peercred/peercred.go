@@ -19,7 +19,13 @@ type Identity struct {
 	UID uint32 `json:"uid"`
 	GID uint32 `json:"gid"`
 	PID int32  `json:"pid"`
-	// OK is true when the operating system reported credentials. When it is
-	// false the other fields are zero and must not be trusted.
+	// OK is true when the operating system reported the peer's uid and gid.
+	// When it is false the other fields are zero and must not be trusted.
 	OK bool `json:"ok"`
+	// PIDOK is true when PID identifies the peer process. Credentials and
+	// the pid come from separate kernel options on some platforms, so OK may
+	// be true while PIDOK is false and PID is zero. Callers that enforce an
+	// identity rely on OK; anything that records or inspects the process
+	// must check PIDOK first.
+	PIDOK bool `json:"pid_ok"`
 }

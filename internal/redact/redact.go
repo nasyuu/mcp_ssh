@@ -235,14 +235,26 @@ func (r *Redactor) collect(s string) []span {
 		if matches == nil {
 			continue
 		}
-		hasGroup := rule.Pattern.NumSubexp() >= 1
+		numGroups := rule.Pattern.NumSubexp()
 		for _, m := range matches {
 			start, end := m[0], m[1]
-			if hasGroup {
-				if m[2] < 0 {
-					continue // group 1 did not participate
+			if numGroups > 0 {
+				// The value is the first group that took part in the match;
+				// rules with alternatives (keyValueRule) put each one in
+				// its own group so the quotes around it can be left in
+				// place. A rule match with no participating group carries
+				// nothing to redact.
+				group := 0
+				for g := 1; g <= numGroups; g++ {
+					if m[2*g] >= 0 {
+						group = g
+						break
+					}
 				}
-				start, end = m[2], m[3]
+				if group == 0 {
+					continue
+				}
+				start, end = m[2*group], m[2*group+1]
 			}
 			if start >= end || s[start:end] == r.placeholder {
 				continue

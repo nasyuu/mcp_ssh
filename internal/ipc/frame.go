@@ -39,17 +39,27 @@ const (
 	CodeInternal        = "INTERNAL_ERROR"
 	CodeClosed          = "CONNECTION_CLOSED"
 	CodeFrameTooLarge   = "FRAME_TOO_LARGE"
+	// CodeBusy is returned when the daemon has no handler slot left for a
+	// request; the request was not processed and may be retried.
+	CodeBusy = "SERVER_BUSY"
 )
 
-// Sentinel errors returned by the transport. ErrClosed is an *Error with
-// Retryable=true so callers can distinguish a lost connection from a
-// protocol failure.
+// Sentinel errors returned by the transport. They are shared read-only
+// values: the package never modifies them, and callers must treat them as
+// constants (compare with errors.Is, never assign to their fields). Errors
+// received from the wire or from Call and Dial are always fresh values and
+// may be inspected freely. ErrClosed is an *Error with Retryable=true so
+// callers can distinguish a lost connection from a protocol failure.
 var (
 	ErrFrameTooLarge  = errors.New("ipc: frame exceeds the maximum allowed size")
 	ErrInvalidFrame   = errors.New("ipc: invalid frame")
 	ErrAlreadyRunning = errors.New("ipc: another instance is already running")
 	ErrServerClosed   = errors.New("ipc: server closed")
 	ErrNotListening   = errors.New("ipc: server is not listening")
+	// ErrWriteTimeout wraps the failure of a frame that could not be handed
+	// to the connection within its write deadline. The connection stays
+	// usable when nothing was written.
+	ErrWriteTimeout = errors.New("ipc: write timed out")
 
 	ErrClosed = &Error{Code: CodeClosed, Message: "connection closed", Retryable: true}
 )

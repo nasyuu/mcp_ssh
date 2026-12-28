@@ -5,10 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
+	"os"
 	"strconv"
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"mssh/internal/peercred"
 )
 
 // DefaultDialTimeout bounds connecting plus the handshake when DialOptions
@@ -27,6 +31,10 @@ type DialOptions struct {
 	// MaxFrame is the largest frame the client accepts from the daemon.
 	// Zero selects DefaultMaxFrame; values above HardMaxFrame are clamped.
 	MaxFrame int
+	// PeerIdentityFunc reports the identity of the process behind the
+	// connection. Nil uses the kernel-reported credentials of the platform
+	// (peercred); tests inject one to exercise the rejection paths.
+	PeerIdentityFunc func(net.Conn) PeerIdentity
 }
 
 // Client is a connected, authenticated client of the daemon. Calls are
@@ -97,6 +105,13 @@ func Dial(ctx context.Context, path string, hello Hello, opts DialOptions) (*Cli
 	}
 	conn := NewConn(nc, opts.MaxFrame)
 	peer := peerIdentityOf(nc)
+	if opts.PeerIdentityFunc != nil {
+		peer = opts.PeerIdentityFunc(nc)
+	}
+	if err := verifyPeer(path, peer); err != nil {
+		_ = conn.Close()
+		return nil, err
+	}
 
 	if err := conn.WriteFrame(hctx, Frame{Type: TypeHello, Params: mustJSON(hello)}); err != nil {
 		_ = conn.Close()
@@ -136,6 +151,32 @@ func Dial(ctx context.Context, path string, hello Hello, opts DialOptions) (*Cli
 	}
 	go c.readLoop()
 	return c, nil
+}
+
+// verifyPeer rejects a daemon that does not belong to the calling user before
+// Dial sends anything, so the token never reaches a foreign process. On
+// platforms with kernel peer credentials the daemon must have reported a
+// valid identity running as the current uid, and the endpoint must be owned
+// by the current user. Elsewhere (peercred.Supported is false) the check is
+// skipped: there is no identity to compare and the transport owns the
+// guarantee.
+func verifyPeer(path string, peer PeerIdentity) error {
+	if !peercred.Supported {
+		return nil
+	}
+	switch {
+	case !peer.OK:
+		return peerRejected("peer credentials unavailable")
+	case int(peer.UID) != os.Getuid():
+		return peerRejected("daemon runs as a different user")
+	case !endpointOwnedByCurrentUser(path):
+		return peerRejected("endpoint is not owned by the current user")
+	}
+	return nil
+}
+
+func peerRejected(reason string) *Error {
+	return &Error{Code: CodePeerRejected, Message: reason}
 }
 
 // Welcome returns the handshake the daemon answered with.

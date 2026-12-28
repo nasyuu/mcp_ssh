@@ -70,6 +70,21 @@ func dialEndpoint(ctx context.Context, path string, timeout time.Duration) (net.
 	return nc, nil
 }
 
+// endpointOwnedByCurrentUser reports whether the endpoint at path exists and
+// belongs to the calling uid. It is the file-ownership half of the client's
+// peer check: a socket another user planted in a shared directory fails it.
+func endpointOwnedByCurrentUser(path string) bool {
+	fi, err := os.Stat(path)
+	if err != nil {
+		return false
+	}
+	st, ok := fi.Sys().(*syscall.Stat_t)
+	if !ok {
+		return false
+	}
+	return int(st.Uid) == os.Getuid()
+}
+
 // peerIdentityOf asks the kernel for the identity of the process on the other
 // end of nc.
 func peerIdentityOf(nc net.Conn) PeerIdentity {

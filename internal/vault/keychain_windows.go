@@ -67,6 +67,7 @@ func (b *windowsBackend) put(ctx context.Context, account string, payload []byte
 	// The API keeps the pointer only for the duration of the call; a
 	// writable copy keeps the payload untouched.
 	blob := append([]byte(nil), rec.Blob...)
+	defer Wipe(blob)
 	cred := &credential{
 		Type:               rec.Type,
 		TargetName:         target,
@@ -103,7 +104,11 @@ func (b *windowsBackend) get(ctx context.Context, account string) ([]byte, error
 	if cred == nil {
 		return nil, fmt.Errorf("vault: CredReadW returned no credential")
 	}
-	return append([]byte(nil), unsafe.Slice(cred.CredentialBlob, cred.CredentialBlobSize)...), nil
+	// Wipe the buffer the API allocated before it is freed; the returned
+	// copy is the caller's to wipe.
+	blob := append([]byte(nil), unsafe.Slice(cred.CredentialBlob, cred.CredentialBlobSize)...)
+	Wipe(unsafe.Slice(cred.CredentialBlob, cred.CredentialBlobSize))
+	return blob, nil
 }
 
 func (b *windowsBackend) delete(ctx context.Context, account string) error {

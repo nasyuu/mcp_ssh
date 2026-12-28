@@ -1,20 +1,5 @@
-// Package sshtest provides an in-process, loopback-only SSH server fixture for
-// isolated tests. It emulates a small Linux estate without root:
-//
-//   - password and public-key authentication per user,
-//   - interactive shells backed by a real local PTY (echo, window size,
-//     control characters behave like a real terminal),
-//   - exec requests with exit-status / exit-signal delivery,
-//   - an SFTP subsystem rooted at each user's home directory,
-//   - direct-tcpip channels restricted to loopback (for jump-host paths),
-//   - PATH shims (`su`, `whoami`, `hostname`, `ssh`, `crash`) that emulate
-//     multi-user hops (password + verification-code prompts, identity
-//     switching) and interactive second-hop SSH using the real ssh binary
-//     with an isolated, fixture-owned known_hosts file.
-//
-// Every server binds 127.0.0.1 on an ephemeral port and writes all files under
-// the test's temporary directory. The fixture never touches the user's real
-// ~/.ssh, agent, or known_hosts.
+//go:build unix
+
 package sshtest
 
 import (
@@ -176,12 +161,24 @@ func (e *Env) Start(t testing.TB, opt Options) *Server {
 		if err := os.MkdirAll(filepath.Join(u.Home, ".msshtest", "su"), 0o755); err != nil {
 			t.Fatalf("sshtest: home: %v", err)
 		}
+		// Job control is switched off for interactive login shells: bash's
+		// setpgid races under load on macOS and prints "child setpgid ...
+		// Operation not permitted" into the terminal, which would make the
+		// fixture's output non-deterministic. Without job control the
+		// interrupt key reaches the whole foreground process group, which is
+		// what the client's interrupt handling relies on anyway.
+		if err := os.WriteFile(filepath.Join(u.Home, ".profile"), []byte("set +m\n"), 0o644); err != nil {
+			t.Fatalf("sshtest: profile: %v", err)
+		}
 		for target, p := range opt.Su {
 			if p.Home == "" {
 				p.Home = filepath.Join(e.root, "home", target)
 			}
 			if err := os.MkdirAll(p.Home, 0o755); err != nil {
 				t.Fatalf("sshtest: su home: %v", err)
+			}
+			if err := os.WriteFile(filepath.Join(p.Home, ".profile"), []byte("set +m\n"), 0o644); err != nil {
+				t.Fatalf("sshtest: su profile: %v", err)
 			}
 			if p.Prompt == "" {
 				p.Prompt = fmt.Sprintf("[%s@%s %s]$ ", target, host, filepath.Base(p.Home))
@@ -497,7 +494,12 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 			started = true
 			_ = req.Reply(true, nil)
 			go func() {
-				rs := sftp.NewRequestServer(ch, newSFTPHandlers(s.sftpRoot(sess.home())))
+				handlers, err := newSFTPHandlers(s.sftpRoot(sess.home()))
+				if err != nil {
+					_ = ch.Close()
+					return
+				}
+				rs := sftp.NewRequestServer(ch, handlers)
 				_ = rs.Serve()
 				_ = rs.Close()
 			}()
@@ -679,38 +681,41 @@ func bytesEqual(a, b []byte) bool {
 }
 
 // ---- SFTP handlers rooted at the user's home ----
+//
+// Every filesystem access goes through os.Root, so a symbolic link inside
+// the home directory can never lead a request outside it, matching the
+// traversal guarantees the real file management code must provide.
 
-type sftpHandlers struct{ root string }
-
-func newSFTPHandlers(root string) sftp.Handlers {
-	h := &sftpHandlers{root: root}
-	return sftp.Handlers{FileGet: h, FilePut: h, FileCmd: h, FileList: h}
+type sftpHandlers struct {
+	root *os.Root
+	dir  string
 }
 
-func (h *sftpHandlers) path(p string) (string, error) {
-	if !strings.HasPrefix(p, "/") {
-		p = "/" + p
+func newSFTPHandlers(root string) (sftp.Handlers, error) {
+	r, err := os.OpenRoot(root)
+	if err != nil {
+		return sftp.Handlers{}, err
 	}
-	clean := filepath.Clean(p)
-	if clean == ".." || strings.HasPrefix(clean, "/../") {
-		return "", fmt.Errorf("path escapes home")
+	h := &sftpHandlers{root: r, dir: root}
+	return sftp.Handlers{FileGet: h, FilePut: h, FileCmd: h, FileList: h}, nil
+}
+
+// path turns an SFTP path into a root-relative name. Remote "/" is the root.
+func (h *sftpHandlers) path(p string) string {
+	p = strings.TrimPrefix(filepath.Clean("/"+p), "/")
+	if p == "" {
+		p = "."
 	}
-	return filepath.Join(h.root, clean), nil
+	return p
 }
 
 func (h *sftpHandlers) Fileread(r *sftp.Request) (io.ReaderAt, error) {
-	p, err := h.path(r.Filepath)
-	if err != nil {
-		return nil, err
-	}
-	return os.Open(p)
+	p := h.path(r.Filepath)
+	return h.root.Open(p)
 }
 
 func (h *sftpHandlers) Filewrite(r *sftp.Request) (io.WriterAt, error) {
-	p, err := h.path(r.Filepath)
-	if err != nil {
-		return nil, err
-	}
+	p := h.path(r.Filepath)
 	f := r.Pflags()
 	var flags int
 	switch {
@@ -733,49 +738,41 @@ func (h *sftpHandlers) Filewrite(r *sftp.Request) (io.WriterAt, error) {
 	if f.Excl {
 		flags |= os.O_EXCL
 	}
-	return os.OpenFile(p, flags, 0o644)
+	return h.root.OpenFile(p, flags, 0o644)
 }
 
 func (h *sftpHandlers) Filecmd(r *sftp.Request) error {
-	p, err := h.path(r.Filepath)
-	if err != nil {
-		return err
-	}
+	p := h.path(r.Filepath)
 	switch r.Method {
 	case "Setstat":
 		a := r.Attributes()
 		if a == nil {
 			return nil
 		}
-		perm := os.FileMode(a.Mode).Perm()
-		if err := os.Chmod(p, perm); err != nil {
+		if err := h.root.Chmod(p, os.FileMode(a.Mode).Perm()); err != nil {
 			return err
 		}
-		return os.Chtimes(p, time.Unix(int64(a.Atime), 0), time.Unix(int64(a.Mtime), 0))
+		return h.root.Chtimes(p, time.Unix(int64(a.Atime), 0), time.Unix(int64(a.Mtime), 0))
 	case "Rename":
-		t, err := h.path(r.Target)
-		if err != nil {
-			return err
-		}
-		return os.Rename(p, t)
+		t := h.path(r.Target)
+		return h.root.Rename(p, t)
 	case "Remove":
-		return os.Remove(p)
+		return h.root.Remove(p)
 	case "Rmdir":
-		return os.Remove(p)
+		return h.root.Remove(p)
 	case "Mkdir":
-		return os.Mkdir(p, 0o755)
+		return h.root.Mkdir(p, 0o755)
 	case "Link":
-		t, err := h.path(r.Target)
-		if err != nil {
-			return err
-		}
-		return os.Link(p, t)
+		t := h.path(r.Target)
+		return h.root.Link(p, t)
 	case "Symlink":
-		t, err := h.path(r.Target)
-		if err != nil {
-			return err
-		}
-		return os.Symlink(t, p)
+		// pkg/sftp maps the SFTP packet so that Filepath is the link target
+		// and Target is the link name. The link name is confined to the root
+		// (path() rejects escapes); the target is stored verbatim because a
+		// real home directory may link to a location outside it. Later
+		// accesses through the link are still confined by os.Root.
+		t := h.path(r.Target)
+		return os.Symlink(r.Filepath, filepath.Join(h.dir, t))
 	}
 	return fmt.Errorf("unsupported method %q", r.Method)
 }
@@ -796,11 +793,13 @@ func (l listerAt) ListAt(f []os.FileInfo, offset int64) (int, error) {
 func (h *sftpHandlers) Filelist(r *sftp.Request) (sftp.ListerAt, error) {
 	switch r.Method {
 	case "List":
-		p, err := h.path(r.Filepath)
+		p := h.path(r.Filepath)
+		f, err := h.root.Open(p)
 		if err != nil {
 			return nil, err
 		}
-		entries, err := os.ReadDir(p)
+		defer func() { _ = f.Close() }()
+		entries, err := f.ReadDir(-1)
 		if err != nil {
 			return nil, err
 		}
@@ -814,27 +813,31 @@ func (h *sftpHandlers) Filelist(r *sftp.Request) (sftp.ListerAt, error) {
 		}
 		return out, nil
 	case "Stat":
-		p, err := h.path(r.Filepath)
-		if err != nil {
-			return nil, err
-		}
-		info, err := os.Stat(p)
+		p := h.path(r.Filepath)
+		info, err := h.root.Stat(p)
 		if err != nil {
 			return nil, err
 		}
 		return listerAt{info}, nil
 	case "Readlink":
-		p, err := h.path(r.Filepath)
-		if err != nil {
-			return nil, err
-		}
-		target, err := os.Readlink(p)
+		p := h.path(r.Filepath)
+		target, err := h.root.Readlink(p)
 		if err != nil {
 			return nil, err
 		}
 		return listerAt{readlinkInfo{target: target}}, nil
 	}
 	return nil, fmt.Errorf("unsupported method %q", r.Method)
+}
+
+// Lstat reports the link itself without following it.
+func (h *sftpHandlers) Lstat(r *sftp.Request) (sftp.ListerAt, error) {
+	p := h.path(r.Filepath)
+	info, err := h.root.Lstat(p)
+	if err != nil {
+		return nil, err
+	}
+	return listerAt{info}, nil
 }
 
 type readlinkInfo struct{ target string }

@@ -938,3 +938,83 @@ func TestPOC09_PartialLineFlushedOnRotationAndTruncation(t *testing.T) {
 		t.Fatalf("second event = %+v, want KindTruncated", got[1])
 	}
 }
+
+// midFailSource wraps LocalSource; its first Open returns a reader that fails
+// after delivering the data available at that moment, simulating a read
+// error in the middle of a line (the rest of the line has not been written
+// yet).
+type midFailSource struct {
+	Source
+	failOnce bool
+}
+
+type failingReader struct {
+	io.Reader
+	fail bool
+}
+
+func (r *failingReader) Read(p []byte) (int, error) {
+	n, err := r.Reader.Read(p)
+	if err == io.EOF && r.fail {
+		r.fail = false
+		return n, errors.New("simulated read failure")
+	}
+	return n, err
+}
+
+func (r *failingReader) Close() error { return nil }
+
+func (s *midFailSource) Open() (io.ReadCloser, error) {
+	rc, err := s.Source.Open()
+	if err != nil {
+		return nil, err
+	}
+	if s.failOnce {
+		s.failOnce = false
+		return &failingReader{Reader: rc, fail: true}, nil
+	}
+	return rc, nil
+}
+
+// A read failure in the middle of a line must not lose the fragment: the
+// checkpoint stays at the start of the unfinished line, so the reopen reads
+// the line again and emits it exactly once.
+func TestPartialLineSurvivesReadFailure(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "app.log")
+	writeLines(t, path, "complete")
+	if err := os.WriteFile(path, []byte("complete\nfrag"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	src := &midFailSource{Source: LocalSource(path), failOnce: true}
+	f, err := start(context.Background(), Checkpoint{Path: path}, Options{StartAt: StartHead, PollInterval: testPoll, RetryOpen: 20 * time.Millisecond}, src, false)
+	if err != nil {
+		t.Fatalf("start: %v", err)
+	}
+	defer func() { _ = f.Close() }()
+
+	got := readEvents(t, f, 2) // opened + "complete"
+	if got[0].Kind != KindOpened || got[1].Text != "complete" {
+		t.Fatalf("initial events = %+v", got)
+	}
+	if cp := f.Checkpoint(); cp.Offset != 9 {
+		t.Fatalf("checkpoint offset = %d, want 9 (start of the unfinished line)", cp.Offset)
+	}
+
+	// The writer finishes the line while the reader recovers.
+	if err := os.WriteFile(path, []byte("complete\nfragment\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	rest := readEvents(t, f, 2)
+	var lines []string
+	for _, e := range rest {
+		if e.Kind == KindLine {
+			lines = append(lines, e.Text)
+		}
+	}
+	if strings.Join(lines, ",") != "fragment" {
+		t.Fatalf("lines after recovery = %v, want exactly [fragment]", lines)
+	}
+	assertMonotonic(t, append(got, rest...))
+	expectNoEvent(t, f, 5*testPoll)
+}

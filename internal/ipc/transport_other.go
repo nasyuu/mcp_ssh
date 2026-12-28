@@ -20,3 +20,7 @@ func dialEndpoint(context.Context, string, time.Duration) (net.Conn, error) {
 }
 
 func peerIdentityOf(net.Conn) PeerIdentity { return PeerIdentity{} }
+
+// endpointOwnedByCurrentUser has no file to inspect on platforms without a
+// local transport.
+func endpointOwnedByCurrentUser(string) bool { return true }

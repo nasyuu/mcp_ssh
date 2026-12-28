@@ -1,3 +1,5 @@
+//go:build unix
+
 package sshtest_test
 
 import (
@@ -338,6 +340,27 @@ func TestSFTPSubsystem(t *testing.T) {
 	if _, err := sc.Stat("../../etc"); err == nil {
 		t.Fatal("path escape was not rejected")
 	}
+	// A symlink whose target leaves the home directory can be created (the
+	// target is only data), but following it must fail.
+	if err := sc.Symlink("/etc/hosts", "esc"); err != nil {
+		t.Fatalf("symlink: %v", err)
+	}
+	if target, err := sc.ReadLink("esc"); err != nil || target != "/etc/hosts" {
+		t.Fatalf("readlink: %q %v", target, err)
+	}
+	if fi, err := sc.Lstat("esc"); err != nil || fi.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("lstat of link: %v %v", fi, err)
+	}
+	if _, err := sc.Stat("esc"); err == nil {
+		t.Fatal("stat through an escaping symlink was not rejected")
+	}
+	if f, err := sc.Open("esc"); err == nil {
+		_ = f.Close()
+		t.Fatal("open through an escaping symlink was not rejected")
+	}
+	if _, err := sc.Stat("/etc/hosts"); err == nil {
+		t.Fatal("absolute path outside the root was not rejected")
+	}
 	// local file really exists under the user's home
 	home := env.Root() + "/home/ops/notes/hello.txt"
 	if b, err := os.ReadFile(home); err != nil || string(b) != "hello sftp\n" {
@@ -421,5 +444,16 @@ func TestCrashShimClosesChannel(t *testing.T) {
 	ty := openShell(t, c, 80, 24)
 	ty.expect("[ops@node-a]$ ", 5*time.Second)
 	ty.send("crash\n")
-	_ = ty.sess.Wait()
+	// The shell dies without an exit status; the channel closes and the
+	// client must see the session end instead of hanging.
+	done := make(chan error, 1)
+	go func() { done <- ty.sess.Wait() }()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("crashed shell reported a clean session end")
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("session did not end after the shell crashed")
+	}
 }

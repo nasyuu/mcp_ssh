@@ -1,21 +1,29 @@
 package sshx_test
 
 import (
+	"bytes"
 	"context"
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/pem"
 	"errors"
+	"fmt"
+	"io"
+	"log/slog"
 	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"golang.org/x/crypto/ssh"
+	"golang.org/x/crypto/ssh/knownhosts"
 
 	"mssh/internal/sshtest"
 	"mssh/internal/sshx"
@@ -38,7 +46,13 @@ func knownHosts(t *testing.T, env *sshtest.Env) string {
 
 func target(t *testing.T, s *sshtest.Server, user string, auth ...sshx.AuthMethod) sshx.Target {
 	t.Helper()
-	host, port, _ := net.SplitHostPort(s.Addr())
+	return targetAt(t, s.Addr(), user, auth...)
+}
+
+// targetAt builds a target for an arbitrary host:port address.
+func targetAt(t *testing.T, addr, user string, auth ...sshx.AuthMethod) sshx.Target {
+	t.Helper()
+	host, port, _ := net.SplitHostPort(addr)
 	p, err := strconv.Atoi(port)
 	if err != nil {
 		t.Fatalf("port %q: %v", port, err)
@@ -130,7 +144,12 @@ func TestHostKeyPolicyUnknownChangedAndTOFU(t *testing.T) {
 	if hkErr.Fingerprint == "" || len(hkErr.Known) == 0 {
 		t.Fatalf("host key error lacks details: %+v", hkErr)
 	}
-	if strings.Contains(err.Error(), "wrong") {
+	// The password configured for this target must not appear anywhere in
+	// the error text (it is present in the secret map, so the check is real).
+	if v, rerr := opt.Secrets.Resolve(context.Background(), "ops"); rerr != nil || string(v) != "ops-pass" {
+		t.Fatalf("secret map must hold the password under ref %q: %q %v", "ops", v, rerr)
+	}
+	if strings.Contains(err.Error(), "ops-pass") {
 		t.Fatalf("error must not leak credentials: %v", err)
 	}
 }
@@ -153,11 +172,17 @@ func writeFile(t *testing.T, p, content string) {
 
 func TestAuthFailedAndSecretsNeverInErrors(t *testing.T) {
 	env, s := newEnv(t)
+	rejected := secrets("ops", "not-the-password")
 	_, err := sshx.Dial(context.Background(), sshx.Options{
-		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "not-the-password"), KnownHostsFile: knownHosts(t, env), Timeout: 5 * time.Second,
+		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: rejected, KnownHostsFile: knownHosts(t, env), Timeout: 5 * time.Second,
 	})
 	if !errors.Is(err, sshx.ErrAuthFailed) {
 		t.Fatalf("expected ErrAuthFailed, got %v", err)
+	}
+	// The rejected password is really in the secret map the dial used, so
+	// its absence from the error text proves redaction rather than an empty map.
+	if v, rerr := rejected.Resolve(context.Background(), "ops"); rerr != nil || string(v) != "not-the-password" {
+		t.Fatalf("secret map must hold the rejected password: %q %v", v, rerr)
 	}
 	if strings.Contains(err.Error(), "not-the-password") {
 		t.Fatalf("secret leaked in error: %v", err)
@@ -347,4 +372,666 @@ func TestKeepaliveDetectsDroppedConnection(t *testing.T) {
 		t.Fatal("keepalive did not detect the dropped connection")
 	}
 	_ = conn.Close() // idempotent
+}
+
+// dialWithin calls sshx.Dial and fails the test if it does not return within
+// d: a dial that ignores its timeout would otherwise hang the whole run.
+func dialWithin(ctx context.Context, t *testing.T, d time.Duration, opt sshx.Options) (*sshx.Conn, error) {
+	t.Helper()
+	type outcome struct {
+		conn *sshx.Conn
+		err  error
+	}
+	ch := make(chan outcome, 1)
+	go func() {
+		c, err := sshx.Dial(ctx, opt)
+		ch <- outcome{conn: c, err: err}
+	}()
+	select {
+	case o := <-ch:
+		return o.conn, o.err
+	case <-time.After(d):
+		t.Fatalf("Dial(%s) did not return within %s", opt.Target.Address(), d)
+		return nil, errors.New("unreachable")
+	}
+}
+
+// execWithin runs conn.Exec and fails the test if it does not return within d.
+func execWithin(ctx context.Context, t *testing.T, d time.Duration, conn *sshx.Conn, cmd string, opts ...sshx.ExecOption) (sshx.ExecResult, error) {
+	t.Helper()
+	type outcome struct {
+		res sshx.ExecResult
+		err error
+	}
+	ch := make(chan outcome, 1)
+	go func() {
+		res, err := conn.Exec(ctx, cmd, nil, opts...)
+		ch <- outcome{res: res, err: err}
+	}()
+	select {
+	case o := <-ch:
+		return o.res, o.err
+	case <-time.After(d):
+		t.Fatalf("Exec(%q) did not return within %s", cmd, d)
+		return sshx.ExecResult{}, errors.New("unreachable")
+	}
+}
+
+// goroutinesSettle waits until the goroutine count returns to baseline.
+func goroutinesSettle(t *testing.T, baseline int) {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for runtime.NumGoroutine() > baseline {
+		if time.Now().After(deadline) {
+			stacks := make([]byte, 64<<10)
+			n := runtime.Stack(stacks, true)
+			t.Fatalf("goroutines did not settle: %d running, baseline %d\n%s", runtime.NumGoroutine(), baseline, stacks[:n])
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+}
+
+// dialFixture dials the default fixture server; the connection is closed when
+// the test ends.
+func dialFixture(t *testing.T) (*sshtest.Env, *sshtest.Server, *sshx.Conn) {
+	t.Helper()
+	env, s := newEnv(t)
+	conn, err := sshx.Dial(context.Background(), sshx.Options{
+		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"), KnownHostsFile: knownHosts(t, env),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+	return env, s, conn
+}
+
+// stalledListener accepts TCP connections but never speaks SSH: a host that
+// is reachable but whose daemon hangs before the identification banner.
+type stalledListener struct {
+	ln    net.Listener
+	mu    sync.Mutex
+	conns []net.Conn
+}
+
+func startStalledListener(t *testing.T) *stalledListener {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := &stalledListener{ln: ln}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			s.mu.Lock()
+			s.conns = append(s.conns, c)
+			s.mu.Unlock()
+		}
+	}()
+	t.Cleanup(func() {
+		_ = ln.Close()
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		for _, c := range s.conns {
+			_ = c.Close()
+		}
+	})
+	return s
+}
+
+func (s *stalledListener) Addr() string { return s.ln.Addr().String() }
+
+func TestDialTimeoutStalledHandshake(t *testing.T) {
+	stall := startStalledListener(t)
+	opt := sshx.Options{
+		Target: targetAt(t, stall.Addr(), "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"),
+		KnownHostsFile: filepath.Join(t.TempDir(), "known_hosts"), Timeout: 500 * time.Millisecond,
+	}
+	start := time.Now()
+	_, err := dialWithin(context.Background(), t, 5*time.Second, opt)
+	if !errors.Is(err, sshx.ErrTimeout) {
+		t.Fatalf("expected ErrTimeout for a stalled handshake, got %v", err)
+	}
+	var hopErr *sshx.HopError
+	if !errors.As(err, &hopErr) || hopErr.Index != 0 {
+		t.Fatalf("expected a HopError for hop 0, got %T %v", err, err)
+	}
+	if took := time.Since(start); took > 3*time.Second {
+		t.Fatalf("dial took %s, want about %s", took, opt.Timeout)
+	}
+	// A context deadline shorter than Timeout ends the handshake sooner.
+	ctx, cancel := context.WithTimeout(context.Background(), 200*time.Millisecond)
+	defer cancel()
+	start = time.Now()
+	_, err = dialWithin(ctx, t, 5*time.Second, opt)
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("expected the context deadline to abort the handshake, got %v", err)
+	}
+	if took := time.Since(start); took > 2*time.Second {
+		t.Fatalf("dial took %s, want about 200ms", took)
+	}
+}
+
+func TestDialTimeoutStalledHandshakeThroughJump(t *testing.T) {
+	env, s := newEnv(t, sshtest.User{Name: "jump", Password: "jump-pass"}, sshtest.User{Name: "ops", Password: "ops-pass"})
+	stall := startStalledListener(t)
+	opt := sshx.Options{
+		Target:         targetAt(t, stall.Addr(), "ops", passwordAuth("ops")),
+		Jumps:          []sshx.Target{target(t, s, "jump", passwordAuth("jump"))},
+		Secrets:        secrets("ops", "ops-pass", "jump", "jump-pass"),
+		KnownHostsFile: knownHosts(t, env),
+		Timeout:        500 * time.Millisecond,
+	}
+	start := time.Now()
+	_, err := dialWithin(context.Background(), t, 5*time.Second, opt)
+	if !errors.Is(err, sshx.ErrTimeout) {
+		t.Fatalf("expected ErrTimeout when the tunnelled handshake stalls, got %v", err)
+	}
+	var hopErr *sshx.HopError
+	if !errors.As(err, &hopErr) || hopErr.Index != 1 {
+		t.Fatalf("expected a HopError for hop 1, got %T %v", err, err)
+	}
+	if took := time.Since(start); took > 3*time.Second {
+		t.Fatalf("dial took %s, want about %s", took, opt.Timeout)
+	}
+}
+
+// connProxy is a TCP proxy that counts the connections currently open to its
+// upstream, so a test can observe whether a client released them.
+type connProxy struct {
+	ln   net.Listener
+	up   string
+	open atomic.Int64
+}
+
+func startConnProxy(t *testing.T, upstream string) *connProxy {
+	t.Helper()
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := &connProxy{ln: ln, up: upstream}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			u, err := net.Dial("tcp", upstream)
+			if err != nil {
+				_ = c.Close()
+				continue
+			}
+			p.open.Add(1)
+			go func() {
+				defer p.open.Add(-1)
+				done := make(chan struct{}, 2)
+				go func() { _, _ = io.Copy(u, c); done <- struct{}{} }()
+				go func() { _, _ = io.Copy(c, u); done <- struct{}{} }()
+				<-done
+				_ = c.Close()
+				_ = u.Close()
+				<-done
+			}()
+		}
+	}()
+	t.Cleanup(func() { _ = ln.Close() })
+	return p
+}
+
+func (p *connProxy) Addr() string { return p.ln.Addr().String() }
+
+// waitClosed waits until the proxy has no connection to its upstream left.
+func (p *connProxy) waitClosed(t *testing.T) {
+	t.Helper()
+	deadline := time.Now().Add(3 * time.Second)
+	for p.open.Load() != 0 {
+		if time.Now().After(deadline) {
+			t.Fatalf("proxy still has %d open upstream connection(s)", p.open.Load())
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+}
+
+func TestDialClosesPreviousHopsOnFailure(t *testing.T) {
+	env := sshtest.NewEnv(t)
+	jump := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "jump", Password: "jump-pass"}}})
+	final := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
+	proxy := startConnProxy(t, jump.Addr())
+	proxyTarget := targetAt(t, proxy.Addr(), "jump", passwordAuth("jump"))
+
+	// known_hosts trusts the jump hop (as reached through the proxy) and pins
+	// the final hop to a key it does not present.
+	_, other, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	otherSigner, err := ssh.NewSignerFromKey(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	known := filepath.Join(t.TempDir(), "known_hosts")
+	writeFile(t, known, knownhosts.Line([]string{knownhosts.Normalize(proxyTarget.Address())}, jump.HostKey())+"\n"+
+		knownhosts.Line([]string{knownhosts.Normalize(final.Addr())}, otherSigner.PublicKey())+"\n")
+
+	cases := []struct {
+		name   string
+		target sshx.Target
+		want   error
+	}{
+		{"no auth method", sshx.Target{Host: "127.0.0.1", Port: final.Port(), User: "ops"}, sshx.ErrNoAuthMethods},
+		{"missing credential", target(t, final, "ops", passwordAuth("missing")), sshx.ErrSecretNotFound},
+		{"changed host key", target(t, final, "ops", passwordAuth("ops")), sshx.ErrHostKeyChanged},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := dialWithin(context.Background(), t, 15*time.Second, sshx.Options{
+				Target:         tc.target,
+				Jumps:          []sshx.Target{proxyTarget},
+				Secrets:        secrets("jump", "jump-pass", "ops", "ops-pass"),
+				KnownHostsFile: known,
+				Timeout:        5 * time.Second,
+			})
+			var hopErr *sshx.HopError
+			if !errors.As(err, &hopErr) || hopErr.Index != 1 {
+				t.Fatalf("expected a HopError for hop 1, got %T %v", err, err)
+			}
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("expected %v, got %v", tc.want, err)
+			}
+			// The jump hop (reached through the proxy) must have been released.
+			proxy.waitClosed(t)
+		})
+	}
+}
+
+func TestDialKnownHostsErrorIsAHopError(t *testing.T) {
+	_, s := newEnv(t)
+	blocker := filepath.Join(t.TempDir(), "not-a-directory")
+	writeFile(t, blocker, "regular file")
+	_, err := sshx.Dial(context.Background(), sshx.Options{
+		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"),
+		KnownHostsFile: filepath.Join(blocker, "known_hosts"),
+	})
+	var hopErr *sshx.HopError
+	if !errors.As(err, &hopErr) || hopErr.Index != 0 {
+		t.Fatalf("expected a HopError for an unusable known_hosts file, got %T %v", err, err)
+	}
+}
+
+func TestExecOutputIsCapped(t *testing.T) {
+	_, _, conn := dialFixture(t)
+
+	// 20 MiB on stdout: only the default cap is kept, the rest is drained and
+	// counted, and the command still reports its exit status.
+	res, err := execWithin(context.Background(), t, 60*time.Second, conn, "yes | head -c 20000000")
+	if err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	if res.ExitCode == nil || *res.ExitCode != 0 {
+		t.Fatalf("expected exit status 0, got %+v", res)
+	}
+	if got := len(res.Stdout); got != sshx.DefaultMaxOutputBytes || !res.StdoutTruncated {
+		t.Fatalf("stdout kept %d bytes (truncated=%v), want %d bytes and truncated=true", got, res.StdoutTruncated, sshx.DefaultMaxOutputBytes)
+	}
+	if res.StdoutBytes < 20000000 || res.StdoutBytes <= int64(len(res.Stdout)) {
+		t.Fatalf("stdout total %d, want the 20000000 bytes the command produced", res.StdoutBytes)
+	}
+	if strings.TrimRight(res.Stdout, "y\n") != "" {
+		t.Fatal("kept stdout is not the head of the command output")
+	}
+	if res.Stderr != "" || res.StderrTruncated {
+		t.Fatalf("unexpected stderr: %q (truncated=%v)", res.Stderr, res.StderrTruncated)
+	}
+
+	// The fixture merges stderr into stdout, so the stderr cap is exercised
+	// against the in-test server, which keeps the streams apart.
+	raw := startRawServer(t)
+	rawConn, err := sshx.Dial(context.Background(), raw.options(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = rawConn.Close() }()
+
+	// stderr has its own cap.
+	res, err = execWithin(context.Background(), t, 60*time.Second, rawConn, "yes | head -c 100000 >&2", sshx.WithMaxStderrBytes(1024))
+	if err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	if got := len(res.Stderr); got != 1024 || !res.StderrTruncated || res.StderrBytes < 100000 {
+		t.Fatalf("stderr kept %d bytes (truncated=%v, total=%d), want 1024 kept of at least 100000", got, res.StderrTruncated, res.StderrBytes)
+	}
+	if res.Stdout != "" || res.StdoutTruncated {
+		t.Fatalf("unexpected stdout: %q (truncated=%v)", res.Stdout, res.StdoutTruncated)
+	}
+
+	// One limit for both streams.
+	res, err = execWithin(context.Background(), t, 60*time.Second, rawConn, "yes | head -c 5000; yes | head -c 5000 >&2", sshx.WithMaxOutputBytes(1000))
+	if err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	if len(res.Stdout) != 1000 || len(res.Stderr) != 1000 || !res.StdoutTruncated || !res.StderrTruncated {
+		t.Fatalf("want both streams capped at 1000 bytes, got stdout=%d stderr=%d truncated=%v/%v",
+			len(res.Stdout), len(res.Stderr), res.StdoutTruncated, res.StderrTruncated)
+	}
+}
+
+func TestExecHonoursContext(t *testing.T) {
+	_, _, conn := dialFixture(t)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(300 * time.Millisecond)
+		cancel()
+	}()
+	start := time.Now()
+	_, err := execWithin(ctx, t, 10*time.Second, conn, "sleep 30", sshx.WithCancelGrace(500*time.Millisecond))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %v", err)
+	}
+	if took := time.Since(start); took > 5*time.Second {
+		t.Fatalf("exec took %s to return after cancellation", took)
+	}
+	// The connection stays usable afterwards.
+	res, err := execWithin(context.Background(), t, 10*time.Second, conn, "echo ok")
+	if err != nil || strings.TrimSpace(res.Stdout) != "ok" {
+		t.Fatalf("connection unusable after a cancelled exec: %+v %v", res, err)
+	}
+
+	// A context that is already done fails before the command runs.
+	done, cancelDone := context.WithCancel(context.Background())
+	cancelDone()
+	start = time.Now()
+	_, err = execWithin(done, t, 10*time.Second, conn, "sleep 30")
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled for an already cancelled context, got %v", err)
+	}
+	if took := time.Since(start); took > 3*time.Second {
+		t.Fatalf("exec took %s with a cancelled context", took)
+	}
+}
+
+func TestExecSignaledHasNoExitCode(t *testing.T) {
+	_, _, conn := dialFixture(t)
+	res, err := execWithin(context.Background(), t, 10*time.Second, conn, "kill -TERM $$")
+	if err != nil {
+		t.Fatalf("exec: %v", err)
+	}
+	// The fixture reports the signal name it observed; only its presence matters here.
+	if !res.Signaled || res.Signal == "" {
+		t.Fatalf("expected the result to report the signal, got %+v", res)
+	}
+	if res.ExitCode != nil {
+		t.Fatalf("a process killed by a signal has no exit status, got exit code %d", *res.ExitCode)
+	}
+}
+
+func TestKeepaliveGivesUpWhenServerNeverReplies(t *testing.T) {
+	// The fixture answers every global request, so a server that never
+	// answers needs the in-test server: its keepalive probes go unanswered,
+	// like a server that is stuck rather than dropped.
+	raw := startRawServer(t)
+	baseline := runtime.NumGoroutine() // the server's accept loop is part of the harness
+	opt := raw.options(t)
+	opt.Keepalive = 50 * time.Millisecond
+	conn, err := sshx.Dial(context.Background(), opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	start := time.Now()
+	select {
+	case <-conn.Done():
+	case <-time.After(10 * time.Second):
+		t.Fatal("keepalive did not give up on a server that never answers")
+	}
+	if took := time.Since(start); took > 6*time.Second {
+		t.Fatalf("keepalive took %s to give up; want about three reply windows", took)
+	}
+	// The reason is recorded once and Close keeps reporting it.
+	for i := 0; i < 2; i++ {
+		if err := conn.Close(); !errors.Is(err, sshx.ErrKeepalive) {
+			t.Fatalf("Close #%d: expected ErrKeepalive, got %v", i+1, err)
+		}
+	}
+	goroutinesSettle(t, baseline)
+
+	// A local Close is never overwritten by a watchdog verdict: the first
+	// caller decides, so Close keeps reporting success.
+	conn, err = sshx.Dial(context.Background(), opt)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := conn.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	time.Sleep(1500 * time.Millisecond)
+	if err := conn.Close(); err != nil {
+		t.Fatalf("Close after a local close must stay nil, got %v", err)
+	}
+	goroutinesSettle(t, baseline)
+}
+
+func TestDoneClosesWhenRemoteDrops(t *testing.T) {
+	// No keepalive configured: losing the transport must still surface.
+	env, s := newEnv(t)
+	baseline := runtime.NumGoroutine()
+	conn, err := sshx.Dial(context.Background(), sshx.Options{
+		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"), KnownHostsFile: knownHosts(t, env),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	s.DropConnections()
+	select {
+	case <-conn.Done():
+	case <-time.After(3 * time.Second):
+		t.Fatal("Done was not closed after the remote dropped the connection")
+	}
+	if err := conn.Close(); !errors.Is(err, sshx.ErrConnectionLost) {
+		t.Fatalf("expected ErrConnectionLost from Close, got %v", err)
+	}
+	if _, err := conn.NewSession(); !errors.Is(err, sshx.ErrClosed) {
+		t.Fatalf("expected ErrClosed from NewSession, got %v", err)
+	}
+	goroutinesSettle(t, baseline)
+}
+
+func TestFormattingRedactsSecrets(t *testing.T) {
+	auth := sshx.AuthMethod{
+		Type:          sshx.AuthPublicKey,
+		KeyData:       pem.EncodeToMemory(&pem.Block{Type: "RSA PRIVATE KEY", Bytes: []byte("fake-key-material")}),
+		PassphraseRef: "pp",
+		Certificate:   []byte("fake-cert-material"),
+	}
+	opts := sshx.Options{
+		Target: sshx.Target{Host: "10.0.0.9", Port: 22, User: "ops", Auth: []sshx.AuthMethod{passwordAuth("pw"), auth}},
+		Jumps:  []sshx.Target{{Host: "10.0.0.1", Port: 2222, User: "jump", Auth: []sshx.AuthMethod{passwordAuth("jw")}}},
+		Secrets: sshx.MapSecrets{
+			"pw": "hunter2", "jw": "jump-secret", "pp": "passphrase-secret",
+		},
+		KnownHostsFile: "/tmp/known_hosts", Timeout: time.Second, Keepalive: 2 * time.Second,
+	}
+	secrets := []string{"hunter2", "jump-secret", "passphrase-secret", "fake-key-material", "fake-cert-material", "PRIVATE KEY"}
+	rendered := map[string]string{
+		"options %v":  fmt.Sprintf("%v", opts),
+		"options %+v": fmt.Sprintf("%+v", opts),
+		"options %#v": fmt.Sprintf("%#v", opts),
+		"target":      fmt.Sprintf("%v|%+v|%#v", opts.Target, opts.Target, opts.Target),
+		"auth":        fmt.Sprintf("%v|%+v|%#v", auth, auth, auth),
+		"secrets":     fmt.Sprintf("%v|%+v|%#v", opts.Secrets, opts.Secrets, opts.Secrets),
+	}
+	var logBuf bytes.Buffer
+	slog.New(slog.NewTextHandler(&logBuf, nil)).Info("dial", "options", opts, "target", opts.Target, "auth", auth, "secrets", opts.Secrets)
+	rendered["slog"] = logBuf.String()
+	for where, s := range rendered {
+		for _, secret := range secrets {
+			if strings.Contains(s, secret) {
+				t.Fatalf("%s leaks %q: %s", where, secret, s)
+			}
+		}
+	}
+	// The redacted forms still identify the configuration.
+	if s := rendered["target"]; !strings.Contains(s, "ops@10.0.0.9:22") {
+		t.Fatalf("target formatting lost the address: %s", s)
+	}
+	if s := rendered["auth"]; !strings.Contains(s, "passphrase_ref=pp") || !strings.Contains(s, "key_data=") {
+		t.Fatalf("auth formatting lost its references: %s", s)
+	}
+	if s := rendered["secrets"]; !strings.Contains(s, "pp") || !strings.Contains(s, "pw") {
+		t.Fatalf("secret map formatting must list references only: %s", s)
+	}
+}
+
+func TestKnownHostsPermissionsUnchanged(t *testing.T) {
+	_, s := newEnv(t)
+	// An existing known_hosts file keeps the permissions its owner gave it;
+	// only newly created files get 0600.
+	kh := filepath.Join(t.TempDir(), "known_hosts")
+	writeFile(t, kh, "")
+	if err := os.Chmod(kh, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	dial := func(file string) {
+		t.Helper()
+		conn, err := sshx.Dial(context.Background(), sshx.Options{
+			Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"),
+			KnownHostsFile: file, HostKeyConfirm: func(sshx.HostKeyChallenge) error { return nil },
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = conn.Close()
+	}
+	dial(kh)
+	info, err := os.Stat(kh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0o644 {
+		t.Fatalf("known_hosts permissions changed to %o, want 644", got)
+	}
+	fresh := filepath.Join(t.TempDir(), "known_hosts")
+	dial(fresh)
+	info, err = os.Stat(fresh)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := info.Mode().Perm(); got != 0o600 {
+		t.Fatalf("new known_hosts permissions %o, want 600", got)
+	}
+}
+
+// rawServer is a minimal SSH server built on x/crypto directly for the
+// behaviours the sshtest fixture deliberately does not have: it drains
+// global requests without ever answering them (a keepalive probe stalls)
+// and it runs commands with separate stdout and stderr streams.
+type rawServer struct {
+	addr string
+}
+
+func startRawServer(t *testing.T) *rawServer {
+	t.Helper()
+	_, key, err := ed25519.GenerateKey(rand.Reader)
+	if err != nil {
+		t.Fatal(err)
+	}
+	signer, err := ssh.NewSignerFromKey(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := &ssh.ServerConfig{
+		PasswordCallback: func(meta ssh.ConnMetadata, password []byte) (*ssh.Permissions, error) {
+			if meta.User() == "tester" && string(password) == "tester-pass" {
+				return nil, nil
+			}
+			return nil, errors.New("denied")
+		},
+	}
+	cfg.AddHostKey(signer)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = ln.Close() })
+	go func() {
+		for {
+			raw, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go serveRawConn(raw, cfg)
+		}
+	}()
+	return &rawServer{addr: ln.Addr().String()}
+}
+
+// options returns the Options that dial the raw server with its only account.
+func (s *rawServer) options(t *testing.T) sshx.Options {
+	t.Helper()
+	host, port, _ := net.SplitHostPort(s.addr)
+	p, _ := strconv.Atoi(port)
+	return sshx.Options{
+		Target:         sshx.Target{Host: host, Port: p, User: "tester", Auth: []sshx.AuthMethod{passwordAuth("pw")}},
+		Secrets:        secrets("pw", "tester-pass"),
+		KnownHostsFile: filepath.Join(t.TempDir(), "known_hosts"),
+		HostKeyConfirm: func(sshx.HostKeyChallenge) error { return nil }, // trust on first use
+	}
+}
+
+func serveRawConn(raw net.Conn, cfg *ssh.ServerConfig) {
+	sconn, chans, reqs, err := ssh.NewServerConn(raw, cfg)
+	if err != nil {
+		_ = raw.Close()
+		return
+	}
+	defer func() { _ = sconn.Close() }()
+	// Global requests are read but never answered: the client's reply wait
+	// lasts until the connection ends.
+	go func() {
+		for range reqs {
+		}
+	}()
+	for newCh := range chans {
+		if newCh.ChannelType() != "session" {
+			_ = newCh.Reject(ssh.UnknownChannelType, "only sessions are supported")
+			continue
+		}
+		ch, chReqs, err := newCh.Accept()
+		if err != nil {
+			continue
+		}
+		go handleRawSession(ch, chReqs)
+	}
+}
+
+func handleRawSession(ch ssh.Channel, reqs <-chan *ssh.Request) {
+	defer func() { _ = ch.Close() }()
+	for req := range reqs {
+		if req.Type != "exec" {
+			_ = req.Reply(false, nil)
+			continue
+		}
+		var payload struct{ Command string }
+		if err := ssh.Unmarshal(req.Payload, &payload); err != nil {
+			_ = req.Reply(false, nil)
+			return
+		}
+		_ = req.Reply(true, nil)
+		cmd := exec.Command("/bin/sh", "-c", payload.Command)
+		cmd.Stdout, cmd.Stderr = ch, ch.Stderr()
+		_ = cmd.Start()
+		_ = cmd.Wait()
+		status := 0
+		if cmd.ProcessState != nil {
+			status = cmd.ProcessState.ExitCode()
+		}
+		_, _ = ch.SendRequest("exit-status", false, ssh.Marshal(struct{ Status uint32 }{uint32(status)}))
+		return
+	}
 }

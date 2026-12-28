@@ -4,30 +4,37 @@ package ipc
 
 import (
 	"errors"
-	"syscall"
+	"fmt"
+	"os"
+	"sync"
+
+	"golang.org/x/sys/windows"
 )
 
-// errorInvalidParameter is the error OpenProcess reports for a pid that does
-// not exist.
-const errorInvalidParameter = syscall.Errno(87)
-
-// stillActive is the exit code Windows reports for a running process.
-const stillActive = 259
-
-// pidAlive reports whether a process with the given pid exists and has not
-// exited. Access denial is treated as alive because the process exists.
-func pidAlive(pid int) bool {
-	if pid <= 0 {
-		return false
-	}
-	h, err := syscall.OpenProcess(syscall.PROCESS_QUERY_INFORMATION, false, uint32(pid))
+// acquireLock takes an exclusive LockFileEx on the first byte of lockPath
+// and fails immediately when another process holds it. The lock belongs to
+// the file handle, so the kernel drops it when the holder exits and a crash
+// leaves nothing behind; the file itself is never removed, which rules out
+// the create/remove race of an O_EXCL scheme. pidPath is not needed.
+func acquireLock(lockPath, _ string) (func(), error) {
+	f, err := os.OpenFile(lockPath, os.O_RDWR|os.O_CREATE, 0o600)
 	if err != nil {
-		return !errors.Is(err, errorInvalidParameter)
+		return nil, fmt.Errorf("ipc: opening lock file: %w", err)
 	}
-	defer syscall.CloseHandle(h)
-	var code uint32
-	if err := syscall.GetExitCodeProcess(h, &code); err != nil {
-		return true
+	ol := new(windows.Overlapped)
+	flags := uint32(windows.LOCKFILE_EXCLUSIVE_LOCK | windows.LOCKFILE_FAIL_IMMEDIATELY)
+	if err := windows.LockFileEx(windows.Handle(f.Fd()), flags, 0, 1, 0, ol); err != nil {
+		_ = f.Close()
+		if errors.Is(err, windows.ERROR_LOCK_VIOLATION) {
+			return nil, fmt.Errorf("%w: %s is locked by another process", ErrAlreadyRunning, lockPath)
+		}
+		return nil, fmt.Errorf("ipc: locking %s: %w", lockPath, err)
 	}
-	return code == stillActive
+	var once sync.Once
+	return func() {
+		once.Do(func() {
+			_ = windows.UnlockFileEx(windows.Handle(f.Fd()), 0, 1, 0, ol)
+			_ = f.Close()
+		})
+	}, nil
 }

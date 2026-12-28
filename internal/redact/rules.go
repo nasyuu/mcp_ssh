@@ -15,13 +15,20 @@ var keyNames = []string{
 }
 
 // keyValueRule matches `KEY: value`, `KEY=value`, `KEY="value"` and the
-// quoted JSON/YAML forms. Group 1 is the value; it stops at whitespace and at
-// the characters that commonly terminate a value in shell, JSON, YAML and
-// connection-string syntaxes. The leading boundary prevents matches inside
-// longer identifiers such as `passwordless` or `token_count`.
+// quoted JSON/YAML forms. Exactly one of the three value groups takes part
+// in a match: group 1 is a double-quoted value, group 2 a single-quoted
+// one, and group 3 a bare value. Quoted values may contain spaces and
+// escaped quotes; when the closing quote is missing because a log line was
+// cut, everything up to the end of the line is taken, so a truncated value
+// is over-redacted rather than leaked. A bare value stops at whitespace and
+// at the characters that commonly terminate a value in shell, JSON, YAML
+// and connection-string syntaxes, so `password=abc def` keeps `def`. The
+// quotes themselves stay in place. The leading boundary prevents matches
+// inside longer identifiers such as `passwordless` or `token_count`.
 func keyValueRule(name, key string) Rule {
 	pattern := regexp.MustCompile(
-		`(?i)(?:^|[^A-Za-z0-9])` + key + `\b["']?[ \t]*[:=][ \t]*["']?([^"'\s,;})\[\]]+)`)
+		`(?i)(?:^|[^A-Za-z0-9])` + key + `\b["']?[ \t]*[:=][ \t]*` +
+			`(?:"((?:[^"\\\r\n]|\\.)*)"?|'([^'\r\n]*)'?|([^"'\s,;})\[\]]+))`)
 	return Rule{Name: name, Pattern: pattern}
 }
 
@@ -83,11 +90,13 @@ func DefaultRules() []Rule {
 		},
 
 		// Prompt lines such as `Password:` and `Verification code:` followed
-		// by a typed value. A bare prompt without a value is left alone.
+		// by a typed value. A bare prompt without a value is left alone, and a
+		// value that starts with a quote is left to the key/value rules, which
+		// keep the quotes and stop at the closing one.
 		Rule{
 			Name: "prompt",
 			Pattern: regexp.MustCompile(
-				`(?i)(?:^|[^A-Za-z0-9])(?:password|verification[ \t]*code)[ \t]*:[ \t]*([^"\s][^"\r\n]*)`),
+				`(?i)(?:^|[^A-Za-z0-9])(?:password|verification[ \t]*code)[ \t]*:[ \t]*([^"'\s][^"\r\n]*)`),
 		},
 	)
 	return rules

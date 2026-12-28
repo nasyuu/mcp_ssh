@@ -11,9 +11,11 @@ import (
 	"sync"
 )
 
-// runner executes a platform tool. exitCode is only meaningful when err is
-// nil; it is -1 when the process could not be run.
-type runner func(ctx context.Context, stdin []byte, name string, args ...string) (stdout []byte, exitCode int, err error)
+// runner executes a platform tool. stdout and stderr hold what the tool
+// wrote. exitCode is only meaningful when err is nil and is -1 when the
+// process could not be run or was killed by a cancelled context; err then
+// carries the cause.
+type runner func(ctx context.Context, stdin []byte, name string, args ...string) (stdout, stderr []byte, exitCode int, err error)
 
 // keychainBackend adapts one operating system's secure storage.
 type keychainBackend interface {
@@ -120,9 +122,11 @@ func (s *KeychainStore) ready(ctx context.Context) error {
 	return nil
 }
 
-// Put stores secret under ref in the keychain.
+// Put stores secret under ref in the keychain. ref must be bound to a
+// target and a user (Q134); Get and Delete accept any structurally valid
+// ref so entries stored without a binding remain readable and deletable.
 func (s *KeychainStore) Put(ctx context.Context, ref Ref, secret []byte) error {
-	if err := validateRef(ref); err != nil {
+	if err := validateBoundRef(ref); err != nil {
 		return err
 	}
 	if len(secret) == 0 {
@@ -132,7 +136,8 @@ func (s *KeychainStore) Put(ctx context.Context, ref Ref, secret []byte) error {
 		return err
 	}
 	account := accountFor(ref)
-	payload := []byte(encodePayload(secret))
+	payload := encodePayload(secret)
+	defer Wipe(payload)
 	if err := s.backend.put(ctx, account, payload); err != nil {
 		return fmt.Errorf("vault: keychain put %q: %w", account, err)
 	}
@@ -153,6 +158,7 @@ func (s *KeychainStore) Get(ctx context.Context, ref Ref) ([]byte, error) {
 	if errors.Is(err, ErrNotFound) {
 		return nil, s.unboundOrNotFound(ctx, ref)
 	}
+	defer Wipe(payload)
 	if err != nil {
 		return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
 	}
@@ -204,7 +210,8 @@ func (s *KeychainStore) unboundOrNotFound(ctx context.Context, ref Ref) error {
 
 // List returns metadata for every entry of this service. Length is the
 // number of runes of the stored secret; the secret itself is decoded only
-// to be counted and is wiped immediately.
+// to be counted and is wiped, together with its payload, before the next
+// entry is read.
 func (s *KeychainStore) List(ctx context.Context) ([]Metadata, error) {
 	if err := s.ready(ctx); err != nil {
 		return nil, err
@@ -215,24 +222,15 @@ func (s *KeychainStore) List(ctx context.Context) ([]Metadata, error) {
 	}
 	var meta []Metadata
 	for _, account := range accounts {
-		stored, err := refFromAccount(account)
-		if err != nil {
-			s.logDebug("skipping malformed keychain account", account)
+		m, err := s.metadata(ctx, account)
+		if errors.Is(err, errSkipAccount) {
+			s.logDebug("skipping malformed or vanished keychain account", account)
 			continue
 		}
-		payload, err := s.backend.get(ctx, account)
-		if errors.Is(err, ErrNotFound) {
-			continue // removed between list and get
-		}
 		if err != nil {
-			return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
+			return nil, err
 		}
-		secret, err := decodePayload(payload)
-		if err != nil {
-			return nil, fmt.Errorf("vault: keychain get %q: %w", account, err)
-		}
-		meta = append(meta, Metadata{Ref: stored, Length: runeCount(secret)})
-		Wipe(secret)
+		meta = append(meta, m)
 	}
 	sort.Slice(meta, func(i, j int) bool {
 		if meta[i].Ref.Name != meta[j].Ref.Name {
@@ -241,6 +239,33 @@ func (s *KeychainStore) List(ctx context.Context) ([]Metadata, error) {
 		return meta[i].Ref.Kind < meta[j].Ref.Kind
 	})
 	return meta, nil
+}
+
+// errSkipAccount marks a keychain item that List must ignore: an account
+// name this version cannot parse, or an item removed between list and get.
+var errSkipAccount = errors.New("vault: skip keychain account")
+
+// metadata reads one item and returns its metadata. The payload and the
+// decoded secret are wiped before returning, whatever the outcome.
+func (s *KeychainStore) metadata(ctx context.Context, account string) (Metadata, error) {
+	stored, err := refFromAccount(account)
+	if err != nil {
+		return Metadata{}, errSkipAccount
+	}
+	payload, err := s.backend.get(ctx, account)
+	if errors.Is(err, ErrNotFound) {
+		return Metadata{}, errSkipAccount // removed between list and get
+	}
+	if err != nil {
+		return Metadata{}, fmt.Errorf("vault: keychain get %q: %w", account, err)
+	}
+	defer Wipe(payload)
+	secret, err := decodePayload(payload)
+	if err != nil {
+		return Metadata{}, fmt.Errorf("vault: keychain get %q: %w", account, err)
+	}
+	defer Wipe(secret)
+	return Metadata{Ref: stored, Length: runeCount(secret)}, nil
 }
 
 // Lock is a no-op: the keychain is protected by the user session.

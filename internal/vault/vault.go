@@ -13,6 +13,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -71,7 +72,8 @@ type Metadata struct {
 // the encrypted file store. All methods are safe for concurrent use.
 type Store interface {
 	// Put stores secret under ref, replacing an existing entry with the same
-	// Name and Kind.
+	// Name and Kind. ref must carry a target and a user (see validateBoundRef);
+	// otherwise the error wraps ErrInvalidRef.
 	Put(ctx context.Context, ref Ref, secret []byte) error
 	// Get returns a copy of the secret bound to exactly ref.
 	Get(ctx context.Context, ref Ref) ([]byte, error)
@@ -143,6 +145,24 @@ func validateRef(r Ref) error {
 	return nil
 }
 
+// validateBoundRef is validateRef plus the binding rule of Q134: a secret is
+// stored only for a concrete target and user. Stage may be empty when the
+// credential applies to every step of an authentication. Get, Delete and
+// List only need validateRef so entries written before this rule existed
+// can still be read, listed and deleted.
+func validateBoundRef(r Ref) error {
+	if err := validateRef(r); err != nil {
+		return err
+	}
+	if strings.TrimSpace(r.Target) == "" {
+		return fmt.Errorf("%w: target must not be empty; a credential is bound to one target", ErrInvalidRef)
+	}
+	if strings.TrimSpace(r.User) == "" {
+		return fmt.Errorf("%w: user must not be empty; a credential is bound to one user", ErrInvalidRef)
+	}
+	return nil
+}
+
 func hasControl(s string) bool {
 	return strings.ContainsFunc(s, unicode.IsControl)
 }
@@ -189,8 +209,9 @@ func unboundError(requested, stored Ref) error {
 type Backend string
 
 const (
-	// BackendAuto uses the system keychain when available and falls back to
-	// the encrypted file store otherwise (Q13).
+	// BackendAuto uses the encrypted file store when <dataDir>/vault.enc
+	// already exists, otherwise the system keychain when available, otherwise
+	// the encrypted file store (Q13).
 	BackendAuto Backend = "auto"
 	// BackendSystem uses the operating system's secure storage only.
 	BackendSystem Backend = "system"
@@ -220,12 +241,30 @@ func Open(ctx context.Context, dataDir string, backend Backend) (Store, error) {
 	case BackendFile:
 		return openFileStoreIn(ctx, dataDir)
 	case BackendAuto:
-		if IsAvailable() {
-			return OpenKeychainStore(DefaultService)
-		}
-		return openFileStoreIn(ctx, dataDir)
+		return openAuto(ctx, dataDir, IsAvailable())
 	}
 	return nil, fmt.Errorf("%w: %q", ErrInvalidBackend, string(backend))
+}
+
+// openAuto implements BackendAuto. An encrypted file that already exists in
+// dataDir wins: credentials written earlier, perhaps on a machine without a
+// keychain, must not become invisible because this machine has one. Only a
+// data directory without a file falls back to the system keychain (when
+// systemAvailable) or to a new file store.
+func openAuto(ctx context.Context, dataDir string, systemAvailable bool) (Store, error) {
+	if dataDir == "" {
+		return nil, errors.New("vault: data directory must not be empty")
+	}
+	_, err := os.Stat(filepath.Join(dataDir, FileStoreName))
+	switch {
+	case err == nil || !errors.Is(err, os.ErrNotExist):
+		// The file is there, or it cannot be inspected (a directory of that
+		// name, a permission problem): the file store reports the real error.
+		return openFileStoreIn(ctx, dataDir)
+	case systemAvailable:
+		return OpenKeychainStore(DefaultService)
+	}
+	return openFileStoreIn(ctx, dataDir)
 }
 
 func openFileStoreIn(ctx context.Context, dataDir string) (*FileStore, error) {

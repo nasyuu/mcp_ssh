@@ -336,9 +336,12 @@ func (s *FileStore) Locked() bool {
 	return st.closed || st.key == nil
 }
 
-// Put stores secret under ref. The store must be unlocked.
+// Put stores secret under ref. The store must be unlocked. ref must be
+// bound to a target and a user (Q134); Get and Delete accept any
+// structurally valid ref so entries stored without a binding remain
+// readable and deletable.
 func (s *FileStore) Put(ctx context.Context, ref Ref, secret []byte) error {
-	if err := validateRef(ref); err != nil {
+	if err := validateBoundRef(ref); err != nil {
 		return err
 	}
 	if len(secret) == 0 {
@@ -570,7 +573,9 @@ func decodeBody(plain []byte) (map[string]fileEntry, error) {
 	return entries, nil
 }
 
-// wipeLocked zeroes the key and every decrypted secret.
+// wipeLocked zeroes the key and every decrypted secret. The expanded
+// cipher.AEAD holds its own key schedule that Go exposes no way to zero;
+// dropping the reference is the best effort available (see SECURITY.md).
 func (s *FileStore) wipeLocked() {
 	st := s.state
 	for k, e := range st.entries {
@@ -593,12 +598,17 @@ func (s *FileStore) logLocked(msg string, attrs ...slog.Attr) {
 func (s *FileStore) Path() string { return s.path }
 
 // String renders the store without secrets; fmt prints it for %v and %+v.
+// It never waits for the store lock: the store logs while holding that
+// lock, and a log handler that renders the store would otherwise deadlock
+// the operation. When the lock is busy the rendering says so instead.
 func (s FileStore) String() string {
 	st := s.state
 	if st == nil {
 		return "FileStore{uninitialized}"
 	}
-	st.mu.Lock()
+	if !st.mu.TryLock() {
+		return fmt.Sprintf("FileStore{path:%q busy}", s.path)
+	}
 	defer st.mu.Unlock()
 	return fmt.Sprintf("FileStore{path:%q locked:%t entries:%d}", s.path, st.closed || st.key == nil, len(st.entries))
 }

@@ -7,14 +7,14 @@ import (
 	"fmt"
 	"os"
 	"sync"
-	"syscall"
 
 	"golang.org/x/sys/unix"
 )
 
 // acquireLock takes an exclusive, non-blocking flock on lockPath. The lock is
-// released by the process exit or by the returned function. pidPath is not
-// needed on unix because the kernel tracks the lock holder.
+// held on the open file description and released by the process exit or by
+// the returned function, so a crash leaves nothing behind. pidPath is not
+// needed because the kernel tracks the lock holder.
 func acquireLock(lockPath, _ string) (func(), error) {
 	f, err := os.OpenFile(lockPath, os.O_RDWR|os.O_CREATE, 0o600)
 	if err != nil {
@@ -34,14 +34,4 @@ func acquireLock(lockPath, _ string) (func(), error) {
 			_ = f.Close()
 		})
 	}, nil
-}
-
-// pidAlive reports whether a process with the given pid exists. Permission
-// to signal is not required: EPERM still proves the process is alive.
-func pidAlive(pid int) bool {
-	if pid <= 0 {
-		return false
-	}
-	err := syscall.Kill(pid, 0)
-	return err == nil || errors.Is(err, syscall.EPERM)
 }

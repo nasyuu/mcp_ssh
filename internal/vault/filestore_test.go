@@ -468,20 +468,8 @@ func TestPOC10_FileStore_FileBytesEncrypted(t *testing.T) {
 		t.Fatal("ciphertext starts with plaintext")
 	}
 
-	info, err := os.Stat(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o600 {
-		t.Errorf("file mode = %o, want 0600", info.Mode().Perm())
-	}
-	dirInfo, err := os.Stat(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if dirInfo.Mode().Perm() != 0o700 {
-		t.Errorf("dir mode = %o, want 0700", dirInfo.Mode().Perm())
-	}
+	assertOwnerOnly(t, "vault file", path, 0o600)
+	assertOwnerOnly(t, "store directory", dir, 0o700)
 	// No temporary files left behind.
 	entries, _ := os.ReadDir(dir)
 	if len(entries) != 1 || entries[0].Name() != "vault.enc" {
@@ -852,13 +840,7 @@ func TestPOC10_FileStore_CreatesParentDirectory(t *testing.T) {
 	if err := s.Put(context.Background(), ref("db", KindPassword, "h", "u", "ssh"), []byte(sentinel)); err != nil {
 		t.Fatal(err)
 	}
-	info, err := os.Stat(filepath.Join(root, "nested"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o700 {
-		t.Errorf("created dir mode = %o, want 0700", info.Mode().Perm())
-	}
+	assertOwnerOnly(t, "created directory", filepath.Join(root, "nested"), 0o700)
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}

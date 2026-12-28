@@ -32,20 +32,33 @@ type fakeKeychain struct {
 	service string // service the secret-tool fake files items under
 }
 
-func (f *fakeKeychain) run(_ context.Context, stdin []byte, name string, args ...string) ([]byte, int, error) {
+func (f *fakeKeychain) run(_ context.Context, stdin []byte, name string, args ...string) ([]byte, []byte, int, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.calls = append(f.calls, call{name: name, args: args, stdin: bytes.Clone(stdin)})
 	switch name {
 	case "security":
-		return f.security(args)
+		return f.security(args, stdin)
 	case "secret-tool":
 		return f.secretTool(args, stdin)
 	}
-	return nil, 127, fmt.Errorf("unexpected executable %q", name)
+	return nil, nil, 127, fmt.Errorf("unexpected executable %q", name)
 }
 
-func (f *fakeKeychain) security(args []string) ([]byte, int, error) {
+// security mimics `security` for the argv form (find, delete, dump) and
+// for `security -i`, which reads the command from stdin exactly like the
+// real tool.
+func (f *fakeKeychain) security(args []string, stdin []byte) ([]byte, []byte, int, error) {
+	if len(args) == 1 && args[0] == "-i" {
+		tokens, err := splitSecurityCommand(stdin)
+		if err != nil {
+			return nil, nil, 1, err
+		}
+		args = tokens
+	}
+	if len(args) == 0 {
+		return nil, nil, 1, errors.New("empty security command")
+	}
 	flag := func(name string) (string, bool) {
 		for i, a := range args {
 			if a == name && i+1 < len(args) {
@@ -61,58 +74,99 @@ func (f *fakeKeychain) security(args []string) ([]byte, int, error) {
 	case "add-generic-password":
 		secret, ok := flag("-w")
 		if !ok {
-			return nil, 45, fmt.Errorf("missing -w")
+			return nil, nil, 45, fmt.Errorf("missing -w")
 		}
 		f.items[key] = secret
-		return nil, 0, nil
+		return nil, nil, 0, nil
 	case "find-generic-password":
 		payload, ok := f.items[key]
 		if !ok {
-			return nil, 44, errors.New("the specified item could not be found in the keychain")
+			return nil, nil, 44, errors.New("the specified item could not be found in the keychain")
 		}
-		return []byte(payload + "\n"), 0, nil
+		return []byte(payload + "\n"), nil, 0, nil
 	case "delete-generic-password":
 		if _, ok := f.items[key]; !ok {
-			return nil, 44, errors.New("the specified item could not be found in the keychain")
+			return nil, nil, 44, errors.New("the specified item could not be found in the keychain")
 		}
 		delete(f.items, key)
-		return nil, 0, nil
+		return nil, nil, 0, nil
 	case "dump-keychain":
 		if f.dumpOut != "" {
-			return []byte(f.dumpOut), 0, nil
+			return []byte(f.dumpOut), nil, 0, nil
 		}
-		return []byte(f.dump()), 0, nil
+		return []byte(f.dump()), nil, 0, nil
 	}
-	return nil, 1, fmt.Errorf("unexpected security subcommand %v", args)
+	return nil, nil, 1, fmt.Errorf("unexpected security subcommand %v", args)
 }
 
-func (f *fakeKeychain) secretTool(args []string, stdin []byte) ([]byte, int, error) {
+func (f *fakeKeychain) secretTool(args []string, stdin []byte) ([]byte, []byte, int, error) {
 	// store --label=<label> mssh_account <account>  (secret on stdin)
 	// lookup mssh_account <account>
 	// clear mssh_account <account>
 	if len(args) < 3 || args[len(args)-2] != "mssh_account" {
-		return nil, 2, fmt.Errorf("usage error")
+		return nil, nil, 2, fmt.Errorf("usage error")
 	}
 	acct := args[len(args)-1]
 	key := f.service + "|" + acct
 	switch args[0] {
 	case "store":
 		f.items[key] = string(stdin)
-		return nil, 0, nil
+		return nil, nil, 0, nil
 	case "lookup":
 		payload, ok := f.items[key]
 		if !ok {
-			return nil, 1, nil
+			return nil, nil, 1, nil
 		}
-		return []byte(payload + "\n"), 0, nil
+		return []byte(payload + "\n"), nil, 0, nil
 	case "clear":
 		if _, ok := f.items[key]; !ok {
-			return nil, 1, nil
+			return nil, nil, 1, nil
 		}
 		delete(f.items, key)
-		return nil, 0, nil
+		return nil, nil, 0, nil
 	}
-	return nil, 2, fmt.Errorf("unexpected secret-tool subcommand %v", args)
+	return nil, nil, 2, fmt.Errorf("unexpected secret-tool subcommand %v", args)
+}
+
+// addCommand is one add-generic-password command the store sent through
+// `security -i`, parsed back into its values.
+type addCommand struct {
+	service, account, payload string
+}
+
+// addCommands returns every add-generic-password command sent through
+// `security -i`; a call whose stdin is not such a command fails the test.
+func (f *fakeKeychain) addCommands(t *testing.T) []addCommand {
+	t.Helper()
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var cmds []addCommand
+	for _, c := range f.calls {
+		if c.name != "security" || len(c.args) != 1 || c.args[0] != "-i" {
+			continue
+		}
+		tokens, err := splitSecurityCommand(c.stdin)
+		if err != nil {
+			t.Errorf("unparseable command on security's stdin: %v", err)
+			continue
+		}
+		if tokens[0] != "add-generic-password" {
+			continue
+		}
+		cmd := addCommand{}
+		for i := 1; i < len(tokens); i++ {
+			switch tokens[i] {
+			case "-s":
+				cmd.service = tokens[i+1]
+			case "-a":
+				cmd.account = tokens[i+1]
+			case "-w":
+				cmd.payload = tokens[i+1]
+			}
+		}
+		cmds = append(cmds, cmd)
+	}
+	return cmds
 }
 
 // dump renders the stored items in `security dump-keychain` format, with
@@ -233,12 +287,19 @@ func TestPOC10_Keychain_SecurityBackendRoundTrip(t *testing.T) {
 	if err := s.Put(ctx, r, []byte(sentinel)); err != nil {
 		t.Fatalf("Put: %v", err)
 	}
-	if !fake.has("security", "add-generic-password", "-U", "-s", "mssh", "-a", "db|password|h.example.com|bob|ssh", "-w", "*") {
-		t.Errorf("unexpected security argv: %+v", fake.calls)
+	// The add goes through `security -i`: the process argv is just -i and
+	// the command, with the encoded payload, is on its stdin.
+	if !fake.has("security", "-i") {
+		t.Errorf("add must run security with -i only, argv was %+v", fake.calls)
+	}
+	adds := fake.addCommands(t)
+	want := addCommand{"mssh", "db|password|h.example.com|bob|ssh", base64.StdEncoding.EncodeToString([]byte(sentinel))}
+	if len(adds) != 1 || adds[0] != want {
+		t.Errorf("add command = %+v, want %+v", adds, want)
 	}
 	for _, c := range fake.calls {
-		if bytes.Contains(c.stdin, []byte(sentinel)) || hasArg(c.args, sentinel) {
-			t.Errorf("the raw secret must not be passed to the security tool: %+v", c)
+		if bytes.Contains(c.stdin, []byte(sentinel)) || hasArg(c.args, sentinel) || hasArg(c.args, want.payload) {
+			t.Errorf("the raw or encoded secret must not be on any security argv: %+v", c)
 		}
 	}
 	got, err := s.Get(ctx, r)
@@ -559,14 +620,29 @@ func TestPOC10_Open_BackendSelection(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Open(BackendAuto): %v", err)
 	}
-	var autoIsKeychain bool
-	if _, ok := auto.(*KeychainStore); ok {
-		autoIsKeychain = true
+	t.Cleanup(func() { _ = auto.Close() })
+	// vault.enc exists in dir, so the credentials in it stay visible even
+	// when the system keychain is available.
+	autoFile, ok := auto.(*FileStore)
+	if !ok {
+		t.Fatalf("BackendAuto with an existing vault.enc returned %T, want *FileStore", auto)
 	}
+	mustUnlock(t, autoFile, storePass)
+	if got, err := autoFile.Get(ctx, ref("db", KindPassword, "h", "u", "ssh")); err != nil || string(got) != sentinel {
+		t.Errorf("BackendAuto lost the credential in vault.enc: %q, %v", got, err)
+	}
+
+	// Without an existing file, BackendAuto follows the platform tool.
+	fresh := t.TempDir()
+	auto2, err := Open(ctx, fresh, BackendAuto)
+	if err != nil {
+		t.Fatalf("Open(BackendAuto) on a fresh dir: %v", err)
+	}
+	_, autoIsKeychain := auto2.(*KeychainStore)
 	if autoIsKeychain != IsAvailable() {
-		t.Errorf("BackendAuto picked keychain=%v but IsAvailable=%v", autoIsKeychain, IsAvailable())
+		t.Errorf("BackendAuto on a fresh dir picked keychain=%v but IsAvailable=%v", autoIsKeychain, IsAvailable())
 	}
-	if err := auto.Close(); err != nil {
+	if err := auto2.Close(); err != nil {
 		t.Fatal(err)
 	}
 
@@ -579,25 +655,23 @@ func TestPOC10_Open_BackendSelection(t *testing.T) {
 }
 
 func TestPOC10_PayloadEncodingRoundTrip(t *testing.T) {
-	// darwin/linux backends store an encoded payload so trailing newlines
-	// printed by the tools never corrupt a secret.
+	// Every platform must hand back exactly the bytes that were stored,
+	// including secrets that end in a newline (PEM keys) or are not text.
+	// The payload format itself is platform specific and tested in
+	// payload_other_test.go and payload_windows_test.go.
 	for _, secret := range []string{"", "a", sentinel, "line\n", "line\r\n", string([]byte{0, 1, 2, 255})} {
-		payload := encodePayload([]byte(secret))
-		if payload == secret && secret != "" {
-			t.Errorf("payload for %q must not be the raw secret", secret)
+		buf := []byte(secret)
+		payload := encodePayload(buf)
+		Wipe(payload)
+		if string(buf) != secret {
+			t.Errorf("wiping the payload for %q modified the caller's secret", secret)
 		}
-		back, err := decodePayload([]byte(payload + "\n"))
+		back, err := decodePayload(encodePayload(buf))
 		if err != nil {
 			t.Fatalf("decodePayload(%q): %v", secret, err)
 		}
 		if !bytes.Equal(back, []byte(secret)) {
 			t.Errorf("round trip of %q gave %q", secret, back)
 		}
-	}
-	if _, err := decodePayload([]byte("not base64!")); err == nil {
-		t.Error("invalid payload must be rejected")
-	}
-	if !strings.HasPrefix(encodePayload([]byte(sentinel)), base64.StdEncoding.EncodeToString([]byte(sentinel))) {
-		t.Error("payload must be base64")
 	}
 }

@@ -219,3 +219,92 @@ func TestPOC04_InvalidArguments(t *testing.T) {
 		t.Fatal("empty takeover holder accepted")
 	}
 }
+
+func TestReturnedLeasesAreCopies(t *testing.T) {
+	ck := newClock()
+	m := lease.NewManager(10*time.Second, lease.WithClock(ck.Now))
+	l, err := m.Acquire("s1", "agent-a", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Renew("s1", "agent-a", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	if got := l.Remaining(ck.Now()); got != 10*time.Second {
+		t.Fatalf("returned lease aliased manager state: remaining=%v, want 10s (the value at acquisition)", got)
+	}
+	if _, err := m.ForceTakeover("s1", "human", "ops"); err != nil {
+		t.Fatal(err)
+	}
+	if l.Holder != "agent-a" || l.Epoch != 1 || l.Released {
+		t.Fatalf("acquired lease mutated by takeover: %+v", *l)
+	}
+	// A concurrent reader of a returned lease never races with renewals.
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; i < 200; i++ {
+			_ = l.Remaining(ck.Now())
+			_ = l.Epoch
+		}
+	}()
+	for i := 0; i < 200; i++ {
+		if _, err := m.Renew("s1", "human", 2, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	<-done
+}
+
+func TestObserverMayCallBackIntoManager(t *testing.T) {
+	ck := newClock()
+	var seen []string
+	var m *lease.Manager
+	m = lease.NewManager(10*time.Second, lease.WithClock(ck.Now), lease.WithObserver(func(l lease.Lease, event string) {
+		// Observers run without the manager lock, so this must not deadlock.
+		if _, ok := m.Current(l.Session); !ok && event != "released" {
+			t.Errorf("observer: lease not visible during %s", event)
+		}
+		seen = append(seen, event)
+	}))
+	if _, err := m.Acquire("s1", "agent-a", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Renew("s1", "agent-a", 1, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Release("s1", "agent-a", 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.ForceTakeover("s1", "human", "ops"); err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"acquired", "renewed", "released", "takeover"}
+	if len(seen) != len(want) {
+		t.Fatalf("events = %v, want %v", seen, want)
+	}
+	for i := range want {
+		if seen[i] != want[i] {
+			t.Fatalf("events = %v, want %v", seen, want)
+		}
+	}
+}
+
+func TestForgetKeepsEpochCounter(t *testing.T) {
+	ck := newClock()
+	m := lease.NewManager(10*time.Second, lease.WithClock(ck.Now))
+	if _, err := m.Acquire("s1", "agent-a", 0); err != nil {
+		t.Fatal(err)
+	}
+	m.Forget("s1")
+	l, err := m.Acquire("s1", "agent-a", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if l.Epoch != 2 {
+		t.Fatalf("epoch after Forget+Acquire = %d, want 2 (counter must not reset)", l.Epoch)
+	}
+	if err := m.Validate("s1", "agent-a", 1); !errors.Is(err, lease.ErrStale) {
+		t.Fatalf("stale epoch accepted after session id reuse: %v", err)
+	}
+}

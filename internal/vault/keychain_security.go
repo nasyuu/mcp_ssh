@@ -9,13 +9,17 @@ import (
 	"io"
 	"os/exec"
 	"strings"
+	"unicode"
 )
 
 // exitNotFound is the exit code of `security` when an item is missing.
 const securityExitNotFound = 44
 
-// execRunner runs a platform tool with stdin and captures stdout.
-func execRunner(ctx context.Context, stdin []byte, name string, args ...string) ([]byte, int, error) {
+// execRunner runs a platform tool with stdin and captures both output
+// streams. A context that ends while the tool runs kills the tool; the
+// call then fails with the context error so callers can tell a
+// cancellation from a crash.
+func execRunner(ctx context.Context, stdin []byte, name string, args ...string) ([]byte, []byte, int, error) {
 	cmd := exec.CommandContext(ctx, name, args...)
 	if len(stdin) > 0 {
 		cmd.Stdin = bytes.NewReader(stdin)
@@ -24,14 +28,17 @@ func execRunner(ctx context.Context, stdin []byte, name string, args ...string) 
 	cmd.Stdout = &out
 	cmd.Stderr = &errb
 	err := cmd.Run()
+	if ctxErr := ctx.Err(); ctxErr != nil {
+		return nil, nil, -1, fmt.Errorf("vault: run %s: %w", name, ctxErr)
+	}
 	if err == nil {
-		return out.Bytes(), 0, nil
+		return out.Bytes(), errb.Bytes(), 0, nil
 	}
 	var exitErr *exec.ExitError
 	if errors.As(err, &exitErr) {
-		return out.Bytes(), exitErr.ExitCode(), nil
+		return out.Bytes(), errb.Bytes(), exitErr.ExitCode(), nil
 	}
-	return nil, -1, fmt.Errorf("vault: run %s: %w (%s)", name, err, strings.TrimSpace(errb.String()))
+	return nil, nil, -1, fmt.Errorf("vault: run %s: %w (%s)", name, err, strings.TrimSpace(errb.String()))
 }
 
 // securityBackend stores items as generic passwords through the macOS
@@ -48,34 +55,44 @@ func (b *securityBackend) available() bool {
 }
 
 func (b *securityBackend) put(ctx context.Context, account string, payload []byte) error {
-	_, code, err := b.run(ctx, nil, "security", "add-generic-password", "-U", "-s", b.service, "-a", account, "-w", string(payload))
-	return checkRun("security add-generic-password", code, err)
+	cmd, err := securityAddCommand(b.service, account, payload)
+	if err != nil {
+		return fmt.Errorf("vault: security add-generic-password: %w", err)
+	}
+	defer Wipe(cmd)
+	// The payload never goes on argv, which every process on the machine
+	// can read through ps: `security -i` reads the command from stdin
+	// instead. Remaining exposure: the base64 payload passes through the
+	// stdin pipe and the memory of the security process, which is the same
+	// trust level as the keychain itself.
+	_, stderr, code, err := b.run(ctx, cmd, "security", "-i")
+	return checkRun("security add-generic-password", code, err, stderr)
 }
 
 func (b *securityBackend) get(ctx context.Context, account string) ([]byte, error) {
-	out, code, err := b.run(ctx, nil, "security", "find-generic-password", "-s", b.service, "-a", account, "-w")
+	out, stderr, code, err := b.run(ctx, nil, "security", "find-generic-password", "-s", b.service, "-a", account, "-w")
 	if code == securityExitNotFound {
 		return nil, ErrNotFound
 	}
-	if err := checkRun("security find-generic-password", code, err); err != nil {
+	if err := checkRun("security find-generic-password", code, err, stderr); err != nil {
 		return nil, err
 	}
 	return bytes.TrimRight(out, "\r\n"), nil
 }
 
 func (b *securityBackend) delete(ctx context.Context, account string) error {
-	_, code, err := b.run(ctx, nil, "security", "delete-generic-password", "-s", b.service, "-a", account)
+	_, stderr, code, err := b.run(ctx, nil, "security", "delete-generic-password", "-s", b.service, "-a", account)
 	if code == securityExitNotFound {
 		return ErrNotFound
 	}
-	return checkRun("security delete-generic-password", code, err)
+	return checkRun("security delete-generic-password", code, err, stderr)
 }
 
 // list parses `security dump-keychain -a` output for accounts of this
 // service. The dump needs no user interaction when -a (no secrets) is used.
 func (b *securityBackend) list(ctx context.Context) ([]string, error) {
-	out, code, err := b.run(ctx, nil, "security", "dump-keychain", "-a")
-	if err := checkRun("security dump-keychain", code, err); err != nil {
+	out, stderr, code, err := b.run(ctx, nil, "security", "dump-keychain", "-a")
+	if err := checkRun("security dump-keychain", code, err, stderr); err != nil {
 		return nil, err
 	}
 	return parseKeychainDump(bytes.NewReader(out), b.service)
@@ -83,15 +100,110 @@ func (b *securityBackend) list(ctx context.Context) ([]string, error) {
 
 // checkRun turns the outcome of a platform tool into an error. A non-zero
 // exit code is checked first because fakes report the code together with
-// the tool's stderr.
-func checkRun(what string, code int, err error) error {
+// the tool's stderr. The first line of stderr is quoted so the failure can
+// be diagnosed from the error alone.
+func checkRun(what string, code int, err error, stderr []byte) error {
 	if code != 0 {
+		if detail := toolMessage(stderr); detail != "" {
+			return fmt.Errorf("%s failed with exit code %d: %s", what, code, detail)
+		}
 		return fmt.Errorf("%s failed with exit code %d", what, code)
 	}
 	if err != nil {
 		return fmt.Errorf("%s: %w", what, err)
 	}
 	return nil
+}
+
+// toolMessage returns the first line of a tool's stderr, trimmed and
+// bounded, or "" when the tool said nothing.
+func toolMessage(stderr []byte) string {
+	line, _, _ := bytes.Cut(stderr, []byte("\n"))
+	line = bytes.TrimSpace(line)
+	if len(line) > maxToolMessage {
+		line = line[:maxToolMessage]
+	}
+	return strings.TrimSpace(strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, string(line)))
+}
+
+// maxToolMessage bounds the stderr excerpt quoted in an error.
+const maxToolMessage = 200
+
+// securityAddCommand builds the line securityBackend.put writes to the
+// stdin of `security -i`. Every value is a double-quoted token with `\`
+// and `"` escaped, which is how security -i reads a token, so spaces,
+// quotes and shell metacharacters in an account arrive unchanged. A
+// control character would end the line and run a second command, so it is
+// refused (validateRef already rejects such refs). The result holds the
+// encoded secret and must be wiped by the caller.
+func securityAddCommand(service, account string, payload []byte) ([]byte, error) {
+	cmd := make([]byte, 0, 64+len(service)+len(account)+len(payload))
+	cmd = append(cmd, "add-generic-password -U"...)
+	for _, token := range []struct {
+		flag  string
+		value []byte
+	}{{"-s", []byte(service)}, {"-a", []byte(account)}, {"-w", payload}} {
+		if bytes.IndexFunc(token.value, unicode.IsControl) >= 0 {
+			return nil, fmt.Errorf("vault: security %s value must not contain control characters", token.flag)
+		}
+		cmd = append(cmd, ' ')
+		cmd = append(cmd, token.flag...)
+		cmd = append(cmd, ` "`...)
+		for _, c := range token.value {
+			if c == '\\' || c == '"' {
+				cmd = append(cmd, '\\')
+			}
+			cmd = append(cmd, c)
+		}
+		cmd = append(cmd, '"')
+	}
+	return append(cmd, '\n'), nil
+}
+
+// splitSecurityCommand splits one line written by securityAddCommand into
+// its tokens: whitespace separates bare tokens, a double-quoted token
+// keeps whitespace and reads backslash escapes. An unterminated quote or a
+// second line is an error.
+func splitSecurityCommand(line []byte) ([]string, error) {
+	if i := bytes.IndexByte(line, '\n'); i >= 0 && i < len(line)-1 {
+		return nil, errors.New("security command must be a single line")
+	}
+	line = bytes.TrimSuffix(line, []byte("\n"))
+	var tokens []string
+	var cur strings.Builder
+	started, quoted := false, false
+	for i := 0; i < len(line); i++ {
+		c := line[i]
+		switch {
+		case !quoted && (c == ' ' || c == '\t'):
+			if started {
+				tokens = append(tokens, cur.String())
+				cur.Reset()
+				started = false
+			}
+		case c == '"':
+			started, quoted = true, !quoted
+		case c == '\\' && quoted && i+1 < len(line):
+			i++
+			cur.WriteByte(line[i])
+			started = true
+		default:
+			cur.WriteByte(c)
+			started = true
+		}
+	}
+	if quoted {
+		return nil, errors.New("unterminated quoted token in security command")
+	}
+	if started {
+		tokens = append(tokens, cur.String())
+	}
+	return tokens, nil
 }
 
 // parseKeychainDump extracts the accounts of every generic-password item

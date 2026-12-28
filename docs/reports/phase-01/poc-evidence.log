@@ -1,0 +1,304 @@
+=== RUN   TestPOC06_TransferChannel
+    poc06_test.go:94: POC	06	upload/download inside the identity's root	PASS	bytes=15 round-trip ok
+    poc06_test.go:109: POC	06	path outside the authorised roots is refused	PASS	ErrPathNotAuthorized, no remote write
+    poc06_test.go:118: POC	06	directory owner ≠ channel identity → refused	PASS	ErrOwnerMismatch via sftp stat
+    poc06_test.go:155: POC	06	channel bound to the switched identity writes to its home only	PASS	appuser#1 → app.txt ok; ops#0 → ErrPathNotAuthorized (fixture runs both layers as one OS uid; uid distinction proven by the owner check)
+    poc06_test.go:169: POC	06	no channel → explicit ErrNoChannel	PASS	closed and nil channel both refused
+    poc06_test.go:177: POC	06	sftp subsystem disabled → ErrCapability	PASS	no silent failure
+--- PASS: TestPOC06_TransferChannel (0.42s)
+PASS
+ok  	mssh/internal/filex	1.580s
+=== RUN   TestPOC05_PipeNameIsNamespacedPerUser
+--- PASS: TestPOC05_PipeNameIsNamespacedPerUser (0.00s)
+=== RUN   TestPOC05_PipeSDDLGrantsAccessToSystemAndUserOnly
+--- PASS: TestPOC05_PipeSDDLGrantsAccessToSystemAndUserOnly (0.00s)
+=== RUN   TestPOC05_CancelledCallKeepsClientUsable
+--- PASS: TestPOC05_CancelledCallKeepsClientUsable (0.00s)
+=== RUN   TestPOC05_CancelledCallDoesNotBreakInFlightCall
+--- PASS: TestPOC05_CancelledCallDoesNotBreakInFlightCall (0.05s)
+=== RUN   TestPOC05_DialRejectsForeignPeerBeforeHello
+--- PASS: TestPOC05_DialRejectsForeignPeerBeforeHello (0.00s)
+=== RUN   TestPOC05_ServerRejectsPeerWithoutCredentials
+--- PASS: TestPOC05_ServerRejectsPeerWithoutCredentials (0.00s)
+=== RUN   TestPOC05_HandlerErrorTextIsNotSentToClient
+=== RUN   TestPOC05_HandlerErrorTextIsNotSentToClient/default_log_keeps_details
+=== RUN   TestPOC05_HandlerErrorTextIsNotSentToClient/redact_hook_scrubs_the_log
+--- PASS: TestPOC05_HandlerErrorTextIsNotSentToClient (0.00s)
+    --- PASS: TestPOC05_HandlerErrorTextIsNotSentToClient/default_log_keeps_details (0.00s)
+    --- PASS: TestPOC05_HandlerErrorTextIsNotSentToClient/redact_hook_scrubs_the_log (0.00s)
+=== RUN   TestPOC05_CloseWaitsForHandlers
+--- PASS: TestPOC05_CloseWaitsForHandlers (0.20s)
+=== RUN   TestPOC05_CloseGivesUpAfterGrace
+--- PASS: TestPOC05_CloseGivesUpAfterGrace (0.20s)
+=== RUN   TestPOC05_HandlerConcurrencyLimit
+--- PASS: TestPOC05_HandlerConcurrencyLimit (0.00s)
+=== RUN   TestPOC05_ClientIDIsSanitizedInLogs
+--- PASS: TestPOC05_ClientIDIsSanitizedInLogs (0.00s)
+=== RUN   TestPOC05_HandshakeAndConcurrentClients
+--- PASS: TestPOC05_HandshakeAndConcurrentClients (0.00s)
+=== RUN   TestPOC05_PeerIdentity
+--- PASS: TestPOC05_PeerIdentity (0.00s)
+=== RUN   TestPOC05_VersionMismatch
+--- PASS: TestPOC05_VersionMismatch (0.00s)
+=== RUN   TestPOC05_TokenRegisterRevoke
+--- PASS: TestPOC05_TokenRegisterRevoke (0.00s)
+=== RUN   TestPOC05_NilAuthenticatorRejects
+--- PASS: TestPOC05_NilAuthenticatorRejects (0.00s)
+=== RUN   TestPOC05_TokenRandomness
+--- PASS: TestPOC05_TokenRandomness (0.00s)
+=== RUN   TestPOC05_Multiplexing
+--- PASS: TestPOC05_Multiplexing (0.01s)
+=== RUN   TestPOC05_MethodNotFoundAndEvents
+--- PASS: TestPOC05_MethodNotFoundAndEvents (0.00s)
+=== RUN   TestPOC05_CallDeadlineAndCancel
+--- PASS: TestPOC05_CallDeadlineAndCancel (0.35s)
+=== RUN   TestPOC05_FrameLimit
+--- PASS: TestPOC05_FrameLimit (1.42s)
+=== RUN   TestPOC05_ReconnectAfterServerClose
+--- PASS: TestPOC05_ReconnectAfterServerClose (0.05s)
+=== RUN   TestPOC05_SecondListenWhileLive
+--- PASS: TestPOC05_SecondListenWhileLive (0.00s)
+=== RUN   TestPOC05_StaleSocketFileIsReplaced
+--- PASS: TestPOC05_StaleSocketFileIsReplaced (0.00s)
+=== RUN   TestPOC05_RequestBeforeHandshakeIsRejected
+--- PASS: TestPOC05_RequestBeforeHandshakeIsRejected (0.00s)
+=== RUN   TestPOC05_AuthTimeoutClosesSilentClient
+--- PASS: TestPOC05_AuthTimeoutClosesSilentClient (0.10s)
+=== RUN   TestPOC05_SingleInstanceLock
+--- PASS: TestPOC05_SingleInstanceLock (1.02s)
+PASS
+ok  	mssh/internal/ipc	4.590s
+=== RUN   TestPOC04_AcquireRenewValidateRelease
+--- PASS: TestPOC04_AcquireRenewValidateRelease (0.00s)
+=== RUN   TestPOC04_SecondWriterRejectedWhileActive
+--- PASS: TestPOC04_SecondWriterRejectedWhileActive (0.00s)
+=== RUN   TestPOC04_ExpiryAndReclaim
+--- PASS: TestPOC04_ExpiryAndReclaim (0.00s)
+=== RUN   TestPOC04_ForceTakeoverInvalidatesPreviousWriter
+--- PASS: TestPOC04_ForceTakeoverInvalidatesPreviousWriter (0.00s)
+=== RUN   TestPOC04_ConcurrentGrabHasSingleWinner
+--- PASS: TestPOC04_ConcurrentGrabHasSingleWinner (0.00s)
+=== RUN   TestPOC04_HeartbeatKeepsLease
+--- PASS: TestPOC04_HeartbeatKeepsLease (0.00s)
+=== RUN   TestPOC04_InvalidArguments
+--- PASS: TestPOC04_InvalidArguments (0.00s)
+PASS
+ok  	mssh/internal/lease	1.313s
+=== RUN   TestPOC09_HeadReadsExistingLinesInOrder
+--- PASS: TestPOC09_HeadReadsExistingLinesInOrder (0.06s)
+=== RUN   TestPOC09_AppendDetectionAndLargeBurst
+--- PASS: TestPOC09_AppendDetectionAndLargeBurst (0.03s)
+=== RUN   TestPOC09_Rotation
+--- PASS: TestPOC09_Rotation (0.06s)
+=== RUN   TestPOC09_Truncation
+--- PASS: TestPOC09_Truncation (0.06s)
+=== RUN   TestPOC09_ResumeContinuesFromCheckpoint
+--- PASS: TestPOC09_ResumeContinuesFromCheckpoint (0.05s)
+=== RUN   TestPOC09_ResumeAfterRotationRestartsFromHead
+--- PASS: TestPOC09_ResumeAfterRotationRestartsFromHead (0.00s)
+=== RUN   TestPOC09_ResumeOnMissingFileReopensFromHead
+--- PASS: TestPOC09_ResumeOnMissingFileReopensFromHead (0.03s)
+=== RUN   TestPOC09_MissingFileGivesUp
+--- PASS: TestPOC09_MissingFileGivesUp (0.30s)
+=== RUN   TestPOC09_LineLongerThanMaxLineBytesIsCut
+--- PASS: TestPOC09_LineLongerThanMaxLineBytesIsCut (0.06s)
+=== RUN   TestPOC09_SlowConsumerDropsOldestAndReportsGaps
+--- PASS: TestPOC09_SlowConsumerDropsOldestAndReportsGaps (1.02s)
+=== RUN   TestPOC09_PauseHoldsEventsUntilResume
+--- PASS: TestPOC09_PauseHoldsEventsUntilResume (0.13s)
+=== RUN   TestPOC09_CloseIsIdempotentAndLeaksNoGoroutines
+--- PASS: TestPOC09_CloseIsIdempotentAndLeaksNoGoroutines (0.02s)
+=== RUN   TestPOC09_ReconnectsAfterTransientErrors
+--- PASS: TestPOC09_ReconnectsAfterTransientErrors (0.05s)
+=== RUN   TestPOC09_RotationObservedWhilePathMissing
+--- PASS: TestPOC09_RotationObservedWhilePathMissing (0.06s)
+=== RUN   TestPOC09_PartialLineFlushedOnRotationAndTruncation
+--- PASS: TestPOC09_PartialLineFlushedOnRotationAndTruncation (0.09s)
+PASS
+ok  	mssh/internal/logx	3.153s
+=== RUN   TestPOC07_ServerHelper
+    poc07_test.go:209: helper process only
+--- SKIP: TestPOC07_ServerHelper (0.00s)
+=== RUN   TestPOC07_RawServerHelper
+    poc07_test.go:227: helper process only
+--- SKIP: TestPOC07_RawServerHelper (0.00s)
+=== RUN   TestPOC07_MCPStdioInterrupt
+    poc07_test.go:434: POC	07	MCP session interrupted while the task runs (task=task-1)	PASS	client closed, daemon keeps the task
+    poc07_test.go:454: POC	07	same idempotency key returns the original task (no re-run)	PASS	{TaskID:task-1 Status:succeeded Reused:true}
+    poc07_test.go:491: POC	07	new session queries the task after the interruption (no Tasks extension)	PASS	status=succeeded exit=0 output="done-poc07" started=1
+    poc07_test.go:506: POC	07	Tasks extension: tasks/get returns the task status	PASS	map[result:map[exit_code:0 output:done-poc07
+        ] status:succeeded taskId:task-1]
+--- PASS: TestPOC07_MCPStdioInterrupt (3.56s)
+PASS
+ok  	mssh/internal/mcpserver	4.710s
+=== RUN   TestPOC05_IdentityPIDUnavailable
+--- PASS: TestPOC05_IdentityPIDUnavailable (0.00s)
+=== RUN   TestPOC05_PeercredUnixSocketPair
+--- PASS: TestPOC05_PeercredUnixSocketPair (0.00s)
+=== RUN   TestPOC05_PeercredInvalidFD
+--- PASS: TestPOC05_PeercredInvalidFD (0.00s)
+PASS
+ok  	mssh/internal/peercred	1.095s
+testing: warning: no tests to run
+PASS
+ok  	mssh/internal/redact	1.098s [no tests to run]
+=== RUN   TestPOC08_Recovery
+    poc08_test.go:68: POC	08	plain terminal: viewer detaches mid-command, session continues	PASS	viewer A saw output=true
+    poc08_test.go:83: POC	08	plain terminal: re-attach recovers history and result	PASS	history + exit=0 + new command ok
+    poc08_test.go:96: POC	08	new session vs re-attached session are distinguishable	PASS	fresh: no history, no result
+    poc08_test.go:117: POC	08	tmux: connection dropped while the command runs	PASS	session 1 result unknown=true shellExited=false
+    poc08_test.go:117: POC	08	tmux: reconnect and attach show the completed result, command ran once	PASS	lines=1 pane="MacBook-Pro:ops nasyuu$ echo tmux-done >> $HOME/tmux.txt\nMacBook-Pro:ops nasyuu$"
+    poc08_test.go:117: POC	08	tmux: private socket dir, server killed at the end	PASS	TMUX_TMPDIR=/tmp/mssh-tmux-3783595515
+--- PASS: TestPOC08_Recovery (1.14s)
+PASS
+ok  	mssh/internal/session	2.267s
+testing: warning: no tests to run
+PASS
+ok  	mssh/internal/sshtest	1.119s [no tests to run]
+testing: warning: no tests to run
+PASS
+ok  	mssh/internal/sshx	1.119s [no tests to run]
+=== RUN   TestPOC01_PersistentShells
+    poc_test.go:57: POC	01	two shells keep independent cwd and window size	PASS	A="/var/folders/xx/24ynqfy57y986551vmrmxv640000gn/T/TestPOC01_PersistentShells2237791924/002\n40 200" B="/var/folders/xx/24ynqfy57y986551vmrmxv640000gn/T/TestPOC01_PersistentShells2237791924/003\n30 120"
+    poc_test.go:73: POC	01	closing one shell leaves the other usable	PASS	B output: still-alive
+--- PASS: TestPOC01_PersistentShells (0.07s)
+=== RUN   TestPOC02_CompletionTruthTable
+    poc_test.go:146: POC	02	exit 0	PASS	exit=0 timedout=false unknown=false output="ok" 
+    poc_test.go:146: POC	02	non-zero exit in subshell	PASS	exit=0 timedout=false unknown=false output="fail\nstatus=7" 
+    poc_test.go:146: POC	02	multi-line + heredoc	PASS	exit=0 timedout=false unknown=false output="line1\nline2" 
+    poc_test.go:146: POC	02	stderr and pipeline status	PASS	exit=0 timedout=false unknown=false output="out\nerr\npipe=0" 
+    poc_test.go:146: POC	02	prompt-like marker text	PASS	exit=0 timedout=false unknown=false output="[ops@node-a]$ echo hi\n\x1edeadbeefdeadbeefdeadbeefdeadbeef:9\x1e" 
+    poc_test.go:146: POC	02	long silent command	PASS	exit=130 timedout=true unknown=false output="" 
+    poc_test.go:146: POC	02	command reading stdin	PASS	exit=130 timedout=true unknown=false output="" 
+    poc_test.go:146: POC	02	command consumes the recovery probe	FAIL	exit=0 timedout=false unknown=false output="" exit=0xc0001d4498 want=<nil>; recovered=true want=false; timedout=false want=true; unknown=false want=true; err=<nil> want ErrNoCompletion
+    poc_test.go:158: POC	02	login shell exit	PASS	exit=7 shell_exited=true output="bye\nexit"
+    poc_test.go:168: POC	02	receipt lost (connection dropped mid-command)	PASS	unknown=true exit=nil err=termx: shell closed: wait: remote command exited without exit status or exit signal
+--- PASS: TestPOC02_CompletionTruthTable (4.57s)
+=== RUN   TestPOC03_MultiLevelLogin
+    poc_test.go:217: POC	03	tunnel path: jump → node-b identity verified	PASS	ops
+        node-b
+    poc_test.go:246: POC	03	su with password + verification code; secrets never echoed	PASS	appuser
+        /var/folders/xx/24ynqfy57y986551vmrmxv640000gn/T/TestPOC03_MultiLevelLogin108745469/001/home/appuser (history redacted)
+    poc_test.go:255: POC	03	exit one layer and re-verify identity	PASS	whoami=ops
+    poc_test.go:285: POC	03	interactive path: ssh second hop → node-b identity verified	PASS	ops
+        node-b
+    poc_test.go:294: POC	03	return through the interactive hop to node-a	PASS	hostname=node-a
+    poc_test.go:312: POC	03	identity unknown (auth pending): command refused, reported unknown	PASS	exit=<nil> unknown=true output="" err=termx: command completion could not be established
+--- PASS: TestPOC03_MultiLevelLogin (6.18s)
+=== RUN   TestPOC04_Takeover
+    poc_test.go:362: POC	04	simultaneous grab: exactly one writer	PASS	winner=client-B loser=client-A epoch=1
+    poc_test.go:388: POC	04	loser's input never reaches the terminal; holder's input is ordered	PASS	holder=client-B epoch=1 output="ordered-1\nordered-2"
+    poc_test.go:403: POC	04	holder disconnect → lease expires → other client takes over with new epoch	PASS	old epoch=1 new epoch=2 mode=reclaimed
+    poc_test.go:430: POC	04	human forced takeover keeps the running command; summary redacted	PASS	secret replaced=true lines=12
+--- PASS: TestPOC04_Takeover (3.26s)
+PASS
+ok  	mssh/internal/termx	15.217s
+=== RUN   TestPOC10_PutRejectsUnboundRef
+=== RUN   TestPOC10_PutRejectsUnboundRef/nothing
+=== RUN   TestPOC10_PutRejectsUnboundRef/empty_target
+=== RUN   TestPOC10_PutRejectsUnboundRef/blank_target
+=== RUN   TestPOC10_PutRejectsUnboundRef/empty_user
+=== RUN   TestPOC10_PutRejectsUnboundRef/blank_user
+--- PASS: TestPOC10_PutRejectsUnboundRef (0.62s)
+    --- PASS: TestPOC10_PutRejectsUnboundRef/nothing (0.13s)
+    --- PASS: TestPOC10_PutRejectsUnboundRef/empty_target (0.12s)
+    --- PASS: TestPOC10_PutRejectsUnboundRef/blank_target (0.12s)
+    --- PASS: TestPOC10_PutRejectsUnboundRef/empty_user (0.12s)
+    --- PASS: TestPOC10_PutRejectsUnboundRef/blank_user (0.13s)
+=== RUN   TestPOC10_PutAcceptsEmptyStage
+--- PASS: TestPOC10_PutAcceptsEmptyStage (0.13s)
+=== RUN   TestPOC10_LegacyUnboundEntryStaysReadable
+--- PASS: TestPOC10_LegacyUnboundEntryStaysReadable (0.00s)
+=== RUN   TestPOC10_Open_AutoPrefersExistingFileStore
+--- PASS: TestPOC10_Open_AutoPrefersExistingFileStore (0.25s)
+=== RUN   TestPOC10_FileStore_StringDoesNotBlockWhileLocked
+--- PASS: TestPOC10_FileStore_StringDoesNotBlockWhileLocked (0.12s)
+=== RUN   TestPOC10_FileStore_RoundTrip
+--- PASS: TestPOC10_FileStore_RoundTrip (0.14s)
+=== RUN   TestPOC10_FileStore_AllKindsRoundTrip
+--- PASS: TestPOC10_FileStore_AllKindsRoundTrip (0.16s)
+=== RUN   TestPOC10_FileStore_LockedRejectsOperations
+--- PASS: TestPOC10_FileStore_LockedRejectsOperations (0.00s)
+=== RUN   TestPOC10_FileStore_WrongPassphraseThenCorrect
+--- PASS: TestPOC10_FileStore_WrongPassphraseThenCorrect (0.35s)
+=== RUN   TestPOC10_FileStore_EmptyPassphraseRejected
+--- PASS: TestPOC10_FileStore_EmptyPassphraseRejected (0.00s)
+=== RUN   TestPOC10_FileStore_FirstUnlockSetsPassphrase
+--- PASS: TestPOC10_FileStore_FirstUnlockSetsPassphrase (0.46s)
+=== RUN   TestPOC10_FileStore_ReopenAfterFirstUnlockWithoutPut
+--- PASS: TestPOC10_FileStore_ReopenAfterFirstUnlockWithoutPut (0.35s)
+=== RUN   TestPOC10_FileStore_PersistenceAcrossRestart
+--- PASS: TestPOC10_FileStore_PersistenceAcrossRestart (0.36s)
+=== RUN   TestPOC10_FileStore_ErrUnbound
+--- PASS: TestPOC10_FileStore_ErrUnbound (0.13s)
+=== RUN   TestPOC10_FileStore_ListMetadataOnly
+--- PASS: TestPOC10_FileStore_ListMetadataOnly (0.14s)
+=== RUN   TestPOC10_FileStore_FileBytesEncrypted
+--- PASS: TestPOC10_FileStore_FileBytesEncrypted (0.13s)
+=== RUN   TestPOC10_FileStore_TamperedFileRejected
+--- PASS: TestPOC10_FileStore_TamperedFileRejected (0.24s)
+=== RUN   TestPOC10_FileStore_GarbageFileRejected
+--- PASS: TestPOC10_FileStore_GarbageFileRejected (0.00s)
+=== RUN   TestPOC10_FileStore_LockClearsAndReunlock
+--- PASS: TestPOC10_FileStore_LockClearsAndReunlock (0.36s)
+=== RUN   TestPOC10_FileStore_CloseThenUseRejected
+--- PASS: TestPOC10_FileStore_CloseThenUseRejected (0.13s)
+=== RUN   TestPOC10_FileStore_CancelledContext
+--- PASS: TestPOC10_FileStore_CancelledContext (0.12s)
+=== RUN   TestPOC10_FileStore_InvalidRef
+--- PASS: TestPOC10_FileStore_InvalidRef (0.12s)
+=== RUN   TestPOC10_FileStore_OverwriteKeepsCreatedAt
+--- PASS: TestPOC10_FileStore_OverwriteKeepsCreatedAt (0.14s)
+=== RUN   TestPOC10_FileStore_ConcurrentAccess
+--- PASS: TestPOC10_FileStore_ConcurrentAccess (0.25s)
+=== RUN   TestPOC10_FileStore_NoSecretInLogsOrStringFormatting
+--- PASS: TestPOC10_FileStore_NoSecretInLogsOrStringFormatting (0.37s)
+=== RUN   TestPOC10_Metadata_NeverHoldsSecret
+--- PASS: TestPOC10_Metadata_NeverHoldsSecret (0.00s)
+=== RUN   TestPOC10_FileStore_CreatesParentDirectory
+--- PASS: TestPOC10_FileStore_CreatesParentDirectory (0.13s)
+=== RUN   TestPOC10_ExecRunner_CancelledBeforeStart
+--- PASS: TestPOC10_ExecRunner_CancelledBeforeStart (0.00s)
+=== RUN   TestPOC10_ExecRunner_CancelledWhileRunning
+--- PASS: TestPOC10_ExecRunner_CancelledWhileRunning (0.31s)
+=== RUN   TestPOC10_SecurityAddCommand
+--- PASS: TestPOC10_SecurityAddCommand (0.00s)
+=== RUN   TestPOC10_ClassifySecretToolFailure
+--- PASS: TestPOC10_ClassifySecretToolFailure (0.00s)
+=== RUN   TestPOC10_SecretTool_ClassifiesExitOne
+--- PASS: TestPOC10_SecretTool_ClassifiesExitOne (0.00s)
+=== RUN   TestPOC10_SecurityPut_SecretNeverOnArgv
+--- PASS: TestPOC10_SecurityPut_SecretNeverOnArgv (0.09s)
+=== RUN   TestPOC10_ExecRunner_CapturesOutputAndExitCode
+--- PASS: TestPOC10_ExecRunner_CapturesOutputAndExitCode (0.01s)
+=== RUN   TestPOC10_AccountEncoding
+--- PASS: TestPOC10_AccountEncoding (0.00s)
+=== RUN   TestPOC10_Keychain_SecurityBackendRoundTrip
+--- PASS: TestPOC10_Keychain_SecurityBackendRoundTrip (0.00s)
+=== RUN   TestPOC10_Keychain_SecretToolBackendRoundTrip
+--- PASS: TestPOC10_Keychain_SecretToolBackendRoundTrip (0.00s)
+=== RUN   TestPOC10_Keychain_ErrUnbound
+--- PASS: TestPOC10_Keychain_ErrUnbound (0.00s)
+=== RUN   TestPOC10_Keychain_ParseDump
+--- PASS: TestPOC10_Keychain_ParseDump (0.00s)
+=== RUN   TestPOC10_Keychain_NoSecretInLogsOrFormatting
+--- PASS: TestPOC10_Keychain_NoSecretInLogsOrFormatting (0.00s)
+=== RUN   TestPOC10_Keychain_InvalidRefsRejected
+--- PASS: TestPOC10_Keychain_InvalidRefsRejected (0.00s)
+=== RUN   TestPOC10_Keychain_OpenRejectsInvalidService
+--- PASS: TestPOC10_Keychain_OpenRejectsInvalidService (0.00s)
+=== RUN   TestPOC10_Keychain_RealKeychainRoundTrip
+    keychain_test.go:510: set MSSH_TEST_KEYCHAIN=1 to exercise the real system keychain; skipped to avoid touching it
+--- SKIP: TestPOC10_Keychain_RealKeychainRoundTrip (0.00s)
+=== RUN   TestPOC10_WindowsCredentialRecord
+--- PASS: TestPOC10_WindowsCredentialRecord (0.00s)
+=== RUN   TestPOC10_IsAvailable_MatchesPlatformTool
+--- PASS: TestPOC10_IsAvailable_MatchesPlatformTool (0.00s)
+=== RUN   TestPOC10_Open_BackendSelection
+--- PASS: TestPOC10_Open_BackendSelection (0.26s)
+=== RUN   TestPOC10_PayloadEncodingRoundTrip
+--- PASS: TestPOC10_PayloadEncodingRoundTrip (0.00s)
+=== RUN   TestPOC10_PayloadEncodingIsBase64
+--- PASS: TestPOC10_PayloadEncodingIsBase64 (0.00s)
+PASS
+ok  	mssh/internal/vault	7.029s

@@ -103,18 +103,26 @@ func TestPOC02_CompletionTruthTable(t *testing.T) {
 		{"prompt-like marker text", "echo '[ops@node-a]$ echo hi'; " + nonceLookalike, 5 * time.Second, intp(0), "", false, false, false, "[ops@node-a]$ echo hi"},
 		{"long silent command", "sleep 30", 700 * time.Millisecond, intp(130), "", true, false, false, ""},
 		{"command reading stdin", "cat", 700 * time.Millisecond, intp(130), "", true, false, false, ""},
-		// The command consumed the wrapper's final line; no marker is printed,
-		// the idle probe recovers $? (=0) and the swallowed text is removed.
-		{"command swallowing the marker line", "read x; echo got=$x", 5 * time.Second, intp(0), "got=", false, false, true, ""},
+		// A command that reads stdin consumes the idle probe as its input; the
+		// probe therefore never produces a marker and completion cannot be
+		// established. The required answer is "unknown", never a guessed code.
+		{"command consumes the recovery probe", "read x; echo got=$x", 700 * time.Millisecond, nil, "", true, true, false, ""},
 	}
 	for _, c := range cases {
 		res, err := sh.Run(ctx, c.cmd, termx.RunOptions{Timeout: c.timeout, InterruptGrace: 1500 * time.Millisecond})
 		status := "PASS"
 		var problems []string
+		if c.wantOutHas != "" {
+			c.wantOut = c.wantOutHas
+		}
 		if !codeEqual(res.ExitCode, c.wantCode) {
 			problems = append(problems, fmt.Sprintf("exit=%v want=%v", res.ExitCode, c.wantCode))
 		}
-		if strings.TrimSpace(res.Output) != c.wantOut && !strings.Contains(res.Output, c.wantOutHas) {
+		outOK := strings.TrimSpace(res.Output) == c.wantOut
+		if c.wantOutHas != "" {
+			outOK = strings.Contains(res.Output, c.wantOutHas)
+		}
+		if !outOK {
 			problems = append(problems, fmt.Sprintf("output=%q want=%q", res.Output, c.wantOut))
 		}
 		if res.Recovered != c.wantRec {
@@ -353,30 +361,31 @@ func TestPOC04_Takeover(t *testing.T) {
 	}
 	pocRecord(t, "04", "simultaneous grab: exactly one writer", "PASS", fmt.Sprintf("winner=client-%c loser=client-%c epoch=%d", 'A'+winner, 'A'+loser, leases[winner].Epoch))
 
-	// Only the holder's input reaches the terminal.
+	// Only the holder's input reaches the terminal: a command issued through
+	// the lease by the loser is refused before a byte is written, and the
+	// holder's commands execute in order.
 	w := leases[winner]
-	var delivered []string
-	write := func(holder string, epoch uint64, text string) error {
-		return m.WithWrite("sess-1", holder, epoch, func() error {
-			delivered = append(delivered, holder+":"+text)
-			return nil
+	loserID := fmt.Sprintf("client-%c", 'A'+loser)
+	run := func(holder string, epoch uint64, cmd string) (termx.RunResult, error) {
+		var res termx.RunResult
+		err := m.WithWrite("sess-1", holder, epoch, func() error {
+			var err error
+			res, err = sh.Run(ctx, cmd, termx.RunOptions{Timeout: 5 * time.Second})
+			return err
 		})
+		return res, err
 	}
-	if err := write(w.Holder, w.Epoch, "echo first"); err != nil {
-		t.Fatal(err)
-	}
-	if err := write(fmt.Sprintf("client-%c", 'A'+loser), w.Epoch, "echo second"); !errors.Is(err, lease.ErrTaken) {
+	if _, err := run(loserID, w.Epoch, "echo from-loser"); !errors.Is(err, lease.ErrTaken) {
 		t.Fatalf("loser write: %v", err)
 	}
-	// The real shell receives exactly the holder's sequence.
-	if err := m.WithWrite("sess-1", w.Holder, w.Epoch, func() error { return nil }); err != nil {
-		t.Fatal(err)
-	}
-	out, err := sh.Run(ctx, "echo ordered-1; echo ordered-2", termx.RunOptions{Timeout: 5 * time.Second})
+	out, err := run(w.Holder, w.Epoch, "echo ordered-1; echo ordered-2")
 	if err != nil || strings.TrimSpace(out.Output) != "ordered-1\nordered-2" {
 		t.Fatalf("ordered input: %+v %v", out, err)
 	}
-	pocRecord(t, "04", "loser's input never reaches the terminal; holder's input is ordered", "PASS", fmt.Sprintf("delivered=%v", delivered))
+	if strings.Contains(string(sh.Recent()), "from-loser") {
+		t.Fatalf("loser's command reached the terminal: %q", sh.Recent())
+	}
+	pocRecord(t, "04", "loser's input never reaches the terminal; holder's input is ordered", "PASS", fmt.Sprintf("holder=%s epoch=%d output=%q", w.Holder, w.Epoch, strings.TrimSpace(out.Output)))
 
 	// Holder disconnects without releasing: after the TTL the other client
 	// acquires a new epoch and the old holder's writes are refused forever.
@@ -388,7 +397,7 @@ func TestPOC04_Takeover(t *testing.T) {
 	if err != nil || nl.Epoch != w.Epoch+1 || nl.Mode != lease.ModeReclaimed {
 		t.Fatalf("takeover after disconnect: %+v %v", nl, err)
 	}
-	if err := write(w.Holder, w.Epoch, "echo late"); !errors.Is(err, lease.ErrTaken) {
+	if _, err := run(w.Holder, w.Epoch, "echo late"); !errors.Is(err, lease.ErrTaken) {
 		t.Fatalf("stale write after takeover: %v", err)
 	}
 	pocRecord(t, "04", "holder disconnect → lease expires → other client takes over with new epoch", "PASS", fmt.Sprintf("old epoch=%d new epoch=%d mode=%s", w.Epoch, nl.Epoch, nl.Mode))

@@ -7,6 +7,11 @@
 // takeover) can never inject input after the fact. The epoch is checked and
 // the write performed under one lock so a takeover cannot interleave between
 // the check and the write.
+//
+// All values returned by the Manager are copies; callers may keep and read
+// them freely. The epoch counter of a session is never reset, so a session
+// identifier that is reused later cannot validate a stale (holder, epoch)
+// pair from the earlier lease.
 package lease
 
 import (
@@ -16,7 +21,6 @@ import (
 	"time"
 )
 
-// Mode describes how the lease was obtained.
 // Mode records how a lease was obtained.
 type Mode string
 
@@ -61,13 +65,23 @@ func (l *Lease) Remaining(now time.Time) time.Duration {
 	return l.ExpiresAt.Sub(now)
 }
 
+func (l *Lease) copy() *Lease {
+	if l == nil {
+		return nil
+	}
+	cp := *l
+	return &cp
+}
+
 // Manager tracks leases for many sessions.
 type Manager struct {
-	mu      sync.Mutex
-	leases  map[string]*Lease
-	epochs  map[string]uint64
-	ttl     time.Duration
-	now     func() time.Time
+	mu     sync.Mutex
+	leases map[string]*Lease
+	epochs map[string]uint64
+	ttl    time.Duration
+	now    func() time.Time
+	// onEvent is invoked outside the lock, after the state change is
+	// visible, so an observer may call back into the Manager.
 	onEvent func(Lease, string)
 }
 
@@ -80,7 +94,9 @@ func WithClock(now func() time.Time) Option {
 }
 
 // WithObserver receives (lease, event) for every state change; event is one of
-// "acquired", "renewed", "released", "takeover", "reclaimed".
+// "acquired", "renewed", "released", "takeover", "reclaimed". The observer
+// runs on the caller's goroutine, without holding the manager lock; it must
+// return promptly because the caller waits for it.
 func WithObserver(fn func(Lease, string)) Option {
 	return func(m *Manager) { m.onEvent = fn }
 }
@@ -101,7 +117,7 @@ func NewManager(ttl time.Duration, opts ...Option) *Manager {
 func (m *Manager) TTL() time.Duration { return m.ttl }
 
 func (m *Manager) emit(l *Lease, event string) {
-	if m.onEvent != nil {
+	if m.onEvent != nil && l != nil {
 		m.onEvent(*l, event)
 	}
 }
@@ -116,62 +132,73 @@ func (m *Manager) Acquire(session, holder string, ttl time.Duration) (*Lease, er
 		ttl = m.ttl
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
+	l, err := m.acquireLocked(session, holder, ttl)
+	m.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
+	m.emit(l, string(l.Mode))
+	return l.copy(), nil
+}
+
+func (m *Manager) acquireLocked(session, holder string, ttl time.Duration) (*Lease, error) {
 	now := m.now()
 	cur := m.leases[session]
-	var mode Mode
 	switch {
 	case cur == nil || cur.Released:
-		mode = ModeAcquired
+		// free
 	case now.After(cur.ExpiresAt):
-		mode = ModeReclaimed
+		// expired: reclaimed below
 	case cur.Holder == holder:
 		// Same holder re-acquiring: refresh the existing lease, keep the epoch.
 		cur.ExpiresAt = now.Add(ttl)
 		cur.Mode = ModeRenewed
-		m.emit(cur, "renewed")
-		cp := *cur
-		return &cp, nil
+		return cur, nil
 	default:
 		return nil, fmt.Errorf("%w: holder=%q epoch=%d", ErrTaken, cur.Holder, cur.Epoch)
+	}
+	mode := ModeAcquired
+	if cur != nil && !cur.Released && now.After(cur.ExpiresAt) {
+		mode = ModeReclaimed
 	}
 	m.epochs[session]++
 	l := &Lease{Session: session, Holder: holder, Epoch: m.epochs[session], Mode: mode,
 		AcquiredAt: now, ExpiresAt: now.Add(ttl)}
 	m.leases[session] = l
-	m.emit(l, string(mode))
 	return l, nil
 }
 
 // Renew extends the current holder's lease.
 func (m *Manager) Renew(session, holder string, epoch uint64, ttl time.Duration) (*Lease, error) {
-	m.mu.Lock()
-	defer m.mu.Unlock()
-	l, err := m.checkLocked(session, holder, epoch)
-	if err != nil {
-		return nil, err
-	}
 	if ttl <= 0 {
 		ttl = m.ttl
 	}
-	now := m.now()
-	l.ExpiresAt = now.Add(ttl)
-	l.Mode = ModeRenewed
+	m.mu.Lock()
+	l, err := m.checkLocked(session, holder, epoch)
+	if err == nil {
+		l.ExpiresAt = m.now().Add(ttl)
+		l.Mode = ModeRenewed
+	}
+	m.mu.Unlock()
+	if err != nil {
+		return nil, err
+	}
 	m.emit(l, "renewed")
-	cp := *l
-	return &cp, nil
+	return l.copy(), nil
 }
 
 // Release gives the lease up. Only the current holder can release; releasing a
 // stale lease reports ErrStale but is otherwise harmless.
 func (m *Manager) Release(session, holder string, epoch uint64) error {
 	m.mu.Lock()
-	defer m.mu.Unlock()
 	l, err := m.checkLocked(session, holder, epoch)
+	if err == nil {
+		l.Released = true
+	}
+	m.mu.Unlock()
 	if err != nil {
 		return err
 	}
-	l.Released = true
 	m.emit(l, "released")
 	return nil
 }
@@ -185,7 +212,10 @@ func (m *Manager) Validate(session, holder string, epoch uint64) error {
 }
 
 // WithWrite runs fn only if (holder, epoch) currently holds the lease. The
-// check and fn are atomic with respect to takeover and expiry bookkeeping.
+// check and fn are atomic with respect to takeover and expiry bookkeeping:
+// a takeover cannot interleave between the check and the write. fn runs with
+// the manager lock held, so it must be short and must not call back into the
+// Manager (Acquire, Validate, Current, ... would deadlock).
 func (m *Manager) WithWrite(session, holder string, epoch uint64, fn func() error) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -226,14 +256,14 @@ func (m *Manager) ForceTakeover(session, newHolder, reason string) (*Lease, erro
 		return nil, errors.New("lease: holder must not be empty")
 	}
 	m.mu.Lock()
-	defer m.mu.Unlock()
 	now := m.now()
 	m.epochs[session]++
 	l := &Lease{Session: session, Holder: newHolder, Epoch: m.epochs[session], Mode: ModeTakeover,
 		Reason: reason, AcquiredAt: now, ExpiresAt: now.Add(m.ttl)}
 	m.leases[session] = l
+	m.mu.Unlock()
 	m.emit(l, "takeover")
-	return l, nil
+	return l.copy(), nil
 }
 
 // Current returns a copy of the session's lease, if any.
@@ -244,14 +274,14 @@ func (m *Manager) Current(session string) (*Lease, bool) {
 	if l == nil {
 		return nil, false
 	}
-	cp := *l
-	return &cp, true
+	return l.copy(), true
 }
 
-// Forget drops all bookkeeping for a session (session closed).
+// Forget drops the lease bookkeeping for a closed session. The session's
+// epoch counter is kept so the identifier cannot be reused to validate a
+// stale (holder, epoch) pair.
 func (m *Manager) Forget(session string) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	delete(m.leases, session)
-	delete(m.epochs, session)
 }

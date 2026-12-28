@@ -15,5 +15,7 @@ func Get(fd int) (Identity, error) {
 	if err != nil {
 		return Identity{}, err
 	}
-	return Identity{UID: cred.Uid, GID: cred.Gid, PID: cred.Pid, OK: true}, nil
+	id := Identity{UID: cred.Uid, GID: cred.Gid, PID: cred.Pid, OK: true}
+	id.PIDOK = cred.Pid > 0
+	return id, nil
 }

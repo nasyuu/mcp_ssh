@@ -23,6 +23,182 @@ func pipeConnPair(t *testing.T, maxFrame int) (a, b *ipc.Conn) {
 	return ipc.NewConn(pa, maxFrame), ipc.NewConn(pb, maxFrame)
 }
 
+// gatedConn delays every Write until release is closed, so a test can hold
+// the write turn of a Conn for as long as it needs.
+type gatedConn struct {
+	net.Conn
+	release <-chan struct{}
+	entered chan<- struct{} // receives one value when a Write starts blocking
+}
+
+func (g gatedConn) Write(p []byte) (int, error) {
+	select {
+	case g.entered <- struct{}{}:
+	default:
+	}
+	<-g.release
+	return g.Conn.Write(p)
+}
+
+// TestConnWriteFrameCancelledContextKeepsConnectionOpen checks that the
+// per-call context of a write never tears down the shared connection: a
+// cancelled write leaves nothing on the wire and the next write succeeds.
+func TestConnWriteFrameCancelledContextKeepsConnectionOpen(t *testing.T) {
+	a, b := pipeConnPair(t, 0)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	f := ipc.Frame{Type: ipc.TypeRequest, Method: "ping"}
+	if err := a.WriteFrame(ctx, f); !errors.Is(err, context.Canceled) {
+		t.Fatalf("WriteFrame with cancelled context error = %v, want context.Canceled", err)
+	}
+	select {
+	case <-a.Done():
+		t.Fatal("connection closed after a cancelled write, want it open")
+	default:
+	}
+	got := make(chan ipc.Frame, 1)
+	go func() {
+		fr, err := b.ReadFrame(context.Background())
+		if err != nil {
+			t.Errorf("ReadFrame: %v", err)
+		}
+		got <- fr
+	}()
+	f.ID = "after-cancel"
+	if err := a.WriteFrame(context.Background(), f); err != nil {
+		t.Fatalf("WriteFrame after a cancelled write: %v", err)
+	}
+	select {
+	case fr := <-got:
+		if fr.ID != f.ID {
+			t.Fatalf("received frame id %q, want %q", fr.ID, f.ID)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("peer did not receive the frame written after the cancelled one")
+	}
+}
+
+// TestConnWriteFrameContextCancelsWaitForWriteTurn checks that a writer
+// waiting for the write turn gives up when its context ends, writes nothing,
+// and does not disturb the writer holding the turn.
+func TestConnWriteFrameContextCancelsWaitForWriteTurn(t *testing.T) {
+	pa, pb := net.Pipe()
+	t.Cleanup(func() { _ = pa.Close(); _ = pb.Close() })
+	release := make(chan struct{})
+	entered := make(chan struct{}, 1)
+	a := ipc.NewConn(gatedConn{Conn: pa, release: release, entered: entered}, 0)
+	b := ipc.NewConn(pb, 0)
+	go func() {
+		for {
+			if _, err := b.ReadFrame(context.Background()); err != nil {
+				return
+			}
+		}
+	}() // drain everything a writes
+
+	holder := make(chan error, 1)
+	go func() {
+		holder <- a.WriteFrame(context.Background(), ipc.Frame{Type: ipc.TypeRequest, Method: "holder"})
+	}()
+
+	// The holder owns the turn once it is blocked inside Write.
+	select {
+	case <-entered:
+	case <-time.After(5 * time.Second):
+		t.Fatal("holder never reached Write")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	waiter := make(chan error, 1)
+	go func() { waiter <- a.WriteFrame(ctx, ipc.Frame{Type: ipc.TypeRequest, Method: "waiter"}) }()
+	time.Sleep(50 * time.Millisecond)
+	cancel()
+	select {
+	case err := <-waiter:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("waiting WriteFrame error = %v, want context.Canceled", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("WriteFrame did not give up waiting for the write turn after its context ended")
+	}
+	close(release)
+	select {
+	case err := <-holder:
+		if err != nil {
+			t.Fatalf("holder WriteFrame: %v", err)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("holder WriteFrame did not finish")
+	}
+	if err := a.WriteFrame(context.Background(), ipc.Frame{Type: ipc.TypeRequest, Method: "again"}); err != nil {
+		t.Fatalf("WriteFrame after the cancelled waiter: %v", err)
+	}
+}
+
+// TestConnWriteFrameContextDeadlineKeepsConnectionOpenWhenNothingWritten
+// checks that a write bounded by its context's deadline reports the context
+// error without closing the connection, and that the per-write deadline is
+// cleared afterwards.
+func TestConnWriteFrameContextDeadlineKeepsConnectionOpenWhenNothingWritten(t *testing.T) {
+	a, b := pipeConnPair(t, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	err := a.WriteFrame(ctx, ipc.Frame{ID: "slow", Type: ipc.TypeRequest, Method: "ping"})
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("WriteFrame to a peer that never reads error = %v, want context.DeadlineExceeded", err)
+	}
+	if errors.Is(err, ipc.ErrClosed) {
+		t.Fatalf("write timeout reported as a closed connection: %v", err)
+	}
+	select {
+	case <-a.Done():
+		t.Fatal("connection closed by a write timeout that wrote nothing")
+	default:
+	}
+	got := make(chan ipc.Frame, 1)
+	go func() {
+		fr, err := b.ReadFrame(context.Background())
+		if err != nil {
+			t.Errorf("ReadFrame: %v", err)
+		}
+		got <- fr
+	}()
+	// Longer than the first deadline: proves the stale deadline was cleared.
+	if err := a.WriteFrame(context.Background(), ipc.Frame{ID: "next", Type: ipc.TypeRequest, Method: "ping"}); err != nil {
+		t.Fatalf("WriteFrame after a write timeout: %v", err)
+	}
+	select {
+	case fr := <-got:
+		if fr.ID != "next" {
+			t.Fatalf("peer received frame %q, want the frame written after the timeout only", fr.ID)
+		}
+	case <-time.After(5 * time.Second):
+		t.Fatal("peer did not receive the frame written after the timeout")
+	}
+}
+
+// TestConnReadFrameContextCancelSignalsDone checks that a read cancelled by
+// its context closes the connection for good: Done is closed and a later
+// write reports ErrClosed.
+func TestConnReadFrameContextCancelSignalsDone(t *testing.T) {
+	a, _ := pipeConnPair(t, 0)
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(20 * time.Millisecond)
+		cancel()
+	}()
+	if _, err := a.ReadFrame(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("ReadFrame error = %v, want context.Canceled", err)
+	}
+	select {
+	case <-a.Done():
+	default:
+		t.Fatal("Done not closed after a cancelled read closed the connection")
+	}
+	if err := a.WriteFrame(context.Background(), ipc.Frame{Type: ipc.TypeRequest, Method: "ping"}); !errors.Is(err, ipc.ErrClosed) {
+		t.Fatalf("WriteFrame after a cancelled read error = %v, want ErrClosed", err)
+	}
+}
+
 func TestFrameJSONShape(t *testing.T) {
 	f := ipc.Frame{
 		ID:     "7",
