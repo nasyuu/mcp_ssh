@@ -86,14 +86,23 @@ func TestSubmitTaskIsDeniedInReadonlyMode(t *testing.T) {
 	if err := a.Unlock(context.Background(), []byte(masterPass), true); err != nil {
 		t.Fatal(err)
 	}
-	_, err := a.SubmitTask(context.Background(), f.agent, app.TaskRequest{Request: task.Request{
-		Spec: task.Spec{Command: "whoami", Target: "node"},
+	// Readonly mode still runs read-only commands…
+	read, err := a.SubmitTask(context.Background(), f.agent, app.TaskRequest{Request: task.Request{
+		Spec: task.Spec{Command: "whoami", Target: "node"}, Schedule: task.ScheduleAsync,
+	}})
+	if err != nil {
+		t.Fatalf("readonly read-only command: %v", err)
+	}
+	waitTask(t, a, read.ID, task.StatusSucceeded, task.StatusFailed, task.StatusUnknown)
+	// …but refuses anything that changes the host, and records nothing.
+	_, err = a.SubmitTask(context.Background(), f.agent, app.TaskRequest{Request: task.Request{
+		Spec: task.Spec{Command: "touch /tmp/mssh-readonly-probe", Target: "node"},
 	}})
 	if err == nil || errcode.Code(err) != errcode.CodePermissionDenied {
-		t.Fatalf("readonly submit must be denied, got %v", err)
+		t.Fatalf("readonly mutation must be denied, got %v", err)
 	}
-	if n := len(a.Tasks().List(task.Filter{})); n != 0 {
-		t.Fatalf("denied task must not be recorded, got %d", n)
+	if n := len(a.Tasks().List(task.Filter{})); n != 1 {
+		t.Fatalf("denied task must not be recorded, got %d tasks", n)
 	}
 }
 
@@ -162,5 +171,32 @@ func TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval(t *testing.T) {
 	})
 	if err == nil || errcode.Code(err) != errcode.CodePermissionDenied {
 		t.Fatalf("reused approval must be refused, got %v", err)
+	}
+}
+
+func TestSubmitTaskAnalysesCommandsForRiskAndPrivilege(t *testing.T) {
+	f := newFixture(t, "")
+	a := openApp(t, f)
+	if err := a.Unlock(context.Background(), []byte(masterPass), true); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	// A read-only pipeline needs no approval.
+	tsk, err := a.SubmitTask(ctx, f.agent, app.TaskRequest{Request: task.Request{Spec: task.Spec{Command: "ls / | sort", Target: "node"}, Schedule: task.ScheduleAsync}})
+	if err != nil {
+		t.Fatalf("read-only pipeline: %v", err)
+	}
+	waitTask(t, a, tsk.ID, task.StatusSucceeded, task.StatusFailed, task.StatusUnknown)
+	// A critical-risk command is never allowed unconditionally, even in
+	// operations mode (Q127).
+	_, err = a.SubmitTask(ctx, f.agent, app.TaskRequest{Request: task.Request{Spec: task.Spec{Command: "rm -rf /etc", Target: "node"}, Schedule: task.ScheduleAsync}})
+	var need *app.ApprovalRequiredError
+	if !errors.As(err, &need) {
+		t.Fatalf("critical risk must queue an approval, got %v", err)
+	}
+	// sudo is a separate authorisation (Q128).
+	_, err = a.SubmitTask(ctx, f.agent, app.TaskRequest{Request: task.Request{Spec: task.Spec{Command: "sudo -n systemctl status nginx", Target: "node"}, Schedule: task.ScheduleAsync}})
+	if !errors.As(err, &need) {
+		t.Fatalf("sudo must queue an approval, got %v", err)
 	}
 }

@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"io"
 	"sync"
 
 	"mssh/internal/audit"
@@ -22,9 +23,6 @@ const TaskAction = policy.ActionTaskExec
 // application's current services, which are rebound on configuration reload.
 type TaskExecutor struct {
 	app *App
-	// ShellLevel classifies a command (L1 structured, L2 template, L3 raw
-	// shell). Nil means every command is treated as L3.
-	ShellLevel func(spec task.Spec) policy.ShellLevel
 
 	exec  *executor.Exec
 	shell *executor.Shell
@@ -69,8 +67,34 @@ func (x *TaskExecutor) Backend() task.Backend { return task.BackendMulti }
 
 // Exec implements task.Executor.
 func (x *TaskExecutor) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
-	// The engine runs the task from its own context; re-bind the client
-	// that submitted it so dialling and session access are authorised.
+	ctx = x.bind(ctx)
+	switch spec.Backend {
+	case task.BackendShell:
+		return x.shell.Exec(ctx, spec)
+	case task.BackendTransfer:
+		return task.Result{}, errcode.New(errcode.CodeCapabilityUnavailable, "transfer tasks are not available yet")
+	default:
+		return x.exec.Exec(ctx, spec)
+	}
+}
+
+// ExecStream implements task.Streamer: output becomes readable while the
+// task is running.
+func (x *TaskExecutor) ExecStream(ctx context.Context, spec task.Spec, out io.Writer) (task.Result, error) {
+	ctx = x.bind(ctx)
+	switch spec.Backend {
+	case task.BackendShell:
+		return x.shell.ExecStream(ctx, spec, out)
+	case task.BackendTransfer:
+		return task.Result{}, errcode.New(errcode.CodeCapabilityUnavailable, "transfer tasks are not available yet")
+	default:
+		return x.exec.ExecStream(ctx, spec, out)
+	}
+}
+
+// bind re-attaches the submitting client: the engine runs the task from its
+// own context, while dialling and session access are authorised per client.
+func (x *TaskExecutor) bind(ctx context.Context) context.Context {
 	if id, ok := task.IDFromContext(ctx); ok {
 		if eng := x.app.Tasks(); eng != nil {
 			if t, ok := eng.Get(id); ok {
@@ -80,14 +104,7 @@ func (x *TaskExecutor) Exec(ctx context.Context, spec task.Spec) (task.Result, e
 			}
 		}
 	}
-	switch spec.Backend {
-	case task.BackendShell:
-		return x.shell.Exec(ctx, spec)
-	case task.BackendTransfer:
-		return task.Result{}, errcode.New(errcode.CodeCapabilityUnavailable, "transfer tasks are not available yet")
-	default:
-		return x.exec.Exec(ctx, spec)
-	}
+	return ctx
 }
 
 // Interrupt implements task.Executor.
@@ -153,17 +170,16 @@ func (a *App) SubmitTask(ctx context.Context, client policy.ClientInfo, req Task
 	if a.creds.Locked() {
 		return nil, errcode.New(errcode.CodeCredentialLocked, "credential store is locked")
 	}
-	level := policy.L3
-	if taskExec.ShellLevel != nil {
-		level = taskExec.ShellLevel(spec)
-	}
+	an := analyzeSpec(spec)
 	if _, err := a.Authorize(ctx, policy.Request{
-		Action:   TaskAction,
-		Client:   client,
-		Host:     policy.HostInfo{Name: target.Name, Groups: target.Groups, Address: target.Address},
-		Identity: target.Params.User,
-		Shell:    level,
-	}, Subject{Action: TaskAction, Target: target.Name, User: target.Params.User, Detail: map[string]string{"command": taskCommandSummary(spec)}}, AuthorizeOptions{ApprovalID: req.ApprovalID, Reason: "task"}); err != nil {
+		Action:    TaskAction,
+		Client:    client,
+		Host:      policy.HostInfo{Name: target.Name, Groups: target.Groups, Address: target.Address},
+		Identity:  target.Params.User,
+		Shell:     an.Level,
+		Privilege: an.Priv,
+		HighRisk:  an.HighRisk,
+	}, Subject{Action: TaskAction, Target: target.Name, User: target.Params.User, Detail: map[string]string{"command": an.Summary}}, AuthorizeOptions{ApprovalID: req.ApprovalID, Reason: "task"}); err != nil {
 		return nil, err
 	}
 	req.Spec = spec
@@ -236,23 +252,5 @@ func taskClientMatches(owner, caller policy.ClientInfo) bool {
 
 // taskCommandSummary keeps a short, secret-free description of the task for
 // audit and approval subjects.
-func taskCommandSummary(spec task.Spec) string {
-	cmd := spec.Command
-	if len(spec.Argv) > 0 {
-		cmd = ""
-		for i, arg := range spec.Argv {
-			if i > 0 {
-				cmd += " "
-			}
-			cmd += arg
-		}
-	}
-	const max = 120
-	runes := []rune(cmd)
-	if len(runes) > max {
-		return string(runes[:max]) + "…"
-	}
-	return cmd
-}
 
 var _ task.Executor = (*TaskExecutor)(nil)

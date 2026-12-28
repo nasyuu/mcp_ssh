@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"strings"
 	"sync"
@@ -108,7 +109,19 @@ func shQuote(s string) string {
 }
 
 // Exec implements task.Executor.
+// Exec runs the command to completion and returns its output.
 func (e *Exec) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
+	return e.run(ctx, spec, nil)
+}
+
+// ExecStream runs the command while its standard output is also written to
+// out as it arrives. Standard error follows after completion. The engine
+// uses the stream to make output readable while the task is still running.
+func (e *Exec) ExecStream(ctx context.Context, spec task.Spec, out io.Writer) (task.Result, error) {
+	return e.run(ctx, spec, out)
+}
+
+func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.Result, error) {
 	if spec.Backend != "" && spec.Backend != task.BackendExec {
 		return task.Result{}, fmt.Errorf("%w: exec backend got %q", task.ErrInvalidSpec, spec.Backend)
 	}
@@ -146,7 +159,11 @@ func (e *Exec) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
 	for k, v := range e.DefaultEnv {
 		env[k] = v
 	}
-	proc, err := conn.StartExec(runCtx, cmd, env)
+	opts := []sshx.ExecOption{}
+	if stream != nil {
+		opts = append(opts, sshx.WithStream(stream))
+	}
+	proc, err := conn.StartExec(runCtx, cmd, env, opts...)
 	if err != nil {
 		return task.Result{}, err
 	}
@@ -174,6 +191,14 @@ func (e *Exec) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
 		}
 		out.Output = append(out.Output, res.Stderr...)
 		out.Merged = true
+		if stream != nil {
+			// The streamed view saw stdout only; append stderr once the
+			// command has ended so the live copy matches the receipt.
+			if n := len(res.Stdout); n > 0 && res.Stdout[n-1] != '\n' {
+				_, _ = stream.Write([]byte{'\n'})
+			}
+			_, _ = stream.Write([]byte(res.Stderr))
+		}
 	}
 	out.Truncated = res.StdoutTruncated || res.StderrTruncated
 	if res.ExitCode != nil {
@@ -284,6 +309,16 @@ func (s *Shell) Backend() task.Backend { return task.BackendShell }
 
 // Exec implements task.Executor.
 func (s *Shell) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
+	return s.run(ctx, spec, nil)
+}
+
+// ExecStream runs the command while its clean output is also written to out
+// as it arrives (see task.Streamer).
+func (s *Shell) ExecStream(ctx context.Context, spec task.Spec, out io.Writer) (task.Result, error) {
+	return s.run(ctx, spec, out)
+}
+
+func (s *Shell) run(ctx context.Context, spec task.Spec, live io.Writer) (task.Result, error) {
 	if spec.Backend != "" && spec.Backend != task.BackendShell {
 		return task.Result{}, fmt.Errorf("%w: shell backend got %q", task.ErrInvalidSpec, spec.Backend)
 	}
@@ -318,7 +353,11 @@ func (s *Shell) Exec(ctx context.Context, spec task.Spec) (task.Result, error) {
 	if timeout <= 0 {
 		timeout = time.Hour
 	}
-	res, err := sh.Run(runCtx, cmd, termx.RunOptions{Timeout: timeout, MaxOutputBytes: s.maxOutput()})
+	opts := termx.RunOptions{Timeout: timeout, MaxOutputBytes: s.maxOutput()}
+	if live != nil {
+		opts.Live = live
+	}
+	res, err := sh.Run(runCtx, cmd, opts)
 	out := task.Result{Duration: res.Duration}
 	out.Output = append(out.Output, res.Output...)
 	out.ExitCode = res.ExitCode

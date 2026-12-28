@@ -1068,3 +1068,47 @@ func TestStartExecSignalStopsTheCommand(t *testing.T) {
 		t.Fatalf("exec after signal: %q %v", out.Stdout, err)
 	}
 }
+
+func TestExecStreamDeliversLiveOutput(t *testing.T) {
+	env := sshtest.NewEnv(t)
+	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
+	c, err := sshx.Dial(t.Context(), sshx.Options{
+		Target:         sshx.Target{Host: "127.0.0.1", Port: s.Port(), User: "ops", Auth: []sshx.AuthMethod{{Type: sshx.AuthPassword, CredentialRef: "pw"}}},
+		Secrets:        sshx.MapSecrets{"pw": "ops-pass"},
+		KnownHostsFile: env.KnownHostsFile(),
+		Timeout:        5 * time.Second,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = c.Close() }()
+	var mu sync.Mutex
+	var live []byte
+	first := make(chan struct{})
+	var once sync.Once
+	res, err := c.Exec(t.Context(), "echo first; sleep 1; echo second", nil, sshx.WithStream(writerFunc(func(p []byte) (int, error) {
+		mu.Lock()
+		live = append(live, p...)
+		mu.Unlock()
+		once.Do(func() { close(first) })
+		return len(p), nil
+	})))
+	if err != nil || strings.TrimSpace(res.Stdout) != "first\nsecond" {
+		t.Fatalf("exec: %v %+v", err, res)
+	}
+	// "first" arrived while the command was still sleeping.
+	select {
+	case <-first:
+	case <-time.After(500 * time.Millisecond):
+		t.Fatal("live output was not delivered before completion")
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if !strings.Contains(string(live), "first") {
+		t.Fatalf("stream = %q", live)
+	}
+}
+
+type writerFunc func([]byte) (int, error)
+
+func (f writerFunc) Write(p []byte) (int, error) { return f(p) }

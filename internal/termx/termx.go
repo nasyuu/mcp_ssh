@@ -91,6 +91,10 @@ type RunOptions struct {
 	InterruptGrace time.Duration // time to wait for the marker after ^C; default 3s
 	MaxOutputBytes int           // captured output cap; default 8 MiB
 	RawOutput      bool          // keep ANSI escapes and \r\n; default false (plain text)
+	// Live, when set, receives the command's clean output as it arrives
+	// (line by line) in addition to the final RunResult.Output. Writes
+	// must not block for long; the terminal reader waits for them.
+	Live io.Writer
 }
 
 // RunResult is the outcome of one command. ExitCode is nil whenever the exit
@@ -375,6 +379,7 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 		grace = 3 * time.Second
 	}
 	r := newRunState(newNonce(), opt)
+	defer r.flushLive()
 	r.markers = s.markerMode()
 	s.out.setRun(r)
 	defer s.out.setRun(nil)
@@ -944,10 +949,50 @@ type runState struct {
 	res       RunResult
 	done      chan struct{}
 	once      sync.Once
+
+	// Live output tap (RunOptions.Live): clean output is written to live
+	// as complete lines arrive; liveSent is the raw buffer offset already
+	// written.
+	live     io.Writer
+	liveSent int
 }
 
 func newRunState(nonce string, opts RunOptions) *runState {
-	return &runState{nonce: nonce, opts: opts, done: make(chan struct{}), res: RunResult{}}
+	return &runState{nonce: nonce, opts: opts, done: make(chan struct{}), res: RunResult{}, live: opts.Live}
+}
+
+// emitLiveLocked writes the clean form of r.buf[from:to] to the live tap.
+func (r *runState) emitLiveLocked(from, to int) {
+	if r.live == nil || to <= from || to <= r.liveSent {
+		return
+	}
+	if from < r.liveSent {
+		from = r.liveSent
+	}
+	chunk := r.buf[from:to]
+	r.liveSent = to
+	if r.opts.RawOutput {
+		_, _ = r.live.Write(chunk)
+		return
+	}
+	_, _ = r.live.Write([]byte(cleanOutput(chunk)))
+}
+
+// emitLiveLinesLocked forwards every complete line that has not been sent
+// yet, bounded by the recovery cut so probe echo is never streamed.
+func (r *runState) emitLiveLinesLocked() {
+	if r.live == nil || !r.started || r.completed {
+		return
+	}
+	end := len(r.buf)
+	if r.hasCut && r.cut < end {
+		end = r.cut
+	}
+	limit := bytes.LastIndexByte(r.buf[:end], '\n')
+	if limit < 0 {
+		return
+	}
+	r.emitLiveLocked(r.liveSent, limit+1)
 }
 
 func (r *runState) endRe() *regexp.Regexp {
@@ -1045,6 +1090,9 @@ func (r *runState) feed(p []byte) {
 			} else {
 				res.Output = cleanOutput(output)
 			}
+			// Stream whatever the live tap has not seen yet (the last,
+			// possibly unterminated, line) before reporting completion.
+			r.emitLiveLocked(r.liveSent, len(output))
 			r.completed = true
 			r.res = res
 			r.once.Do(func() { close(r.done) })
@@ -1054,6 +1102,22 @@ func (r *runState) feed(p []byte) {
 		from = loc[1]
 		loc = r.endRe().FindSubmatchIndex(r.buf[from:])
 	}
+	r.emitLiveLinesLocked()
+}
+
+// flushLive forwards the remaining clean output when a run ends without its
+// end marker (timeout, interruption, lost connection).
+func (r *runState) flushLive() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.started || r.completed {
+		return
+	}
+	end := len(r.buf)
+	if r.hasCut && r.cut < end {
+		end = r.cut
+	}
+	r.emitLiveLocked(r.liveSent, end)
 }
 
 // result reports the outcome and whether the completion marker was seen.

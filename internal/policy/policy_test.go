@@ -196,6 +196,41 @@ func TestUntrustedRemoteInputCannotEscalate(t *testing.T) {
 	}
 }
 
+func TestHighRiskCommandsAreNeverAllowedUnconditionally(t *testing.T) {
+	for _, mode := range []config.Mode{config.ModeDebug, config.ModeOperations, config.ModeAutomation} {
+		e := engine(t, mode)
+		r := agentRequest(policy.ActionTaskExec)
+		r.Shell = policy.L2 // the level itself is allowed; the risk is not
+		r.HighRisk = true
+		d := e.Decide(r)
+		switch mode {
+		case config.ModeDebug, config.ModeOperations:
+			if d.Effect != policy.Ask || !d.Approvable {
+				t.Errorf("%s: high risk must be approvable ask, got %+v", mode, d)
+			}
+		case config.ModeAutomation:
+			// Unattended mode has nobody to approve: the baseline already
+			// denies writes, and a critical risk never becomes an allow.
+			if d.Effect == policy.Allow {
+				t.Errorf("automation: high risk must not be allowed, got %+v", d)
+			}
+		}
+	}
+	// An explicit allow rule still cannot skip approval for critical risk.
+	cfg := config.Defaults()
+	cfg.Mode = config.ModeOperations
+	cfg.Policies = []config.Policy{{Name: "allow-all-exec", Effect: "allow", Match: config.Match{Actions: []string{policy.ActionTaskExec}}}}
+	e, err := policy.NewEngine(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := agentRequest(policy.ActionTaskExec)
+	r.HighRisk = true
+	if d := e.Decide(r); d.Effect != policy.Ask || !d.Approvable {
+		t.Errorf("rule allow must be downgraded for high risk, got %+v", d)
+	}
+}
+
 func TestInvalidRulesAreRejected(t *testing.T) {
 	cfg := config.Defaults()
 	cfg.Policies = []config.Policy{{Name: "bad", Effect: "allow", Match: config.Match{Actions: []string{"no-such-action"}}}}

@@ -187,6 +187,11 @@ type Request struct {
 	// UntrustedInput marks requests derived from remote text; they can
 	// never approve, trust or release credentials (Q139).
 	UntrustedInput bool
+	// HighRisk marks requests whose command analysis found a critical risk
+	// (for example recursive deletion of system directories). Such
+	// requests are never allowed unconditionally: the best outcome is an
+	// approvable ASK (Q127).
+	HighRisk bool
 }
 
 // Decision is the answer with its reasons.
@@ -241,6 +246,10 @@ func (e *Engine) SetClock(now func() time.Time) { e.now = now }
 
 // Decide evaluates a request.
 func (e *Engine) Decide(req Request) Decision {
+	return e.requireApprovalForHighRisk(req, e.decide(req))
+}
+
+func (e *Engine) decide(req Request) Decision {
 	d := Decision{Mode: e.cfg.Mode}
 	base := baselines[req.Action]
 	if base == nil {
@@ -339,6 +348,18 @@ func (e *Engine) Decide(req Request) Decision {
 	}
 	d.Effect = baseEffect
 	d.Reason = fmt.Sprintf("%s baseline for %s", e.cfg.Mode, req.Action)
+	return d
+}
+
+// requireApprovalForHighRisk downgrades an unconditional allow to an
+// approvable ask when the request carries a critical risk.
+func (e *Engine) requireApprovalForHighRisk(req Request, d Decision) Decision {
+	if !req.HighRisk || d.Effect != Allow {
+		return d
+	}
+	d.Effect = Ask
+	d.Approvable = true
+	d.Reason += "; high-risk command requires approval"
 	return d
 }
 

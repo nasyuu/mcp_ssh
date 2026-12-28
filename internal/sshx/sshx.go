@@ -774,6 +774,12 @@ const defaultCancelGrace = 2 * time.Second
 // ExecOptions bounds the resources one Exec may consume. The zero value
 // selects the defaults.
 type ExecOptions struct {
+	// Stream, when set, receives the command's standard output as it
+	// arrives (in addition to the buffered copy). The stream must not
+	// block for long: the exec channel applies backpressure to the remote
+	// command while a write is slow.
+	Stream io.Writer
+
 	MaxStdoutBytes int           // bytes of stdout kept in ExecResult.Stdout; default DefaultMaxOutputBytes
 	MaxStderrBytes int           // bytes of stderr kept in ExecResult.Stderr; default DefaultMaxOutputBytes
 	CancelGrace    time.Duration // grace period after TERM on cancellation; default 2s
@@ -798,13 +804,21 @@ func WithMaxStderrBytes(n int) ExecOption {
 	return func(o *ExecOptions) { o.MaxStderrBytes = n }
 }
 
+// WithStream directs live standard output to w in addition to the buffered
+// copy returned by Wait.
+func WithStream(w io.Writer) ExecOption {
+	return func(o *ExecOptions) { o.Stream = w }
+}
+
 // WithCancelGrace sets how long a command gets to exit after Exec sent it
 // TERM on context cancellation before its session is closed.
 func WithCancelGrace(d time.Duration) ExecOption {
 	return func(o *ExecOptions) { o.CancelGrace = d }
 }
 
-// Exec runs cmd in a new session on the final hop and collects its output.
+// ExecProcess is a command started with Conn.StartExec. Call Wait for the
+// receipt, Signal to deliver a signal, or Stop to terminate it.
+//
 // Values in env are requested as environment variables; servers may reject
 // them (set them in the command when they matter).
 //
@@ -868,7 +882,13 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 			// command instead).
 			_ = sess.Setenv(k, v)
 		}
-		sess.Stdout = p.stdout
+		var stdout io.Writer = p.stdout
+		if cfg.Stream != nil {
+			// Tee live output to the caller's stream (bounded by the
+			// caller) while the limited buffer keeps the receipt copy.
+			stdout = io.MultiWriter(cfg.Stream, p.stdout)
+		}
+		sess.Stdout = stdout
 		sess.Stderr = p.stderr
 		p.runErr <- sess.Run(cmd)
 	}()
