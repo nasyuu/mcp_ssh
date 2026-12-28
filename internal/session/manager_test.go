@@ -145,7 +145,7 @@ func TestOpenNamedSessionKeepsLayersAfterDetach(t *testing.T) {
 	if s.Status() != session.StatusReady || !s.CanWrite() {
 		t.Fatalf("status=%s write=%v", s.Status(), s.CanWrite())
 	}
-	att, err := m.Attach(s.ID, session.AttachOptions{Viewer: "cli/tester"})
+	att, err := m.Attach(s.ID, session.AttachOptions{Viewer: "cli/tester", Info: human})
 	if err != nil {
 		t.Fatalf("attach: %v", err)
 	}

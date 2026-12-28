@@ -108,7 +108,22 @@ type Options struct {
 	Poll             time.Duration // health/reclaim poll interval; 0 = manual only
 	ApprovePrivilege PrivilegeApprover
 	TmuxPath         string // PATH searched for a local tmux binary (tests); empty = daemon PATH
+
+	// Control lease and handover timings (0 = defaults).
+	LeaseTTL         time.Duration
+	TakeoverQueueTTL time.Duration
+	TransferTTL      time.Duration
+	// Redact masks secrets in summaries handed to other clients; nil keeps
+	// text as-is (the daemon installs the central redactor).
+	Redact func(string) string
 }
+
+// Defaults for control timing.
+const (
+	DefaultLeaseTTL         = 30 * time.Second
+	DefaultTakeoverQueueTTL = 2 * time.Minute
+	DefaultTransferTTL      = 2 * time.Minute
+)
 
 // OpenRequest describes a session to open.
 type OpenRequest struct {
@@ -131,6 +146,9 @@ type OpenRequest struct {
 type AttachOptions struct {
 	Viewer string
 	Write  bool
+	// Info identifies the attaching client for the isolation check (Q33,
+	// Q34). A zero Info is treated as a non-human client named Viewer.
+	Info policy.ClientInfo
 }
 
 // Attachment is a client's view of a session.
@@ -151,14 +169,11 @@ func (a *Attachment) Detach() {
 	a.Session.mu.Unlock()
 }
 
-// Write sends input to the session on behalf of the lease holder.
+// Write sends input to the session on behalf of the lease holder. A
+// lease that expired or was taken over is reported as SESSION_TAKEN_OVER;
+// a lease held by someone else as PERMISSION_DENIED.
 func (a *Attachment) Write(b []byte) error {
-	if a.Lease == nil {
-		return errcode.Wrap(errcode.CodePermissionDenied, "attachment is read-only", nil)
-	}
-	return a.Session.leases.WithWrite(string(a.Session.ID), a.Lease.Holder, a.Lease.Epoch, func() error {
-		return a.Viewer.Send(b)
-	})
+	return a.write(b, false)
 }
 
 // ReconnectReport separates the levels a reconnect restored (Q235).
@@ -224,6 +239,11 @@ type Session struct {
 	encoding string
 	tmuxMode string
 	m        *Manager
+
+	// Control handover bookkeeping (see handover.go).
+	requests []*ControlRequest
+	reports  []*HandoverReport
+	transfer *HandoverReport // pending or accepted transfer under review
 }
 
 // Manager owns every session of one daemon.
@@ -233,6 +253,8 @@ type Manager struct {
 	sess map[ID]*Session
 	stop chan struct{}
 	wg   sync.WaitGroup
+
+	transferAuth TransferAuthorizer
 }
 
 // NewManager creates a manager. Call Close to end every session.
@@ -844,6 +866,13 @@ func (m *Manager) Attach(id ID, opt AttachOptions) (*Attachment, error) {
 	if err != nil {
 		return nil, err
 	}
+	who := opt.Info
+	if who.Name == "" {
+		who.Name = opt.Viewer
+	}
+	if err := m.canAccess(s, who); err != nil {
+		return nil, err
+	}
 	s.mu.Lock()
 	h := s.holder
 	s.mu.Unlock()
@@ -853,7 +882,7 @@ func (m *Manager) Attach(id ID, opt AttachOptions) (*Attachment, error) {
 	v := h.Attach()
 	a := &Attachment{Session: s, Viewer: v}
 	if opt.Write {
-		l, err := s.leases.Acquire(string(id), opt.Viewer, 30*time.Second)
+		l, err := s.leases.Acquire(string(id), opt.Viewer, m.leaseTTL())
 		if err != nil {
 			v.Detach()
 			return nil, err
@@ -1106,6 +1135,12 @@ func (m *Manager) persistLocked(s *Session) {
 	s.mu.Lock()
 	r := s.snapshotLocked()
 	s.mu.Unlock()
+	m.saveRecord(r)
+}
+
+// saveRecord writes a record; the caller already holds s.mu when the record
+// was produced by snapshotLocked.
+func (m *Manager) saveRecord(r Record) {
 	if m.opts.Store == nil {
 		return
 	}
@@ -1153,7 +1188,9 @@ func (m *Manager) loop() {
 		case <-m.stop:
 			return
 		case <-t.C:
-			m.Reclaim(m.opts.Now())
+			now := m.opts.Now()
+			m.Reclaim(now)
+			m.ExpireHandovers(now)
 		}
 	}
 }

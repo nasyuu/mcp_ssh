@@ -5,12 +5,14 @@
 package session
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"sync"
+	"sync/atomic"
 
 	"mssh/internal/termx"
 )
@@ -22,6 +24,7 @@ type Holder struct {
 	mu     sync.Mutex
 	last   *termx.RunResult
 	closed bool
+	hidden atomic.Bool // authentication input in progress: hide output until end of line
 }
 
 // NewHolder takes ownership of sh.
@@ -50,9 +53,41 @@ func (v *Viewer) Send(b []byte) error { return v.send(b) }
 // Detach releases the viewer; the session keeps running.
 func (v *Viewer) Detach() { v.release() }
 
+// HideInput hides the output produced until the end of the current line
+// from every viewer, so an authentication answer is never shown (Q28).
+func (h *Holder) HideInput() { h.hidden.Store(true) }
+
 // Attach returns a new viewer for the session.
 func (h *Holder) Attach() *Viewer {
-	ch, cancel := h.sh.Subscribe()
+	src, cancel := h.sh.Subscribe()
+	ch := make(chan []byte, 64)
+	go func() {
+		defer close(ch)
+		for b := range src {
+			if h.hidden.Load() {
+				i := bytes.IndexByte(b, '\n')
+				if i < 0 {
+					continue
+				}
+				h.hidden.Store(false)
+				select {
+				case ch <- []byte(HiddenInput):
+				default:
+				}
+				if rest := b[i+1:]; len(rest) > 0 {
+					select {
+					case ch <- rest:
+					default:
+					}
+				}
+				continue
+			}
+			select {
+			case ch <- b:
+			default:
+			}
+		}
+	}()
 	v := &Viewer{ch: ch, recent: h.sh.Recent, send: h.sh.Send, release: cancel}
 	h.mu.Lock()
 	defer h.mu.Unlock()
