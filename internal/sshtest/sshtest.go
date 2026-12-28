@@ -28,6 +28,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"syscall"
@@ -232,6 +233,13 @@ type Server struct {
 
 // Addr returns the "127.0.0.1:port" address of the server.
 func (s *Server) Addr() string { return s.addr }
+
+// Port returns the TCP port the server listens on.
+func (s *Server) Port() int {
+	_, port, _ := net.SplitHostPort(s.addr)
+	n, _ := strconv.Atoi(port)
+	return n
+}
 
 // Hostname returns the hostname reported by the hostname shim.
 func (s *Server) Hostname() string { return s.hostname }

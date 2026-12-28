@@ -277,6 +277,10 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 
 	default: // awaitClosed
 		res.Duration = time.Since(start)
+		if res.Output == "" {
+			res.Output = r.partialOutput()
+			res.Truncated = r.isTruncated()
+		}
 		err := s.out.closeError()
 		var ee *ssh.ExitError
 		if errors.As(err, &ee) {
@@ -356,9 +360,15 @@ func (s *Shell) interrupt(ctx context.Context, r *runState, res RunResult, start
 	if probeGrace > time.Second {
 		probeGrace = time.Second
 	}
+	// Everything the shell echoes from here on (the probe line, ^C) is not
+	// command output: remember the buffer position and cut there.
+	r.markCut()
 	_ = s.write([]byte("printf '\\036" + r.nonce + ":%d\\036\\n' $?\n"))
 	if waitRun(ctx, s, r, probeGrace) {
 		res, _ = r.result()
+		// A command that reads stdin may have consumed the wrapper's final
+		// line; drop that literal text from its output.
+		res.Output = strings.ReplaceAll(res.Output, ")\"; printf '\\036"+r.nonce+":%d\\036\\n' $?", "")
 		res.Recovered = true
 		res.Duration = time.Since(start)
 		return res, nil
@@ -627,6 +637,8 @@ type runState struct {
 	mu        sync.Mutex
 	buf       []byte
 	truncated bool
+	cut       int  // bytes of buf that precede the recovery probe (0 = none)
+	hasCut    bool // true once markCut was called
 	started   bool
 	completed bool // the real end marker was seen
 	res       RunResult
@@ -673,10 +685,17 @@ func (r *runState) feed(p []byte) {
 		r.buf = append([]byte(nil), r.buf[after:]...)
 		// The end marker may already be in this same chunk: fall through.
 	}
-	loc := endMarkerRe.FindSubmatchIndex(r.buf)
+	from := 0
+	loc := endMarkerRe.FindSubmatchIndex(r.buf[from:])
 	for loc != nil {
+		for i := range loc {
+			loc[i] += from
+		}
 		if string(r.buf[loc[2]:loc[3]]) == r.nonce {
 			output := r.buf[:loc[0]]
+			if r.hasCut && r.cut >= 0 && r.cut < loc[0] {
+				output = r.buf[:r.cut]
+			}
 			res := RunResult{Truncated: r.truncated}
 			status := string(r.buf[loc[4]:loc[5]])
 			if status == "intr" {
@@ -700,8 +719,8 @@ func (r *runState) feed(p []byte) {
 			return
 		}
 		// Another run's marker (e.g. a stale one): keep scanning past it.
-		r.buf = r.buf[loc[1]:]
-		loc = endMarkerRe.FindSubmatchIndex(r.buf)
+		from = loc[1]
+		loc = endMarkerRe.FindSubmatchIndex(r.buf[from:])
 	}
 }
 
@@ -710,6 +729,39 @@ func (r *runState) result() (RunResult, bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.res, r.completed
+}
+
+// markCut records the current buffer position so that output echoed by the
+// recovery sequence is excluded from the result.
+func (r *runState) markCut() {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.hasCut = true
+	r.cut = len(r.buf)
+}
+
+// partialOutput returns the output collected so far (only after the start
+// marker), for runs whose end marker never arrived.
+func (r *runState) partialOutput() string {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if !r.started {
+		return ""
+	}
+	b := r.buf
+	if r.hasCut && r.cut < len(b) {
+		b = b[:r.cut]
+	}
+	if r.opts.RawOutput {
+		return string(b)
+	}
+	return cleanOutput(b)
+}
+
+func (r *runState) isTruncated() bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.truncated
 }
 
 func (r *runState) close() { r.once.Do(func() { close(r.done) }) }
