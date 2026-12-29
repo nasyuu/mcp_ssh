@@ -191,7 +191,10 @@ func (l *LocalFS) resolve(ctx context.Context, p string) (string, error) {
 
 // resolveParent resolves the parent of a non-existing (or new) path and
 // checks that the resulting path stays inside the roots.
-func (l *LocalFS) resolveParent(_ context.Context, p string) (string, error) {
+func (l *LocalFS) resolveParent(ctx context.Context, p string) (string, error) {
+	if err := ctx.Err(); err != nil {
+		return "", err
+	}
 	clean, err := normalisePath(p)
 	if err != nil {
 		return "", err
