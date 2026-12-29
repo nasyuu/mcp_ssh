@@ -14,9 +14,12 @@ go test -count=1 -coverprofile="$profile" -covermode=atomic ./... >"$raw" 2>&1 |
   echo "# command: go test -count=1 -coverprofile=... -covermode=atomic ./..."
   echo
   echo "## per-package statement coverage"
-  grep -E '^(ok|\?)' "$raw" | sort
+  grep "coverage:" "$raw" | sort
   echo
   echo "## total"
   go tool cover -func="$profile" | tail -1
+  echo
+  echo "## estimated covered lines (all overlapping blocks must execute)"
+  LC_ALL=C awk -f scripts/coverage-lines.awk "$profile" | LC_ALL=C sort
 } > "$out/coverage.txt"
 cat "$out/coverage.txt" | tail -8
