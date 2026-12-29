@@ -62,10 +62,10 @@ var presets = map[string][]string{
 	PresetMinimal:    {ToolDiscover, ToolSession, ToolTask, ToolApprovalStatus},
 	PresetDebug:      {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer},
 	PresetDiagnosis:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer},
-	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel},
+	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 	PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer},
 	PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolCluster, ToolTunnel},
-	PresetFull:       {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel},
+	PresetFull:       {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 }
 
 // Presets lists the known preset names.
@@ -615,6 +615,7 @@ func catalog() map[string]toolDef {
 	transferCatalog(c)
 	containerCatalog(c)
 	clusterCatalog(c)
+	automationCatalog(c)
 	return c
 }
 

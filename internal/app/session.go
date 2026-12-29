@@ -38,6 +38,9 @@ type SessionRequest struct {
 	// LoginProfile names a configured profile whose steps run after the
 	// base login.
 	LoginProfile string
+	// Login is an already instantiated profile (Q44 quick-command
+	// templates); it takes precedence over LoginProfile.
+	Login *config.LoginProfile
 	// ApprovalID references an earlier approval of session.open.
 	ApprovalID string
 }
@@ -72,7 +75,9 @@ func (a *App) NewSession(ctx context.Context, req SessionRequest) (*session.Sess
 	_ = auth
 
 	var profile *config.LoginProfile
-	if req.LoginProfile != "" {
+	if req.Login != nil {
+		profile = req.Login
+	} else if req.LoginProfile != "" {
 		for i := range cfg.LoginProfiles {
 			if cfg.LoginProfiles[i].Name == req.LoginProfile {
 				profile = &cfg.LoginProfiles[i]

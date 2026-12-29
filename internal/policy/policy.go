@@ -81,6 +81,7 @@ const (
 	ActionTunnelSOCKS5        = "tunnel.socks5"
 	ActionPlanExecute         = "plan.execute"
 	ActionWorkflowRun         = "workflow.run"
+	ActionCommandRun          = "command.run"
 	ActionPrivilegeSu         = "privilege.su"
 	ActionPrivilegeSudo       = "privilege.sudo"
 	ActionPrivilegeRoot       = "privilege.root"
@@ -101,7 +102,7 @@ var Actions = []string{
 	ActionContainerRead, ActionContainerWrite, ActionContainerPrivileged,
 	ActionImageRead, ActionImageWrite, ActionComposeRead, ActionComposeWrite,
 	ActionK8sRead, ActionK8sWrite, ActionK8sExec,
-	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun,
+	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun, ActionCommandRun,
 	ActionPrivilegeSu, ActionPrivilegeSudo, ActionPrivilegeRoot,
 	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionPolicyManage, ActionAuditExport,
 }
@@ -158,6 +159,7 @@ var baselines = map[string]baseline{
 	ActionTunnelSOCKS5:    asksFor(),
 	ActionPlanExecute:     asksFor(),
 	ActionWorkflowRun:     asksFor(),
+	ActionCommandRun:      asksFor(),
 	ActionSessionTakeover: asksFor(),
 	ActionPrivilegeSu:     asksFor(),
 	ActionPrivilegeSudo:   asksFor(),

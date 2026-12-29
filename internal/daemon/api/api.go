@@ -340,6 +340,7 @@ func (s *API) routes() {
 	s.transferRoutes()
 	s.containerRoutes()
 	s.clusterRoutes()
+	s.automationRoutes()
 }
 
 // --- status, lock, hosts, credentials, approvals --------------------------

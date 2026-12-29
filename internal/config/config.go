@@ -409,6 +409,10 @@ type Config struct {
 	Limits          Limits          `yaml:"limits" json:"limits"`
 	Files           FileSettings    `yaml:"files" json:"files"`
 	Forward         ForwardSettings `yaml:"forward" json:"forward"`
+	// Phase 11 automation declarations (Q44, Q53, Q54, Q122, Q236).
+	Commands  []QuickCommand   `yaml:"commands" json:"commands,omitempty"`
+	Services  []ServiceProfile `yaml:"services" json:"services,omitempty"`
+	Workflows []Workflow       `yaml:"workflows" json:"workflows,omitempty"`
 }
 
 // CredentialStore selects where secrets are kept (Q13).
@@ -726,6 +730,13 @@ func (v *validator) top(cfg Config) {
 	v.loginProfiles(cfg, profiles)
 	v.logProfiles(cfg)
 	v.policies(cfg, clients)
+	v.commands(cfg, hosts, groups, profiles)
+	svcNames := map[string]bool{}
+	for _, sv := range cfg.Services {
+		svcNames[sv.Name] = true
+	}
+	v.services(cfg, hosts)
+	v.workflows(cfg, svcNames)
 }
 
 // logProfiles validates the reusable log profiles and the references from

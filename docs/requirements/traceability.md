@@ -47,17 +47,17 @@
 |[Q41](decisions.md#q41)|REQ-41|[05a](../tasks/phase-05.md#t05a)|AT-41|进行中|exec 后端 stdin 交互未接入；waiting_input 转人工随 daemon 终端接入|
 |[Q42](decisions.md#q42)|REQ-42|[05b](../tasks/phase-05.md#t05b)|AT-42|进行中|4a19c63 控制键/方向键/resize 参数表；daemon 终端屏幕接入进行中|
 |[Q43](decisions.md#q43)|REQ-43|[05b](../tasks/phase-05.md#t05b)|AT-43|待验收|9c78d9c；`internal/login` Expect 分支/模板（Branches/Send/Credential/Manual）|
-|[Q44](decisions.md#q44)|REQ-44|[11b](../tasks/phase-11.md#t11b)|AT-44|未验证|原型 POC-02 通过，正式实现见主任务|
+|[Q44](decisions.md#q44)|REQ-44|[11b](../tasks/phase-11.md#t11b)|AT-44|待验收|`internal/quickcmd.InstantiateProfile`（`TestInstantiateProfileSecretPlaceholders`）；`internal/app/commands.go` 快捷命令 login_profile 复用登录引擎与确认/秘密策略；`internal/app.TestQuickCommandConfirmationAndLoginTemplate`|
 |[Q45](decisions.md#q45)|REQ-45|[05a](../tasks/phase-05.md#t05a)|AT-45|进行中|mcpserver mssh_exec mode=sync/async/auto 参数已定义；daemon 接入进行中|
 |[Q46](decisions.md#q46)|REQ-46|[05a](../tasks/phase-05.md#t05a)|AT-46|待验收|1de79de；`internal/task` 完整状态机与转移|
 |[Q47](decisions.md#q47)|REQ-47|[05a](../tasks/phase-05.md#t05a)|AT-47|待验收|1de79de、bd03ee7；unknown 仅在收到回执后转 succeeded/failed|
 |[Q48](decisions.md#q48)|REQ-48|[05a](../tasks/phase-05.md#t05a)|AT-48|待验收|bd03ee7；Interrupt interrupt/terminate/kill（INT/TERM/KILL 信号 + 关闭），确认后标记取消|
 |[Q49](decisions.md#q49)|REQ-49|[05c](../tasks/phase-05.md#t05c)|AT-49|待验收|966d9c9、1de79de；`internal/output` 游标、尾行、过滤，`App.Follow` 增量|
-|[Q50](decisions.md#q50)|REQ-50|[11a](../tasks/phase-11.md#t11a)|AT-50|未验证|—|
-|[Q51](decisions.md#q51)|REQ-51|[11a](../tasks/phase-11.md#t11a)|AT-51|未验证|原型 POC-07 通过，正式实现见主任务|
+|[Q50](decisions.md#q50)|REQ-50|[11a](../tasks/phase-11.md#t11a)|AT-50|待验收|`internal/batch.Freeze`（`TestFreezeAndDigest`）、`internal/app.TestBatchFacade`（目标冻结，新节点不进入执行集）|
+|[Q51](decisions.md#q51)|REQ-51|[11a](../tasks/phase-11.md#t11a)|AT-51|待验收|`internal/batch.Execute`（`TestSerialOrder`/`TestParallelConcurrencyBound`/`TestRollingBatches`/`TestCanaryFailureSkipsRemainder`/`TestGroupStrategyOrder`/`TestFailureThresholdStopsDispatch`）；`internal/app.TestBatchFacade`|
 |[Q52](decisions.md#q52)|REQ-52|[05a](../tasks/phase-05.md#t05a)|AT-52|待验收|1de79de；引擎全局/每主机/每客户端/每后端限额|
-|[Q53](decisions.md#q53)|REQ-53|[11b](../tasks/phase-11.md#t11b)|AT-53|未验证|—|
-|[Q54](decisions.md#q54)|REQ-54|[11b](../tasks/phase-11.md#t11b)|AT-54|未验证|—|
+|[Q53](decisions.md#q53)|REQ-53|[11b](../tasks/phase-11.md#t11b)|AT-53|待验收|`internal/quickcmd.ResolveParams`/`RenderCommand`/`TargetAllowed`（`TestResolveParamsDefaultsAndTypes`/`TestResolveParamsRejectsInvalid`/`TestRenderCommandQuotesAndRejectsSecrets`/`TestTargetAllowed`）；`internal/config/automation.go` 校验（`TestValidateAutomationErrors`）|
+|[Q54](decisions.md#q54)|REQ-54|[11b](../tasks/phase-11.md#t11b)|AT-54|待验收|`internal/workflow`（`TestExecuteRunsStepsWithConditionsAndReferences`/`TestExecuteRetriesAndReportsAttempts`/`TestExecuteFailureBranches`/`TestExecuteRollbackReverseOrder`）；`internal/app.TestWorkflowFacade`|
 |[Q55](decisions.md#q55)|REQ-55|[05a](../tasks/phase-05.md#t05a)|AT-55|待验收|1de79de；幂等键同域同请求返回旧任务，异参拒绝|
 |[Q56](decisions.md#q56)|REQ-56|[05c](../tasks/phase-05.md#t05c)|AT-56|待验收|1de79de、`internal/output`；head/tail/head_tail/range/filter/full/reference 有界视图|
 |[Q57](decisions.md#q57)|REQ-57|[07c](../tasks/phase-07.md#t07c)|AT-57|待验收|`internal/inspect/inspect.go` Collect 磁盘/CPU/内存/进程/端口/服务/负载探测，失败保留原文（TestCollectParsesLinuxEvidence、TestCollectFallbacksAndFailuresKeepRaw）|
@@ -125,7 +125,7 @@
 |[Q119](decisions.md#q119)|REQ-119|[10d](../tasks/phase-10.md#t10d)|AT-119|待验收 — 远程转发与 SOCKS5 首版提供且默认禁用，人工限定范围（`internal/forward.TestRemoteAndSOCKS5DisabledByDefault`、`TestRemoteForwardWithAllowedScope`、`TestScopeRestrictsTargetsAndPorts`）；真实网络 NOT VERIFIED|—|
 |[Q120](decisions.md#q120)|REQ-120|[10b](../tasks/phase-10.md#t10b)|AT-120|待验收 — Helm 查询/Values/模板/离线安装/升级/卸载/历史/回滚（`internal/cluster/helm.go`；`TestClusterFacadeHelmAndKustomize`）；真实 helm NOT VERIFIED|—|
 |[Q121](decisions.md#q121)|REQ-121|[10b](../tasks/phase-10.md#t10b)|AT-121|待验收 — 多文档 YAML、Kustomize build、Diff、dry-run、发布检查与失败采集（`internal/cluster/apply.go`、`kustomize.go`；`TestClusterFacadeHelmAndKustomize`）|—|
-|[Q122](decisions.md#q122)|REQ-122|[11b](../tasks/phase-11.md#t11b)|AT-122|未验证|—|
+|[Q122](decisions.md#q122)|REQ-122|[11b](../tasks/phase-11.md#t11b)|AT-122|待验收|`internal/service`（`TestResolveSystemdAndProcess`/`TestResolveContainerAndKubernetes`/`TestResolveErrors`）；`internal/app.TestServiceFacade`（本地 process 与假 systemd/容器/集群映射）；真实远端服务 NOT VERIFIED|
 |[Q123](decisions.md#q123)|REQ-123|[02c](../tasks/phase-02.md#t02c)|AT-123|待验收|dc2c4b9；`internal/policy` 模式基线（TestModeBaselines）|
 |[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
 |[Q125](decisions.md#q125)|REQ-125|[02c](../tasks/phase-02.md#t02c)|AT-125|待验收|dc2c4b9；未匹配按模式基线、custom 全拒绝（TestAskConvertsAllowAndUnmatchedIsDenied）|
@@ -134,8 +134,8 @@
 |[Q128](decisions.md#q128)|REQ-128|[04a](../tasks/phase-04.md#t04a)|AT-128|未验证|—|
 |[Q129](decisions.md#q129)|REQ-129|[05d](../tasks/phase-05.md#t05d)|AT-129|待验收|f754741；审批仅人工可决定，自批/非人工拒绝（`approval.Service.Decide`）|
 |[Q130](decisions.md#q130)|REQ-130|[05d](../tasks/phase-05.md#t05d)|AT-130|待验收|f754741；once 作用域单次消费，plan hash 不匹配拒绝|
-|[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|未验证|—|
-|[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|未验证|—|
+|[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|待验收|`internal/batch.Digest` 目标+内容计划绑定（`TestFreezeAndDigest`）；`internal/workflow.Digest`（`TestExecuteCancellationAndDigest`）；`internal/app.TestBatchFacade`/`TestWorkflowFacade` 计划摘要变化重审与已授权回滚；审批 `approval` 绑定 plan hash|
+|[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|待验收|`internal/batch.Execute` 策略处理模式暂停/跳过/终止（`TestPolicyHandlingModes`/`TestFailureThresholdStopsDispatch`）；`internal/app` 自动化入口策略越界审批/拒绝|
 |[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|进行中|966d9c9；恢复时未确认任务标记 unknown，暂停/撤权联动待办|
 |[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|待验收|ca73731；绑定取自实际目标/用户/阶段（TestResolveBindsCredentialToActualTargetUserAndStage）|
 |[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|待验收|a33e7e0；逐跳 known_hosts、首连人工确认、变更阻断（connect_test）；主机 CA（@cert-authority）未验证|
@@ -239,7 +239,7 @@
 |[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|待验收|dc2c4b9；策略层 PERMISSION_DENIED 与系统权限错误分离；远端权限错误透传随 Phase 05|
 ||Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|待验收|`internal/login`、`internal/session`（身份不明拒绝继续）；9c78d9c|
 ||Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|待验收|`internal/session` ReconnectReport（重连/上下文恢复/终端接回分别记录）；9c78d9c|
-|[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|未验证|—|
+|[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|待验收|`internal/workflow` 步骤编排调用 `internal/app` 任务/领域执行；`internal/app.TestWorkflowFacade`；Skills 仍由 `internal/skills` 提供判断与操作指引|
 |[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|待验收|72aff97；HTTP 路由仅 /mcp、仅授权 MCP 工具，未知路由 404，MCP 客户端为非人工身份，无 daemon 管理/凭据/人工审批入口（TestHTTPTransportIsOptInAndTokenProtected）|
 |[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|
 |[Q239](decisions.md#q239)|REQ-239|[01a](../tasks/phase-01.md#t01a)|AT-239|待验收|813479c；internal/termx/poc_test.go TestPOC03_MultiLevelLogin、TestPOC04_*|

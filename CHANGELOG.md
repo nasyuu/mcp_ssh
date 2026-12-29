@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+### Phase 11（批量操作、Workflow 与服务模型）
+
+- 新增 `internal/quickcmd`（Q44/Q53）：快捷命令参数解析与类型/默认值/允许值/正则校验，模板渲染（引号与注入拒绝），Login Profile 参数实例化（密钥参数只引用凭据名），目标与分组约束校验。
+- 新增 `internal/service`（Q122）：Service Profile 列举、跨环境（systemd/process/container/kubernetes）解析与操作 plan（status/start/stop/restart/logs），只读操作识别与非法操作/未知环境/缺字段校验。
+- 新增 `internal/batch`（Q50/Q51/Q131/Q132）：目标冻结、计划摘要（目标+命令+策略+参数），串行/并行/滚动/灰度/分组策略，间隔与失败阈值/失败处理模式（continue/stop/pause），策略越界按暂停/跳过/终止执行。
+- 新增 `internal/workflow`（Q54/Q131/Q236）：步骤条件表达式解析与求值、变量/步骤结果引用、等待、重试与重试间隔、goto/continue/rollback 失败处理、逆序回滚、取消与计划摘要；workflow 编排步骤，实际动作交给 Task/领域执行器。
+- 新增 `internal/app` 门面 `Commands`/`Services`/`Workflows`：策略 `command.run`、`service.read/service.write`、`batch.execute`、`workflow.run`（依据命令分析/计划/模式决定审批与高危审批），计划摘要绑定审批，复用审批、脱敏与审计；会话登录模板复用登录引擎。
+- `internal/wire` 新增 `CommandInfo`/`CommandRunRequest`/`CommandRunResponse`、`ServiceInfo`/`ServiceRequest`/`ServiceResponse`、`BatchRequest`/`BatchPlan`/`batch.Result`、`WorkflowInfo`/`WorkflowPlanRequest`/`WorkflowPlan`/`WorkflowRequest`/`WorkflowResult` 与 Backend 方法 `CommandList/CommandRun`、`ServiceList/ServiceExecute`、`BatchPlan/BatchExecute`、`WorkflowList/WorkflowPlan/WorkflowRun`；daemon API 新增 `command.list`、`command.run`、`service.list`、`service.execute`、`batch.plan`、`batch.execute`、`workflow.list`、`workflow.plan`、`workflow.run` 路由；daemonclient 对应方法（审批错误保留 ApprovalIDError）；MCP 新增 `mssh_command`、`mssh_service`、`mssh_batch`、`mssh_workflow` 工具。
+- 配置新增 `commands`、`services`、`workflows` 声明与校验（`internal/config/automation.go`，`TestValidateAutomationBaseline`/`TestValidateAutomationErrors` 覆盖 34 类错误）。
+- 测试：`internal/quickcmd`（5 项）、`internal/service`（4 项）、`internal/batch`（9 项）、`internal/workflow`（6 项）、`internal/config` 自动化校验、`internal/app`（QuickCommand/Service/Batch/Workflow/Debug 审批 6 项）、`internal/mcpserver`（4 项）、`internal/daemon/api`（2 项）、`internal/daemonclient`（端到端 1 项）通过；`go test ./...`、`go vet ./...`、新包 `-race` 通过；真实远端 systemd/容器/集群服务执行 NOT VERIFIED（以本地/隔离夹具验证）。
+- 修复：`internal/sshx` 握手超时看门狗竞态——握手失败先于 `expired` 关闭时误报为 `ErrConnect`；改为先记录超时标志再关闭连接（`TestDialTimeoutStalledHandshake` 10 次重复通过。
+
 ### Phase 10（Kubernetes、Helm、Kustomize 与端口转发）
 
 - 新增 `internal/cluster`：kubectl/helm/kustomize CLI 适配（显式 kubeconfig/context/namespace、参数数组校验、无 shell 注入）、集群探测与 Context/Namespace 列举、Pod/工作负载/Service/标签解析（写入和交互要求唯一目标）、多容器 Exec/日志（当前/上次/Init/Sidecar/multi 副本）、异常诊断（事件/退出码/探针/资源/挂载/节点）、Ingress 关系追踪与授权范围巡检、README/多文档 YAML Apply/Diff/Patch/Edit/Scale/Restart/回滚/Delete/Wait、ConfigMap 编辑/比较/引用/回滚（乐观并发冲突与敏感键脱敏）、Secret 默认仅元数据、Helm 查询/Values/模板/离线安装/升级/卸载/历史/回滚、Kustomize build 与 dry-run。

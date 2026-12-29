@@ -103,6 +103,14 @@ func (a *App) Authorize(ctx context.Context, req policy.Request, subject Subject
 		a.logRecord(ctx, rec)
 		return nil, errcode.New(errcode.CodePermissionDenied, dec.Reason+" (not approvable in this mode)")
 	}
+	if planGranted(ctx, req) {
+		// The action is a declared step of a plan (workflow or batch) the
+		// human already approved as a whole (Q131). Approvable ASK steps
+		// proceed under that approval; DENY stays final.
+		rec.Result = "plan_approved"
+		a.logRecord(ctx, rec)
+		return &Authorization{Decision: dec}, nil
+	}
 	if req.Client.Human {
 		a.mu.RLock()
 		confirm := a.confirmHuman
@@ -235,6 +243,22 @@ func granted(ctx context.Context, req policy.Request, target string) bool {
 	return ok && g.action == req.Action && g.target == target && g.client == req.Client.Name
 }
 
+// planGrantKey marks a context in which the actions declared by an approved
+// plan (workflow, quick command) run without asking again for each step
+// (Q131). Only approvable ASK steps are covered; DENY still fails.
+type planGrantKey struct{}
+
+// PlanGrantContext returns a context carrying the approval of a whole plan
+// for one client.
+func PlanGrantContext(ctx context.Context, client policy.ClientInfo) context.Context {
+	return context.WithValue(ctx, planGrantKey{}, client.Name)
+}
+
+func planGranted(ctx context.Context, req policy.Request) bool {
+	name, ok := ctx.Value(planGrantKey{}).(string)
+	return ok && name != "" && name == req.Client.Name
+}
+
 // ConfirmHuman lets a trusted human approve an ASK decision of their own
 // request interactively. Q124 requires a trusted human for every ASK; the
 // no-self-approval rule of the queue (Q129) governs agent requests, which
@@ -249,7 +273,7 @@ func (a *App) SetConfirmHuman(fn ConfirmHuman) {
 }
 
 func (a *App) approveDecision(ctx context.Context, d policy.Decision, req policy.Request) error {
-	if d.Effect != policy.Ask || granted(ctx, req, req.Host.Name) {
+	if d.Effect != policy.Ask || granted(ctx, req, req.Host.Name) || planGranted(ctx, req) {
 		return nil
 	}
 	_, err := a.Authorize(ctx, req, Subject{Action: req.Action, Target: req.Host.Name, User: req.Identity}, AuthorizeOptions{})

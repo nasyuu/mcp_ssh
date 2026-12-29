@@ -23,7 +23,9 @@
 - Phase 08 完成（08a 文件编辑、08b 传输、08c 同步与计划）：`internal/files`、`internal/transfer`、`internal/mirror`、`internal/app.Files`、`wire`/daemon API/daemonclient/MCP `mssh_file`/`mssh_transfer`；08a/08b/08c 均为待验收。限制：SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力未实现。
 - Phase 09 完成（09a、09b，待验收/部分）：`internal/container`、`internal/app/containers.go`、`wire.ContainerRequest`、daemon API `container.execute`、daemonclient、MCP `mssh_container`（container/deployment/full 预设）；策略新增 `container.read/write/exec/privileged`、`image.read/write`、`compose.read/write`（特权/敏感挂载/Secret 环境默认拒绝）。缺口：Q103 持久容器 Shell/层级交接、Q104 进程与周期采样、Q105 挂载反查/网络列举、Q100 本地原生 API、Q98 K8s/K3s/RKE2/OpenShift 探测。
 - Phase 10 完成（10a–10d，待验收）：`internal/cluster`、`internal/forward`、`internal/app.Cluster`/`Forward`、`wire`/daemon API `cluster.execute`/`forward.execute`/daemonclient/MCP `mssh_k8s`/`mssh_tunnel`；测试经隔离假 kubectl/helm 与本地回环验证；真实 K8s/Helm/SSH 远程转发 NOT VERIFIED；Q92 容器/Pod 文件接口未接入文件门面。
-- 下一步：进入 Phase 11（批量操作、Workflow、服务模型）。
+- Phase 11 完成（11a 批量编排、11b 服务与工作流，待验收）：`internal/quickcmd`、`internal/service`、`internal/batch`、`internal/workflow`、`internal/app.Commands`/`Services`/`Workflows`、`internal/config/automation.go`（commands/services/workflows 声明与校验）、`wire`/daemon API `command.*`/`service.*`/`batch.*`/`workflow.*`/daemonclient/MCP `mssh_command`/`mssh_service`/`mssh_batch`/`mssh_workflow`。测试：各新包单测、`internal/app` 自动化 6 项、`internal/mcpserver` 4 项、`internal/daemon/api` 2 项、`internal/daemonclient` 1 项、`internal/config` 自动化校验 34 类错误通过；全量 `go test ./...`、`go vet ./...` 通过；真实远端 systemd/容器/集群服务执行 NOT VERIFIED（以本地/隔离夹具验证）。
+- 修复：`internal/sshx` 握手超时看门狗竞态（超时标志先于连接关闭记录），`TestDialTimeoutStalledHandshake` 重复 10 次通过。
+- 下一步：进入 Phase 12（TUI、REPL、CLI 及 Skills）。
 - 已知限制补充：（已由 06c 以 SDK 自定义方法实现 tasks/*，见上）；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。

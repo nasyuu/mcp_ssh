@@ -12,6 +12,7 @@ import (
 	"context"
 	"time"
 
+	"mssh/internal/batch"
 	"mssh/internal/cluster"
 	"mssh/internal/container"
 	"mssh/internal/files"
@@ -377,6 +378,16 @@ type Backend interface {
 
 	ClusterExecute(ctx context.Context, req ClusterRequest) (*ClusterResponse, error)
 	ForwardExecute(ctx context.Context, req ForwardRequest) (*ForwardResponse, error)
+
+	CommandList(ctx context.Context) ([]CommandInfo, error)
+	CommandRun(ctx context.Context, req CommandRunRequest) (*CommandRunResponse, error)
+	ServiceList(ctx context.Context) ([]ServiceInfo, error)
+	ServiceExecute(ctx context.Context, req ServiceRequest) (*ServiceResponse, error)
+	BatchPlan(ctx context.Context, req BatchRequest) (*BatchPlan, error)
+	BatchExecute(ctx context.Context, req BatchRequest) (*batch.Result, error)
+	WorkflowList(ctx context.Context) ([]WorkflowInfo, error)
+	WorkflowPlan(ctx context.Context, req WorkflowPlanRequest) (*WorkflowPlan, error)
+	WorkflowRun(ctx context.Context, req WorkflowRequest) (*WorkflowResult, error)
 }
 
 // --- transfer and synchronisation (Phase 08b/08c) -------------------------
