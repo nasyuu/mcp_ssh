@@ -16,6 +16,8 @@ func transferCatalog(c map[string]toolDef) {
 		"Transfers stream through the daemon. Synchronisation is one-way and does not delete destination files unless delete is true.").
 		Prop("action", "string", "copy, copy_batch, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume or job_cancel",
 			"copy", "copy_batch", "pack", "extract", "sync", "sync_preview", "sync_execute", "jobs", "job_get", "job_pause", "job_resume", "job_cancel").
+		Prop("session", "string", "copy: source SSH session with control lease and registered host").
+		Prop("to_session", "string", "copy: destination SSH session with control lease and registered to_host").
 		Prop("host", "string", "source host (omit or local for this machine)").
 		Prop("user", "string", "source ssh user override (explicit; never silently elevated)").
 		Prop("port", "integer", "source ssh port override").
@@ -97,6 +99,8 @@ func (a fileTargetArg) toWire() wire.FileTarget {
 }
 
 type transferToolArgs struct {
+	Session         string          `json:"session"`
+	ToSession       string          `json:"to_session"`
 	Action          string          `json:"action"`
 	Host            string          `json:"host"`
 	User            string          `json:"user"`
@@ -149,15 +153,20 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolTransfer, err)
 	}
-	src := wire.FileTarget{
+	src := wire.FileTarget{Session: in.Session,
 		Host: in.Host, User: in.User, Port: in.Port, Path: in.Path,
 		Pod: in.Pod, Namespace: in.Namespace, Context: in.Context, Kubeconfig: in.Kubeconfig,
 		Container: in.Container, Runtime: in.Runtime,
 	}
-	dst := wire.FileTarget{
+	dst := wire.FileTarget{Session: in.ToSession,
 		Host: in.ToHost, User: in.ToUser, Port: in.ToPort, Path: in.ToPath,
 		Pod: in.ToPod, Namespace: in.ToNamespace, Context: in.ToContext, Kubeconfig: in.ToKubeconfig,
 		Container: in.ToContainer, Runtime: in.ToRuntime,
+	}
+	for key, t := range map[string]wire.FileTarget{"session": src, "to_session": dst} {
+		if _, ok := args[key]; ok && (in.Action != "copy" || !validSessionTarget(t, false)) {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid session transfer target")
+		}
 	}
 	switch in.Action {
 	case "copy":

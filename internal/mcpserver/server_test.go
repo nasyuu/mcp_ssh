@@ -39,6 +39,8 @@ type fakeBackend struct {
 	containerErr  error
 
 	transferBatchReq wire.TransferBatchRequest
+	sessionRead      wire.FilePreviewRequest
+	sessionCopy      wire.TransferCopyRequest
 }
 
 func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequest) (*wire.ContainerResponse, error) {

@@ -245,3 +245,21 @@ mssh transfer copy lab:/tmp/input.txt sink:/tmp/copy.txt --source-session SOURCE
 ```
 
 首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后只开放 `file read`，同时提供 `--user` 用于核对身份。首次提交可省略 `--approval`，按返回的审批流程处理。
+
+### MCP 会话参数
+
+在已启用对应工具并持有会话控制租约的客户端中，调用 `mssh_file` 预览首层 SSH 会话上的文件。
+
+```json
+{"action":"read","host":"lab","session":"SESSION_ID","path":"/var/log/app.log","mode":"tail","lines":20}
+```
+
+切换用户后，在同一请求中增加 `"user":"appuser"`，需要审批时提供 `approval_id`。会话目标不支持删除、移动、建目录和历史恢复。
+
+调用 `mssh_transfer` 在两个首层会话间异步中继，使用返回的作业 ID 查询进度。
+
+```json
+{"action":"copy","host":"lab","session":"SOURCE_ID","path":"/tmp/input.txt","to_host":"sink","to_session":"DEST_ID","to_path":"/tmp/copy.txt","async":true}
+```
+
+本地端省略对应主机和会话字段。仅 `copy` 支持顶层 `session` 和 `to_session`。显式空值会被拒绝。

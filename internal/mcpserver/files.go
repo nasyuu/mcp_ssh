@@ -26,7 +26,8 @@ func fileCatalog(c map[string]toolDef) {
 		Prop("kubeconfig", "string", "pod: kubeconfig file on the kubectl host").
 		Prop("container", "string", "container whose filesystem is the file store (Q92), or the container inside the Pod").
 		Prop("runtime", "string", "container: docker, podman or nerdctl (default first available)").
-		Prop("user", "string", "optional login user override for the host").
+		Prop("session", "string", "verified SSH session for list, stat, read, search, edit or structured_edit; requires host and control lease").
+		Prop("user", "string", "login user override without session; for session read, the expected current su or sudo user").
 		Prop("port", "integer", "optional SSH port override for the host").
 		Prop("path", "string", "absolute path of the file or directory").
 		Prop("to_path", "string", "move: destination path on the same host").
@@ -76,6 +77,7 @@ func fileCatalog(c map[string]toolDef) {
 }
 
 type fileToolArgs struct {
+	Session        string                `json:"session"`
 	Action         string                `json:"action"`
 	Host           string                `json:"host"`
 	Pod            string                `json:"pod"`
@@ -120,15 +122,29 @@ type fileToolArgs struct {
 	ApprovalID     string                `json:"approval_id"`
 }
 
+func validSessionTarget(t wire.FileTarget, read bool) bool {
+	return t.Session != "" && strings.TrimSpace(t.Session) == t.Session && strings.TrimSpace(t.Host) != "" && t.Host != "local" && t.Host != "localhost" && t.Port == 0 && (read || t.User == "") && t.Container == "" && t.Pod == ""
+}
+
 func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var in fileToolArgs
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolFile, err)
 	}
 	target := wire.FileTarget{
-		Host: in.Host, User: in.User, Port: in.Port, Path: in.Path,
+		Host: in.Host, User: in.User, Port: in.Port, Path: in.Path, Session: in.Session,
 		Pod: in.Pod, Namespace: in.Namespace, Context: in.Context, Kubeconfig: in.Kubeconfig,
 		Container: in.Container, Runtime: in.Runtime,
+	}
+	if _, ok := args["session"]; ok {
+		switch in.Action {
+		case "read", "list", "stat", "search", "edit", "structured_edit":
+			if !validSessionTarget(target, in.Action == "read") {
+				return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid session file target")
+			}
+		default:
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "session unavailable for this file action")
+		}
 	}
 	// "offset" is shared by list (int) and read (int64); decode it separately
 	// when reading bytes.
@@ -156,7 +172,7 @@ func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) 
 	case "stat":
 		return toolResult(s.backend.FileStat(ctx, wire.FileStatRequest{Target: target}))
 	case "read":
-		return toolResult(s.backend.FileRead(ctx, wire.FilePreviewRequest{
+		return toolResult(s.backend.FileRead(ctx, wire.FilePreviewRequest{ApprovalID: in.ApprovalID,
 			Target: target, Mode: in.Mode, Lines: in.Lines, FromLine: in.FromLine, ToLine: in.ToLine,
 			Offset: byteOffset, Length: in.Length, MaxBytes: in.MaxBytes,
 		}))
