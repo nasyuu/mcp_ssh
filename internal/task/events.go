@@ -20,6 +20,10 @@ const (
 	EventCancelled = "task.cancelled"
 	// EventUnknown is published for StatusUnknown.
 	EventUnknown = "task.unknown"
+	// EventWaitingInput is published when a command asks for input.
+	EventWaitingInput = "task.waiting_input"
+	// EventInputReceived is published when waiting input was supplied.
+	EventInputReceived = "task.input_received"
 )
 
 // Event field keys.

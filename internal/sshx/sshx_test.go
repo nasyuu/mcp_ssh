@@ -1085,6 +1085,30 @@ func TestExecStdinAndPTY(t *testing.T) {
 	}
 }
 
+func TestStartExecSuppliesInteractiveInput(t *testing.T) {
+	_, _, c := dialFixture(t)
+	p, err := c.StartExec(t.Context(), "read x; echo got:$x", nil, sshx.WithKeepStdin())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.WriteInput([]byte("answer\n")); err != nil {
+		t.Fatalf("write input: %v", err)
+	}
+	if err := p.CloseInput(); err != nil {
+		t.Fatalf("close input: %v", err)
+	}
+	res, err := p.Wait()
+	if err != nil {
+		t.Fatalf("wait: %v", err)
+	}
+	if !strings.Contains(res.Stdout, "got:answer") || res.ExitCode == nil || *res.ExitCode != 0 {
+		t.Fatalf("result = %+v, want exit 0 and answer output", res)
+	}
+	if err := p.WriteInput([]byte("late\n")); !errors.Is(err, sshx.ErrClosed) {
+		t.Fatalf("write after exit = %v, want ErrClosed", err)
+	}
+}
+
 func TestExecStreamDeliversLiveOutput(t *testing.T) {
 	env := sshtest.NewEnv(t)
 	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})

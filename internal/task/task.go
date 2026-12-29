@@ -17,6 +17,7 @@ package task
 import (
 	"encoding/json"
 	"fmt"
+	"regexp"
 	"sort"
 	"strings"
 	"time"
@@ -102,6 +103,9 @@ const (
 	RemoteStopped string = "stopped"
 	// RemoteUnconfirmed means a stop was requested but not confirmed.
 	RemoteUnconfirmed string = "unconfirmed"
+	// RemoteObserved means completion was established by an observed
+	// completion pattern rather than an exit receipt or marker (Q41).
+	RemoteObserved string = "observed"
 )
 
 // Terminal reports whether s is a final management state. Unknown is
@@ -140,6 +144,15 @@ type Spec struct {
 	// Session is the persistent shell session id when Backend is
 	// BackendShell.
 	Session string
+	// InputPattern is an optional regular expression that, when seen in
+	// streamed output, means the command is waiting for input (Q42).
+	InputPattern string
+	// CompletePattern is an optional regular expression that establishes
+	// completion when the shell marker was lost (Q41).
+	CompletePattern string
+	// Interactive keeps the command's stdin open so Engine.Input can
+	// supply answers after it started (Q42).
+	Interactive bool
 }
 
 // Validate checks the fields the engine depends on and returns an error
@@ -170,6 +183,14 @@ func (s Spec) Validate() error {
 	}
 	if norm.Timeout < 0 {
 		return invalidSpec("Timeout must not be negative")
+	}
+	for _, pattern := range []struct{ name, value string }{{"InputPattern", norm.InputPattern}, {"CompletePattern", norm.CompletePattern}} {
+		if pattern.value == "" {
+			continue
+		}
+		if _, err := regexp.Compile(pattern.value); err != nil {
+			return invalidSpec("%s is not a valid regular expression: %v", pattern.name, err)
+		}
 	}
 	if strings.ContainsRune(norm.Command, 0) {
 		return invalidSpec("Command contains NUL")
@@ -269,6 +290,9 @@ type Result struct {
 	ConfirmedStop bool
 	// Error describes a failure. It must never contain secrets.
 	Error error
+	// CompletedBy records how completion was established: "exit",
+	// "signal", "stop", "pattern", "recovered" or "manual" (Q41).
+	CompletedBy string
 }
 
 // Task is the public record of one unit of work. Every accessor returns a
@@ -306,6 +330,8 @@ type Task struct {
 	Detached bool
 	// Receipt records how an unknown task was resolved (Engine.Resolve).
 	Receipt string
+	// CompletedBy records how completion was established (Q41).
+	CompletedBy string
 }
 
 // Request submits a task.

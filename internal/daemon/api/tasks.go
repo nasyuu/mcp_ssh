@@ -51,6 +51,13 @@ func (s *API) taskRoutes() {
 		}
 		return s.taskCancel(ctx, p)
 	})
+	s.route("task.input", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[wire.TaskInputRequest](raw)
+		if err != nil {
+			return nil, err
+		}
+		return s.taskInput(ctx, p)
+	})
 	s.route("task.wait", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			TaskID         string `json:"task_id"`
@@ -87,16 +94,19 @@ func (s *API) taskExec(ctx context.Context, who policy.ClientInfo, req wire.Exec
 		return nil, errcode.New(errcode.CodeInvalidArgument, "command and program are mutually exclusive")
 	}
 	spec := task.Spec{
-		Command:  req.Command,
-		Argv:     req.Program,
-		Cwd:      req.Cwd,
-		Env:      req.Env,
-		Stdin:    req.Stdin,
-		PTY:      req.PTY,
-		Encoding: req.Encoding,
-		Shell:    req.Shell,
-		User:     req.User,
-		Timeout:  time.Duration(req.Timeout) * time.Second,
+		Command:         req.Command,
+		Argv:            req.Program,
+		Cwd:             req.Cwd,
+		Env:             req.Env,
+		Stdin:           req.Stdin,
+		PTY:             req.PTY,
+		Encoding:        req.Encoding,
+		Shell:           req.Shell,
+		User:            req.User,
+		Timeout:         time.Duration(req.Timeout) * time.Second,
+		InputPattern:    req.InputPattern,
+		CompletePattern: req.CompletePattern,
+		Interactive:     req.Interactive,
 	}
 	if req.Session != "" {
 		spec.Backend = task.BackendShell
@@ -119,6 +129,29 @@ func (s *API) taskExec(ctx context.Context, who policy.ClientInfo, req wire.Exec
 	}
 	info := taskInfo(*t)
 	return &info, nil
+}
+
+func (s *API) taskInput(ctx context.Context, req wire.TaskInputRequest) (*wire.TaskInfo, error) {
+	if req.TaskID == "" {
+		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
+	}
+	if req.Input == "" {
+		return nil, errcode.New(errcode.CodeInvalidArgument, "input is required")
+	}
+	eng := s.a.Tasks()
+	if eng == nil {
+		return nil, notFound("task " + req.TaskID + " not found")
+	}
+	if err := eng.Input(ctx, task.ID(req.TaskID), req.Input, req.Secret); err != nil {
+		if errors.Is(err, task.ErrNotFound) {
+			return nil, notFound("task " + req.TaskID + " not found")
+		}
+		if errors.Is(err, task.ErrInvalidState) || errors.Is(err, task.ErrInvalidSpec) {
+			return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" does not accept input", err)
+		}
+		return nil, err
+	}
+	return s.taskGet(req.TaskID)
 }
 
 func (s *API) taskGet(id string) (*wire.TaskInfo, error) {
@@ -275,6 +308,7 @@ func taskInfo(t task.Task) wire.TaskInfo {
 		Truncated:   t.OutputTruncated,
 		OutputBytes: t.OutputBytes,
 		Detached:    t.Detached,
+		CompletedBy: t.CompletedBy,
 	}
 	if !t.StartedAt.IsZero() {
 		v := t.StartedAt

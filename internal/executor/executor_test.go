@@ -352,3 +352,38 @@ func waitInFlight(t *testing.T, ex interface{ InFlight(task.ID) bool }, id task.
 	}
 	t.Fatalf("task %s never reached the executor", id)
 }
+
+func TestExecExecutorInteractiveInputThroughEngine(t *testing.T) {
+	env, srv := newEnv(t)
+	ex := executor.NewExec(directDial(env, srv))
+	eng, err := task.New(task.Options{Executor: ex, Logger: slog.Default()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tsk, err := eng.Submit(t.Context(), task.Request{
+		Spec: task.Spec{
+			Command: `printf 'Password: '; read x; echo ok-$x`, Target: "node",
+			InputPattern: `Password: `, Interactive: true,
+		},
+		Schedule: task.ScheduleAsync, Client: "cli", Approved: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	waitStatus(t, eng, tsk.ID, task.StatusWaitingInput)
+	if err := eng.Input(t.Context(), tsk.ID, "s3cr3t\n", true); err != nil {
+		t.Fatalf("Input: %v", err)
+	}
+	waitStatus(t, eng, tsk.ID, task.StatusSucceeded)
+	got, _ := eng.Get(tsk.ID)
+	if got.CompletedBy != "exit" {
+		t.Fatalf("CompletedBy = %q, want exit", got.CompletedBy)
+	}
+	v, err := eng.Output(tsk.ID, task.ViewSpec{Mode: task.ViewFull})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(v.Bytes), "s3cr3t") || !strings.Contains(string(v.Bytes), "ok-[input hidden]") {
+		t.Fatalf("output = %q", v.Bytes)
+	}
+}

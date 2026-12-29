@@ -26,6 +26,7 @@ type fakeBackend struct {
 	exec     wire.TaskInfo
 	out      wire.TaskOutput
 	execReq  wire.ExecRequest
+	inputReq wire.TaskInputRequest
 	connectE error
 	execE    error
 	calls    []string
@@ -169,6 +170,16 @@ func (f *fakeBackend) TaskCancel(_ context.Context, r wire.CancelRequest) (*wire
 	f.record("task.cancel", r)
 	t := f.exec
 	t.Status = "cancelled"
+	return &t, nil
+}
+func (f *fakeBackend) TaskInput(_ context.Context, r wire.TaskInputRequest) (*wire.TaskInfo, error) {
+	f.record("task.input", r)
+	f.inputReq = r
+	t := f.exec
+	if t.ID == "" {
+		t.ID = r.TaskID
+	}
+	t.Status = "running"
 	return &t, nil
 }
 func (f *fakeBackend) TaskWait(_ context.Context, _ string, timeout time.Duration) (*wire.TaskInfo, error) {

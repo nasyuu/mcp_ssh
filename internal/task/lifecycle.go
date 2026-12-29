@@ -80,7 +80,7 @@ func (e *Engine) settle(id ID, res Result, execErr error) {
 	}
 	rec.t.OutputBytes = rec.ring.Total()
 	rec.t.OutputTruncated = rec.ring.Truncated()
-	if rec.run == nil || rec.t.Status != StatusRunning {
+	if rec.run == nil || !inFlightStatus(rec.t.Status) {
 		e.mu.Unlock()
 		e.flushEvents()
 		return
@@ -91,6 +91,17 @@ func (e *Engine) settle(id ID, res Result, execErr error) {
 	rec.t.Signaled = res.Signaled
 	rec.t.Signal = res.Signal
 	rec.t.Merged = res.Merged
+	rec.t.CompletedBy = res.CompletedBy
+	if rec.t.CompletedBy == "" {
+		switch {
+		case res.Signaled:
+			rec.t.CompletedBy = "signal"
+		case res.ExitCode != nil:
+			rec.t.CompletedBy = "exit"
+		case res.ConfirmedStop:
+			rec.t.CompletedBy = "stop"
+		}
+	}
 	status, remote, msg, reason := classify(rec.t.Spec.Timeout, r, res, execErr)
 	rec.t.Error = msg
 	rec.t.RemoteState = remote
@@ -140,6 +151,8 @@ func classify(timeout time.Duration, r *run, res Result, execErr error) (status 
 		reason = r.cancelReason + "; finished before the stop was confirmed"
 	}
 	switch {
+	case res.CompletedBy == "pattern":
+		return StatusSucceeded, RemoteObserved, "", reason
 	case res.Unknown:
 		return StatusUnknown, RemoteUnknown, "completion unknown: " + describe(res.Error, execErr), reason
 	case res.Signaled:
@@ -195,7 +208,20 @@ func (w ringWriter) Write(p []byte) (int, error) {
 		rec.ring.Append(p)
 		rec.t.OutputBytes = rec.ring.Total()
 		rec.t.OutputTruncated = rec.ring.Truncated()
+		w.e.inputRequiredLocked(rec, p)
 	}
 	w.e.mu.Unlock()
+	w.e.flushEvents()
 	return len(p), nil
+}
+
+// inFlightStatus reports whether a task still owns an executor call, so a
+// receipt or interrupt applies to it. waiting_input, waiting_human and paused
+// keep their concurrency slots and their remote process (Q42).
+func inFlightStatus(s Status) bool {
+	switch s {
+	case StatusRunning, StatusWaitingInput, StatusWaitingHuman, StatusPaused:
+		return true
+	}
+	return false
 }

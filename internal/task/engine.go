@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"fmt"
 	"log/slog"
+	"regexp"
 	"sync"
 	"time"
 )
@@ -46,10 +47,13 @@ type event struct {
 
 // record is the engine's bookkeeping for one task.
 type record struct {
-	t     Task
-	watch chan struct{} // closed and replaced on every status change
-	ring  *Ring
-	run   *run // non-nil while the runner goroutine may still report
+	t           Task
+	watch       chan struct{} // closed and replaced on every status change
+	ring        *Ring
+	run         *run // non-nil while the runner goroutine may still report
+	inputRe     *regexp.Regexp
+	inputWindow []byte // recent output used to detect input patterns across chunks
+	secrets     []string
 }
 
 // run tracks one in-flight executor call.
@@ -214,6 +218,9 @@ func (e *Engine) submitLocked(req Request) (Task, error) {
 		e.index[key] = t.ID
 	}
 	rec := &record{t: t, watch: make(chan struct{}), ring: NewRing(e.maxOut)}
+	if spec.InputPattern != "" {
+		rec.inputRe = regexp.MustCompile(spec.InputPattern)
+	}
 	e.tasks[t.ID] = rec
 	e.order = append(e.order, t.ID)
 	e.emitLocked(EventSubmitted, rec, nil)
@@ -352,13 +359,17 @@ func (e *Engine) Output(id ID, spec ViewSpec) (View, error) {
 // sourceLocked snapshots the record's ring for a view. The engine lock must
 // be held.
 func (r *record) sourceLocked() viewSource {
+	data := r.ring.Bytes()
+	if len(r.secrets) > 0 {
+		data = scrubSecrets(data, r.secrets)
+	}
 	return viewSource{
-		data:        r.ring.Bytes(),
+		data:        data,
 		total:       r.ring.Total(),
 		dropped:     r.ring.Dropped(),
 		droppedN:    r.ring.DroppedLines(),
 		headPartial: r.ring.HeadPartial(),
-		running:     r.t.Status == StatusRunning,
+		running:     inFlightStatus(r.t.Status),
 	}
 }
 
@@ -421,6 +432,8 @@ func eventKind(status Status) string {
 		return EventWaitingApproval
 	case StatusRunning:
 		return EventStarted
+	case StatusWaitingInput:
+		return EventWaitingInput
 	case StatusSucceeded:
 		return EventCompleted
 	case StatusFailed, StatusTimedOut, StatusDenied:

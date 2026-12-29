@@ -1045,6 +1045,27 @@ func (s *Session) Send(b []byte) error {
 	return h.Shell().Send(b)
 }
 
+// SendSecret writes sensitive input (for example a password answer to a
+// running command, Q42). Viewers of the session do not see the echoed input:
+// every attached viewer switches to hidden input until the end of the line.
+// Callers that capture task output must redact the value from their own
+// copies as well.
+func (s *Session) SendSecret(b []byte) error {
+	s.mu.Lock()
+	h := s.holder
+	if h == nil || s.status != StatusReady {
+		s.mu.Unlock()
+		return errcode.Wrap(errcode.CodeSessionExpired, "", ErrNotReady)
+	}
+	if s.paused {
+		s.mu.Unlock()
+		return errcode.Wrap(errcode.CodePermissionDenied, "", ErrWritePaused)
+	}
+	s.mu.Unlock()
+	h.HideInput()
+	return h.Shell().Send(b)
+}
+
 // Close ends the session.
 func (s *Session) Close() error {
 	s.closeWith("closed by client")

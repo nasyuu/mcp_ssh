@@ -115,7 +115,7 @@ func (e *Engine) Cancel(ctx context.Context, id ID, mode string) (Task, error) {
 		e.mu.Unlock()
 		return snap, nil
 	}
-	if rec.t.Status != StatusRunning {
+	if !inFlightStatus(rec.t.Status) || rec.run == nil {
 		e.dropFromQueue(id)
 		rec.t.FinishedAt = e.now()
 		rec.t.RemoteState = RemoteNotStarted
@@ -195,6 +195,7 @@ func (e *Engine) Resolve(ctx context.Context, id ID, status Status, exitCode *in
 	}
 	rec.t.ExitCode = exitCode
 	rec.t.Error = reason
+	rec.t.CompletedBy = "manual"
 	if exitCode != nil {
 		rec.t.RemoteState = RemoteExited
 	}
@@ -223,7 +224,7 @@ func (e *Engine) Shutdown(ctx context.Context) {
 				rec.t.FinishedAt = e.now()
 				rec.t.RemoteState = RemoteNotStarted
 				e.transitionLocked(rec, StatusCancelled, "daemon stopping")
-			case StatusRunning:
+			case StatusRunning, StatusWaitingInput, StatusWaitingHuman, StatusPaused:
 				rec.t.FinishedAt = e.now()
 				rec.t.Error = "daemon stopping; remote state unverified"
 				rec.t.RemoteState = RemoteUnconfirmed

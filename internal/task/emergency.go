@@ -57,7 +57,7 @@ func (e *Engine) stopTasks(ctx context.Context, reason, client string, freeze bo
 			continue
 		}
 		affected = append(affected, id)
-		if rec.t.Status == StatusRunning && rec.run != nil {
+		if inFlightStatus(rec.t.Status) && rec.run != nil {
 			r := rec.run
 			r.cancelled = true
 			r.cancelReason = reason
@@ -153,7 +153,7 @@ func (e *Engine) Resume() bool {
 // stop could not confirm the remote stop. The engine lock must be held.
 func (e *Engine) markUnconfirmedLocked(rec *record, reason string) {
 	r := rec.run
-	if r == nil || rec.t.Status != StatusRunning {
+	if r == nil || !inFlightStatus(rec.t.Status) {
 		return
 	}
 	rec.t.FinishedAt = e.now()

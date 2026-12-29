@@ -142,26 +142,37 @@ type TaskInfo struct {
 	Truncated   bool       `json:"truncated"`
 	OutputBytes int64      `json:"output_bytes"`
 	Detached    bool       `json:"detached"`
+	CompletedBy string     `json:"completed_by,omitempty"`
 }
 
 // ExecRequest runs a command. Session and Target are mutually exclusive;
 // Command and Program are mutually exclusive.
 type ExecRequest struct {
-	Session     string   `json:"session_id,omitempty"`
-	Target      string   `json:"target,omitempty"`
-	Command     string   `json:"command,omitempty"`
-	Program     []string `json:"program,omitempty"`
-	Cwd         string   `json:"cwd,omitempty"`
-	Env         []string `json:"env,omitempty"`
-	Stdin       string   `json:"stdin,omitempty"`
-	PTY         bool     `json:"pty,omitempty"`
-	Encoding    string   `json:"encoding,omitempty"`
-	Shell       string   `json:"shell,omitempty"`
-	User        string   `json:"user,omitempty"`
-	Timeout     int      `json:"timeout_seconds,omitempty"`
-	Mode        string   `json:"mode,omitempty"` // sync | async | auto
-	Idempotency string   `json:"idempotency_key,omitempty"`
-	ApprovalID  string   `json:"approval_id,omitempty"`
+	Session         string   `json:"session_id,omitempty"`
+	Target          string   `json:"target,omitempty"`
+	Command         string   `json:"command,omitempty"`
+	Program         []string `json:"program,omitempty"`
+	Cwd             string   `json:"cwd,omitempty"`
+	Env             []string `json:"env,omitempty"`
+	Stdin           string   `json:"stdin,omitempty"`
+	PTY             bool     `json:"pty,omitempty"`
+	Encoding        string   `json:"encoding,omitempty"`
+	Shell           string   `json:"shell,omitempty"`
+	User            string   `json:"user,omitempty"`
+	Timeout         int      `json:"timeout_seconds,omitempty"`
+	Mode            string   `json:"mode,omitempty"` // sync | async | auto
+	Idempotency     string   `json:"idempotency_key,omitempty"`
+	ApprovalID      string   `json:"approval_id,omitempty"`
+	InputPattern    string   `json:"input_pattern,omitempty"`
+	CompletePattern string   `json:"complete_pattern,omitempty"`
+	Interactive     bool     `json:"interactive,omitempty"`
+}
+
+// TaskInputRequest supplies interactive input to a running or waiting task.
+type TaskInputRequest struct {
+	TaskID string `json:"task_id"`
+	Input  string `json:"input"`
+	Secret bool   `json:"secret,omitempty"`
 }
 
 // OutputSpec selects a slice of a task's output.
@@ -345,6 +356,7 @@ type Backend interface {
 	TaskList(ctx context.Context, f TaskFilter) ([]TaskInfo, error)
 	TaskOutput(ctx context.Context, id string, spec OutputSpec) (*TaskOutput, error)
 	TaskCancel(ctx context.Context, req CancelRequest) (*TaskInfo, error)
+	TaskInput(ctx context.Context, req TaskInputRequest) (*TaskInfo, error)
 	TaskWait(ctx context.Context, id string, timeout time.Duration) (*TaskInfo, error)
 
 	Events(ctx context.Context, cursor string, limit int) (*EventPage, error)

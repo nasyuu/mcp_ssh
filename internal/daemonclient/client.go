@@ -581,6 +581,15 @@ func (c *Client) TaskCancel(ctx context.Context, req wire.CancelRequest) (*wire.
 	return &out, nil
 }
 
+// TaskInput implements wire.Backend.
+func (c *Client) TaskInput(ctx context.Context, req wire.TaskInputRequest) (*wire.TaskInfo, error) {
+	var out wire.TaskInfo
+	if err := c.call(ctx, "task.input", req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // TaskWait implements wire.Backend. The timeout is sent as whole seconds.
 func (c *Client) TaskWait(ctx context.Context, id string, timeout time.Duration) (*wire.TaskInfo, error) {
 	var out wire.TaskInfo

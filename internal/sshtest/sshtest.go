@@ -652,15 +652,35 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 
 	if pi == nil {
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-		cmd.Stdin = ch
+		// Feed the child through an OS pipe rather than giving os/exec the
+		// SSH channel as Stdin. os/exec waits for its stdin copy goroutine
+		// before cmd.Wait returns; with an open interactive stdin channel
+		// that would delay the exit status of a command that already
+		// finished. A real SSH server reports exit as soon as the child
+		// exits, regardless of an open client channel (Q42).
+		stdinR, stdinW, perr := os.Pipe()
+		if perr != nil {
+			writeExitStatus(ch, perr)
+			_ = ch.CloseWrite()
+			_ = ch.Close()
+			return
+		}
+		cmd.Stdin = stdinR
 		cmd.Stdout = ch
 		cmd.Stderr = ch
 		if err := cmd.Start(); err != nil {
+			_ = stdinR.Close()
+			_ = stdinW.Close()
 			writeExitStatus(ch, err)
 			_ = ch.CloseWrite()
 			_ = ch.Close()
 			return
 		}
+		_ = stdinR.Close()
+		go func() {
+			_, _ = io.Copy(stdinW, ch)
+			_ = stdinW.Close()
+		}()
 		sess.mu.Lock()
 		sess.execPid = cmd.Process.Pid
 		sess.mu.Unlock()

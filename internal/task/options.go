@@ -42,6 +42,18 @@ type Streamer interface {
 	ExecStream(ctx context.Context, spec Spec, out io.Writer) (Result, error)
 }
 
+// Inputter is an optional Executor extension for commands that accept input
+// while they run (Q42). id is the task whose executor call is in flight.
+type Inputter interface {
+	SendInput(id ID, b []byte, secret bool) error
+}
+
+// SecretInputter is an optional Executor extension for sensitive prompts:
+// implementations must keep the input out of captured output and logs.
+type SecretInputter interface {
+	SendSecret(id ID, b []byte) error
+}
+
 // Interrupt modes accepted by Engine.Cancel.
 const (
 	ModeInterrupt = "interrupt"

@@ -92,11 +92,12 @@ func (e *env) newConnectCmd() *cobra.Command {
 
 func (e *env) newExecCmd() *cobra.Command {
 	var user, mode, cwd, session, approval, idempotency, encoding, shell string
+	var inputPattern, completePattern string
 	var port int
 	var jump, envs []string
 	var timeoutSec int
 	var wait time.Duration
-	var nonInteractive, program, pty, readStdin bool
+	var nonInteractive, program, pty, readStdin, interactive bool
 	cmd := &cobra.Command{
 		Use:   "exec <target> [command...]",
 		Short: "Run a command on a host (exec channel) or in a session shell",
@@ -111,6 +112,7 @@ func (e *env) newExecCmd() *cobra.Command {
 			req := wire.ExecRequest{
 				Mode: mode, Cwd: cwd, Session: session, Target: args[0],
 				ApprovalID: approval, Idempotency: idempotency, Timeout: timeoutSec,
+				InputPattern: inputPattern, CompletePattern: completePattern, Interactive: interactive,
 			}
 			if session != "" {
 				req.Session = session
@@ -181,6 +183,9 @@ func (e *env) newExecCmd() *cobra.Command {
 	fs.StringVar(&cwd, "cwd", "", "working directory")
 	fs.DurationVar(&wait, "wait", 0, "bounded wait in auto/sync mode (e.g. 30s)")
 	fs.IntVar(&timeoutSec, "timeout", 0, "remote command timeout in seconds")
+	fs.StringVar(&inputPattern, "input-pattern", "", "regexp on output that marks waiting_input")
+	fs.StringVar(&completePattern, "complete-pattern", "", "fallback regexp on output that marks success")
+	fs.BoolVar(&interactive, "interactive", false, "allow input while the command is running")
 	fs.StringVar(&session, "session", "", "run inside an existing session shell instead of a target")
 	fs.StringVar(&approval, "approval", "", "approval id for a pending request")
 	fs.StringVar(&idempotency, "idempotency", "", "idempotency key")
@@ -577,6 +582,35 @@ func (e *env) newTaskCmd() *cobra.Command {
 	}
 	constraint.Flags().StringVar(&cancelMode, "mode", "interrupt", "interrupt, terminate, kill or detach")
 	c.AddCommand(constraint)
+	var inputSecret bool
+	inputCmd := &cobra.Command{
+		Use:   "input <id> [text]",
+		Short: "Send input to a task waiting for interactive input",
+		Args:  cobra.RangeArgs(1, 2),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			text := ""
+			if len(args) == 2 {
+				text = args[1]
+			} else {
+				data, err := io.ReadAll(cmd.InOrStdin())
+				if err != nil {
+					return errcode.Wrap(errcode.CodeInvalidArgument, "read input", err)
+				}
+				text = string(data)
+			}
+			var out *wire.TaskInfo
+			if err := e.withBackend(func(b wire.Backend) error {
+				var err error
+				out, err = b.TaskInput(cmd.Context(), wire.TaskInputRequest{TaskID: args[0], Input: text, Secret: inputSecret})
+				return err
+			}); err != nil {
+				return err
+			}
+			return e.render(out, "id", "status", "remote_state", "completed_by")
+		},
+	}
+	inputCmd.Flags().BoolVar(&inputSecret, "secret", false, "redact the input from task output")
+	c.AddCommand(inputCmd)
 	var wait time.Duration
 	waitCmd := &cobra.Command{
 		Use:   "wait <id>",

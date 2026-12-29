@@ -107,6 +107,28 @@ func (x *TaskExecutor) bind(ctx context.Context) context.Context {
 	return ctx
 }
 
+// SendInput implements task.Inputter: route the input to the executor
+// that owns the in-flight task.
+func (x *TaskExecutor) SendInput(id task.ID, b []byte, secret bool) error {
+	eng := x.app.Tasks()
+	if eng == nil {
+		return errcode.Wrap(errcode.CodeInvalidArgument, "task engine is unavailable", task.ErrInvalidState)
+	}
+	t, ok := eng.Get(id)
+	if !ok {
+		return task.ErrNotFound
+	}
+	if t.Spec.Session != "" || t.Spec.Backend == task.BackendShell {
+		return x.shell.SendInput(id, b, secret)
+	}
+	return x.exec.SendInput(id, b, secret)
+}
+
+// SendSecret implements task.SecretInputter.
+func (x *TaskExecutor) SendSecret(id task.ID, b []byte) error {
+	return x.SendInput(id, b, true)
+}
+
 // Interrupt implements task.Executor.
 func (x *TaskExecutor) Interrupt(id task.ID, mode string) (bool, error) {
 	// The exec and shell executors each only know their own in-flight

@@ -200,3 +200,22 @@ func TestOutputStrictlySeparated(t *testing.T) {
 		}
 	})
 }
+
+func TestInteractiveExecAndTaskInputFlags(t *testing.T) {
+	code, out, errOut := run(t, "exec", "--help")
+	if code != 0 {
+		t.Fatalf("exec --help exit %d: %s", code, errOut)
+	}
+	for _, flag := range []string{"--input-pattern", "--complete-pattern", "--interactive"} {
+		if !strings.Contains(out, flag) {
+			t.Errorf("exec --help missing %s", flag)
+		}
+	}
+	code, out, errOut = run(t, "task", "input", "--help")
+	if code != 0 {
+		t.Fatalf("task input --help exit %d: %s", code, errOut)
+	}
+	if !strings.Contains(out, "--secret") || !strings.Contains(out, "waiting for interactive input") {
+		t.Errorf("task input --help = %q", out)
+	}
+}

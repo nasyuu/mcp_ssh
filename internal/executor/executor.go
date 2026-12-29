@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"log/slog"
+	"regexp"
 	"strings"
 	"sync"
 	"time"
@@ -46,6 +47,7 @@ type Exec struct {
 type execRun struct {
 	proc     *sshx.ExecProcess
 	signaled string
+	encoding string
 }
 
 // NewExec creates an exec executor.
@@ -171,6 +173,9 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	if spec.PTY {
 		opts = append(opts, sshx.WithPTY())
 	}
+	if spec.Interactive || spec.InputPattern != "" || spec.CompletePattern != "" {
+		opts = append(opts, sshx.WithKeepStdin())
+	}
 	proc, err := conn.StartExec(runCtx, cmd, env, opts...)
 	if err != nil {
 		return task.Result{}, err
@@ -180,7 +185,7 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	stop := context.AfterFunc(runCtx, func() { proc.Stop(e.grace()) })
 	defer stop()
 	id, _ := task.IDFromContext(ctx)
-	run := &execRun{proc: proc}
+	run := &execRun{proc: proc, encoding: spec.Encoding}
 	e.mu.Lock()
 	e.runs[id] = run
 	e.mu.Unlock()
@@ -229,8 +234,14 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	}
 	switch {
 	case errors.Is(err, sshx.ErrExitUnknown):
-		out.Unknown = true
-		out.Error = err
+		if matchesCompletePattern(spec, out.Output) {
+			out.CompletedBy = "pattern"
+			out.Error = nil
+			out.Unknown = false
+		} else {
+			out.Unknown = true
+			out.Error = err
+		}
 	case errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled):
 		if !out.ConfirmedStop {
 			out.Unknown = true
@@ -248,6 +259,15 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 }
 
 func (e *Exec) grace() time.Duration { return 2 * time.Second }
+
+// matchesCompletePattern reports whether b satisfies spec.CompletePattern.
+func matchesCompletePattern(spec task.Spec, b []byte) bool {
+	if spec.CompletePattern == "" {
+		return false
+	}
+	re, err := regexp.Compile(spec.CompletePattern)
+	return err == nil && re.Match(b)
+}
 
 // InFlight reports whether the executor is currently running task id.
 func (e *Exec) InFlight(id task.ID) bool {
@@ -283,6 +303,30 @@ func (e *Exec) Interrupt(id task.ID, mode string) (bool, error) {
 		return false, err
 	}
 	return true, nil
+}
+
+// SendInput implements task.Inputter. It writes to the running exec
+// channel's stdin; secrets are written raw and the PTY has local echo
+// disabled by sshx.
+func (e *Exec) SendInput(id task.ID, b []byte, _ bool) error {
+	e.mu.Lock()
+	run := e.runs[id]
+	e.mu.Unlock()
+	if run == nil {
+		return fmt.Errorf("%w: exec task %s is not in flight", task.ErrInvalidState, id)
+	}
+	enc := run.encoding
+	if enc != "" {
+		var err error
+		b, err = encodeInput(enc, b)
+		if err != nil {
+			return fmt.Errorf("%w: %v", task.ErrInvalidSpec, err)
+		}
+	}
+	if err := run.proc.WriteInput(b); err != nil {
+		return fmt.Errorf("exec input: %w", err)
+	}
+	return nil
 }
 
 // ShellHandle is the part of a persistent shell the shell executor uses.
@@ -369,7 +413,7 @@ func (s *Shell) run(ctx context.Context, spec task.Spec, live io.Writer) (task.R
 	if timeout <= 0 {
 		timeout = time.Hour
 	}
-	opts := termx.RunOptions{Timeout: timeout, MaxOutputBytes: s.maxOutput()}
+	opts := termx.RunOptions{Timeout: timeout, MaxOutputBytes: s.maxOutput(), PartialLive: spec.InputPattern != ""}
 	if live != nil {
 		opts.Live = live
 	}
@@ -379,24 +423,33 @@ func (s *Shell) run(ctx context.Context, spec task.Spec, live io.Writer) (task.R
 	out.ExitCode = res.ExitCode
 	out.Truncated = res.Truncated
 	out.Merged = true
-	switch {
-	case res.Unknown:
-		out.Unknown = true
-		if err != nil {
-			out.Error = err
-		}
-	case res.ShellExited:
-		out.ConfirmedStop = true
-		if err != nil {
-			out.Error = err
-		}
-	case res.TimedOut:
-		out.Error = err
-		if res.ExitCode != nil {
+	if res.Recovered && res.ExitCode != nil {
+		out.CompletedBy = "recovered"
+	}
+	if res.Unknown && !res.TimedOut && matchesCompletePattern(spec, []byte(res.Output)) {
+		out.CompletedBy = "pattern"
+		out.Unknown = false
+		out.Error = nil
+	} else {
+		switch {
+		case res.Unknown:
+			out.Unknown = true
+			if err != nil {
+				out.Error = err
+			}
+		case res.ShellExited:
 			out.ConfirmedStop = true
+			if err != nil {
+				out.Error = err
+			}
+		case res.TimedOut:
+			out.Error = err
+			if res.ExitCode != nil {
+				out.ConfirmedStop = true
+			}
+		case err != nil:
+			out.Error = err
 		}
-	case err != nil:
-		out.Error = err
 	}
 	if run.signaled && res.ExitCode != nil {
 		out.ConfirmedStop = true
@@ -444,6 +497,31 @@ func (s *Shell) Interrupt(id task.ID, mode string) (bool, error) {
 	return true, nil
 }
 
+// secretShell is implemented by shells that support sensitive input.
+type secretShell interface {
+	SendSecret(b []byte) error
+}
+
+// SendInput implements task.Inputter for the persistent shell.
+func (s *Shell) SendInput(id task.ID, b []byte, secret bool) error {
+	s.mu.Lock()
+	run := s.runs[id]
+	s.mu.Unlock()
+	if run == nil {
+		return fmt.Errorf("%w: shell task %s is not in flight", task.ErrInvalidState, id)
+	}
+	if secret {
+		if ss, ok := run.sh.(secretShell); ok {
+			return ss.SendSecret(b)
+		}
+		return fmt.Errorf("%w: shell does not support secret input", task.ErrInvalidState)
+	}
+	if err := run.sh.Send(b); err != nil {
+		return fmt.Errorf("shell input: %w", err)
+	}
+	return nil
+}
+
 // InFlight reports whether the executor is currently running task id.
 func (s *Shell) InFlight(id task.ID) bool {
 	s.mu.Lock()
@@ -469,6 +547,9 @@ func (s SessionShell) Run(ctx context.Context, cmd string, opts termx.RunOptions
 
 // Send implements ShellHandle.
 func (s SessionShell) Send(b []byte) error { return s.S.Send(b) }
+
+// SendSecret implements secretShell.
+func (s SessionShell) SendSecret(b []byte) error { return s.S.SendSecret(b) }
 
 // Done implements ShellHandle.
 func (s SessionShell) Done() <-chan struct{} { return s.S.Done() }

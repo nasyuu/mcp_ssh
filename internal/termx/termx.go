@@ -95,6 +95,9 @@ type RunOptions struct {
 	// (line by line) in addition to the final RunResult.Output. Writes
 	// must not block for long; the terminal reader waits for them.
 	Live io.Writer
+	// PartialLive also forwards unterminated lines as they arrive, so an
+	// input prompt such as "Password: " is visible before its newline.
+	PartialLive bool
 }
 
 // RunResult is the outcome of one command. ExitCode is nil whenever the exit
@@ -990,6 +993,13 @@ func (r *runState) emitLiveLinesLocked() {
 	}
 	limit := bytes.LastIndexByte(r.buf[:end], '\n')
 	if limit < 0 {
+		if r.opts.PartialLive {
+			r.emitLiveLocked(r.liveSent, end)
+		}
+		return
+	}
+	if r.opts.PartialLive {
+		r.emitLiveLocked(r.liveSent, end)
 		return
 	}
 	r.emitLiveLocked(r.liveSent, limit+1)

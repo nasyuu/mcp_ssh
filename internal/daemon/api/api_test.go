@@ -311,6 +311,47 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 	wantCode(t, call(t, h.cli, ctx, "task.get", map[string]any{"task_id": "t-missing"}, &one), errcode.CodeNotFound)
 	wantCode(t, call(t, h.cli, ctx, "task.cancel", wire.CancelRequest{TaskID: task.ID}, &one), errcode.CodeInvalidArgument)
 
+	// Interactive task: the prompt makes it wait for input (Q41/Q42), the
+	// reply resumes it, and a secret value is redacted from task output.
+	var itask wire.TaskInfo
+	mustCall(t, h.cli, ctx, "task.exec", wire.ExecRequest{
+		Session: sess.ID, Command: "printf 'Secret: '; read x; echo ok-$x", Mode: "async",
+		InputPattern: `Secret: `, Interactive: true,
+	}, &itask)
+	inputDeadline := time.Now().Add(5 * time.Second)
+	for {
+		mustCall(t, h.cli, ctx, "task.get", map[string]any{"task_id": itask.ID}, &one)
+		if one.Status == "waiting_input" {
+			break
+		}
+		if time.Now().After(inputDeadline) {
+			t.Fatalf("task did not wait for input: %+v", one)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	wantCode(t, call(t, h.mcp, ctx, "task.input", wire.TaskInputRequest{TaskID: itask.ID}, &one), errcode.CodeInvalidArgument)
+	mustCall(t, h.cli, ctx, "task.input", wire.TaskInputRequest{TaskID: itask.ID, Input: "hunter2\n", Secret: true}, &one)
+	for {
+		mustCall(t, h.cli, ctx, "task.get", map[string]any{"task_id": itask.ID}, &one)
+		if one.Status == "succeeded" || one.Status == "failed" || one.Status == "unknown" {
+			break
+		}
+		if time.Now().After(inputDeadline) {
+			t.Fatalf("task did not finish after input: %+v", one)
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	if one.Status != "succeeded" || one.CompletedBy != "exit" {
+		t.Fatalf("interactive task = %+v", one)
+	}
+	var iout wire.TaskOutput
+	mustCall(t, h.cli, ctx, "task.output", map[string]any{"task_id": itask.ID, "spec": wire.OutputSpec{Mode: "full"}}, &iout)
+	if !strings.Contains(string(iout.Bytes), "ok-[input hidden]") || strings.Contains(string(iout.Bytes), "hunter2") {
+		t.Fatalf("interactive output = %q", iout.Bytes)
+	}
+	wantCode(t, call(t, h.cli, ctx, "task.input", wire.TaskInputRequest{TaskID: itask.ID, Input: "late\n"}, &one), errcode.CodeInvalidArgument)
+	wantCode(t, call(t, h.cli, ctx, "task.input", wire.TaskInputRequest{TaskID: "t-missing", Input: "x"}, &one), errcode.CodeNotFound)
+
 	// An agent cannot act on another client's session.
 	wantCode(t, call(t, h.mcp, ctx, "session.enter", wire.EnterRequest{SessionID: sess.ID, Kind: "su", User: "appuser"}, &got), errcode.CodePermissionDenied)
 	wantCode(t, call(t, h.mcp, ctx, "session.exit", map[string]any{"session_id": sess.ID}, &got), errcode.CodePermissionDenied)

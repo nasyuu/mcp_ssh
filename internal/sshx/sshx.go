@@ -803,6 +803,11 @@ type ExecOptions struct {
 	// PTY requests a pseudo-terminal (xterm-256color, 24x80) for the
 	// command. Terminal output is merged by the server into stdout.
 	PTY bool
+	// KeepStdin keeps the stdin pipe open after Input is written so the
+	// caller can supply more input while the command runs (Q42). Without
+	// it stdin is closed after the initial Input and the command observes
+	// EOF.
+	KeepStdin bool
 }
 
 // ExecOption customises Exec.
@@ -847,6 +852,12 @@ func WithPTY() ExecOption {
 	return func(o *ExecOptions) { o.PTY = true }
 }
 
+// WithKeepStdin keeps stdin open after the initial input is written so
+// ExecProcess.WriteInput can supply interactive answers later.
+func WithKeepStdin() ExecOption {
+	return func(o *ExecOptions) { o.KeepStdin = true }
+}
+
 // ExecProcess is a command started with Conn.StartExec. Call Wait for the
 // receipt, Signal to deliver a signal, or Stop to terminate it.
 //
@@ -866,14 +877,18 @@ func WithPTY() ExecOption {
 // Signal and Close let the caller stop it. Every method is safe to call
 // from any goroutine; Signal after Wait has returned is a no-op.
 type ExecProcess struct {
-	start     time.Time
-	cfg       ExecOptions
-	stdout    *limitedBuffer
-	stderr    *limitedBuffer
-	sessionCh chan *ssh.Session
-	runErr    chan error
-	finished  chan struct{} // closed once runErr holds the outcome
-	closeOnce sync.Once
+	start      time.Time
+	cfg        ExecOptions
+	stdout     *limitedBuffer
+	stderr     *limitedBuffer
+	sessionCh  chan *ssh.Session
+	stdinReady chan struct{}
+	stdinMu    sync.Mutex
+	stdin      io.WriteCloser
+	stdinDone  bool
+	runErr     chan error
+	finished   chan struct{} // closed once runErr holds the outcome
+	closeOnce  sync.Once
 }
 
 // StartExec starts cmd on a new channel without waiting for it.
@@ -888,13 +903,14 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 		return nil, fmt.Errorf("sshx: exec not started: %w", err)
 	}
 	p := &ExecProcess{
-		start:     time.Now(),
-		cfg:       cfg,
-		stdout:    &limitedBuffer{max: cfg.MaxStdoutBytes},
-		stderr:    &limitedBuffer{max: cfg.MaxStderrBytes},
-		sessionCh: make(chan *ssh.Session, 1),
-		runErr:    make(chan error, 1),
-		finished:  make(chan struct{}),
+		start:      time.Now(),
+		cfg:        cfg,
+		stdout:     &limitedBuffer{max: cfg.MaxStdoutBytes},
+		stderr:     &limitedBuffer{max: cfg.MaxStderrBytes},
+		sessionCh:  make(chan *ssh.Session, 1),
+		stdinReady: make(chan struct{}),
+		runErr:     make(chan error, 1),
+		finished:   make(chan struct{}),
 	}
 	// The session runs in its own goroutine so the caller can end a
 	// command that ignores signals; the session is published as soon as it
@@ -932,17 +948,26 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 			p.runErr <- err
 			return
 		}
+		p.stdinMu.Lock()
+		p.stdin = stdin
+		p.stdinMu.Unlock()
+		close(p.stdinReady)
 		// Without a PTY, close stdin after writing input so commands that
 		// read input observe EOF. With a PTY, closing the channel hangs up
-		// the terminal; leave stdin open and let the command end on its
-		// own or via input such as ^D.
+		// the terminal; leave stdin open and let the command end on its own
+		// or via input such as ^D. KeepStdin extends this to non-PTY
+		// channels that expect further answers (Q42).
 		go func() {
+			p.stdinMu.Lock()
 			if len(cfg.Input) > 0 {
 				_, _ = stdin.Write(cfg.Input)
 			}
-			if !cfg.PTY {
+			closeStdin := !cfg.PTY && !cfg.KeepStdin
+			if closeStdin {
+				p.stdinDone = true
 				_ = stdin.Close()
 			}
+			p.stdinMu.Unlock()
 		}()
 		p.runErr <- sess.Run(cmd)
 	}()
@@ -1033,6 +1058,48 @@ func (p *ExecProcess) Stop(grace time.Duration) {
 			}
 		}()
 	})
+}
+
+// WriteInput writes bytes to the command's standard input while it runs.
+// It is only useful when the process was started with WithPTY or
+// WithKeepStdin; otherwise stdin is already closed and ErrClosed is
+// returned. Input is sent raw: callers redact secrets from their own logs.
+func (p *ExecProcess) WriteInput(b []byte) error {
+	select {
+	case <-p.finished:
+		return ErrClosed
+	case <-p.stdinReady:
+	}
+	p.stdinMu.Lock()
+	defer p.stdinMu.Unlock()
+	if p.stdin == nil || p.stdinDone {
+		return ErrClosed
+	}
+	select {
+	case <-p.finished:
+		return ErrClosed
+	default:
+	}
+	if _, err := p.stdin.Write(b); err != nil {
+		return err
+	}
+	return nil
+}
+
+// CloseInput closes the command's stdin. It is idempotent.
+func (p *ExecProcess) CloseInput() error {
+	select {
+	case <-p.stdinReady:
+	case <-p.finished:
+		return nil
+	}
+	p.stdinMu.Lock()
+	defer p.stdinMu.Unlock()
+	if p.stdin == nil || p.stdinDone {
+		return nil
+	}
+	p.stdinDone = true
+	return p.stdin.Close()
 }
 
 // finishExec assembles the result from the output collected so far and

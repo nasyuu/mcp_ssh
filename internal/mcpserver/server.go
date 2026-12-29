@@ -554,20 +554,25 @@ func catalog() map[string]toolDef {
 			Prop("mode", "string", "sync waits for completion, async returns at once, auto decides", "sync", "async", "auto").
 			Prop("idempotency_key", "string", "reuse the result of an identical request").
 			Prop("approval_id", "string", "approval consumed for this call").
+			Prop("input_pattern", "string", "regexp on task output that marks waiting_input").
+			Prop("complete_pattern", "string", "fallback regexp on output that marks the task succeeded").
+			Prop("interactive", "boolean", "allow input while the command is running").
 			Prop("detail", "string", "compact, summary, normal or verbose", "compact", "summary", "normal", "verbose").
 			Build(),
 		handler: (*Server).toolExec,
 	}
 	c[ToolTask] = toolDef{
 		name: ToolTask,
-		desc: "Query, follow, list or cancel tasks started with mssh_exec. Output is read with cursors.",
+		desc: "Query, follow, list, input, cancel or wait for tasks started with mssh_exec. Output is read with cursors.",
 		schema: NewSchema("Task management.").
-			Prop("action", "string", "status, output, follow, cancel, wait or list", "status", "output", "follow", "cancel", "wait", "list").
+			Prop("action", "string", "status, output, follow, input, cancel, wait or list", "status", "output", "follow", "input", "cancel", "wait", "list").
 			Prop("task_id", "string", "task id").
 			Prop("cursor", "integer", "output: read bytes after this position").
 			Prop("lines", "integer", "output: number of lines for head or tail").
 			Prop("filter", "string", "output: only lines matching this text").
 			Prop("max_bytes", "integer", "output: cap on returned bytes").
+			Prop("input", "string", "input: text for a task waiting on stdin").
+			Prop("secret", "boolean", "input: redact the value from task output").
 			Prop("cancel_mode", "string", "cancel: interrupt, terminate, kill or detach", "interrupt", "terminate", "kill", "detach").
 			Prop("timeout_seconds", "integer", "wait: give up after this many seconds").
 			Prop("target", "string", "list filter by target").
@@ -798,21 +803,24 @@ func contextOf(info *wire.SessionInfo) map[string]any {
 
 func (s *Server) toolExec(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var in struct {
-		Session     string   `json:"session_id"`
-		Target      string   `json:"target"`
-		Command     string   `json:"command"`
-		Program     []string `json:"program"`
-		Cwd         string   `json:"cwd"`
-		Env         []string `json:"env"`
-		Stdin       string   `json:"stdin"`
-		PTY         bool     `json:"pty"`
-		Encoding    string   `json:"encoding"`
-		Shell       string   `json:"shell"`
-		User        string   `json:"user"`
-		Timeout     int      `json:"timeout_seconds"`
-		Mode        string   `json:"mode"`
-		Idempotency string   `json:"idempotency_key"`
-		ApprovalID  string   `json:"approval_id"`
+		Session         string   `json:"session_id"`
+		Target          string   `json:"target"`
+		Command         string   `json:"command"`
+		Program         []string `json:"program"`
+		Cwd             string   `json:"cwd"`
+		Env             []string `json:"env"`
+		Stdin           string   `json:"stdin"`
+		PTY             bool     `json:"pty"`
+		Encoding        string   `json:"encoding"`
+		Shell           string   `json:"shell"`
+		User            string   `json:"user"`
+		Timeout         int      `json:"timeout_seconds"`
+		Mode            string   `json:"mode"`
+		Idempotency     string   `json:"idempotency_key"`
+		ApprovalID      string   `json:"approval_id"`
+		InputPattern    string   `json:"input_pattern"`
+		CompletePattern string   `json:"complete_pattern"`
+		Interactive     bool     `json:"interactive"`
 	}
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, "mssh_exec", err)
@@ -835,6 +843,7 @@ func (s *Server) toolExec(ctx context.Context, args map[string]json.RawMessage) 
 		Stdin: in.Stdin, PTY: in.PTY, Encoding: in.Encoding, Shell: in.Shell,
 		User:    in.User,
 		Timeout: in.Timeout, Mode: in.Mode, Idempotency: in.Idempotency, ApprovalID: in.ApprovalID,
+		InputPattern: in.InputPattern, CompletePattern: in.CompletePattern, Interactive: in.Interactive,
 	})
 	if err != nil {
 		return nil, nil, err
@@ -854,6 +863,8 @@ func (s *Server) toolTask(ctx context.Context, args map[string]json.RawMessage) 
 		TimeoutSeconds int    `json:"timeout_seconds"`
 		Target         string `json:"target"`
 		Status         string `json:"status"`
+		Input          string `json:"input"`
+		Secret         bool   `json:"secret"`
 	}
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, "mssh_task", err)
@@ -902,6 +913,15 @@ func (s *Server) toolTask(ctx context.Context, args map[string]json.RawMessage) 
 			meta["remote_state"] = info.RemoteState
 		}
 		return map[string]any{"task_id": in.TaskID, "output": text}, meta, nil
+	case "input":
+		if in.Input == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "input is required")
+		}
+		info, err := s.backend.TaskInput(ctx, wire.TaskInputRequest{TaskID: in.TaskID, Input: in.Input, Secret: in.Secret})
+		if err != nil {
+			return nil, nil, err
+		}
+		return info, taskMeta(info), nil
 	case "wait":
 		return s.waitTask(ctx, in.TaskID, secondsOr(in.TimeoutSeconds, 30))
 	case "cancel":
@@ -915,7 +935,7 @@ func (s *Server) toolTask(ctx context.Context, args map[string]json.RawMessage) 
 		}
 		return info, taskMeta(info), nil
 	}
-	return nil, nil, errcode.New(errcode.CodeInvalidArgument, "action must be status, output, follow, cancel, wait or list")
+	return nil, nil, errcode.New(errcode.CodeInvalidArgument, "action must be status, output, follow, input, cancel, wait or list")
 }
 
 func secondsOr(v, def int) time.Duration {
@@ -932,6 +952,9 @@ func taskMeta(info *wire.TaskInfo) map[string]any {
 	}
 	if info.Truncated {
 		m["truncated"] = true
+	}
+	if info.CompletedBy != "" {
+		m["completed_by"] = info.CompletedBy
 	}
 	return m
 }
