@@ -28,15 +28,16 @@ func (e *env) containerCall(ctx context.Context, req wire.ContainerRequest) (*wi
 
 func (e *env) newContainerCmd() *cobra.Command {
 	c := &cobra.Command{Use: "container", Aliases: []string{"ctr"}, Short: "Container runtime operations (Docker, Podman, containerd)"}
-	var host, runtime, approval string
+	var host, runtime, transport, approval string
 	bind := func(cmd *cobra.Command) {
 		fs := cmd.Flags()
 		fs.StringVar(&host, "host", "", "host (default local)")
 		fs.StringVar(&runtime, "runtime", "", "runtime: docker, podman, nerdctl")
+		fs.StringVar(&transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
 		fs.StringVar(&approval, "approval", "", "approval id")
 	}
 	run := func(cmd *cobra.Command, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
-		req := wire.ContainerRequest{Action: action, Host: host, Runtime: runtime, ApprovalID: approval}
+		req := wire.ContainerRequest{Action: action, Host: host, Runtime: runtime, Transport: transport, ApprovalID: approval}
 		if fill != nil {
 			fill(&req)
 		}
@@ -359,8 +360,8 @@ func (e *env) newContainerCmd() *cobra.Command {
 	}})
 	c.AddCommand(shellCmd)
 
-	c.AddCommand(e.newImagesCmd(&host, &runtime, &approval))
-	c.AddCommand(e.newComposeCmd(&host, &runtime, &approval))
+	c.AddCommand(e.newImagesCmd(&host, &runtime, &transport, &approval))
+	c.AddCommand(e.newComposeCmd(&host, &runtime, &transport, &approval))
 	return c
 }
 
@@ -462,10 +463,14 @@ func parsePortSpec(s string) (container.PortSpec, error) {
 	return spec, nil
 }
 
-func (e *env) newImagesCmd(host, runtime, approval *string) *cobra.Command {
+func (e *env) newImagesCmd(host, runtime, transport, approval *string) *cobra.Command {
 	im := &cobra.Command{Use: "images", Aliases: []string{"image"}, Short: "Manage container images"}
+	im.PersistentFlags().StringVar(host, "host", "", "host (default local)")
+	im.PersistentFlags().StringVar(runtime, "runtime", "", "runtime: docker, podman, nerdctl")
+	im.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
+	im.PersistentFlags().StringVar(approval, "approval", "", "approval id")
 	call := func(ctx context.Context, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
-		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, ApprovalID: *approval}
+		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, Transport: *transport, ApprovalID: *approval}
 		if fill != nil {
 			fill(&req)
 		}
@@ -532,10 +537,14 @@ func (e *env) newImagesCmd(host, runtime, approval *string) *cobra.Command {
 	return im
 }
 
-func (e *env) newComposeCmd(host, runtime, approval *string) *cobra.Command {
+func (e *env) newComposeCmd(host, runtime, transport, approval *string) *cobra.Command {
 	c := &cobra.Command{Use: "compose", Short: "Compose project operations"}
+	c.PersistentFlags().StringVar(host, "host", "", "host (default local)")
+	c.PersistentFlags().StringVar(runtime, "runtime", "", "runtime: docker, podman, nerdctl")
+	c.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
+	c.PersistentFlags().StringVar(approval, "approval", "", "approval id")
 	call := func(ctx context.Context, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
-		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, ApprovalID: *approval}
+		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, Transport: *transport, ApprovalID: *approval}
 		if fill != nil {
 			fill(&req)
 		}

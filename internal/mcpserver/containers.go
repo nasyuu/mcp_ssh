@@ -23,6 +23,7 @@ func containerCatalog(c map[string]toolDef) {
 			"probe", "containers.list", "container.inspect", "mounts.lookup", "networks.list", "container.stats", "container.samples", "container.processes", "container.logs", "container.run", "container.create", "container.start", "container.stop", "container.kill", "container.pause", "container.unpause", "container.restart", "container.rename", "container.remove", "container.exec", "container.shell.open", "container.shell.list", "container.shell.info", "container.shell.input", "container.shell.handover", "container.shell.release", "container.shell.resize", "container.shell.close", "images.list", "image.inspect", "image.history", "image.pull", "image.push", "image.tag", "image.remove", "image.save", "image.load", "compose.list", "compose.validate", "compose.config", "compose.up", "compose.down", "compose.restart", "compose.stop", "compose.logs").
 		Prop("host", "string", "configured host name; omit or local for this machine").
 		Prop("runtime", "string", "docker, podman or nerdctl; omit for auto-detection").
+		Prop("transport", "string", "cli (default) or native: the independently authorised local engine API (read-only actions, local host only)").
 		Prop("all", "boolean", "containers.list/images.list: include stopped containers or untagged images").
 		Prop("id", "string", "container id or name").
 		Prop("ref", "string", "image reference (name:tag or digest)").
@@ -76,6 +77,7 @@ type containerToolArgs struct {
 	Action        string                 `json:"action"`
 	Host          string                 `json:"host"`
 	Runtime       string                 `json:"runtime"`
+	Transport     string                 `json:"transport"`
 	All           bool                   `json:"all"`
 	ID            string                 `json:"id"`
 	Ref           string                 `json:"ref"`
@@ -124,7 +126,7 @@ func (s *Server) toolContainer(ctx context.Context, args map[string]json.RawMess
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolContainer, err)
 	}
 	req := wire.ContainerRequest{
-		Host: in.Host, Runtime: in.Runtime, Action: strings.TrimSpace(in.Action), All: in.All,
+		Host: in.Host, Runtime: in.Runtime, Transport: strings.TrimSpace(in.Transport), Action: strings.TrimSpace(in.Action), All: in.All,
 		ID: in.ID, Ref: in.Ref, Path: in.Path, Source: in.Source, Tail: in.Tail, Timestamps: in.Timestamps,
 		Count: in.Count, IntervalMS: in.IntervalMS,
 		Args: in.Args, Command: in.Command, Exec: in.Exec, Compose: in.Compose,

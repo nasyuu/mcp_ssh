@@ -395,9 +395,13 @@ func (c *Client) InspectContainer(ctx context.Context, id string) (Inspect, erro
 	if len(raws) == 0 {
 		return Inspect{}, errcode.New(errcode.CodeNotFound, "container not found")
 	}
-	r := raws[0]
+	return buildInspect(raws[0], c.Runtime), nil
+}
+
+// buildInspect maps the engine's inspect payload into the shared snapshot.
+func buildInspect(r rawInspect, runtime string) Inspect {
 	info := Inspect{
-		ID: r.ID, Name: strings.TrimPrefix(r.Name, "/"), Runtime: c.Runtime, Image: r.Config.Image,
+		ID: r.ID, Name: strings.TrimPrefix(r.Name, "/"), Runtime: runtime, Image: r.Config.Image,
 		ImageID: r.Image, State: r.State.Status, Running: r.State.Running, Paused: r.State.Paused,
 		Restarting: r.State.Restarting, OOMKilled: r.State.OOMKilled, Pid: r.State.Pid,
 		ExitCode: r.State.ExitCode, StartedAt: r.State.StartedAt, FinishedAt: r.State.FinishedAt,
@@ -440,7 +444,7 @@ func (c *Client) InspectContainer(ctx context.Context, id string) (Inspect, erro
 	}
 	sortNetworks(info.Networks)
 	sortPorts(info.Ports)
-	return info, nil
+	return info
 }
 
 // Logs returns container logs bounded by tail lines (0 = runtime default),

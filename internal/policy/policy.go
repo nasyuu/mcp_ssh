@@ -47,50 +47,52 @@ const (
 
 // Action vocabulary: domain.verb. Each action has a baseline per mode.
 const (
-	ActionHostRead            = "host.read"
-	ActionHostWrite           = "host.write"
-	ActionHostDelete          = "host.delete"
-	ActionSessionOpen         = "session.open"
-	ActionSessionObserve      = "session.observe"
-	ActionSessionWrite        = "session.write"
-	ActionSessionTakeover     = "session.takeover"
-	ActionTaskExec            = "task.exec"
-	ActionFileRead            = "file.read"
-	ActionFileWrite           = "file.write"
-	ActionFileDelete          = "file.delete"
-	ActionFileTransfer        = "file.transfer"
-	ActionServiceRead         = "service.read"
-	ActionServiceRestart      = "service.restart"
-	ActionDeploy              = "deploy.run"
-	ActionSystemChange        = "system.change"
-	ActionLogRead             = "log.read"
-	ActionCaptureExport       = "capture.export"
-	ActionContainerExec       = "container.exec"
-	ActionContainerRead       = "container.read"
-	ActionContainerWrite      = "container.write"
-	ActionContainerPrivileged = "container.privileged"
-	ActionImageRead           = "image.read"
-	ActionImageWrite          = "image.write"
-	ActionComposeRead         = "compose.read"
-	ActionComposeWrite        = "compose.write"
-	ActionK8sRead             = "k8s.read"
-	ActionK8sWrite            = "k8s.write"
-	ActionK8sExec             = "k8s.exec"
-	ActionTunnelOpen          = "tunnel.open"
-	ActionTunnelRemote        = "tunnel.remote"
-	ActionTunnelSOCKS5        = "tunnel.socks5"
-	ActionPlanExecute         = "plan.execute"
-	ActionWorkflowRun         = "workflow.run"
-	ActionCommandRun          = "command.run"
-	ActionPrivilegeSu         = "privilege.su"
-	ActionPrivilegeSudo       = "privilege.sudo"
-	ActionPrivilegeRoot       = "privilege.root"
-	ActionApprovalDecide      = "approval.decide"
-	ActionTrustManage         = "trust.manage"
-	ActionClientManage        = "client.manage"
-	ActionCredentialManage    = "credential.manage"
-	ActionPolicyManage        = "policy.manage"
-	ActionAuditExport         = "audit.export"
+	ActionHostRead             = "host.read"
+	ActionHostWrite            = "host.write"
+	ActionHostDelete           = "host.delete"
+	ActionSessionOpen          = "session.open"
+	ActionSessionObserve       = "session.observe"
+	ActionSessionWrite         = "session.write"
+	ActionSessionTakeover      = "session.takeover"
+	ActionTaskExec             = "task.exec"
+	ActionFileRead             = "file.read"
+	ActionFileWrite            = "file.write"
+	ActionFileDelete           = "file.delete"
+	ActionFileTransfer         = "file.transfer"
+	ActionServiceRead          = "service.read"
+	ActionServiceRestart       = "service.restart"
+	ActionDeploy               = "deploy.run"
+	ActionSystemChange         = "system.change"
+	ActionLogRead              = "log.read"
+	ActionCaptureExport        = "capture.export"
+	ActionContainerExec        = "container.exec"
+	ActionContainerRead        = "container.read"
+	ActionContainerWrite       = "container.write"
+	ActionContainerNativeRead  = "container_native.read"
+	ActionContainerNativeWrite = "container_native.write"
+	ActionContainerPrivileged  = "container.privileged"
+	ActionImageRead            = "image.read"
+	ActionImageWrite           = "image.write"
+	ActionComposeRead          = "compose.read"
+	ActionComposeWrite         = "compose.write"
+	ActionK8sRead              = "k8s.read"
+	ActionK8sWrite             = "k8s.write"
+	ActionK8sExec              = "k8s.exec"
+	ActionTunnelOpen           = "tunnel.open"
+	ActionTunnelRemote         = "tunnel.remote"
+	ActionTunnelSOCKS5         = "tunnel.socks5"
+	ActionPlanExecute          = "plan.execute"
+	ActionWorkflowRun          = "workflow.run"
+	ActionCommandRun           = "command.run"
+	ActionPrivilegeSu          = "privilege.su"
+	ActionPrivilegeSudo        = "privilege.sudo"
+	ActionPrivilegeRoot        = "privilege.root"
+	ActionApprovalDecide       = "approval.decide"
+	ActionTrustManage          = "trust.manage"
+	ActionClientManage         = "client.manage"
+	ActionCredentialManage     = "credential.manage"
+	ActionPolicyManage         = "policy.manage"
+	ActionAuditExport          = "audit.export"
 )
 
 // Actions lists every known action.
@@ -100,7 +102,8 @@ var Actions = []string{
 	ActionTaskExec, ActionFileRead, ActionFileWrite, ActionFileDelete, ActionFileTransfer,
 	ActionServiceRead, ActionServiceRestart, ActionDeploy, ActionSystemChange,
 	ActionLogRead, ActionCaptureExport, ActionContainerExec,
-	ActionContainerRead, ActionContainerWrite, ActionContainerPrivileged,
+	ActionContainerRead, ActionContainerWrite,
+	ActionContainerNativeRead, ActionContainerNativeWrite, ActionContainerPrivileged,
 	ActionImageRead, ActionImageWrite, ActionComposeRead, ActionComposeWrite,
 	ActionK8sRead, ActionK8sWrite, ActionK8sExec,
 	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun, ActionCommandRun,
@@ -133,10 +136,14 @@ var baselines = map[string]baseline{
 	ActionK8sRead:        allAllow(),
 	ActionContainerRead:  allAllow(),
 	ActionContainerWrite: modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionImageRead:      allAllow(),
-	ActionImageWrite:     asksFor(),
-	ActionComposeRead:    allAllow(),
-	ActionComposeWrite:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	// The native engine API is an independent capability (Q100, Q140): it
+	// has no baseline allow in any mode and requires an explicit rule.
+	ActionContainerNativeRead:  {},
+	ActionContainerNativeWrite: {},
+	ActionImageRead:            allAllow(),
+	ActionImageWrite:           asksFor(),
+	ActionComposeRead:          allAllow(),
+	ActionComposeWrite:         modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
 	// ActionContainerPrivileged has no baseline rule: privileged containers,
 	// sensitive host mounts and secret-like environment variables are denied
 	// unless an explicit policy grants container.privileged (Q140).
