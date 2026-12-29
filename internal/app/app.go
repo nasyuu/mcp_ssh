@@ -23,6 +23,7 @@ import (
 
 	"mssh/internal/approval"
 	"mssh/internal/audit"
+	"mssh/internal/changeplan"
 	"mssh/internal/config"
 	"mssh/internal/connect"
 	"mssh/internal/connpool"
@@ -84,6 +85,7 @@ type App struct {
 	creds  *cred.Service
 	audit  *audit.Logger
 	events *event.Bus
+	plans  *changeplan.Manager
 
 	mu        sync.RWMutex
 	snap      *config.Snapshot
@@ -145,6 +147,16 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		return nil, fmt.Errorf("app: migrate storage: %w", err)
 	}
 	a.store = st
+
+	plans, err := changeplan.Open(ctx, changeplan.Options{
+		Now:   now,
+		Store: &planStore{prefix: "plan/", put: st.PutKV, list: st.ListKV},
+	})
+	if err != nil {
+		_ = st.Close()
+		return nil, fmt.Errorf("app: open change plans: %w", err)
+	}
+	a.plans = plans
 
 	vs, err := cred.Open(ctx, opts.DataDir, snap.Config.CredentialStore)
 	if err != nil {
