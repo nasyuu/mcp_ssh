@@ -398,6 +398,7 @@ type Backend interface {
 	PlanList(ctx context.Context) ([]PlanInfo, error)
 	PlanApply(ctx context.Context, id string) (*PlanInfo, error)
 	PlanCancel(ctx context.Context, id string) (*PlanInfo, error)
+	AuditQuery(ctx context.Context, req AuditQueryRequest) (*AuditQueryResult, error)
 
 	ContainerExecute(ctx context.Context, req ContainerRequest) (*ContainerResponse, error)
 

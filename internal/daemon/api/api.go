@@ -412,6 +412,7 @@ func (s *API) routes() {
 	s.fileRoutes()
 	s.transferRoutes()
 	s.planRoutes()
+	s.auditRoutes()
 	s.containerRoutes()
 	s.clusterRoutes()
 	s.automationRoutes()

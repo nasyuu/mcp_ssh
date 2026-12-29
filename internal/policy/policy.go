@@ -91,6 +91,7 @@ const (
 	ActionCredentialManage    = "credential.manage"
 	ActionPolicyManage        = "policy.manage"
 	ActionAuditExport         = "audit.export"
+	ActionAuditQuery          = "audit.query"
 )
 
 // Actions lists every known action.
@@ -105,7 +106,7 @@ var Actions = []string{
 	ActionK8sRead, ActionK8sWrite, ActionK8sExec,
 	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun, ActionCommandRun,
 	ActionPrivilegeSu, ActionPrivilegeSudo, ActionPrivilegeRoot,
-	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionCredentialManage, ActionPolicyManage, ActionAuditExport,
+	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionCredentialManage, ActionPolicyManage, ActionAuditExport, ActionAuditQuery,
 }
 
 // humanOnly actions may only be requested by a verified person (Q143).
@@ -171,6 +172,7 @@ var baselines = map[string]baseline{
 	ActionCredentialManage: modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
 	ActionPolicyManage:     asksFor(),
 	ActionAuditExport:      asksFor(),
+	ActionAuditQuery:       allAllow(),
 }
 
 // all grants e in every mode except custom, where only explicit rules apply.

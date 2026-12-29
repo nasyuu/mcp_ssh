@@ -431,6 +431,7 @@ func (e *env) newAuditCmd() *cobra.Command {
 	export.Flags().StringVar(&action, "action", "", "action")
 	export.Flags().IntVar(&limit, "limit", 0, "maximum records")
 	c.AddCommand(export)
+	c.AddCommand(e.newAuditQueryCmd())
 	c.AddCommand(&cobra.Command{Use: "verify", Short: "Verify the audit hash chain", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
 		lg, err := openAudit()
 		if err != nil {
