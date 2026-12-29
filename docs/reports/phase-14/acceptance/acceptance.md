@@ -1,7 +1,7 @@
 # Phase 14 验收执行报告（开发自测）
 
-- 生成时间：2026-12-29T10:23:53+08:00
-- 提交：`47afd3d0f4fd507f5bb0bade343633d6e987b6b2`（分支 `feat/phase-01-poc`，工作树含未提交修改）
+- 生成时间：2026-12-29T10:32:42+08:00
+- 提交：`2c9ec3fa133ac8e859909b1c0db300b003cf51e4`（分支 `feat/phase-01-poc`，工作树含未提交修改）
 - 环境：darwin/arm64，go1.27.5
 - 命令：`mssh-acceptance -suite all`
 
@@ -9,26 +9,26 @@
 
 | 套件 | 状态 | 通过 | 失败 | 跳过 | 耗时(s) | 说明 |
 |---|---|---|---|---|---|---|
-| ssh | PASS | 137 | 0 | 0 | 10.63 |  |
-| session | PASS | 462 | 0 | 0 | 23.72 |  |
-| transfer | PASS | 65 | 0 | 1 | 6.80 |  |
-| log | PASS | 184 | 0 | 1 | 7.27 |  |
-| container | PASS | 95 | 0 | 3 | 6.80 |  |
-| k8s | PASS | 101 | 0 | 3 | 6.82 |  |
-| mcp | PASS | 47 | 0 | 2 | 4.33 |  |
-| security | PASS | 407 | 0 | 3 | 4.44 |  |
-| performance | PASS | 0 | 0 | 0 | 1.97 |  |
+| ssh | PASS | 138 | 0 | 0 | 10.51 |  |
+| session | PASS | 463 | 0 | 0 | 24.78 |  |
+| transfer | PASS | 65 | 0 | 1 | 7.07 |  |
+| log | PASS | 184 | 0 | 1 | 7.08 |  |
+| container | PASS | 95 | 0 | 3 | 7.04 |  |
+| k8s | PASS | 101 | 0 | 3 | 7.09 |  |
+| mcp | PASS | 47 | 0 | 2 | 4.35 |  |
+| security | PASS | 407 | 0 | 3 | 4.45 |  |
+| performance | PASS | 0 | 0 | 0 | 1.12 |  |
 
 - 套件：9，通过 9，失败 0，跳过 0
-- 用例：1511（通过 1498，失败 0，跳过 13）
+- 用例：1513（通过 1500，失败 0，跳过 13）
 - 环境限制未验证项：11（不计入通过）
 
 ## performance 基准输出
 
 ```
-BenchmarkRedactText-10            	     100	     32800 ns/op	    1001 B/op	      12 allocs/op
-BenchmarkLogsourceParseText-10    	     100	   2824793 ns/op	  24.43 MB/s	 3608560 B/op	   65031 allocs/op
-BenchmarkTaskRingAppend-10        	     100	        49.59 ns/op	20649.32 MB/s	     655 B/op	       0 allocs/op
+BenchmarkRedactText-10            	     100	     33809 ns/op	    1001 B/op	      12 allocs/op
+BenchmarkLogsourceParseText-10    	     100	   2708659 ns/op	  25.47 MB/s	 3614092 B/op	   65031 allocs/op
+BenchmarkTaskRingAppend-10        	     100	        48.34 ns/op	21183.29 MB/s	     655 B/op	       0 allocs/op
 ```
 
 ## 环境限制未验证项（UNVERIFIED）
