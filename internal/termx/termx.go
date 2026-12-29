@@ -92,6 +92,11 @@ type RunOptions struct {
 	InterruptGrace time.Duration // time to wait for the marker after ^C; default 3s
 	MaxOutputBytes int           // captured output cap; default 8 MiB
 	RawOutput      bool          // keep ANSI escapes and \r\n; default false (plain text)
+	// StripProbeNoise removes cosmetic job-control diagnostics (bash setpgid)
+	// that the interactive shell may print before its child commands. Use it
+	// only for probes whose output is parsed strictly, such as identity
+	// checks; ordinary command output is never rewritten.
+	StripProbeNoise bool
 	// Live, when set, receives the command's clean output as it arrives
 	// (line by line) in addition to the final RunResult.Output. Writes
 	// must not block for long; the terminal reader waits for them.
@@ -430,6 +435,9 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 	switch how {
 	case awaitCompleted:
 		res.Duration = time.Since(start)
+		if opt.StripProbeNoise {
+			res.Output = stripChildSetpgidNoiseLines(res.Output)
+		}
 		return res, nil
 	case awaitTimedOut:
 		return s.interrupt(ctx, r, res, start, grace, true)
