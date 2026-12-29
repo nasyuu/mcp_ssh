@@ -391,3 +391,26 @@ func TestDiagnosticsLogWatchActionsWithLocalWatcher(t *testing.T) {
 		t.Fatalf("close left %d watchers", left)
 	}
 }
+
+func TestCheckpointRejectsDifferentWatchTarget(t *testing.T) {
+	d := localApp(t).Diagnostics()
+	w, err := logwatch.New(logwatch.Config{Name: "node", Sources: []logsource.Source{{Name: "app", Kind: "file", Path: "app.log"}}, Opener: logsource.FileOpener{Root: t.TempDir()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	d.watches["w-1"] = &watchEntry{id: "w-1", watcher: w, host: policy.HostInfo{Name: "node"}}
+	store := d.checkpointStore()
+	if err := store.Save("existing", logwatch.Checkpoint{Watch: "different"}); err != nil {
+		t.Fatal(err)
+	}
+	for _, action := range []string{"load_checkpoint", "save_checkpoint"} {
+		_, err := d.LogWatch(t.Context(), policy.ClientInfo{Kind: "cli", Name: "tester", Human: true}, wire.LogWatchRequest{Action: action, Watch: "w-1", Checkpoint: "existing"})
+		if errcode.Code(err) != errcode.CodePermissionDenied {
+			t.Errorf("%s: %v", action, err)
+		}
+	}
+	cp, err := store.Load("existing")
+	if err != nil || cp.Watch != "different" {
+		t.Fatalf("checkpoint changed: %v", err)
+	}
+}

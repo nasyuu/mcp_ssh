@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"sort"
 	"strconv"
@@ -34,12 +35,14 @@ type Diagnostics struct {
 	a        *App
 	captures *capture.Manager
 
-	mu      sync.Mutex
-	watches map[string]*watchEntry
-	seq     int
+	checkpointMu sync.Mutex
+	mu           sync.Mutex
+	watches      map[string]*watchEntry
+	seq          int
 }
 
 type watchEntry struct {
+	host    policy.HostInfo
 	id      string
 	watcher *logwatch.Watcher
 	conn    *connect.Connection
@@ -424,17 +427,17 @@ func (d *Diagnostics) LogWatch(ctx context.Context, client policy.ClientInfo, re
 	case "start":
 		return d.watchStart(ctx, client, req)
 	case "stop":
-		return d.watchStop(client, req)
+		return d.watchStop(ctx, client, req)
 	case "pause", "resume":
-		return d.watchToggle(client, req, action == "pause")
+		return d.watchToggle(ctx, client, req, action == "pause")
 	case "events":
-		return d.watchEvents(client, req)
+		return d.watchEvents(ctx, client, req)
 	case "stats":
-		return d.watchStats(client, req)
+		return d.watchStats(ctx, client, req)
 	case "list":
 		return d.watchList(client)
 	case "save_checkpoint", "load_checkpoint", "checkpoints":
-		return d.watchCheckpoint(client, req, action)
+		return d.watchCheckpoint(ctx, client, req, action)
 	case "wait_trigger":
 		return d.watchWaitTrigger(ctx, client, req)
 	default:
@@ -495,13 +498,13 @@ func (d *Diagnostics) watchStart(ctx context.Context, client policy.ClientInfo, 
 		d.seq++
 		id = fmt.Sprintf("w-%d", d.seq)
 	}
-	entry := &watchEntry{id: id, watcher: w, conn: conn, cancel: cancel, sources: sources}
+	entry := &watchEntry{id: id, host: policy.HostInfo{Name: target.Name, Address: target.Address, Groups: target.Groups}, watcher: w, conn: conn, cancel: cancel, sources: sources}
 	d.watches[id] = entry
 	d.mu.Unlock()
 	return &wire.LogWatchResult{Watch: watchInfo(entry)}, nil
 }
 
-func (d *Diagnostics) lookupWatch(_ policy.ClientInfo, id string) (*watchEntry, error) {
+func (d *Diagnostics) lookupWatch(ctx context.Context, client policy.ClientInfo, id string) (*watchEntry, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "watch is required")
 	}
@@ -511,7 +514,16 @@ func (d *Diagnostics) lookupWatch(_ policy.ClientInfo, id string) (*watchEntry, 
 	if e == nil {
 		return nil, errcode.New(errcode.CodeNotFound, "watch "+id+" not found")
 	}
+	// The request may omit or override Host. Only the resolved target of
+	// the running watch identifies the resource being accessed.
+	if _, err := d.a.Authorize(ctx, e.readRequest(client), Subject{Action: policy.ActionLogRead, Target: e.host.Name, Detail: map[string]string{"watch": e.id}}, AuthorizeOptions{}); err != nil {
+		return nil, err
+	}
 	return e, nil
+}
+
+func (e *watchEntry) readRequest(client policy.ClientInfo) policy.Request {
+	return policy.Request{Action: policy.ActionLogRead, Client: client, Host: e.host}
 }
 
 func watchInfo(e *watchEntry) *wire.LogWatchInfo {
@@ -524,8 +536,8 @@ func watchInfo(e *watchEntry) *wire.LogWatchInfo {
 	}
 }
 
-func (d *Diagnostics) watchStop(client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
-	e, err := d.lookupWatch(client, req.Watch)
+func (d *Diagnostics) watchStop(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
+	e, err := d.lookupWatch(ctx, client, req.Watch)
 	if err != nil {
 		return nil, err
 	}
@@ -543,8 +555,8 @@ func (d *Diagnostics) watchStop(client policy.ClientInfo, req wire.LogWatchReque
 	return &wire.LogWatchResult{Watch: &wire.LogWatchInfo{WatchID: e.id, Name: e.watcher.Name(), Stats: stats, Triggers: e.watcher.Triggers(), Gaps: e.watcher.Gaps()}}, nil
 }
 
-func (d *Diagnostics) watchToggle(client policy.ClientInfo, req wire.LogWatchRequest, pause bool) (*wire.LogWatchResult, error) {
-	e, err := d.lookupWatch(client, req.Watch)
+func (d *Diagnostics) watchToggle(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest, pause bool) (*wire.LogWatchResult, error) {
+	e, err := d.lookupWatch(ctx, client, req.Watch)
 	if err != nil {
 		return nil, err
 	}
@@ -556,8 +568,8 @@ func (d *Diagnostics) watchToggle(client policy.ClientInfo, req wire.LogWatchReq
 	return &wire.LogWatchResult{Watch: watchInfo(e)}, nil
 }
 
-func (d *Diagnostics) watchEvents(client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
-	e, err := d.lookupWatch(client, req.Watch)
+func (d *Diagnostics) watchEvents(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
+	e, err := d.lookupWatch(ctx, client, req.Watch)
 	if err != nil {
 		return nil, err
 	}
@@ -572,15 +584,15 @@ func (d *Diagnostics) watchEvents(client policy.ClientInfo, req wire.LogWatchReq
 	return &wire.LogWatchResult{Events: events, Cursor: next, Truncated: truncated, Gaps: e.watcher.Gaps()}, nil
 }
 
-func (d *Diagnostics) watchStats(client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
-	e, err := d.lookupWatch(client, req.Watch)
+func (d *Diagnostics) watchStats(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
+	e, err := d.lookupWatch(ctx, client, req.Watch)
 	if err != nil {
 		return nil, err
 	}
 	return &wire.LogWatchResult{Watch: watchInfo(e)}, nil
 }
 
-func (d *Diagnostics) watchList(_ policy.ClientInfo) (*wire.LogWatchResult, error) {
+func (d *Diagnostics) watchList(client policy.ClientInfo) (*wire.LogWatchResult, error) {
 	d.mu.Lock()
 	entries := make([]*watchEntry, 0, len(d.watches))
 	for _, e := range d.watches {
@@ -589,7 +601,12 @@ func (d *Diagnostics) watchList(_ policy.ClientInfo) (*wire.LogWatchResult, erro
 	d.mu.Unlock()
 	sort.Slice(entries, func(i, j int) bool { return entries[i].id < entries[j].id })
 	out := make([]wire.LogWatchInfo, 0, len(entries))
+	engine := d.a.Policy()
 	for _, e := range entries {
+		// Enumeration must not create approval requests for hidden watches.
+		if engine == nil || engine.Decide(e.readRequest(client)).Effect != policy.Allow {
+			continue
+		}
 		out = append(out, *watchInfo(e))
 	}
 	return &wire.LogWatchResult{Watches: out}, nil
@@ -599,7 +616,48 @@ func (d *Diagnostics) checkpointStore() logwatch.CheckpointStore {
 	return logwatch.CheckpointStore{Dir: filepath.Join(d.a.opts.DataDir, "checkpoints")}
 }
 
-func (d *Diagnostics) watchCheckpoint(client policy.ClientInfo, req wire.LogWatchRequest, action string) (*wire.LogWatchResult, error) {
+// checkpointVisible resolves the saved watch name rather than trusting a host
+// supplied in the list request. Unknown targets stay hidden.
+func (d *Diagnostics) checkpointVisible(client policy.ClientInfo, name string) bool {
+	engine := d.a.Policy()
+	if engine == nil || name == "" {
+		return false
+	}
+	hosts := d.a.Hosts()
+	if hosts != nil {
+		if target, err := hosts.Resolve(name, host.Call{}); err == nil {
+			h := policy.HostInfo{Name: target.Name, Address: target.Address, Groups: target.Groups}
+			return engine.Decide(policy.Request{Action: policy.ActionLogRead, Client: client, Host: h}).Effect == policy.Allow
+		}
+	}
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	for _, entry := range d.watches {
+		if entry.watcher.Name() == name {
+			return engine.Decide(entry.readRequest(client)).Effect == policy.Allow
+		}
+	}
+	return false
+}
+
+// Serialize the ownership check and replacement across concurrent saves.
+func (d *Diagnostics) saveWatchCheckpoint(store logwatch.CheckpointStore, name string, cp logwatch.Checkpoint) error {
+	d.checkpointMu.Lock()
+	defer d.checkpointMu.Unlock()
+	previous, err := store.Load(name)
+	if err == nil && previous.Watch != cp.Watch {
+		return errcode.New(errcode.CodePermissionDenied, "checkpoint belongs to another target")
+	}
+	if err != nil && !errors.Is(err, os.ErrNotExist) {
+		return errcode.Wrap(errcode.CodeInternal, "check existing checkpoint", err)
+	}
+	if err := store.Save(name, cp); err != nil {
+		return errcode.Wrap(errcode.CodeInternal, "save checkpoint", err)
+	}
+	return nil
+}
+
+func (d *Diagnostics) watchCheckpoint(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest, action string) (*wire.LogWatchResult, error) {
 	store := d.checkpointStore()
 	switch action {
 	case "checkpoints":
@@ -607,27 +665,37 @@ func (d *Diagnostics) watchCheckpoint(client policy.ClientInfo, req wire.LogWatc
 		if err != nil {
 			return nil, errcode.Wrap(errcode.CodeInternal, "list checkpoints", err)
 		}
-		return &wire.LogWatchResult{Checkpoint: strings.Join(names, ",")}, nil
+		visible := names[:0]
+		for _, name := range names {
+			cp, err := store.Load(name)
+			if err == nil && d.checkpointVisible(client, cp.Watch) {
+				visible = append(visible, name)
+			}
+		}
+		return &wire.LogWatchResult{Checkpoint: strings.Join(visible, ",")}, nil
 	case "save_checkpoint":
-		e, err := d.lookupWatch(client, req.Watch)
+		e, err := d.lookupWatch(ctx, client, req.Watch)
 		if err != nil {
 			return nil, err
 		}
 		if !logwatch.ValidCheckpointName(req.Checkpoint) {
 			return nil, errcode.New(errcode.CodeInvalidArgument, "invalid checkpoint name")
 		}
-		if err := store.Save(req.Checkpoint, e.watcher.Checkpoint()); err != nil {
-			return nil, errcode.Wrap(errcode.CodeInternal, "save checkpoint", err)
+		if err := d.saveWatchCheckpoint(store, req.Checkpoint, e.watcher.Checkpoint()); err != nil {
+			return nil, err
 		}
 		return &wire.LogWatchResult{Watch: watchInfo(e), Checkpoint: req.Checkpoint}, nil
 	case "load_checkpoint":
-		e, err := d.lookupWatch(client, req.Watch)
+		e, err := d.lookupWatch(ctx, client, req.Watch)
 		if err != nil {
 			return nil, err
 		}
 		cp, err := store.Load(req.Checkpoint)
 		if err != nil {
 			return nil, errcode.Wrap(errcode.CodeNotFound, "load checkpoint", err)
+		}
+		if cp.Watch != e.watcher.Name() {
+			return nil, errcode.New(errcode.CodePermissionDenied, "checkpoint belongs to another target")
 		}
 		e.watcher.Restore(cp)
 		return &wire.LogWatchResult{Watch: watchInfo(e), Checkpoint: req.Checkpoint}, nil
@@ -636,7 +704,7 @@ func (d *Diagnostics) watchCheckpoint(client policy.ClientInfo, req wire.LogWatc
 }
 
 func (d *Diagnostics) watchWaitTrigger(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
-	e, err := d.lookupWatch(client, req.Watch)
+	e, err := d.lookupWatch(ctx, client, req.Watch)
 	if err != nil {
 		return nil, err
 	}
