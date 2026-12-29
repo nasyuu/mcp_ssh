@@ -1,0 +1,24 @@
+go run ./cmd/mssh-acceptance -suite all -out /tmp/qa-0737/acceptance
+== acceptance suite ssh ==
+   PASS: passed=240 failed=0 skipped=0 (12.64s) 
+== acceptance suite session ==
+   PASS: passed=750 failed=0 skipped=0 (40.35s) 
+== acceptance suite transfer ==
+   PASS: passed=677 failed=0 skipped=3 (146.22s) 
+== acceptance suite log ==
+   PASS: passed=587 failed=0 skipped=5 (143.75s) 
+== acceptance suite container ==
+   PASS: passed=850 failed=0 skipped=3 (144.80s) 
+== acceptance suite k8s ==
+   PASS: passed=874 failed=0 skipped=3 (146.54s) 
+== acceptance suite mcp ==
+   PASS: passed=224 failed=0 skipped=2 (5.54s) 
+== acceptance suite security ==
+   PASS: passed=876 failed=0 skipped=3 (5.89s) 
+== acceptance suite performance ==
+   PASS: passed=0 failed=0 skipped=0 (4.79s) 
+evidence written to /tmp/qa-0737/acceptance (acceptance.md, acceptance.json, acceptance.xml)
+real 651.18
+user 134.26
+sys 114.01
+ACCEPTANCE_EXIT=0

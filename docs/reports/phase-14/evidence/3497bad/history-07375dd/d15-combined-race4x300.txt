@@ -1,0 +1,25 @@
+== combined stress: 4 rounds x 300x each (race) ==
+== ROUND 1 ==
+ok  	mssh/internal/cli	27.342s
+real 27.82
+user 30.41
+sys 3.21
+ROUND1_EXIT=0
+== ROUND 2 ==
+ok  	mssh/internal/cli	27.704s
+real 28.18
+user 31.09
+sys 3.30
+ROUND2_EXIT=0
+== ROUND 3 ==
+ok  	mssh/internal/cli	28.370s
+real 28.85
+user 31.94
+sys 3.37
+ROUND3_EXIT=0
+== ROUND 4 ==
+ok  	mssh/internal/cli	29.727s
+real 30.35
+user 32.37
+sys 3.39
+ROUND4_EXIT=0

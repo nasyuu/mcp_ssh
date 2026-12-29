@@ -1,0 +1,6 @@
+$ go test -race -count=100 -run ^TestConcurrent_PublishersAndSubscribers$ ./internal/event
+ok  	mssh/internal/event	3.536s
+real 3.66
+user 4.67
+sys 1.06
+EXIT=0

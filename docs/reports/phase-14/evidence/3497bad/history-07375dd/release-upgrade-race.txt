@@ -1,0 +1,6 @@
+$ go test -race -count=1 -run TestInstallAndRollback|TestInstallRejectsTamperingAndBadSignature|TestInstallReleaseCommandSignature ./internal/upgrade
+ok  	mssh/internal/upgrade	1.606s
+real 1.84
+user 0.30
+sys 0.36
+EXIT=0

@@ -1,0 +1,6 @@
+$ go test -race -count=20 -run TestStartExecSignalStopsTheCommand|TestStartExecImmediateSignalIsDelivered|TestExecEnvNonZeroExitAndClosedConn|TestDialContextCancellationAfterConnectKeepsConn ./internal/sshx
+ok  	mssh/internal/sshx	12.587s
+real 12.76
+user 1.73
+sys 2.12
+EXIT=0

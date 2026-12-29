@@ -1,0 +1,6 @@
+$ go test -race -count=10 -run ^TestNewSessionAppliesLoginProfile$ ./internal/app
+ok  	mssh/internal/app	11.795s
+real 12.22
+user 5.54
+sys 1.25
+EXIT=0

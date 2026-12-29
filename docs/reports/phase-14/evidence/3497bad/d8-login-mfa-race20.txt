@@ -1,0 +1,6 @@
+$ go test -race -count=20 -run ^TestRunSwitchesUserWithPasswordAndMFA$ ./internal/login
+ok  	mssh/internal/login	17.738s
+real 17.94
+user 1.75
+sys 1.93
+EXIT=0

@@ -1,0 +1,9 @@
+$ go test -race -count=1 ./internal/ipc ./internal/daemon/... ./internal/cli
+ok  	mssh/internal/ipc	4.900s
+ok  	mssh/internal/daemon	2.310s
+ok  	mssh/internal/daemon/api	18.377s
+ok  	mssh/internal/cli	3.918s
+real 19.45
+user 29.83
+sys 3.21
+EXIT=0

@@ -1,0 +1,19 @@
+== git log 07375dd..3497bad ==
+3497bad docs: record D15 daemon.stop ordering fix
+a76a9f5 fix(daemon): write daemon.stop reply before closing IPC sessions
+
+== diff stat 07375dd..3497bad ==
+ docs/project/current-status.md |  1 +
+ docs/project/handover.md       |  1 +
+ docs/tasks/progress.md         |  2 ++
+ internal/daemon/daemon.go      |  8 ++++++--
+ internal/ipc/server.go         | 18 ++++++++++++++++++
+ internal/ipc/server_test.go    | 30 ++++++++++++++++++++++++++++++
+ 6 files changed, 58 insertions(+), 2 deletions(-)
+
+== git show a76a9f5 (code only) ==
+a76a9f5 fix(daemon): write daemon.stop reply before closing IPC sessions
+ internal/daemon/daemon.go   |  8 ++++++--
+ internal/ipc/server.go      | 18 ++++++++++++++++++
+ internal/ipc/server_test.go | 30 ++++++++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+), 2 deletions(-)

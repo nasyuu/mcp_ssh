@@ -1,0 +1,79 @@
+== ROUND 2 ==
+ok  	mssh/cmd/mcp-ssh	2.289s
+ok  	mssh/cmd/mssh	2.296s
+ok  	mssh/cmd/mssh-acceptance	3.122s
+ok  	mssh/cmd/mssh-release	1.161s
+ok  	mssh/internal/alias	1.093s
+ok  	mssh/internal/app	188.783s
+ok  	mssh/internal/approval	1.163s
+ok  	mssh/internal/audit	2.348s
+ok  	mssh/internal/backup	1.554s
+ok  	mssh/internal/batch	1.124s
+ok  	mssh/internal/bench	1.107s [no tests to run]
+ok  	mssh/internal/capture	1.196s
+ok  	mssh/internal/changeplan	1.083s
+ok  	mssh/internal/cli	4.214s
+ok  	mssh/internal/cluster	1.136s
+ok  	mssh/internal/config	1.477s
+ok  	mssh/internal/connect	35.548s
+ok  	mssh/internal/connpool	1.376s
+ok  	mssh/internal/container	1.170s
+ok  	mssh/internal/cred	4.263s
+ok  	mssh/internal/daemon	2.074s
+ok  	mssh/internal/daemon/api	22.232s
+ok  	mssh/internal/daemonclient	3.158s
+ok  	mssh/internal/diagnosis	1.100s
+ok  	mssh/internal/doctor	1.255s
+ok  	mssh/internal/encoding	1.086s
+ok  	mssh/internal/errcode	1.091s
+ok  	mssh/internal/event	1.403s
+ok  	mssh/internal/executor	7.467s
+ok  	mssh/internal/files	2.254s
+ok  	mssh/internal/filex	1.345s
+ok  	mssh/internal/forward	1.369s
+ok  	mssh/internal/host	1.103s
+ok  	mssh/internal/i18n	1.105s
+ok  	mssh/internal/inspect	1.095s
+ok  	mssh/internal/ipc	5.230s
+ok  	mssh/internal/lease	1.099s
+ok  	mssh/internal/login	13.111s
+ok  	mssh/internal/logsource	4.516s
+ok  	mssh/internal/logwatch	8.023s
+ok  	mssh/internal/logx	3.220s
+ok  	mssh/internal/mcpconfig	1.102s
+ok  	mssh/internal/mcpserver	7.544s
+ok  	mssh/internal/migrate	1.302s
+ok  	mssh/internal/mirror	1.166s
+ok  	mssh/internal/output	1.825s
+ok  	mssh/internal/peercred	1.080s
+ok  	mssh/internal/policy	1.096s
+ok  	mssh/internal/quickcmd	1.088s
+ok  	mssh/internal/redact	1.168s
+ok  	mssh/internal/release	1.149s
+ok  	mssh/internal/render	1.101s
+ok  	mssh/internal/repl	1.145s
+ok  	mssh/internal/rsync	1.211s
+ok  	mssh/internal/scp	1.888s
+ok  	mssh/internal/service	1.100s
+ok  	mssh/internal/session	42.328s
+ok  	mssh/internal/share	1.306s
+ok  	mssh/internal/shellparse	1.396s
+ok  	mssh/internal/simulator	1.131s
+ok  	mssh/internal/skills	1.100s
+ok  	mssh/internal/sshtest	2.204s
+ok  	mssh/internal/sshx	12.422s
+ok  	mssh/internal/storage	2.215s
+ok  	mssh/internal/task	1.531s
+ok  	mssh/internal/termkeys	1.092s
+ok  	mssh/internal/termx	23.561s
+ok  	mssh/internal/transfer	1.674s
+ok  	mssh/internal/tui	1.118s
+ok  	mssh/internal/upgrade	2.904s
+ok  	mssh/internal/userservice	1.124s
+ok  	mssh/internal/vault	12.006s
+?   	mssh/internal/wire	[no test files]
+ok  	mssh/internal/workflow	1.132s
+real 190.02
+user 244.34
+sys 40.73
+GORACE_ROUND2_EXIT=0

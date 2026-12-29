@@ -1,0 +1,6 @@
+$ go test -race -count=1 -run TestApprovalWithdrawCommands|TestInterfaceLanguage|TestRestoreConfirmationLanguage|TestPlanCLICommands|TestPlanCreatePreservesRemoteTargets ./internal/cli
+ok  	mssh/internal/cli	1.615s
+real 2.19
+user 0.64
+sys 0.60
+EXIT=0

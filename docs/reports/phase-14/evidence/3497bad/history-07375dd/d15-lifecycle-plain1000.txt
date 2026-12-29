@@ -1,0 +1,6 @@
+$ go test -count=1000 -run ^TestCovCli2DaemonStatusAndLifecycle$ ./internal/cli
+ok  	mssh/internal/cli	6.110s
+real 6.91
+user 7.99
+sys 3.80
+EXIT=0

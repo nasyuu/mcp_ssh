@@ -1,0 +1,6 @@
+$ go test -race -count=1 -run TestCaptureIsolatedByRegistration|TestLogDiscoveryUnderFilePolicy|TestDiagnosticsCaptureLocalLifecycle|TestDiagnosticsResolveSourcesAndValidation|TestDiagnosticsLogWatchActionsWithLocalWatcher|TestCheckpointRejectsDifferentWatchTarget ./internal/app
+ok  	mssh/internal/app	1.530s
+real 1.93
+user 0.66
+sys 0.54
+EXIT=0

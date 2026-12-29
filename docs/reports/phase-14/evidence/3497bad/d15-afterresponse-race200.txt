@@ -1,0 +1,6 @@
+$ go test -race -count=200 -run ^TestAfterResponseRunsAfterReplyFrame$ ./internal/ipc
+ok  	mssh/internal/ipc	5.579s
+real 6.01
+user 2.89
+sys 3.24
+EXIT=0

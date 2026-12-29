@@ -1,0 +1,46 @@
+== git log 2ea374e..07375dd ==
+07375dd docs: record D14 lint remediation
+1b627d0 fix: clear golangci-lint goimports, errcheck and staticcheck findings
+02a3d0c docs: record D13 sshx coverage remediation and QA 2ea374e verdict
+48be464 docs(qa): merge independent acceptance report for 2ea374e
+095c308 test(sshx): cover certificate, agent config, exec env and closed-conn paths (Q201)
+e7551b8 docs: independent acceptance of 2ea374e (Q201 sshx coverage below target; Phase 14d not ready)
+aae9dcb docs(qa): record merged closeout verification and acceptance evidence (01a11d3)
+01a11d3 feat(files): implement Windows freeBytes via GetDiskFreeSpaceExW
+1300fe4 fix(app,cli,inspect,termkeys,executor): run Recover on open, poll config, fix free -k/F5-F12/gb2312
+892b19d fix(mcp,session,forward,cli): preserve follow output, check remote tmux, fix k8s ssh forward and get paging
+3e5ecff fix(security): enforce allow_shell ceiling, isolate pooled conns and session reads
+6824bb4 fix(cli,app): fix k8s events, image.tag key, k8s service host, exec flags, and unattended config
+3a5bb03 feat(i18n): wire zh-CN/en catalog into CLI, TUI, and REPL (Q190)
+85740d6 fix(backup,config,userservice): back up modular YAML dirs, map logsources to log_profiles, fix Windows task XML
+f90776e feat(diagnostics): wire bounded log discovery through app, wire, MCP, and CLI (Q60)
+f7bcd83 fix(security): verify human proof per request, guard approval subjects, and block changes on audit outage
+09a797b fix(approval): persist revocations and use receipts across restarts (Q129)
+c0758c1 feat(logwatch): resume on start, manage checkpoints and wait for named triggers (Q66 Q68)
+289a09b fix(tui): invoke emergency stop and list unconfirmed tasks (Q133)
+c9f497b fix(logwatch): bound fallback reads and deduplication across restarts (Q66 Q67)
+6ed3b34 fix(diagnostics): isolate capture access by registration and show summaries (07c Q73 Q74)
+747cc82 fix(release): verify packaged signatures and bind artifacts to the signed manifest (13b Q193 Q194)
+fd4455a fix(cli): preserve both host identities in sync plans (08c Q97 Q131)
+d081f49 feat(vault): verify Windows credential changes against the current SID (03b Q134 Q143)
+
+== diff stat 2ea374e..07375dd ==
+ internal/vault/keychain_changes_test.go            |    45 +
+ internal/vault/operator_account.go                 |    32 +
+ internal/vault/operator_windows.go                 |   119 +-
+ internal/wire/diagnostics.go                       |    23 +-
+ 141 files changed, 70683 insertions(+), 2529 deletions(-)
+
+== diff stat 02a3d0c..07375dd ==
+ docs/project/current-status.md         | 1 +
+ docs/project/handover.md               | 1 +
+ docs/tasks/progress.md                 | 2 ++
+ internal/app/diagnostics_owner_test.go | 3 ++-
+ internal/backup/modular_test.go        | 9 +++++++--
+ internal/capture/capture.go            | 2 +-
+ internal/cli/cmd_logs.go               | 2 +-
+ internal/cli/i18n.go                   | 3 ++-
+ internal/repl/i18n_test.go             | 3 ++-
+ internal/storage/approval.go           | 2 +-
+ internal/tui/i18n_test.go              | 5 +++--
+ 11 files changed, 23 insertions(+), 10 deletions(-)

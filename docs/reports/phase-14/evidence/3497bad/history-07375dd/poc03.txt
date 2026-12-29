@@ -1,0 +1,6 @@
+$ go test -race -count=10 -run ^TestPOC03_MultiLevelLogin$ ./internal/termx
+ok  	mssh/internal/termx	54.936s
+real 55.13
+user 1.47
+sys 1.60
+EXIT=0

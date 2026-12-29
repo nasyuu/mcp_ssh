@@ -1,0 +1,19 @@
+$ go test -race -count=1 ./internal/approval ./internal/policy ./internal/storage ./internal/connect ./internal/session ./internal/audit ./internal/upgrade ./internal/logwatch ./internal/vault ./internal/backup ./internal/config ./internal/userservice ./internal/daemon/api ./cmd/mssh-release
+ok  	mssh/internal/approval	1.404s
+ok  	mssh/internal/policy	1.321s
+ok  	mssh/internal/storage	2.373s
+ok  	mssh/internal/connect	32.875s
+ok  	mssh/internal/session	44.002s
+ok  	mssh/internal/audit	2.759s
+ok  	mssh/internal/upgrade	3.867s
+ok  	mssh/internal/logwatch	8.502s
+ok  	mssh/internal/vault	12.336s
+ok  	mssh/internal/backup	1.885s
+ok  	mssh/internal/config	1.684s
+ok  	mssh/internal/userservice	1.331s
+ok  	mssh/internal/daemon/api	19.510s
+ok  	mssh/cmd/mssh-release	1.376s
+real 44.35
+user 96.99
+sys 8.43
+EXIT=0
