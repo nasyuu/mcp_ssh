@@ -483,7 +483,7 @@ func (f *transferFlags) bindCopy(cmd *cobra.Command) {
 	fs.BoolVar(&f.overwrite, "overwrite", false, "replace the destination")
 	fs.BoolVar(&f.preserveMode, "preserve-mode", false, "preserve file mode")
 	fs.BoolVar(&f.preserveTime, "preserve-time", false, "preserve modification time")
-	fs.StringVar(&f.protocol, "protocol", "", "transfer protocol: auto (default) or scp")
+	fs.StringVar(&f.protocol, "protocol", "", "transfer protocol: auto (default), scp, or direct (copy only, separately approved)")
 	fs.Int64Var(&f.maxBytes, "max-bytes", 0, "maximum bytes")
 	fs.Int64Var(&f.rate, "rate-limit", 0, "rate limit in bytes per second")
 	fs.BoolVar(&f.resume, "resume", false, "resume an interrupted transfer")

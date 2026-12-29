@@ -192,6 +192,18 @@ func (c *Connection) Exec(ctx context.Context, cmd string, env map[string]string
 
 // Dial authorises and connects to spec (name, alias, address, "user@ip").
 func (s *Service) Dial(ctx context.Context, spec string, call host.Call, client policy.ClientInfo) (*Connection, error) {
+	return s.dial(ctx, spec, call, client, true)
+}
+
+// DialFresh opens a new, unpooled transport for a transfer channel that needs
+// exclusive use of the SSH connection (agent forwarding registers a channel
+// handler on one client and must not leak into shared sessions). The same
+// policy and approval checks as Dial apply, and Release closes the transport.
+func (s *Service) DialFresh(ctx context.Context, spec string, call host.Call, client policy.ClientInfo) (*Connection, error) {
+	return s.dial(ctx, spec, call, client, false)
+}
+
+func (s *Service) dial(ctx context.Context, spec string, call host.Call, client policy.ClientInfo, pooled bool) (*Connection, error) {
 	target, err := s.opts.Hosts.Resolve(spec, call)
 	if err != nil {
 		return nil, classifyResolution(err)
@@ -214,10 +226,14 @@ func (s *Service) Dial(ctx context.Context, spec string, call host.Call, client 
 	}
 
 	key := poolKey(target)
-	if s.opts.Pool != nil {
-		s.opts.Pool.SetHealth(poolHealth)
-		if conn, ok := s.opts.Pool.Acquire(key); ok {
-			return s.wrap(target, conn, key, decision), nil
+	pool := s.opts.Pool
+	if !pooled {
+		pool = nil
+	}
+	if pool != nil {
+		pool.SetHealth(poolHealth)
+		if conn, ok := pool.Acquire(key); ok {
+			return s.wrap(target, conn, key, decision, pool), nil
 		}
 	}
 
@@ -229,14 +245,14 @@ func (s *Service) Dial(ctx context.Context, spec string, call host.Call, client 
 	if err != nil {
 		return nil, classifyDial(err)
 	}
-	if s.opts.Pool != nil {
-		s.opts.Pool.Track(key, conn)
+	if pool != nil {
+		pool.Track(key, conn)
 	}
-	return s.wrap(target, conn, key, decision), nil
+	return s.wrap(target, conn, key, decision, pool), nil
 }
 
-func (s *Service) wrap(target *host.Target, conn *sshx.Conn, key connpool.Key, d policy.Decision) *Connection {
-	c := &Connection{Target: target, Conn: conn, Identity: conn.Identity(), Path: conn.Path(), Decision: d, pool: s.opts.Pool, key: key}
+func (s *Service) wrap(target *host.Target, conn *sshx.Conn, key connpool.Key, d policy.Decision, pool *connpool.Pool) *Connection {
+	c := &Connection{Target: target, Conn: conn, Identity: conn.Identity(), Path: conn.Path(), Decision: d, pool: pool, key: key}
 	s.logger.Info("connected", "target", target.Name, "user", target.Params.User, "hops", len(c.Path), "fingerprint", c.Identity.Fingerprint)
 	return c
 }

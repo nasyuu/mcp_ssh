@@ -103,6 +103,15 @@ func (a *App) Authorize(ctx context.Context, req policy.Request, subject Subject
 		a.logRecord(ctx, rec)
 		return nil, errcode.New(errcode.CodePermissionDenied, dec.Reason+" (not approvable in this mode)")
 	}
+	if granted(ctx, req, subject.Target) {
+		// The caller already obtained the decision for this exact action,
+		// target and client (for example the source endpoint of a direct
+		// transfer covers its destination endpoint). DENY above stays final
+		// and the destination policy is still evaluated independently (Q89).
+		rec.Result = "granted"
+		a.logRecord(ctx, rec)
+		return &Authorization{Decision: dec}, nil
+	}
 	if planGranted(ctx, req) {
 		// The action is a declared step of a plan (workflow or batch) the
 		// human already approved as a whole (Q131). Approvable ASK steps
