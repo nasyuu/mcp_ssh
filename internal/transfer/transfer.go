@@ -180,6 +180,15 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 			}
 		}
 	}
+	if opt.partSuffix != "" {
+		if stage, ok := dstFS.(interface {
+			PrepareResume(context.Context, string, int64) error
+		}); ok {
+			if err := stage.PrepareResume(ctx, tmpPath, offset); err != nil {
+				return Result{}, err
+			}
+		}
+	}
 	streamOpt := opt
 	if streamOpt.MaxBytes > 0 {
 		streamOpt.MaxBytes -= offset
@@ -215,6 +224,11 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 		_ = dstFS.Remove(ctx, tmpPath, false)
 		return Result{}, fmt.Errorf("%w: copied %d bytes exceeds limit %d", files.ErrLimit, written, opt.MaxBytes)
 	}
+	if opt.partSuffix != "" {
+		if err := verifyPartial(ctx, dstFS, tmpPath, written, sum); err != nil {
+			return Result{}, err
+		}
+	}
 	if rerr := dstFS.Rename(ctx, tmpPath, dstPath); rerr != nil {
 		if !opt.Resume {
 			_ = dstFS.Remove(ctx, tmpPath, false)
@@ -225,6 +239,24 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 		_ = dstFS.Chtimes(ctx, dstPath, entry.ModTime, entry.ModTime)
 	}
 	return Result{SourcePath: srcPath, DestPath: dstPath, Bytes: written, SHA256: sum, Overwritten: existed}, nil
+}
+
+// verifyPartial checks the complete staged file, including any reused prefix.
+func verifyPartial(ctx context.Context, dst files.FS, p string, n int64, sum string) error {
+	f, err := dst.OpenRead(ctx, p)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = f.Close() }()
+	h := sha256.New()
+	got, err := io.Copy(h, io.LimitReader(&cappedReader{ctx: ctx, r: f}, n+1))
+	if err != nil {
+		return err
+	}
+	if got != n || hex.EncodeToString(h.Sum(nil)) != sum {
+		return files.ErrConflict
+	}
+	return nil
 }
 
 // verifyPrefix leaves the source and digest positioned for the remaining bytes.

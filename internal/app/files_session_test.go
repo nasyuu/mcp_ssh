@@ -225,7 +225,9 @@ func TestSessionTransferBothDirections(t *testing.T) {
 	}
 }
 
-func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) {
+func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) { testSessionResume(t, false) }
+func TestSessionAsyncUploadLeaseEpoch(t *testing.T)   { testSessionResume(t, true) }
+func testSessionResume(t *testing.T, upload bool) {
 	f := newFixtureWithSFTP(t, "", "operations", false)
 	a := openApp(t, f)
 	ctx := t.Context()
@@ -243,9 +245,20 @@ func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(f.env.Root(), "home", "ops", "download"), payload, 0600); err != nil {
 		t.Fatal(err)
 	}
-	for _, revoke := range []bool{false, true} {
+	for _, scenario := range []string{"valid", "corrupt", "revoked"} {
+		revoke := scenario == "revoked"
 		dst := filepath.Join(t.TempDir(), "out")
-		r, err := a.Files().TransferCopy(ctx, f.human, app.TransferCopyRequest{Source: app.Target{Host: "node", Session: string(s.ID), Path: "/download"}, Destination: app.Target{Path: dst}, Async: true, RateLimit: 131072})
+		source := app.Target{Host: "node", Session: string(s.ID), Path: "/download"}
+		dest := app.Target{Path: dst}
+		if upload {
+			source = app.Target{Path: filepath.Join(t.TempDir(), "src")}
+			if err := os.WriteFile(source.Path, payload, 0600); err != nil {
+				t.Fatal(err)
+			}
+			dest = app.Target{Host: "node", Session: string(s.ID), Path: "/" + scenario}
+			dst = filepath.Join(f.env.Root(), "home", "ops", scenario)
+		}
+		r, err := a.Files().TransferCopy(ctx, f.human, app.TransferCopyRequest{Source: source, Destination: dest, Async: true, RateLimit: 131072})
 		if err != nil || r.Job == nil {
 			t.Fatalf("submit: %v", err)
 		}
@@ -273,7 +286,7 @@ func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) {
 		if err != nil || len(parts) != 1 {
 			t.Fatalf("missing isolated partial: %v %v", parts, err)
 		}
-		if !revoke {
+		if scenario == "corrupt" {
 			if err := os.WriteFile(parts[0], []byte("invalid-prefix"), 0600); err != nil {
 				t.Fatal(err)
 			}

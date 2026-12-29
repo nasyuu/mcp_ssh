@@ -249,10 +249,15 @@ func (f *Files) pinTransferLease(t Target, client policy.ClientInfo) (func() err
 func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {
 	opt := f.transferOpts(req)
 	sessionDownload := req.Source.Session != "" && req.Destination.Session == "" && req.Destination.local() && req.Destination.Container == "" && req.Destination.Pod == ""
+	sessionUpload := req.Destination.Session != "" && req.Source.Session == "" && req.Source.local() && req.Source.Container == "" && req.Source.Pod == ""
 	var pinned func() error
-	if sessionDownload {
+	if sessionDownload || sessionUpload {
+		endpoint := req.Source
+		if sessionUpload {
+			endpoint = req.Destination
+		}
 		var err error
-		pinned, err = f.pinTransferLease(req.Source, client)
+		pinned, err = f.pinTransferLease(endpoint, client)
 		if err != nil {
 			return TransferResult{}, err
 		}
@@ -263,7 +268,7 @@ func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo,
 	}
 	// Revalidate session endpoints and local policy at every start or resume.
 	open := func(c context.Context, t Target, source, submit bool, fn func(files.FS, string) error) error {
-		if !sessionDownload {
+		if pinned == nil {
 			if !submit {
 				return f.openNoAuth(c, t, fn)
 			}

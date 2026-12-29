@@ -495,13 +495,14 @@ func (l *LocalFS) Close() error { return nil }
 // execution identity. UID is the remote user's uid; when non-zero writes
 // verify that the parent directory is owned by it.
 type SFTPFS struct {
-	staged string
-	guard  func() error
-	client *sftp.Client
-	roots  []string
-	UID    uint32
-	User   string
-	Host   string
+	resumeOffset int64
+	staged       string
+	guard        func() error
+	client       *sftp.Client
+	roots        []string
+	UID          uint32
+	User         string
+	Host         string
 }
 
 // NewSFTP opens a remote filesystem over an existing SFTP client. Roots
@@ -709,6 +710,46 @@ func (s *SFTPFS) OpenRead(ctx context.Context, p string) (io.ReadCloser, error) 
 	return f, nil
 }
 
+// PrepareResume binds a previously verified job-specific partial file.
+// An invalid prefix is replaced with a freshly created exclusive file.
+func (s *SFTPFS) PrepareResume(ctx context.Context, p string, offset int64) error {
+	if s.guard == nil {
+		return ErrNotAuthorized
+	}
+	s.staged = ""
+	s.resumeOffset = 0
+	target, err := s.resolve(ctx, p, false)
+	if err != nil {
+		return err
+	}
+	if target != path.Clean(p) {
+		return ErrNotAuthorized
+	}
+	info, err := s.client.Lstat(target)
+	if errors.Is(err, os.ErrNotExist) && offset == 0 {
+		return nil
+	}
+	if err != nil {
+		return mapSFTPError(err)
+	}
+	st, ok := info.Sys().(*sftp.FileStat)
+	if !ok || st == nil || st.UID != s.UID || !info.Mode().IsRegular() {
+		return ErrNotAuthorized
+	}
+	if err := s.checkStage(target); err != nil {
+		return err
+	}
+	if offset == 0 {
+		return mapSFTPError(s.client.Remove(target))
+	}
+	if info.Size() != offset {
+		return ErrConflict
+	}
+	s.staged = target
+	s.resumeOffset = offset
+	return nil
+}
+
 // Write streams r into a remote file.
 func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOptions) (int64, error) {
 	if err := ctx.Err(); err != nil {
@@ -742,7 +783,12 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	} else {
 		flags |= os.O_TRUNC
 	}
-	if s.guard != nil && !opt.Append {
+	if s.guard != nil && opt.Append {
+		if target != s.staged || s.resumeOffset <= 0 {
+			return 0, ErrConflict
+		}
+		flags = os.O_WRONLY
+	} else if s.guard != nil {
 		flags |= os.O_EXCL
 	}
 	f, err := s.client.OpenFile(target, flags)
@@ -752,6 +798,12 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	digest := sha256.New()
 	if s.guard != nil {
 		s.staged = target
+		if opt.Append {
+			if _, err := f.Seek(s.resumeOffset, io.SeekStart); err != nil {
+				_ = f.Close()
+				return 0, err
+			}
+		}
 		if err := s.client.Chmod(target, 0600); err != nil {
 			_ = f.Close()
 			return 0, mapSFTPError(err)
@@ -763,8 +815,8 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	if err == nil && opt.Sync {
 		err = f.Sync()
 		var status *sftp.StatusError
-		if s.guard != nil && !opt.Append && errors.As(err, &status) && status.FxCode() == sftp.ErrSSHFxOpUnsupported {
-			verify = true
+		if s.guard != nil && errors.As(err, &status) && status.FxCode() == sftp.ErrSSHFxOpUnsupported {
+			verify = !opt.Append // Resumed transfers verify the full stage before rename.
 			err = nil
 		}
 	}
@@ -780,7 +832,7 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 			return n, err
 		}
 	}
-	if !opt.Append {
+	if !opt.Append || s.guard != nil {
 		if err := s.client.Chmod(target, mode); err != nil && s.guard != nil {
 			return n, mapSFTPError(err)
 		}
