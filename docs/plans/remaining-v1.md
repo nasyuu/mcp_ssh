@@ -41,7 +41,7 @@
 |10 待验收|08b Q85、87|SCP 传输|依赖 09。双向复制、文件名引用、取消清理与校验，失败不覆盖原目标|
 |11 待验收|08b Q85、87、94|rsync 增量传输|依赖 09。复验差异、包含排除、无变化、工具缺失、失败退出和路径限制|
 |12|08b Q89、91、96|另授权远端直传|依赖 09。默认仍中继，直传两端独立授权，不向远端复制凭据。拒绝与断线不重放|
-|13|08b、05a Q88|通用任务查询传输作业|现有异步 Job 已支持暂停恢复。核对 BackendTransfer 的调用契约，统一进度、取消、失败和未知状态，防止重复执行|
+|13 待验收|08b、05a Q88|通用任务查询传输作业|现有异步 Job 已支持暂停恢复。核对 BackendTransfer 的调用契约，统一进度、取消、失败和未知状态，防止重复执行|
 |14 待验收|08c Q97、131|可取消的变更计划|保存冻结范围及版本，取消后禁止执行，执行与取消并发只允许一个终态，重验审批与权限|
 |15 待验收|06b Q97、150|mssh_plan|依赖 14。创建、查询、执行、取消均复用同一计划，越权、过期、重复请求可追溯|
 |16 待验收|06b Q144、145、150|mssh_audit|仅授权范围内按时间、目标和任务分页查询，敏感哨兵不可见，禁止借此导出原始审计库|
@@ -139,3 +139,5 @@
 - 19（465bf7c，并入 main 9545236）。本地容器原生 API 变更操作：逐动作审批、审计、无默认授权、拒绝敏感挂载；`internal/container/native.go`、app/cli/daemon API/MCP 测试通过；报告 `docs/reports/phase-09/container-native-api.md`。真实本地套接字与特权环境 NOT VERIFIED。
 
 - 20（44f9650，并入 main cbcddb8）。远端容器 exec 标准输入：远端二进制输入、EOF、空输入、非零退出回执、脱敏、取消、超时与 6 路并发隔离；CLI `container exec` 新增 --text/--base64/--stdin；`internal/app/containers_remote_stdin_test.go`、`internal/cli/container_exec_stdin_test.go`、`internal/mcpserver/container_exec_input_test.go` 通过，报告 `docs/reports/phase-09/container-native-api.md`。
+
+- 13（87220be，并入 main c3676ce）。通用任务查询传输作业：统一进度、取消、失败与未知状态，防重复执行并保留原注册客户端控制；`internal/daemon/api/tasks_transfer.go`、`internal/daemon/api/tasks_transfer*_test.go`、`internal/mcpserver/task_transfer_meta_test.go` 验证，transfer/app/daemon/api/mcpserver/daemonclient/cli 测试通过。
