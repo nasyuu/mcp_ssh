@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-29T12:01:55+08:00",
-  "commit": "fa0e023604807e57a67525e6253810ea500b77ab",
+  "generated_at": "2026-12-29T12:04:15+08:00",
+  "commit": "9a4b5471a051673760425107a88b7901426c40b9",
   "branch": "feat/phase-01-poc",
   "dirty": false,
   "go_version": "go1.27.5",
@@ -21,7 +21,7 @@
         "./internal/peercred"
       ],
       "status": "PASS",
-      "duration_seconds": 10.41953075,
+      "duration_seconds": 10.663560875,
       "exit_code": 0,
       "passed": 141,
       "failed": 0,
@@ -31,7 +31,7 @@
           "package": "mssh/internal/connect",
           "name": "TestDialRefusesCredentialBoundToAnotherUser",
           "action": "pass",
-          "elapsed": 0.39
+          "elapsed": 0.36
         },
         {
           "package": "mssh/internal/connect",
@@ -43,7 +43,7 @@
           "package": "mssh/internal/connect",
           "name": "TestHostKeyChangeIsBlocked",
           "action": "pass",
-          "elapsed": 0.44
+          "elapsed": 0.45
         },
         {
           "package": "mssh/internal/connect",
@@ -61,7 +61,7 @@
           "package": "mssh/internal/connect",
           "name": "TestNoFallbackToUnlistedCredentials",
           "action": "pass",
-          "elapsed": 0.36
+          "elapsed": 0.35
         },
         {
           "package": "mssh/internal/connect",
@@ -79,25 +79,25 @@
           "package": "mssh/internal/connect",
           "name": "TestPoolReusesOnlyIdenticalTargets",
           "action": "pass",
-          "elapsed": 0.36
+          "elapsed": 0.37
         },
         {
           "package": "mssh/internal/connpool",
           "name": "TestAcquireSharesIdenticalKeyAndCountsHolders",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/connpool",
           "name": "TestIdleTimeoutAndHealthHook",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/connpool",
           "name": "TestMiddleEntryIsReturnedNotItsNeighbour",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/connpool",
@@ -114,7 +114,7 @@
           "package": "mssh/internal/cred",
           "name": "TestDescribeNeverExposesSecrets",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/cred",
@@ -137,13 +137,13 @@
           "package": "mssh/internal/cred",
           "name": "TestResolveBindsCredentialToActualTargetUserAndStage",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/cred",
           "name": "TestResolveTokenUsesMFAReference",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/cred",
@@ -161,7 +161,7 @@
           "package": "mssh/internal/cred",
           "name": "TestUnattendedModeRejectsInteractiveUnlock",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/host",
@@ -314,19 +314,19 @@
           "package": "mssh/internal/login",
           "name": "TestRunExpectBranchFailure",
           "action": "pass",
-          "elapsed": 2.44
+          "elapsed": 2.5
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunExpectBranchFailure/right_password_takes_the_send_branch",
           "action": "pass",
-          "elapsed": 1.37
+          "elapsed": 1.42
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunExpectBranchFailure/wrong_password_takes_the_failure_branch",
           "action": "pass",
-          "elapsed": 1.06
+          "elapsed": 1.07
         },
         {
           "package": "mssh/internal/login",
@@ -338,7 +338,7 @@
           "package": "mssh/internal/login",
           "name": "TestRunInitAndFailOn/fail_on_is_checked_after_every_step",
           "action": "pass",
-          "elapsed": 0.47
+          "elapsed": 0.48
         },
         {
           "package": "mssh/internal/login",
@@ -350,7 +350,7 @@
           "package": "mssh/internal/login",
           "name": "TestRunInitAndFailOn/init_command_matching_fail_on_aborts",
           "action": "pass",
-          "elapsed": 0.15
+          "elapsed": 0.14
         },
         {
           "package": "mssh/internal/login",
@@ -362,19 +362,19 @@
           "package": "mssh/internal/login",
           "name": "TestRunInitAndFailOn/profile_init_and_fail_on_are_honoured",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunManualSteps",
           "action": "pass",
-          "elapsed": 1.57
+          "elapsed": 1.56
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunManualSteps/handler_error_stops_the_flow",
           "action": "pass",
-          "elapsed": 0.35
+          "elapsed": 0.34
         },
         {
           "package": "mssh/internal/login",
@@ -386,25 +386,25 @@
           "package": "mssh/internal/login",
           "name": "TestRunManualSteps/missing_handler_fails_with_ErrManualRequired",
           "action": "pass",
-          "elapsed": 0.38
+          "elapsed": 0.37
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunMissingCredentialNamesReference",
           "action": "pass",
-          "elapsed": 0.41
+          "elapsed": 0.38
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunMissingCredentialNamesReference/no_resolver",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.26
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunMissingCredentialNamesReference/resolver_error",
           "action": "pass",
-          "elapsed": 0.26
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/login",
@@ -416,7 +416,7 @@
           "package": "mssh/internal/login",
           "name": "TestRunPrivilegeApproval",
           "action": "pass",
-          "elapsed": 1.04
+          "elapsed": 0.81
         },
         {
           "package": "mssh/internal/login",
@@ -440,19 +440,19 @@
           "package": "mssh/internal/login",
           "name": "TestRunPrivilegeApproval/sudo_to_root_is_approved_as_kind_root",
           "action": "pass",
-          "elapsed": 0.79
+          "elapsed": 0.57
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunSSHSecondHop",
           "action": "pass",
-          "elapsed": 0.83
+          "elapsed": 0.84
         },
         {
           "package": "mssh/internal/login",
           "name": "TestRunSSHSecondHop/password_hop_is_verified_as_a_new_layer",
           "action": "pass",
-          "elapsed": 0.75
+          "elapsed": 0.76
         },
         {
           "package": "mssh/internal/login",
@@ -464,7 +464,7 @@
           "package": "mssh/internal/login",
           "name": "TestRunSkipVerify",
           "action": "pass",
-          "elapsed": 1.2
+          "elapsed": 1.21
         },
         {
           "package": "mssh/internal/login",
@@ -488,7 +488,7 @@
           "package": "mssh/internal/login",
           "name": "TestRunSwitchesUserWithPasswordAndMFA",
           "action": "pass",
-          "elapsed": 0.77
+          "elapsed": 1.43
         },
         {
           "package": "mssh/internal/login",
@@ -539,7 +539,7 @@
           "package": "mssh/internal/login",
           "name": "TestVerifyIdentityUnknown/hidden_identity_cannot_be_verified_as_the_target_user",
           "action": "pass",
-          "elapsed": 0.15
+          "elapsed": 0.14
         },
         {
           "package": "mssh/internal/login",
@@ -590,55 +590,55 @@
           "package": "mssh/internal/sshtest",
           "name": "TestCrashShimClosesChannel",
           "action": "pass",
-          "elapsed": 0.29
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestDirectTCPIPLoopbackOnly",
           "action": "pass",
-          "elapsed": 0.09
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestDisabledSFTPAndExec",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestExecExitStatus",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestExecSignalIsForwarded",
           "action": "pass",
-          "elapsed": 0.32
+          "elapsed": 0.31
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestInteractiveSecondHopWithRealSSH",
           "action": "pass",
-          "elapsed": 0.36
+          "elapsed": 0.18
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestPTYResize",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestPasswordShellPromptAndIdentity",
           "action": "pass",
-          "elapsed": 0.13
+          "elapsed": 0.57
         },
         {
           "package": "mssh/internal/sshtest",
           "name": "TestPublicKeyAuth",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/sshtest",
@@ -650,7 +650,7 @@
           "package": "mssh/internal/sshtest",
           "name": "TestSuPasswordMFAAndExit",
           "action": "pass",
-          "elapsed": 0.21
+          "elapsed": 0.41
         },
         {
           "package": "mssh/internal/sshtest",
@@ -680,7 +680,7 @@
           "package": "mssh/internal/sshx",
           "name": "TestDialClosesPreviousHopsOnFailure",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/sshx",
@@ -710,7 +710,7 @@
           "package": "mssh/internal/sshx",
           "name": "TestDialPasswordAndIdentity",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.3
         },
         {
           "package": "mssh/internal/sshx",
@@ -757,13 +757,13 @@
           "package": "mssh/internal/sshx",
           "name": "TestExecStdinAndPTY",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/sshx",
           "name": "TestExecStreamDeliversLiveOutput",
           "action": "pass",
-          "elapsed": 1.03
+          "elapsed": 1.02
         },
         {
           "package": "mssh/internal/sshx",
@@ -774,7 +774,7 @@
           "package": "mssh/internal/sshx",
           "name": "TestHostKeyPolicyUnknownChangedAndTOFU",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/sshx",
@@ -798,7 +798,7 @@
           "package": "mssh/internal/sshx",
           "name": "TestKeyboardInteractive",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/sshx",
@@ -815,13 +815,13 @@
           "package": "mssh/internal/sshx",
           "name": "TestPrivateKeyWithPassphrase",
           "action": "pass",
-          "elapsed": 0.2
+          "elapsed": 0.19
         },
         {
           "package": "mssh/internal/sshx",
           "name": "TestStartExecSignalStopsTheCommand",
           "action": "pass",
-          "elapsed": 0.31
+          "elapsed": 0.33
         },
         {
           "package": "mssh/internal/sshx",
@@ -845,7 +845,7 @@
         "./internal/cli"
       ],
       "status": "PASS",
-      "duration_seconds": 23.706749667,
+      "duration_seconds": 23.49882325,
       "exit_code": 0,
       "passed": 475,
       "failed": 0,
@@ -951,7 +951,7 @@
           "package": "mssh/internal/cli",
           "name": "TestUpdateCLIOfflineUpgradeAndRollback",
           "action": "pass",
-          "elapsed": 0.62
+          "elapsed": 1.03
         },
         {
           "package": "mssh/internal/cli",
@@ -1061,7 +1061,7 @@
           "package": "mssh/internal/executor",
           "name": "TestExecExecutorStdinPTYAndEncoding",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/executor",
@@ -1116,7 +1116,7 @@
           "package": "mssh/internal/session",
           "name": "TestCrossAgentTransferNeedsAuthorisationAndAcceptance",
           "action": "pass",
-          "elapsed": 0.21
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/session",
@@ -1128,13 +1128,13 @@
           "package": "mssh/internal/session",
           "name": "TestHandBackVerifiesLayersAndMasksSummary",
           "action": "pass",
-          "elapsed": 0.34
+          "elapsed": 0.35
         },
         {
           "package": "mssh/internal/session",
           "name": "TestHumanForceTakeoverKeepsRunningCommand",
           "action": "pass",
-          "elapsed": 1.24
+          "elapsed": 1.23
         },
         {
           "package": "mssh/internal/session",
@@ -1146,7 +1146,7 @@
           "package": "mssh/internal/session",
           "name": "TestKeepaliveLossMarksSessionReconnecting",
           "action": "pass",
-          "elapsed": 0.24
+          "elapsed": 0.25
         },
         {
           "package": "mssh/internal/session",
@@ -1164,19 +1164,19 @@
           "package": "mssh/internal/session",
           "name": "TestObserversSeeLiveOutputButNotSecrets",
           "action": "pass",
-          "elapsed": 2.45
+          "elapsed": 2.46
         },
         {
           "package": "mssh/internal/session",
           "name": "TestOpenNamedSessionKeepsLayersAfterDetach",
           "action": "pass",
-          "elapsed": 0.35
+          "elapsed": 0.36
         },
         {
           "package": "mssh/internal/session",
           "name": "TestPOC08_Recovery",
           "action": "pass",
-          "elapsed": 1.16
+          "elapsed": 1.15
         },
         {
           "package": "mssh/internal/session",
@@ -1194,7 +1194,7 @@
           "package": "mssh/internal/session",
           "name": "TestRevokeClientAndAllLeases",
           "action": "pass",
-          "elapsed": 0.2
+          "elapsed": 0.19
         },
         {
           "package": "mssh/internal/session",
@@ -1237,7 +1237,7 @@
           "package": "mssh/internal/shellparse",
           "name": "TestParseNeverPanics",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/shellparse",
@@ -2388,7 +2388,7 @@
           "package": "mssh/internal/task",
           "name": "TestAutoScheduleWaitsUpToWait",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/task",
@@ -2515,7 +2515,8 @@
         {
           "package": "mssh/internal/task",
           "name": "TestGlobalRunningLimitQueuesExcess",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/task",
@@ -2603,7 +2604,8 @@
         {
           "package": "mssh/internal/task",
           "name": "TestPerHostLimit",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/task",
@@ -3103,13 +3105,13 @@
           "package": "mssh/internal/termx",
           "name": "TestOpenNormalisesEncoding",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/termx",
           "name": "TestOpenRejectsUnknownEncoding",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/termx",
@@ -3139,13 +3141,13 @@
           "package": "mssh/internal/termx",
           "name": "TestPrintableMarkersCompleteRuns",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/termx",
           "name": "TestPrintableMarkersIgnoreLookalikes",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/termx",
@@ -3173,7 +3175,7 @@
           "package": "mssh/internal/termx",
           "name": "TestRunDecodesTargetOutput",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.11
         },
         {
           "package": "mssh/internal/termx",
@@ -3239,7 +3241,7 @@
           "package": "mssh/internal/termx",
           "name": "TestShellResizeAndPersistentState",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/termx",
@@ -3305,7 +3307,7 @@
         "./internal/daemonclient"
       ],
       "status": "PASS",
-      "duration_seconds": 8.382098125,
+      "duration_seconds": 10.232613083,
       "exit_code": 0,
       "passed": 87,
       "failed": 0,
@@ -3325,7 +3327,7 @@
           "package": "mssh/internal/app",
           "name": "TestAuditRecordsDecisions",
           "action": "pass",
-          "elapsed": 0.21
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/app",
@@ -3337,7 +3339,7 @@
           "package": "mssh/internal/app",
           "name": "TestClusterFacadeConfigMapEditHistoryRollback",
           "action": "pass",
-          "elapsed": 0.14
+          "elapsed": 0.15
         },
         {
           "package": "mssh/internal/app",
@@ -3349,7 +3351,7 @@
           "package": "mssh/internal/app",
           "name": "TestClusterFacadeKubectlReadWrite",
           "action": "pass",
-          "elapsed": 0.24
+          "elapsed": 0.68
         },
         {
           "package": "mssh/internal/app",
@@ -3367,13 +3369,13 @@
           "package": "mssh/internal/app",
           "name": "TestContainerShellFacadeLifecycleAndHandover",
           "action": "pass",
-          "elapsed": 0.15
+          "elapsed": 0.38
         },
         {
           "package": "mssh/internal/app",
           "name": "TestContainersFacadeLocalRuntime",
           "action": "pass",
-          "elapsed": 0.22
+          "elapsed": 0.46
         },
         {
           "package": "mssh/internal/app",
@@ -3385,19 +3387,19 @@
           "package": "mssh/internal/app",
           "name": "TestFilesContainerStoreLifecycleAndReadOnlyMount",
           "action": "pass",
-          "elapsed": 0.33
+          "elapsed": 0.53
         },
         {
           "package": "mssh/internal/app",
           "name": "TestFilesContainerTransferCopyRelay",
           "action": "pass",
-          "elapsed": 0.19
+          "elapsed": 0.21
         },
         {
           "package": "mssh/internal/app",
           "name": "TestFilesPodStoreLifecycleAndMissingContainer",
           "action": "pass",
-          "elapsed": 0.41
+          "elapsed": 0.64
         },
         {
           "package": "mssh/internal/app",
@@ -3427,13 +3429,13 @@
           "package": "mssh/internal/app",
           "name": "TestNewSessionAppliesLoginProfile",
           "action": "pass",
-          "elapsed": 0.79
+          "elapsed": 0.8
         },
         {
           "package": "mssh/internal/app",
           "name": "TestOSRunnerStartShellFakeRuntimeScript",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.3
         },
         {
           "package": "mssh/internal/app",
@@ -3445,19 +3447,19 @@
           "package": "mssh/internal/app",
           "name": "TestOpenIsLockedUntilUnlocked",
           "action": "pass",
-          "elapsed": 0.2
+          "elapsed": 0.21
         },
         {
           "package": "mssh/internal/app",
           "name": "TestPolicyAskQueuesApprovalAndConsumesOnce",
           "action": "pass",
-          "elapsed": 0.25
+          "elapsed": 0.23
         },
         {
           "package": "mssh/internal/app",
           "name": "TestQuickCommandConfirmationAndLoginTemplate",
           "action": "pass",
-          "elapsed": 0.79
+          "elapsed": 0.8
         },
         {
           "package": "mssh/internal/app",
@@ -3475,7 +3477,7 @@
           "package": "mssh/internal/app",
           "name": "TestReloadRebindsHostsAndKeepalive",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/app",
@@ -3517,37 +3519,37 @@
           "package": "mssh/internal/app",
           "name": "TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval",
           "action": "pass",
-          "elapsed": 0.14
+          "elapsed": 0.16
         },
         {
           "package": "mssh/internal/app",
           "name": "TestSyncPreviewApplyExecuteLocal",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/app",
           "name": "TestTaskHistoryIsRedactedAndExportable",
           "action": "pass",
-          "elapsed": 0.35
+          "elapsed": 0.34
         },
         {
           "package": "mssh/internal/app",
           "name": "TestTransferBatchFanOutAndFanIn",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/app",
           "name": "TestTransferBatchValidationAndAsync",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/app",
           "name": "TestTransferCopyPackExtractLocal",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/app",
@@ -3559,19 +3561,19 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestAgentSessionRequiresApprovalForPrivilegeChange",
           "action": "pass",
-          "elapsed": 0.19
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestBatchAndWorkflowAPIRoutes",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestClientDisconnectAutoPausesUntilResumed",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -3583,7 +3585,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestClientRevokeStopsClientTasksAndReportsThem",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -3595,19 +3597,19 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestContainerRouteEndToEnd",
           "action": "pass",
-          "elapsed": 0.43
+          "elapsed": 0.19
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestEmergencyStopFreezesTasksAndResumeRestores",
           "action": "pass",
-          "elapsed": 0.18
+          "elapsed": 0.17
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestHostListUsesConfigPort",
           "action": "pass",
-          "elapsed": 0.09
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -3619,25 +3621,25 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestSessionTaskAndHandoverFlow",
           "action": "pass",
-          "elapsed": 0.47
+          "elapsed": 0.49
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestSessionsSurviveReconnectAndLeaseIsRenewed",
           "action": "pass",
-          "elapsed": 0.28
+          "elapsed": 0.3
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestTransferAndSyncRoutes",
           "action": "pass",
-          "elapsed": 0.13
+          "elapsed": 0.12
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestTransferBatchRoutes",
           "action": "pass",
-          "elapsed": 0.09
+          "elapsed": 0.1
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -3655,7 +3657,7 @@
           "package": "mssh/internal/daemonclient",
           "name": "TestDaemonClientClusterAndForwardActions",
           "action": "pass",
-          "elapsed": 0.16
+          "elapsed": 0.17
         },
         {
           "package": "mssh/internal/daemonclient",
@@ -3666,7 +3668,7 @@
           "package": "mssh/internal/daemonclient",
           "name": "TestDaemonClientRegistersPersistsAndCallsBackend",
           "action": "pass",
-          "elapsed": 0.27
+          "elapsed": 0.22
         },
         {
           "package": "mssh/internal/files",
@@ -3700,13 +3702,13 @@
           "package": "mssh/internal/files",
           "name": "TestExecFSMkdirExistingNonRecursive",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/files",
           "name": "TestExecFSRejectsEscapesAndReadOnlyWrites",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/files",
@@ -3744,7 +3746,7 @@
           "package": "mssh/internal/mirror",
           "name": "TestDryRunDoesNotWriteAndDefaultDoesNotDelete",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/mirror",
@@ -3756,7 +3758,7 @@
           "package": "mssh/internal/mirror",
           "name": "TestMirrorDeleteAndUpdate",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/mirror",
@@ -3785,7 +3787,7 @@
           "package": "mssh/internal/transfer",
           "name": "TestCopyStreamsAndVerifies",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/transfer",
@@ -3800,8 +3802,7 @@
         {
           "package": "mssh/internal/transfer",
           "name": "TestExtractTarGzFromGzipHelper",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/transfer",
@@ -3840,7 +3841,7 @@
         "./internal/app"
       ],
       "status": "PASS",
-      "duration_seconds": 8.235119709,
+      "duration_seconds": 8.298079583,
       "exit_code": 0,
       "passed": 195,
       "failed": 0,
@@ -3872,7 +3873,7 @@
           "package": "mssh/internal/app",
           "name": "TestClusterFacadeConfigMapEditHistoryRollback",
           "action": "pass",
-          "elapsed": 0.14
+          "elapsed": 0.15
         },
         {
           "package": "mssh/internal/app",
@@ -3932,7 +3933,7 @@
           "package": "mssh/internal/app",
           "name": "TestFilesPodStoreLifecycleAndMissingContainer",
           "action": "pass",
-          "elapsed": 0.39
+          "elapsed": 0.4
         },
         {
           "package": "mssh/internal/app",
@@ -3962,13 +3963,13 @@
           "package": "mssh/internal/app",
           "name": "TestNewSessionAppliesLoginProfile",
           "action": "pass",
-          "elapsed": 0.81
+          "elapsed": 0.82
         },
         {
           "package": "mssh/internal/app",
           "name": "TestOSRunnerStartShellFakeRuntimeScript",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/app",
@@ -3992,7 +3993,7 @@
           "package": "mssh/internal/app",
           "name": "TestQuickCommandConfirmationAndLoginTemplate",
           "action": "pass",
-          "elapsed": 0.8
+          "elapsed": 0.79
         },
         {
           "package": "mssh/internal/app",
@@ -4016,7 +4017,7 @@
           "package": "mssh/internal/app",
           "name": "TestServiceFacade",
           "action": "pass",
-          "elapsed": 0.11
+          "elapsed": 0.1
         },
         {
           "package": "mssh/internal/app",
@@ -4028,7 +4029,7 @@
           "package": "mssh/internal/app",
           "name": "TestShellTaskRunsOnlyForTheSessionOwner",
           "action": "pass",
-          "elapsed": 0.21
+          "elapsed": 0.22
         },
         {
           "package": "mssh/internal/app",
@@ -4058,7 +4059,7 @@
           "package": "mssh/internal/app",
           "name": "TestSyncPreviewApplyExecuteLocal",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/app",
@@ -4076,7 +4077,7 @@
           "package": "mssh/internal/app",
           "name": "TestTransferBatchValidationAndAsync",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/app",
@@ -4088,7 +4089,7 @@
           "package": "mssh/internal/app",
           "name": "TestWorkflowFacade",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.09
         },
         {
           "package": "mssh/internal/capture",
@@ -4881,7 +4882,7 @@
         "./internal/cli"
       ],
       "status": "PASS",
-      "duration_seconds": 8.226684292,
+      "duration_seconds": 8.238606292,
       "exit_code": 0,
       "passed": 122,
       "failed": 0,
@@ -4913,7 +4914,7 @@
           "package": "mssh/internal/app",
           "name": "TestClusterFacadeConfigMapEditHistoryRollback",
           "action": "pass",
-          "elapsed": 0.15
+          "elapsed": 0.14
         },
         {
           "package": "mssh/internal/app",
@@ -4937,7 +4938,7 @@
           "package": "mssh/internal/app",
           "name": "TestContainerShellFacadeErrorsAndShutdown",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/app",
@@ -4961,19 +4962,19 @@
           "package": "mssh/internal/app",
           "name": "TestFilesContainerStoreLifecycleAndReadOnlyMount",
           "action": "pass",
-          "elapsed": 0.3
+          "elapsed": 0.31
         },
         {
           "package": "mssh/internal/app",
           "name": "TestFilesContainerTransferCopyRelay",
           "action": "pass",
-          "elapsed": 0.19
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/app",
           "name": "TestFilesPodStoreLifecycleAndMissingContainer",
           "action": "pass",
-          "elapsed": 0.41
+          "elapsed": 0.4
         },
         {
           "package": "mssh/internal/app",
@@ -5003,7 +5004,7 @@
           "package": "mssh/internal/app",
           "name": "TestNewSessionAppliesLoginProfile",
           "action": "pass",
-          "elapsed": 0.77
+          "elapsed": 0.79
         },
         {
           "package": "mssh/internal/app",
@@ -5021,13 +5022,13 @@
           "package": "mssh/internal/app",
           "name": "TestOpenIsLockedUntilUnlocked",
           "action": "pass",
-          "elapsed": 0.19
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/app",
           "name": "TestPolicyAskQueuesApprovalAndConsumesOnce",
           "action": "pass",
-          "elapsed": 0.24
+          "elapsed": 0.23
         },
         {
           "package": "mssh/internal/app",
@@ -5057,7 +5058,7 @@
           "package": "mssh/internal/app",
           "name": "TestServiceFacade",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.11
         },
         {
           "package": "mssh/internal/app",
@@ -5105,7 +5106,7 @@
           "package": "mssh/internal/app",
           "name": "TestTaskHistoryIsRedactedAndExportable",
           "action": "pass",
-          "elapsed": 0.34
+          "elapsed": 0.35
         },
         {
           "package": "mssh/internal/app",
@@ -5117,13 +5118,13 @@
           "package": "mssh/internal/app",
           "name": "TestTransferBatchValidationAndAsync",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/app",
           "name": "TestTransferCopyPackExtractLocal",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/app",
@@ -5145,13 +5146,13 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestConfigExportJsonAndValidate",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/cli",
           "name": "TestConfigImportWritesUserConfigAndListsPlaceholders",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/cli",
@@ -5181,8 +5182,7 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestInitNonInteractiveCreatesPortableLayout",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/cli",
@@ -5233,7 +5233,7 @@
           "package": "mssh/internal/cli",
           "name": "TestUpdateCLIOfflineUpgradeAndRollback",
           "action": "pass",
-          "elapsed": 0.16
+          "elapsed": 0.17
         },
         {
           "package": "mssh/internal/cli",
@@ -5329,13 +5329,13 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestAgentSessionRequiresApprovalForPrivilegeChange",
           "action": "pass",
-          "elapsed": 0.18
+          "elapsed": 0.19
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestBatchAndWorkflowAPIRoutes",
           "action": "pass",
-          "elapsed": 0.09
+          "elapsed": 0.11
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -5359,734 +5359,13 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestCommandAndServiceAPIRoutes",
           "action": "pass",
-          "elapsed": 0.14
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestContainerRouteEndToEnd",
-          "action": "pass",
-          "elapsed": 0.19
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestEmergencyStopFreezesTasksAndResumeRestores",
-          "action": "pass",
-          "elapsed": 0.17
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestHostListUsesConfigPort",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestReconnectAutoResumesOnlyDisconnectPause",
-          "action": "pass",
-          "elapsed": 0.08
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestSessionTaskAndHandoverFlow",
-          "action": "pass",
-          "elapsed": 0.49
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestSessionsSurviveReconnectAndLeaseIsRenewed",
-          "action": "pass",
-          "elapsed": 0.28
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestTransferAndSyncRoutes",
-          "action": "pass",
-          "elapsed": 0.1
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestTransferBatchRoutes",
-          "action": "pass",
-          "elapsed": 0.11
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestTransferRemoteToLocalOverSFTP",
-          "action": "pass",
-          "elapsed": 0.08
-        },
-        {
-          "package": "mssh/internal/daemonclient",
-          "name": "TestDaemonClientAutomationMethods",
-          "action": "pass",
-          "elapsed": 0.11
-        },
-        {
-          "package": "mssh/internal/daemonclient",
-          "name": "TestDaemonClientClusterAndForwardActions",
-          "action": "pass",
-          "elapsed": 0.17
-        },
-        {
-          "package": "mssh/internal/daemonclient",
-          "name": "TestDaemonClientFileTransferAndDiagnosticMethodMappings",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/daemonclient",
-          "name": "TestDaemonClientRegistersPersistsAndCallsBackend",
-          "action": "pass",
-          "elapsed": 0.22
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestApprovalStatusIsReadOnly",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestArgumentsAreValidatedStrictly",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestAutomationToolsAreRegistered",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestBatchToolPlanAndExecute",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestClusterToolDispatchesAndReturnsStructuredResult",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestCommandAndServiceTools",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestConnectSessionContextFlow",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestContainerToolFlattensRunAndDispatches",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestDetailLevelsShapeTheText",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestDiscoverOverviewDescribeSearch",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestErrorEnvelopeCarriesStableCodes",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestExecAndTaskInputArguments",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestExecTaskFlow",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestHTTPTransportIsOptInAndTokenProtected",
-          "action": "pass",
-          "elapsed": 0.16
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestMCPTransferCopyBatch",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestPOC07_MCPStdioInterrupt",
-          "action": "pass",
-          "elapsed": 2.54
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestPOC07_RawServerHelper",
-          "action": "skip"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestPOC07_ServerHelper",
-          "action": "skip"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestPresetsPublishOnlyTheirTools",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestResourceSubscriptionsPushUpdatesFromEvents",
-          "action": "pass",
-          "elapsed": 0.6
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestResourcesAreReadThroughTheBackendPerCall",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestSubscribeRejectsUnavailableResource",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestTaskWaitEmitsProgressNotifications",
-          "action": "pass",
-          "elapsed": 0.5
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestTasksExtensionNegotiationAndMethods",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestTerminalLeaseAndHandover",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestTunnelToolMapsActionsAndFields",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/mcpserver",
-          "name": "TestWorkflowToolListPlanRun",
-          "action": "pass"
-        }
-      ]
-    },
-    {
-      "name": "k8s",
-      "packages": [
-        "./internal/cluster",
-        "./internal/forward",
-        "./internal/app",
-        "./internal/daemon/api",
-        "./internal/daemonclient",
-        "./internal/mcpserver",
-        "./internal/cli"
-      ],
-      "status": "PASS",
-      "duration_seconds": 8.25028125,
-      "exit_code": 0,
-      "passed": 130,
-      "failed": 0,
-      "skipped": 3,
-      "tests": [
-        {
-          "package": "mssh/internal/app",
-          "name": "TestAnalyzeSpecClassifiesShellCommands",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestAnalyzeSpecMasksSecretsInSummary",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestAuditRecordsDecisions",
-          "action": "pass",
-          "elapsed": 0.2
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestBatchFacade",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestClusterFacadeConfigMapEditHistoryRollback",
-          "action": "pass",
-          "elapsed": 0.15
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestClusterFacadeHelmAndKustomize",
-          "action": "pass",
-          "elapsed": 0.18
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestClusterFacadeKubectlReadWrite",
-          "action": "pass",
-          "elapsed": 0.22
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestContainerOpenShellRealProcess",
-          "action": "pass",
-          "elapsed": 0.06
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestContainerShellFacadeErrorsAndShutdown",
-          "action": "pass",
-          "elapsed": 0.05
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestContainerShellFacadeLifecycleAndHandover",
-          "action": "pass",
-          "elapsed": 0.15
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestContainersFacadeLocalRuntime",
-          "action": "pass",
-          "elapsed": 0.22
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestContextSummaryListsSessionsAndTasks",
-          "action": "pass",
-          "elapsed": 0.21
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestFilesContainerStoreLifecycleAndReadOnlyMount",
-          "action": "pass",
-          "elapsed": 0.31
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestFilesContainerTransferCopyRelay",
-          "action": "pass",
-          "elapsed": 0.2
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestFilesPodStoreLifecycleAndMissingContainer",
-          "action": "pass",
-          "elapsed": 0.39
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestFilesRemoteExecStreamFallbackWhenSFTPUnavailable",
-          "action": "pass",
-          "elapsed": 0.21
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestFollowStreamsUntilTheTaskFinishes",
-          "action": "pass",
-          "elapsed": 1.2
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestForwardKubernetesPodPortForward",
-          "action": "skip",
           "elapsed": 0.12
         },
         {
-          "package": "mssh/internal/app",
-          "name": "TestForwardLocalTunnelLifecycle",
-          "action": "pass",
-          "elapsed": 0.05
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestNewSessionAppliesLoginProfile",
-          "action": "pass",
-          "elapsed": 0.81
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestOSRunnerStartShellFakeRuntimeScript",
-          "action": "pass",
-          "elapsed": 0.06
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestOSRunnerStartShellTTYAndPipes",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestOpenIsLockedUntilUnlocked",
-          "action": "pass",
-          "elapsed": 0.19
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestPolicyAskQueuesApprovalAndConsumesOnce",
-          "action": "pass",
-          "elapsed": 0.23
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestQuickCommandConfirmationAndLoginTemplate",
-          "action": "pass",
-          "elapsed": 0.79
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestQuickCommandListAndRun",
-          "action": "pass",
-          "elapsed": 0.08
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestRecoverSettlesUnknownTasksFromHistory",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestReloadRebindsHostsAndKeepalive",
-          "action": "pass",
-          "elapsed": 0.06
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestServiceFacade",
-          "action": "pass",
-          "elapsed": 0.1
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestServiceRestartRequiresApprovalInDebugMode",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestShellTaskRunsOnlyForTheSessionOwner",
-          "action": "pass",
-          "elapsed": 0.22
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestSubmitTaskAnalysesCommandsForRiskAndPrivilege",
-          "action": "pass",
-          "elapsed": 0.08
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestSubmitTaskIsDeniedInReadonlyMode",
-          "action": "pass",
-          "elapsed": 0.14
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestSubmitTaskRunsExecThroughPolicyAndPool",
-          "action": "pass",
-          "elapsed": 0.14
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval",
-          "action": "pass",
-          "elapsed": 0.14
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestSyncPreviewApplyExecuteLocal",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestTaskHistoryIsRedactedAndExportable",
-          "action": "pass",
-          "elapsed": 0.35
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestTransferBatchFanOutAndFanIn",
-          "action": "pass",
-          "elapsed": 0.02
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestTransferBatchValidationAndAsync",
-          "action": "pass",
-          "elapsed": 0.02
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestTransferCopyPackExtractLocal",
-          "action": "pass",
-          "elapsed": 0.03
-        },
-        {
-          "package": "mssh/internal/app",
-          "name": "TestWorkflowFacade",
-          "action": "pass",
-          "elapsed": 0.08
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestBackupMigrateCLI",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestCompletionContextsAndShells",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigExportJsonAndValidate",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigImportWritesUserConfigAndListsPlaceholders",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigSchemaIsDraft2020",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigShowOutputsYamlByDefault",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigSourcesListsLayers",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestConfigValidateReportsBrokenFileWithExitCode3",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestContainerShellCLI",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestInitNonInteractiveCreatesPortableLayout",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestInteractiveExecAndTaskInputFlags",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestMCPSkillsCLI",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestOutputStrictlySeparated",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestPortableInitUsesFileCredentialStore",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestREPLCommandPiped",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestSetFlagOverlaysConfigForOneInvocation",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestShareExportPreviewAndApply",
-          "action": "pass",
-          "elapsed": 0.01
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestTUIRequiresTerminal",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestUnknownCommandAndBadFlagAreInvalidArguments",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestUpdateCLIOfflineUpgradeAndRollback",
-          "action": "pass",
-          "elapsed": 0.16
-        },
-        {
-          "package": "mssh/internal/cli",
-          "name": "TestVersion",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestApplyDiffPatchScaleRolloutDeleteWait",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestConfigMapsSecretsAndDiff",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestDiagnosePod",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestGetListSingleAndErrors",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestHelmClientOperations",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestKustomizeRenderingAndApply",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestLogsExecAndLogsForPods",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestPodVolumeMountsAndErrors",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestPodsResolveAndSinglePod",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeContextsAndNamespaces",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDetectsDistribution",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDetectsDistribution/k3s",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDetectsDistribution/openshift",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDetectsDistribution/rke2",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDetectsDistribution/vanilla",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestProbeDistributionUnknownWhenUnavailable",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestResourceRefArgs",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestTargetFlagsAndKubectlErrors",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/cluster",
-          "name": "TestWorkloadsReferencesAndCollectFailure",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestAgentSessionRequiresApprovalForPrivilegeChange",
-          "action": "pass",
-          "elapsed": 0.18
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestBatchAndWorkflowAPIRoutes",
-          "action": "pass",
-          "elapsed": 0.1
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestClientDisconnectAutoPausesUntilResumed",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestClientPauseAndResumeThroughAPI",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestClientRevokeStopsClientTasksAndReportsThem",
-          "action": "pass",
-          "elapsed": 0.07
-        },
-        {
-          "package": "mssh/internal/daemon/api",
-          "name": "TestCommandAndServiceAPIRoutes",
-          "action": "pass",
-          "elapsed": 0.11
-        },
-        {
           "package": "mssh/internal/daemon/api",
           "name": "TestContainerRouteEndToEnd",
           "action": "pass",
-          "elapsed": 0.2
+          "elapsed": 0.21
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6122,13 +5401,13 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestTransferAndSyncRoutes",
           "action": "pass",
-          "elapsed": 0.11
+          "elapsed": 0.1
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestTransferBatchRoutes",
           "action": "pass",
-          "elapsed": 0.12
+          "elapsed": 0.11
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6146,7 +5425,7 @@
           "package": "mssh/internal/daemonclient",
           "name": "TestDaemonClientClusterAndForwardActions",
           "action": "pass",
-          "elapsed": 0.16
+          "elapsed": 0.17
         },
         {
           "package": "mssh/internal/daemonclient",
@@ -6158,37 +5437,6 @@
           "name": "TestDaemonClientRegistersPersistsAndCallsBackend",
           "action": "pass",
           "elapsed": 0.23
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestLocalForwardLoopbackAndClose",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestLocalForwardRejectsNonLoopbackAndBadTTL",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestLocalForwardTTLExpiresListener",
-          "action": "pass",
-          "elapsed": 0.17
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestRemoteAndSOCKS5DisabledByDefault",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestRemoteForwardWithAllowedScope",
-          "action": "pass"
-        },
-        {
-          "package": "mssh/internal/forward",
-          "name": "TestScopeRestrictsTargetsAndPorts",
-          "action": "pass"
         },
         {
           "package": "mssh/internal/mcpserver",
@@ -6332,6 +5580,758 @@
       ]
     },
     {
+      "name": "k8s",
+      "packages": [
+        "./internal/cluster",
+        "./internal/forward",
+        "./internal/app",
+        "./internal/daemon/api",
+        "./internal/daemonclient",
+        "./internal/mcpserver",
+        "./internal/cli"
+      ],
+      "status": "PASS",
+      "duration_seconds": 8.302255167,
+      "exit_code": 0,
+      "passed": 130,
+      "failed": 0,
+      "skipped": 3,
+      "tests": [
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAnalyzeSpecClassifiesShellCommands",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAnalyzeSpecMasksSecretsInSummary",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAuditRecordsDecisions",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestBatchFacade",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeConfigMapEditHistoryRollback",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeHelmAndKustomize",
+          "action": "pass",
+          "elapsed": 0.18
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeKubectlReadWrite",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerOpenShellRealProcess",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerShellFacadeErrorsAndShutdown",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerShellFacadeLifecycleAndHandover",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainersFacadeLocalRuntime",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContextSummaryListsSessionsAndTasks",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesContainerStoreLifecycleAndReadOnlyMount",
+          "action": "pass",
+          "elapsed": 0.3
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesContainerTransferCopyRelay",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesPodStoreLifecycleAndMissingContainer",
+          "action": "pass",
+          "elapsed": 0.4
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesRemoteExecStreamFallbackWhenSFTPUnavailable",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFollowStreamsUntilTheTaskFinishes",
+          "action": "pass",
+          "elapsed": 1.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestForwardKubernetesPodPortForward",
+          "action": "skip",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestForwardLocalTunnelLifecycle",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNewSessionAppliesLoginProfile",
+          "action": "pass",
+          "elapsed": 0.79
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOSRunnerStartShellFakeRuntimeScript",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOSRunnerStartShellTTYAndPipes",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOpenIsLockedUntilUnlocked",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPolicyAskQueuesApprovalAndConsumesOnce",
+          "action": "pass",
+          "elapsed": 0.24
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestQuickCommandConfirmationAndLoginTemplate",
+          "action": "pass",
+          "elapsed": 0.8
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestQuickCommandListAndRun",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRecoverSettlesUnknownTasksFromHistory",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestReloadRebindsHostsAndKeepalive",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestServiceFacade",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestServiceRestartRequiresApprovalInDebugMode",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestShellTaskRunsOnlyForTheSessionOwner",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskAnalysesCommandsForRiskAndPrivilege",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskIsDeniedInReadonlyMode",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskRunsExecThroughPolicyAndPool",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncPreviewApplyExecuteLocal",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTaskHistoryIsRedactedAndExportable",
+          "action": "pass",
+          "elapsed": 0.35
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferBatchFanOutAndFanIn",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferBatchValidationAndAsync",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferCopyPackExtractLocal",
+          "action": "pass",
+          "elapsed": 0.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestWorkflowFacade",
+          "action": "pass",
+          "elapsed": 0.09
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestBackupMigrateCLI",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestCompletionContextsAndShells",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigExportJsonAndValidate",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigImportWritesUserConfigAndListsPlaceholders",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigSchemaIsDraft2020",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigShowOutputsYamlByDefault",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigSourcesListsLayers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestConfigValidateReportsBrokenFileWithExitCode3",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestContainerShellCLI",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestInitNonInteractiveCreatesPortableLayout",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestInteractiveExecAndTaskInputFlags",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestMCPSkillsCLI",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestOutputStrictlySeparated",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestPortableInitUsesFileCredentialStore",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestREPLCommandPiped",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestSetFlagOverlaysConfigForOneInvocation",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestShareExportPreviewAndApply",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestTUIRequiresTerminal",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestUnknownCommandAndBadFlagAreInvalidArguments",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestUpdateCLIOfflineUpgradeAndRollback",
+          "action": "pass",
+          "elapsed": 0.16
+        },
+        {
+          "package": "mssh/internal/cli",
+          "name": "TestVersion",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestApplyDiffPatchScaleRolloutDeleteWait",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestConfigMapsSecretsAndDiff",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestDiagnosePod",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestGetListSingleAndErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestHelmClientOperations",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestKustomizeRenderingAndApply",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestLogsExecAndLogsForPods",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestPodVolumeMountsAndErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestPodsResolveAndSinglePod",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeContextsAndNamespaces",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDetectsDistribution",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDetectsDistribution/k3s",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDetectsDistribution/openshift",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDetectsDistribution/rke2",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDetectsDistribution/vanilla",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestProbeDistributionUnknownWhenUnavailable",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestResourceRefArgs",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestTargetFlagsAndKubectlErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/cluster",
+          "name": "TestWorkloadsReferencesAndCollectFailure",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestAgentSessionRequiresApprovalForPrivilegeChange",
+          "action": "pass",
+          "elapsed": 0.18
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestBatchAndWorkflowAPIRoutes",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestClientDisconnectAutoPausesUntilResumed",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestClientPauseAndResumeThroughAPI",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestClientRevokeStopsClientTasksAndReportsThem",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestCommandAndServiceAPIRoutes",
+          "action": "pass",
+          "elapsed": 0.13
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestContainerRouteEndToEnd",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestEmergencyStopFreezesTasksAndResumeRestores",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestHostListUsesConfigPort",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestReconnectAutoResumesOnlyDisconnectPause",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestSessionTaskAndHandoverFlow",
+          "action": "pass",
+          "elapsed": 0.49
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestSessionsSurviveReconnectAndLeaseIsRenewed",
+          "action": "pass",
+          "elapsed": 0.28
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestTransferAndSyncRoutes",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestTransferBatchRoutes",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/daemon/api",
+          "name": "TestTransferRemoteToLocalOverSFTP",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/daemonclient",
+          "name": "TestDaemonClientAutomationMethods",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/daemonclient",
+          "name": "TestDaemonClientClusterAndForwardActions",
+          "action": "pass",
+          "elapsed": 0.18
+        },
+        {
+          "package": "mssh/internal/daemonclient",
+          "name": "TestDaemonClientFileTransferAndDiagnosticMethodMappings",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/daemonclient",
+          "name": "TestDaemonClientRegistersPersistsAndCallsBackend",
+          "action": "pass",
+          "elapsed": 0.23
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestLocalForwardLoopbackAndClose",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestLocalForwardRejectsNonLoopbackAndBadTTL",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestLocalForwardTTLExpiresListener",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestRemoteAndSOCKS5DisabledByDefault",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestRemoteForwardWithAllowedScope",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/forward",
+          "name": "TestScopeRestrictsTargetsAndPorts",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestApprovalStatusIsReadOnly",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestArgumentsAreValidatedStrictly",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestAutomationToolsAreRegistered",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestBatchToolPlanAndExecute",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestClusterToolDispatchesAndReturnsStructuredResult",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestCommandAndServiceTools",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestConnectSessionContextFlow",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestContainerToolFlattensRunAndDispatches",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestDetailLevelsShapeTheText",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestDiscoverOverviewDescribeSearch",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestErrorEnvelopeCarriesStableCodes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestExecAndTaskInputArguments",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestExecTaskFlow",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestHTTPTransportIsOptInAndTokenProtected",
+          "action": "pass",
+          "elapsed": 0.16
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestMCPTransferCopyBatch",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestPOC07_MCPStdioInterrupt",
+          "action": "pass",
+          "elapsed": 2.54
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestPOC07_RawServerHelper",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestPOC07_ServerHelper",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestPresetsPublishOnlyTheirTools",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestResourceSubscriptionsPushUpdatesFromEvents",
+          "action": "pass",
+          "elapsed": 0.6
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestResourcesAreReadThroughTheBackendPerCall",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestSubscribeRejectsUnavailableResource",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestTaskWaitEmitsProgressNotifications",
+          "action": "pass",
+          "elapsed": 0.5
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestTasksExtensionNegotiationAndMethods",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestTerminalLeaseAndHandover",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestTunnelToolMapsActionsAndFields",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/mcpserver",
+          "name": "TestWorkflowToolListPlanRun",
+          "action": "pass"
+        }
+      ]
+    },
+    {
       "name": "mcp",
       "packages": [
         "./internal/mcpserver",
@@ -6343,7 +6343,7 @@
         "./internal/wire"
       ],
       "status": "PASS",
-      "duration_seconds": 4.361632917,
+      "duration_seconds": 4.328185209,
       "exit_code": 0,
       "passed": 56,
       "failed": 0,
@@ -6359,7 +6359,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestBatchAndWorkflowAPIRoutes",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.09
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6371,7 +6371,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestClientPauseAndResumeThroughAPI",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6389,7 +6389,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestContainerRouteEndToEnd",
           "action": "pass",
-          "elapsed": 0.19
+          "elapsed": 0.2
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6413,7 +6413,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestSessionTaskAndHandoverFlow",
           "action": "pass",
-          "elapsed": 0.51
+          "elapsed": 0.52
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -6449,13 +6449,12 @@
           "package": "mssh/internal/daemonclient",
           "name": "TestDaemonClientClusterAndForwardActions",
           "action": "pass",
-          "elapsed": 0.17
+          "elapsed": 0.16
         },
         {
           "package": "mssh/internal/daemonclient",
           "name": "TestDaemonClientFileTransferAndDiagnosticMethodMappings",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/daemonclient",
@@ -6593,7 +6592,7 @@
           "package": "mssh/internal/mcpserver",
           "name": "TestPOC07_MCPStdioInterrupt",
           "action": "pass",
-          "elapsed": 2.57
+          "elapsed": 2.56
         },
         {
           "package": "mssh/internal/mcpserver",
@@ -6681,7 +6680,7 @@
         "./internal/cli"
       ],
       "status": "PASS",
-      "duration_seconds": 4.461719042,
+      "duration_seconds": 4.446155875,
       "exit_code": 0,
       "passed": 417,
       "failed": 0,
@@ -6721,7 +6720,7 @@
           "package": "mssh/internal/approval",
           "name": "TestWaitReturnsDecisionOrContextError",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/audit",
@@ -6822,7 +6821,8 @@
         {
           "package": "mssh/internal/audit",
           "name": "TestOpenDeletesExpiredRotatedFilesButNeverTheActiveOne",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/audit",
@@ -6852,13 +6852,13 @@
         {
           "package": "mssh/internal/audit",
           "name": "TestRotationKeepsChainAcrossFiles",
-          "action": "pass",
-          "elapsed": 0.02
+          "action": "pass"
         },
         {
           "package": "mssh/internal/audit",
           "name": "TestRotationNumbersContinueAfterRetention",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/audit",
@@ -6893,8 +6893,7 @@
         {
           "package": "mssh/internal/audit",
           "name": "TestVerifyDetectsModifiedField",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/audit",
@@ -6915,7 +6914,8 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestCompletionContextsAndShells",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/cli",
@@ -6936,7 +6936,8 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestConfigShowOutputsYamlByDefault",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/cli",
@@ -6947,7 +6948,8 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestConfigValidateReportsBrokenFileWithExitCode3",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/cli",
@@ -6977,7 +6979,8 @@
         {
           "package": "mssh/internal/cli",
           "name": "TestPortableInitUsesFileCredentialStore",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/cli",
@@ -6993,7 +6996,7 @@
           "package": "mssh/internal/cli",
           "name": "TestShareExportPreviewAndApply",
           "action": "pass",
-          "elapsed": 0.01
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/cli",
@@ -7054,8 +7057,7 @@
         {
           "package": "mssh/internal/config",
           "name": "TestJSONSchemaDescribesExportedConfig",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/config",
@@ -7090,8 +7092,7 @@
         {
           "package": "mssh/internal/config",
           "name": "TestLoaderPathsAndHelpers",
-          "action": "pass",
-          "elapsed": 0.02
+          "action": "pass"
         },
         {
           "package": "mssh/internal/config",
@@ -7162,18 +7163,19 @@
           "package": "mssh/internal/config",
           "name": "TestManagerNotifiesSubscribers",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/config",
           "name": "TestManagerRefusesToStartOnInvalidConfig",
-          "action": "pass"
+          "action": "pass",
+          "elapsed": 0.01
         },
         {
           "package": "mssh/internal/config",
           "name": "TestManagerReloadIsExplicitAndAtomic",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/config",
@@ -7199,8 +7201,7 @@
         {
           "package": "mssh/internal/config",
           "name": "TestUntrustedProjectLayerIsIgnored",
-          "action": "pass",
-          "elapsed": 0.01
+          "action": "pass"
         },
         {
           "package": "mssh/internal/config",
@@ -7591,13 +7592,13 @@
           "package": "mssh/internal/cred",
           "name": "TestDescribeNeverExposesSecrets",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.04
         },
         {
           "package": "mssh/internal/cred",
           "name": "TestLockPolicyLocksAfterIdleAndRefusesSecrets",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/cred",
@@ -7620,19 +7621,19 @@
           "package": "mssh/internal/cred",
           "name": "TestResolveTokenUsesMFAReference",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/cred",
           "name": "TestRotationIsVisibleToTheNextConnection",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/cred",
           "name": "TestTemporaryTargetUsesCallCredentialOnly",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.09
         },
         {
           "package": "mssh/internal/cred",
@@ -7644,7 +7645,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestAgentSessionRequiresApprovalForPrivilegeChange",
           "action": "pass",
-          "elapsed": 0.25
+          "elapsed": 0.24
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -7662,7 +7663,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestClientPauseAndResumeThroughAPI",
           "action": "pass",
-          "elapsed": 0.08
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -7674,13 +7675,13 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestCommandAndServiceAPIRoutes",
           "action": "pass",
-          "elapsed": 0.11
+          "elapsed": 0.1
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestContainerRouteEndToEnd",
           "action": "pass",
-          "elapsed": 0.2
+          "elapsed": 0.19
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -7692,7 +7693,7 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestHostListUsesConfigPort",
           "action": "pass",
-          "elapsed": 0.1
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -7704,13 +7705,13 @@
           "package": "mssh/internal/daemon/api",
           "name": "TestSessionTaskAndHandoverFlow",
           "action": "pass",
-          "elapsed": 0.55
+          "elapsed": 0.53
         },
         {
           "package": "mssh/internal/daemon/api",
           "name": "TestSessionsSurviveReconnectAndLeaseIsRenewed",
           "action": "pass",
-          "elapsed": 0.33
+          "elapsed": 0.34
         },
         {
           "package": "mssh/internal/daemon/api",
@@ -7799,7 +7800,7 @@
           "package": "mssh/internal/mcpserver",
           "name": "TestHTTPTransportIsOptInAndTokenProtected",
           "action": "pass",
-          "elapsed": 0.16
+          "elapsed": 0.15
         },
         {
           "package": "mssh/internal/mcpserver",
@@ -7810,7 +7811,7 @@
           "package": "mssh/internal/mcpserver",
           "name": "TestPOC07_MCPStdioInterrupt",
           "action": "pass",
-          "elapsed": 2.57
+          "elapsed": 2.56
         },
         {
           "package": "mssh/internal/mcpserver",
@@ -8549,13 +8550,12 @@
           "package": "mssh/internal/share",
           "name": "TestExportZipAndGitAndChecksum",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.09
         },
         {
           "package": "mssh/internal/share",
           "name": "TestImportPreviewRequiresApply",
-          "action": "pass",
-          "elapsed": 0.03
+          "action": "pass"
         },
         {
           "package": "mssh/internal/share",
@@ -8598,13 +8598,13 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_AllKindsRoundTrip",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.09
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_CancelledContext",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/vault",
@@ -8616,13 +8616,13 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_ConcurrentAccess",
           "action": "pass",
-          "elapsed": 0.15
+          "elapsed": 0.18
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_CreatesParentDirectory",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/vault",
@@ -8645,7 +8645,7 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_FirstUnlockSetsPassphrase",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/vault",
@@ -8656,13 +8656,13 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_InvalidRef",
           "action": "pass",
-          "elapsed": 0.03
+          "elapsed": 0.02
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_ListMetadataOnly",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/vault",
@@ -8679,7 +8679,7 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_NoSecretInLogsOrStringFormatting",
           "action": "pass",
-          "elapsed": 0.09
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/vault",
@@ -8697,19 +8697,19 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_ReopenAfterFirstUnlockWithoutPut",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.05
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_RoundTrip",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_FileStore_StringDoesNotBlockWhileLocked",
           "action": "pass",
-          "elapsed": 0.02
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/vault",
@@ -8782,13 +8782,13 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_Open_AutoPrefersExistingFileStore",
           "action": "pass",
-          "elapsed": 0.05
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_Open_BackendSelection",
           "action": "pass",
-          "elapsed": 0.07
+          "elapsed": 0.06
         },
         {
           "package": "mssh/internal/vault",
@@ -8810,19 +8810,19 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_PutRejectsUnboundRef",
           "action": "pass",
-          "elapsed": 0.22
+          "elapsed": 0.23
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_PutRejectsUnboundRef/blank_target",
           "action": "pass",
-          "elapsed": 0.04
+          "elapsed": 0.03
         },
         {
           "package": "mssh/internal/vault",
           "name": "TestPOC10_PutRejectsUnboundRef/blank_user",
           "action": "pass",
-          "elapsed": 0.06
+          "elapsed": 0.08
         },
         {
           "package": "mssh/internal/vault",
@@ -8856,7 +8856,7 @@
           "package": "mssh/internal/vault",
           "name": "TestPOC10_SecurityPut_SecretNeverOnArgv",
           "action": "pass",
-          "elapsed": 0.31
+          "elapsed": 0.07
         },
         {
           "package": "mssh/internal/vault",
@@ -8875,15 +8875,15 @@
         "./internal/logsource"
       ],
       "status": "PASS",
-      "duration_seconds": 1.280699542,
+      "duration_seconds": 1.0568018750000001,
       "exit_code": 0,
       "passed": 0,
       "failed": 0,
       "skipped": 0,
       "benchmarks": [
-        "BenchmarkRedactText-10            \t     100\t     50893 ns/op\t     630 B/op\t      12 allocs/op",
-        "BenchmarkLogsourceParseText-10    \t     100\t   2816732 ns/op\t  24.50 MB/s\t 3609135 B/op\t   65031 allocs/op",
-        "BenchmarkTaskRingAppend-10        \t     100\t        45.00 ns/op\t22755.56 MB/s\t     655 B/op\t       0 allocs/op"
+        "BenchmarkRedactText-10            \t     100\t     34083 ns/op\t    1001 B/op\t      12 allocs/op",
+        "BenchmarkLogsourceParseText-10    \t     100\t   2705558 ns/op\t  25.50 MB/s\t 3605905 B/op\t   65030 allocs/op",
+        "BenchmarkTaskRingAppend-10        \t     100\t        44.17 ns/op\t23183.16 MB/s\t     655 B/op\t       0 allocs/op"
       ],
       "tests": []
     }
