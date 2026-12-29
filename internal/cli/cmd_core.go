@@ -292,7 +292,7 @@ func (e *env) newHostCmd() *cobra.Command {
 
 func (e *env) newCredentialCmd() *cobra.Command {
 	c := &cobra.Command{Use: "credential", Short: "Manage credentials and inspect references"}
-	c.AddCommand(e.credentialChange("add"), e.credentialChange("rotate"))
+	c.AddCommand(e.credentialChange("add"), e.credentialChange("rotate"), e.credentialChange("delete"))
 	c.AddCommand(&cobra.Command{
 		Use:   "list",
 		Short: "List stored credentials (metadata only)",

@@ -3,8 +3,11 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
+	"strings"
 
 	"mssh/internal/audit"
+	"mssh/internal/config"
 	"mssh/internal/cred"
 	"mssh/internal/errcode"
 	"mssh/internal/policy"
@@ -24,7 +27,7 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 	if !who.Human || who.Kind != "cli" {
 		return errcode.ErrPermissionDenied
 	}
-	if !p.ValidBinding() || len(p.Secret) == 0 || len(p.Secret) > 65536 {
+	if !p.ValidBinding() || len(p.Secret) > 65536 || (op == "delete" && (!p.Confirm || len(p.Secret) != 0)) || (op != "delete" && len(p.Secret) == 0) {
 		return errcode.ErrInvalidArgument
 	}
 	if a.creds.CheckLock() != nil || a.Locked() {
@@ -52,6 +55,12 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 		return errcode.ErrPermissionDenied
 	}
 	switch op {
+	case "delete":
+		count := credentialUses(a.snap.Config, r.Name)
+		err = store.Remove(ctx, r, p.Passphrase, count > 0)
+		if errors.Is(err, vault.ErrReferenced) {
+			return errcode.New(errcode.CodeFileConflict, fmt.Sprintf("credential in use by %d reference(s) in active configuration", count))
+		}
 	case "add":
 		err = store.Add(ctx, r, p.Secret, p.Passphrase)
 	case "rotate":
@@ -77,4 +86,34 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 	default:
 		return errcode.New(errcode.CodeInternal, "credential change failed")
 	}
+}
+
+// Count references conservatively by name because login templates omit kind.
+func credentialUses(cfg *config.Config, name string) int {
+	marker := "${credential:" + name + "}"
+	n := 0
+	count := func(field string) {
+		if field == name {
+			n++
+		} else {
+			n += strings.Count(field, marker)
+		}
+	}
+	for _, h := range cfg.Hosts {
+		c := h.Credentials
+		for _, v := range []string{c.Password, c.PrivateKey, c.KeyPassphrase, c.Agent, c.Certificate, c.Interactive, c.MFA} {
+			count(v)
+		}
+	}
+	for _, profile := range cfg.LoginProfiles {
+		for _, step := range profile.Steps {
+			count(step.Credential)
+			n += strings.Count(step.Send, marker)
+			for _, branch := range step.Branches {
+				count(branch.Credential)
+				n += strings.Count(branch.Send, marker)
+			}
+		}
+	}
+	return n
 }

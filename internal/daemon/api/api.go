@@ -367,7 +367,7 @@ func (s *API) routes() {
 	s.route("host.list", false, func(_ context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.hostList(who), nil
 	})
-	for _, op := range []string{"add", "rotate"} {
+	for _, op := range []string{"add", "rotate", "delete"} {
 		s.route("credential."+op, true, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 			p, err := decode[cred.ChangeRequest](raw)
 			defer p.Wipe()

@@ -457,6 +457,18 @@ func (s *FileStore) Get(ctx context.Context, ref Ref) ([]byte, error) {
 
 // Delete removes the entry bound to exactly ref.
 func (s *FileStore) Delete(ctx context.Context, ref Ref) error {
+	return s.remove(ctx, ref, nil, false)
+}
+
+// ErrReferenced marks a binding still needed by the active configuration.
+var ErrReferenced = errors.New("vault: credential in use")
+
+// Remove authenticates the operator before reporting conflicts or deleting.
+func (s *FileStore) Remove(ctx context.Context, ref Ref, pass []byte, inUse bool) error {
+	return s.remove(ctx, ref, &pass, inUse)
+}
+
+func (s *FileStore) remove(ctx context.Context, ref Ref, pass *[]byte, inUse bool) error {
 	if err := validateRef(ref); err != nil {
 		return err
 	}
@@ -466,9 +478,17 @@ func (s *FileStore) Delete(ctx context.Context, ref Ref) error {
 	if err := s.readyLocked(ctx); err != nil {
 		return err
 	}
+	if pass != nil {
+		if err := s.verifyLocked(*pass); err != nil {
+			return err
+		}
+	}
 	entry, err := s.lookupLocked(ref)
 	if err != nil {
 		return err
+	}
+	if inUse {
+		return ErrReferenced
 	}
 	key := refKey(ref)
 	delete(st.entries, key)

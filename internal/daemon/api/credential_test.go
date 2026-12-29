@@ -69,3 +69,33 @@ func TestRotateCredentialExactBinding(t *testing.T) {
 	mustCall(t, h.cli, ctx, "credential.rotate", req, nil)
 	check("fixture-SENTINEL")
 }
+
+func TestDeleteCredentialProtectsReferences(t *testing.T) {
+	h := startHarness(t)
+	ctx := t.Context()
+	req := changeInput("spare")
+	mustCall(t, h.cli, ctx, "credential.add", req, nil)
+	delete(req, "secret")
+	wantCode(t, call(t, h.mcp, ctx, "credential.delete", req, nil), ipc.CodeUnauthorized)
+	wantCode(t, call(t, h.cli, ctx, "credential.delete", req, nil), errcode.CodeInvalidArgument)
+	req["confirm"] = true
+	req["passphrase"] = []byte("incorrect")
+	wantCode(t, call(t, h.cli, ctx, "credential.delete", req, nil), errcode.CodeAuthFailed)
+	req["passphrase"] = []byte(masterPass)
+	for _, r := range []vault.Ref{
+		{Name: "node-pw", Kind: vault.KindPassword, Target: "node", User: "ops", Stage: "ssh"},
+		{Name: "app-pw", Kind: vault.KindPassword, Target: "node", User: "appuser", Stage: "su"},
+	} {
+		err := call(t, h.cli, ctx, "credential.delete", map[string]any{"ref": r, "confirm": true, "passphrase": []byte(masterPass)}, nil)
+		wantCode(t, err, errcode.CodeFileConflict)
+		if !strings.Contains(err.Error(), "1 reference") {
+			t.Fatal("missing impact count")
+		}
+	}
+	mustCall(t, h.cli, ctx, "credential.delete", req, nil)
+	got, err := h.app.Credentials().ResolveNamed(ctx, "node", "spare", vault.KindPassword, "ops", "ssh")
+	defer vault.Wipe(got)
+	if err == nil {
+		t.Fatal("deleted value still resolves")
+	}
+}

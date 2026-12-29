@@ -199,3 +199,7 @@ mssh credential list
 ### 轮换本地凭据
 
 `mssh credential rotate lab-login --target lab --user tester` 会再次验证主口令并要求输入新秘密。名称、类型、主机、用户、阶段必须与现有记录完全一致。保存失败时保留旧值。此操作仅更新本地文件库，远端密码和已建立的 SSH 会话保持不变。
+
+### 删除本地凭据
+
+`mssh credential delete lab-login --target lab --user tester` 要求重新输入主口令，核对终端显示的绑定并键入大写 `DELETE`。其他输入取消操作。当前加载的主机、登录步骤或交互分支中仍有同名引用时，命令返回冲突及引用数量，保留记录。检查范围包含 `${credential:lab-login}` 模板，按名称保守匹配，不扫描未加载的配置。删除前请先修改引用并确认 Daemon 已载入新配置。

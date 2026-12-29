@@ -4,6 +4,7 @@ import "mssh/internal/vault"
 
 // ChangeRequest is restricted to the local CLI control channel.
 type ChangeRequest struct {
+	Confirm    bool      `json:"confirm,omitempty"`
 	Ref        vault.Ref `json:"ref"`
 	Passphrase []byte    `json:"passphrase"`
 	Secret     []byte    `json:"secret,omitempty"`

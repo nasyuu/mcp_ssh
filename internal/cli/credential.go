@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"fmt"
 
 	"github.com/spf13/cobra"
 
@@ -26,7 +27,20 @@ func (e *env) credentialChange(op string) *cobra.Command {
 		if err != nil {
 			return err
 		}
-		p.Secret, err = e.readCredential(kind)
+		if op == "delete" {
+			prompt := fmt.Sprintf("\nDelete %q (%q) for %q@%q stage %q if unreferenced? Type DELETE: ", ref.Name, kind, ref.User, ref.Target, ref.Stage)
+			answer, readErr := cred.ReadSecret(e.stdin, e.stderr, prompt, true)
+			defer cred.Wipe(answer)
+			if readErr != nil {
+				return readErr
+			}
+			if !bytes.Equal(answer, []byte("DELETE")) {
+				return errcode.New(errcode.CodeInvalidArgument, "deletion cancelled")
+			}
+			p.Confirm = true
+		} else {
+			p.Secret, err = e.readCredential(kind)
+		}
 		if err != nil {
 			return err
 		}
