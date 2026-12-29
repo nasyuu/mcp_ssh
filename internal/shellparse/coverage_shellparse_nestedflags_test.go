@@ -14,6 +14,8 @@ func TestCoverageShellparseBoolLongOptionsAnalyseCommand(t *testing.T) {
 		"bash --norc -c 'rm -rf /'",
 		"bash --noprofile -c 'rm -rf /'",
 		"sh --posix -c 'rm -rf /'",
+		"bash -o pipefail -c 'rm -rf /'",
+		"bash -O extglob -c 'rm -rf /'",
 	} {
 		a := Parse(src)
 		if a.Unparsed {

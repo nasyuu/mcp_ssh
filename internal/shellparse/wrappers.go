@@ -602,6 +602,7 @@ Options:
 
 func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 	j := i + 1
+Options:
 	for j < len(ws) && !ws[j].expansion {
 		t := ws[j].text
 		if t == "--" {
@@ -633,7 +634,7 @@ func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 			case 'o', 'O':
 				j, _ = shortValue(ws, j, k, body)
 				j++
-				continue
+				continue Options
 			}
 		}
 		j++
