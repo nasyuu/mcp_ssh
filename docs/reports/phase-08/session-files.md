@@ -111,7 +111,8 @@ go test ./internal/mcpserver -run 'TestMCPSessionLayerTransferTargets' -count=1 
 
 ## 夹具 job control 噪声 flake 修复（Q90、Q96）
 
-- 症状：整包并行负载下 `TestSessionEditRequiresLoginLease`（`LayerFileMeta` 校验）与 `TestSwitchedSessionTransferAsyncPauseResume` 偶发失败，失败探针输出中夹带 `sh: child setpgid (...): Operation not permitted`（首次捕获于 `/tmp/mssh-sessionfiles/load2/run3.log`，仅本地临时证据）。
-- 根因：`internal/sshtest` 的交互 shell 非登录、不读 `~/.profile`；改由交互式 POSIX sh 的 `$ENV` 加载 rc 后，macOS bash 3.2 在 startup files 结束后执行 `set_job_control(old_job_control)`，把 ENV 中的 `set +m` 还原（`$-` 不含 `m`，但子进程仍被 setpgid）。高负载下 setpgid 竞争诊断写入终端，污染有界前台探测输出，被 `LayerFileMeta`/`LayerFS` 解析为异常响应。
-- 修复：`4970451` 在夹具 ENV rc 中 `set +m`；`4a98012` 增加 `PROMPT_COMMAND='set +m'`，在首个提示符前再次关闭 job control；`internal/sshtest/sshtest_test.go` 回归测试由检查 `$-` 改为检查子 shell 与交互 shell 处于同一进程组（旧检查在 bug 仍存在时也会通过）。
-- 验证：4 并发 × `-count=3` 的 `TestSwitchedSessionTransferAsyncPauseResume` 全部通过；`go test ./internal/sshtest -count=1`、`go test -race ./internal/sshtest -count=1`、`go vet ./internal/sshtest/...`、`staticcheck ./internal/sshtest/...`、`golangci-lint run ./internal/sshtest/...` 均通过。
+- 症状：整包并行负载下 `TestSessionEditRequiresLoginLease`（`LayerFileMeta` 校验）与 `TestSwitchedSessionTransferAsyncPauseResume` 偶发失败，失败探针输出中夹带 `sh: child setpgid (<pid> to <pid>): Operation not permitted`（首次捕获于本地临时日志 `/tmp/mssh-sessionfiles/load2/run3.log`）。
+- 根因：macOS 上 `/bin/sh` 是 bash 3.2；job control 开启时父进程与子进程并发调用 `setpgid`，子进程偶尔收到 EPERM 并在 exec 前把诊断写到终端（最终进程组仍正确）。交互 shell 的 ENV rc 中 `set +m` 会被 bash 3.2 在 startup files 结束后还原（`$-` 不含 `m` 但 job_control 仍开）。诊断领先于探针真实输出，污染 `LayerFileMeta`/`LayerFS` 的严格解析（`PERMISSION_DENIED` 或 `unexpected switched layer ... response`）。
+- 尝试与回退：`4970451`/`4a98012` 尝试通过 ENV rc 与 `PROMPT_COMMAND='set +m'` 真正关闭夹具 job control；虽消除了诊断，但破坏了依赖 job control 的 Ctrl-C 中断恢复（`termx`、`executor` 中断测试稳定失败），已在 `7788f2e` 回退夹具语义。
+- 最终修复：`internal/termx/probe_noise.go` 新增 `stripChildSetpgidNoise`，`RunFileProbe` 仅剥离开头完整匹配 `^<shell>: child setpgid (<n> to <n>): Operation not permitted$` 的行，其余输出不改写；`internal/termx/probe_noise_test.go` 覆盖剥离与不误剥（相似但不匹配的行保留）。
+- 验证：`go test ./internal/termx ./internal/executor -count=1` 通过（含先前失败的中断/并发/超时用例）；4 并发 × `-count=3` 的 `TestSwitchedSessionTransferAsyncPauseResume`、`TestSessionEditRequiresLoginLease`、`TestSwitchedSessionEditApprovalBoundToDigest` 全部通过；`go vet ./internal/termx/...`、`go test -race ./internal/termx -run ... -count=1`、`staticcheck ./internal/termx/...`、`golangci-lint run ./internal/termx/...` 通过。
