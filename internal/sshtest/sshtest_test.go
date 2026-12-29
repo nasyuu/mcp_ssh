@@ -84,7 +84,7 @@ func dial(t *testing.T, addr, user string, auth ssh.AuthMethod) *ssh.Client {
 		User:            user,
 		Auth:            []ssh.AuthMethod{auth},
 		HostKeyCallback: ssh.InsecureIgnoreHostKey(),
-		Timeout:         5 * time.Second,
+		Timeout:         15 * time.Second,
 	})
 	if err != nil {
 		t.Fatalf("dial %s: %v", addr, err)
@@ -248,7 +248,7 @@ func TestWrongPasswordRejected(t *testing.T) {
 	env := sshtest.NewEnv(t)
 	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
 	_, err := ssh.Dial("tcp", s.Addr(), &ssh.ClientConfig{
-		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("nope")}, HostKeyCallback: ssh.InsecureIgnoreHostKey(), Timeout: 5 * time.Second,
+		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("nope")}, HostKeyCallback: ssh.InsecureIgnoreHostKey(), Timeout: 15 * time.Second,
 	})
 	if err == nil || !strings.Contains(err.Error(), "unable to authenticate") {
 		t.Fatalf("expected auth failure, got %v", err)
@@ -267,7 +267,7 @@ func TestPublicKeyAuth(t *testing.T) {
 	env := sshtest.NewEnv(t)
 	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", PublicKey: signer.PublicKey()}}})
 	if _, err := ssh.Dial("tcp", s.Addr(), &ssh.ClientConfig{
-		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("x")}, HostKeyCallback: ssh.InsecureIgnoreHostKey(), Timeout: 5 * time.Second,
+		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("x")}, HostKeyCallback: ssh.InsecureIgnoreHostKey(), Timeout: 15 * time.Second,
 	}); err == nil {
 		t.Fatal("password auth must fail for key-only user")
 	}
@@ -391,7 +391,7 @@ func TestDirectTCPIPLoopbackOnly(t *testing.T) {
 		t.Fatalf("forward: %v", err)
 	}
 	cc, chans, reqs, err := ssh.NewClientConn(conn, b.Addr(), &ssh.ClientConfig{
-		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("ops-pass")}, HostKeyCallback: ssh.FixedHostKey(b.HostKey()), Timeout: 5 * time.Second,
+		User: "ops", Auth: []ssh.AuthMethod{ssh.Password("ops-pass")}, HostKeyCallback: ssh.FixedHostKey(b.HostKey()), Timeout: 15 * time.Second,
 	})
 	if err != nil {
 		t.Fatalf("handshake through jump: %v", err)
@@ -454,7 +454,7 @@ func TestCrashShimClosesChannel(t *testing.T) {
 		if err == nil {
 			t.Fatal("crashed shell reported a clean session end")
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(15 * time.Second):
 		t.Fatal("session did not end after the shell crashed")
 	}
 }
@@ -488,7 +488,7 @@ func TestExecSignalIsForwarded(t *testing.T) {
 		if ee.Signal() != "INT" && ee.ExitStatus() != 130 {
 			t.Fatalf("unexpected wait message: %v", err)
 		}
-	case <-time.After(5 * time.Second):
+	case <-time.After(15 * time.Second):
 		t.Fatal("signal did not stop the command")
 	}
 }

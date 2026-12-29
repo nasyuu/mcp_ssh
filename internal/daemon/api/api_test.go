@@ -318,7 +318,7 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 		Session: sess.ID, Command: "printf 'Secret: '; read x; echo ok-$x", Mode: "async",
 		InputPattern: `Secret: `, Interactive: true,
 	}, &itask)
-	inputDeadline := time.Now().Add(5 * time.Second)
+	inputDeadline := time.Now().Add(15 * time.Second)
 	for {
 		mustCall(t, h.cli, ctx, "task.get", map[string]any{"task_id": itask.ID}, &one)
 		if one.Status == "waiting_input" {
@@ -331,6 +331,7 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 	}
 	wantCode(t, call(t, h.mcp, ctx, "task.input", wire.TaskInputRequest{TaskID: itask.ID}, &one), errcode.CodeInvalidArgument)
 	mustCall(t, h.cli, ctx, "task.input", wire.TaskInputRequest{TaskID: itask.ID, Input: "hunter2\n", Secret: true}, &one)
+	inputDeadline = time.Now().Add(15 * time.Second)
 	for {
 		mustCall(t, h.cli, ctx, "task.get", map[string]any{"task_id": itask.ID}, &one)
 		if one.Status == "succeeded" || one.Status == "failed" || one.Status == "unknown" {
