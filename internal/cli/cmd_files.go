@@ -468,7 +468,7 @@ type transferFlags struct {
 	overwrite, preserveMode, preserveTime, resume, async bool
 	maxBytes, rate                                       int64
 	retry                                                int
-	label, user, approval                                string
+	label, user, approval, protocol                      string
 	port                                                 int
 }
 
@@ -479,6 +479,7 @@ func (f *transferFlags) bindCopy(cmd *cobra.Command) {
 	fs.BoolVar(&f.overwrite, "overwrite", false, "replace the destination")
 	fs.BoolVar(&f.preserveMode, "preserve-mode", false, "preserve file mode")
 	fs.BoolVar(&f.preserveTime, "preserve-time", false, "preserve modification time")
+	fs.StringVar(&f.protocol, "protocol", "", "transfer protocol: auto (default) or scp")
 	fs.Int64Var(&f.maxBytes, "max-bytes", 0, "maximum bytes")
 	fs.Int64Var(&f.rate, "rate-limit", 0, "rate limit in bytes per second")
 	fs.BoolVar(&f.resume, "resume", false, "resume an interrupted transfer")
@@ -523,7 +524,7 @@ func (f *transferFlags) copyRequest(src, dst string) wire.TransferCopyRequest {
 	return wire.TransferCopyRequest{
 		Source: source, Destination: destination,
 		Overwrite: f.overwrite, PreserveMode: f.preserveMode, PreserveTime: f.preserveTime,
-		MaxBytes: f.maxBytes, RateLimit: f.rate, Resume: f.resume, Retry: f.retry, Async: f.async,
+		Protocol: f.protocol, MaxBytes: f.maxBytes, RateLimit: f.rate, Resume: f.resume, Retry: f.retry, Async: f.async,
 		Label: f.label, ApprovalID: f.approval,
 	}
 }

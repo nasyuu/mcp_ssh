@@ -23,7 +23,7 @@ func (s *API) transferRoutes() {
 		return s.a.Files().TransferCopy(ctx, who, app.TransferCopyRequest{
 			Source: fileTarget(p.Source), Destination: fileTarget(p.Destination),
 			Overwrite: p.Overwrite, PreserveMode: p.PreserveMode, PreserveTime: p.PreserveTime,
-			MaxBytes: p.MaxBytes, RateLimit: p.RateLimit, Resume: p.Resume, Retry: p.Retry,
+			Protocol: p.Protocol, MaxBytes: p.MaxBytes, RateLimit: p.RateLimit, Resume: p.Resume, Retry: p.Retry,
 			Async: p.Async, Label: p.Label, ApprovalID: p.ApprovalID,
 		})
 	})

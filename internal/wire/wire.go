@@ -418,6 +418,7 @@ type TransferCopyRequest struct {
 	Overwrite    bool       `json:"overwrite,omitempty"`
 	PreserveMode bool       `json:"preserve_mode,omitempty"`
 	PreserveTime bool       `json:"preserve_time,omitempty"`
+	Protocol     string     `json:"protocol,omitempty"`
 	MaxBytes     int64      `json:"max_bytes,omitempty"`
 	RateLimit    int64      `json:"rate_limit,omitempty"`
 	Resume       bool       `json:"resume,omitempty"`
