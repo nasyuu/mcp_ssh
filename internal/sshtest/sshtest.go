@@ -544,8 +544,7 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 				continue
 			}
 			started = true
-			_ = req.Reply(true, nil)
-			go sess.runShell(ch, ptyReq, envs, "")
+			go sess.runShell(req, ch, ptyReq, envs, "")
 		case "exec":
 			var p struct{ Command string }
 			if err := ssh.Unmarshal(req.Payload, &p); err != nil || s.opts.DisableExec || started {
@@ -553,8 +552,7 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 				continue
 			}
 			started = true
-			_ = req.Reply(true, nil)
-			go sess.runShell(ch, ptyReq, envs, p.Command)
+			go sess.runShell(req, ch, ptyReq, envs, p.Command)
 		case "subsystem":
 			var p struct{ Name string }
 			if err := ssh.Unmarshal(req.Payload, &p); err != nil || p.Name != "sftp" || s.opts.DisableSFTP || started {
@@ -609,9 +607,10 @@ func (sess *session) home() string {
 	return sess.server.env.root
 }
 
-func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, command string) {
+func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, envs []string, command string) {
 	u, ok := sess.server.users[sess.user]
 	if !ok {
+		_ = start.Reply(false, nil)
 		return
 	}
 	term := "xterm-256color"
@@ -660,7 +659,7 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		// exits, regardless of an open client channel (Q42).
 		stdinR, stdinW, perr := os.Pipe()
 		if perr != nil {
-			writeExitStatus(ch, perr)
+			_ = start.Reply(false, nil)
 			_ = ch.CloseWrite()
 			_ = ch.Close()
 			return
@@ -671,7 +670,7 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		if err := cmd.Start(); err != nil {
 			_ = stdinR.Close()
 			_ = stdinW.Close()
-			writeExitStatus(ch, err)
+			_ = start.Reply(false, nil)
 			_ = ch.CloseWrite()
 			_ = ch.Close()
 			return
@@ -687,6 +686,8 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 		sess.server.mu.Lock()
 		sess.server.procs = append(sess.server.procs, cmd.Process)
 		sess.server.mu.Unlock()
+		// A client may send a signal immediately after the start reply.
+		_ = start.Reply(true, nil)
 		err := cmd.Wait()
 		sess.mu.Lock()
 		sess.execPid = 0
@@ -702,8 +703,8 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 	master, err := pty.StartWithSize(cmd, &pty.Winsize{Rows: uint16(pi.Rows), Cols: uint16(pi.Cols)})
 	if err != nil {
 		sess.server.logger.Error("sshtest: start pty", "err", err)
-		writeExitStatus(ch, err)
-		_ = ch.CloseWrite()
+		_ = start.Reply(false, nil)
+		_ = ch.Close()
 		return
 	}
 	sess.mu.Lock()
@@ -713,6 +714,8 @@ func (sess *session) runShell(ch ssh.Channel, pi *ptyInfo, envs []string, comman
 	sess.server.mu.Lock()
 	sess.server.procs = append(sess.server.procs, cmd.Process)
 	sess.server.mu.Unlock()
+	// A client may send a signal immediately after the start reply.
+	_ = start.Reply(true, nil)
 
 	if sess.server.opts.Motd != "" {
 		_, _ = ch.Write([]byte(sess.server.opts.Motd + "\r\n"))

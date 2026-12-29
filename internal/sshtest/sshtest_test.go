@@ -471,7 +471,6 @@ func TestExecSignalIsForwarded(t *testing.T) {
 	if err := sess.Start("sleep 30"); err != nil {
 		t.Fatalf("exec: %v", err)
 	}
-	time.Sleep(300 * time.Millisecond)
 	if ok, err := sess.SendRequest("signal", true, ssh.Marshal(struct{ Signal string }{"INT"})); err != nil || !ok {
 		t.Fatalf("signal: %v %v", ok, err)
 	}
