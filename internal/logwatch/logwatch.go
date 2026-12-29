@@ -626,9 +626,10 @@ func (w *Watcher) deliverLocked(src logsource.Source, ev logsource.Event, now ti
 	w.events = append(w.events, b)
 	w.eventBytes += len(ev.Raw)
 	w.emitted++
-	for len(w.events) > w.cfg.MaxEvents || (w.eventBytes > w.cfg.MaxBytes && len(w.events) > 1) {
+	for len(w.events) > w.cfg.MaxEvents || w.eventBytes > w.cfg.MaxBytes {
 		w.dropped++
 		w.eventBytes -= len(w.events[0].Event.Raw)
+		w.events[0] = Buffered{}
 		w.events = w.events[1:]
 	}
 	cb := w.cfg.OnEvent

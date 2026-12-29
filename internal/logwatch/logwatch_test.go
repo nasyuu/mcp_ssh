@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -448,5 +449,61 @@ func TestIdenticalLinesAreDistinctAndBackgroundStart(t *testing.T) {
 	w.Stop()
 	if w.Stats().Running {
 		t.Fatal("still running after Stop")
+	}
+}
+
+func TestOversizedEventReportsGapWithinByteLimit(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "app.log")
+	writeFile(t, path, strings.Repeat("x", 80)+"\n", false)
+	w, err := New(Config{Name: "limited", Sources: []logsource.Source{fileSource(path)}, Opener: logsource.FileOpener{Root: dir}, MaxBytes: 16})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = w.PollOnce(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	events, cursor, dropped := w.Events(0)
+	if len(events) != 0 || cursor != 1 || !dropped || w.Stats().BufferedBytes != 0 || w.Stats().Dropped != 1 {
+		t.Fatalf("oversize: %+v", w.Stats())
+	}
+	writeFile(t, path, "ok\n", true)
+	if err = w.PollOnce(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	events, cursor, dropped = w.Events(cursor)
+	if len(events) != 1 || cursor != 2 || dropped || events[0].Event.Raw != "ok" {
+		t.Fatalf("recovery: %+v", w.Stats())
+	}
+}
+
+func TestMillionRotatedRecords(t *testing.T) {
+	if os.Getenv("MSSH_SCALE") != "1" {
+		t.Skip("set MSSH_SCALE=1 for one million records")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "app.log")
+	w, err := New(Config{Name: "scale", Sources: []logsource.Source{fileSource(path)}, Opener: logsource.FileOpener{Root: dir}, MaxEvents: 64, MaxBytes: 4096})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cursor uint64
+	for i := 1; i <= 100; i++ {
+		batch := strings.Repeat("2026-01-01 10:00:00 INFO event\n", 9999) + "2026-01-01 10:00:00 INFO end-" + strconv.Itoa(i) + "\n"
+		writeFile(t, path+".next", batch, false)
+		if err := os.Rename(path+".next", path); err != nil {
+			t.Fatal(err)
+		}
+		if err := w.PollOnce(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		events, next, dropped := w.Events(cursor)
+		if !dropped || next != cursor+10000 || len(events) != 64 || events[0].Seq != next-63 || events[63].Seq != next || !strings.HasSuffix(events[63].Event.Raw, "end-"+strconv.Itoa(i)) || w.Stats().BufferedBytes > 4096 {
+			t.Fatalf("batch %d: %+v", i, w.Stats())
+		}
+		cursor = next
+	}
+	if stats := w.Stats(); stats.Dropped != 999936 || stats.Emitted != 1000000 || stats.Gaps != 99 {
+		t.Fatalf("stats: %+v", stats)
 	}
 }

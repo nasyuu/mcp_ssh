@@ -22,7 +22,7 @@ func TestInterruptedCopy20GB(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	if err := f.Truncate(size); err != nil {
 		t.Fatal(err)
 	}
@@ -71,7 +71,7 @@ func TestInterruptedCopy20GB(t *testing.T) {
 		}
 		h := sha256.New()
 		n, err := io.Copy(h, r)
-		r.Close()
+		_ = r.Close()
 		if err != nil || n != size || result.Bytes != size || hex.EncodeToString(h.Sum(nil)) != result.SHA256 {
 			t.Fatalf("digest or length mismatch: %d %v", n, err)
 		}
