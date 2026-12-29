@@ -125,7 +125,7 @@ func (s *API) transferRoutes() {
 		if err != nil {
 			return nil, err
 		}
-		return &wire.SyncPlan{Source: p.Source, Destination: p.Destination, Changes: plan.Changes, Options: plan.Options}, nil
+		return &wire.SyncPlan{Source: p.Source, Destination: p.Destination, Changes: plan.Changes, Options: plan.Options, Protocol: plan.Protocol}, nil
 	})
 	s.route("sync.execute", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
@@ -137,7 +137,7 @@ func (s *API) transferRoutes() {
 		}
 		plan := app.SyncPlan{
 			Source: fileTarget(p.Plan.Source), Destination: fileTarget(p.Plan.Destination),
-			Changes: p.Plan.Changes, Options: p.Plan.Options,
+			Changes: p.Plan.Changes, Options: p.Plan.Options, Protocol: p.Plan.Protocol,
 		}
 		sum, err := s.a.Files().SyncExecute(ctx, who, plan, p.ApprovalID)
 		if err != nil {
@@ -152,7 +152,7 @@ func syncRequest(p wire.SyncRequest) app.SyncRequest {
 		Source: fileTarget(p.Source), Destination: fileTarget(p.Destination),
 		Include: p.Include, Exclude: p.Exclude, Recursive: p.Recursive, Delete: p.Delete,
 		DryRun: p.DryRun, PreserveMode: p.PreserveMode, PreserveTime: p.PreserveTime,
-		MaxBytes: p.MaxBytes, Symlinks: p.Symlinks, ApprovalID: p.ApprovalID,
+		MaxBytes: p.MaxBytes, Symlinks: p.Symlinks, Protocol: p.Protocol, ApprovalID: p.ApprovalID,
 	}
 }
 

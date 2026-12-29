@@ -809,7 +809,7 @@ func (e *env) newSyncCmd() *cobra.Command {
 			Source: splitFileTarget(src, f.user, f.port), Destination: splitFileTarget(dst, f.user, f.port),
 			Include: f.include, Exclude: f.exclude, Recursive: f.recursive, Delete: f.delete,
 			DryRun: f.dryRun, PreserveMode: f.preserveMode, PreserveTime: f.preserveTime,
-			MaxBytes: f.maxBytes, Symlinks: f.symlinks, ApprovalID: f.approval,
+			MaxBytes: f.maxBytes, Symlinks: f.symlinks, Protocol: f.protocol, ApprovalID: f.approval,
 		}
 	}
 
@@ -880,7 +880,7 @@ func (e *env) newSyncCmd() *cobra.Command {
 			if e.g.output == "table" || e.g.output == "text" {
 				return e.render(out.Changes, "path", "kind", "reason", "size")
 			}
-			return e.render(out, "source", "destination", "changes", "options")
+			return e.render(out, "source", "destination", "changes", "options", "protocol")
 		},
 	}
 	pf.bind(preview)
@@ -924,6 +924,7 @@ type syncFlags struct {
 	recursive, delete, dryRun  bool
 	preserveMode, preserveTime bool
 	user, symlinks, approval   string
+	protocol                   string
 	port                       int
 	maxBytes                   int64
 }
@@ -939,6 +940,7 @@ func (f *syncFlags) bind(cmd *cobra.Command) {
 	fs.BoolVar(&f.preserveTime, "preserve-time", false, "preserve modification time")
 	fs.Int64Var(&f.maxBytes, "max-bytes", 0, "maximum bytes per file")
 	fs.StringVar(&f.symlinks, "symlinks", "", "symlink policy: skip, keep, follow")
+	fs.StringVar(&f.protocol, "protocol", "", "sync channel: auto/native (built-in mirror) or rsync (same-host incremental)")
 	fs.StringVar(&f.user, "user", "", "remote user override")
 	fs.IntVar(&f.port, "port", 0, "SSH port override")
 	fs.StringVar(&f.approval, "approval", "", "approval id")
