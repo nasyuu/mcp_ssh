@@ -53,7 +53,7 @@ func TestPOC10_SecurityPut_SecretNeverOnArgv(t *testing.T) {
 
 	payload := base64.StdEncoding.EncodeToString([]byte(sentinel))
 	b := &securityBackend{service: "mssh", run: execRunner}
-	if err := b.put(context.Background(), "db|password|h.example.com|bob|ssh", []byte(payload)); err != nil {
+	if err := b.Put(context.Background(), "db|password|h.example.com|bob|ssh", []byte(payload)); err != nil {
 		t.Fatal(err)
 	}
 
@@ -82,14 +82,14 @@ func TestPOC10_SecurityPut_SecretNeverOnArgv(t *testing.T) {
 	}
 
 	// find and delete keep working without any secret on argv or stdin.
-	if _, err := b.get(context.Background(), "db|password|h.example.com|bob|ssh"); err != nil {
+	if _, err := b.Get(context.Background(), "db|password|h.example.com|bob|ssh"); err != nil {
 		t.Errorf("get through the stand-in: %v", err)
 	}
 	argv = standInArgs(t, argvPath)
 	if strings.Join(argv, " ") != "find-generic-password -s mssh -a db|password|h.example.com|bob|ssh -w" {
 		t.Errorf("find argv = %q", argv)
 	}
-	if err := b.delete(context.Background(), "db|password|h.example.com|bob|ssh"); err != nil {
+	if err := b.Delete(context.Background(), "db|password|h.example.com|bob|ssh"); err != nil {
 		t.Errorf("delete through the stand-in: %v", err)
 	}
 	argv = standInArgs(t, argvPath)

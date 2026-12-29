@@ -306,19 +306,26 @@ func (s *Service) DescribeText(ctx context.Context, w io.Writer) error {
 // Wipe zeroes secret bytes.
 func Wipe(b []byte) { vault.Wipe(b) }
 
+// RequireTerminal reports ErrNotTerminal unless in is an interactive
+// terminal. Credential changes check this before contacting the daemon so a
+// piped invocation never reaches a prompt or an operator dialog.
+func RequireTerminal(in io.Reader) error {
+	f, ok := in.(interface{ Fd() uintptr })
+	if !ok || !term.IsTerminal(int(f.Fd())) {
+		return ErrNotTerminal
+	}
+	return nil
+}
+
 // ReadSecret reads a secret from in. When in is a terminal the echo is
 // disabled while typing (Q13); otherwise a line is read as-is. The trailing
 // newline (and \r) is removed; other whitespace is kept.
 func ReadSecret(in io.Reader, out io.Writer, prompt string, terminal bool) ([]byte, error) {
 	if terminal {
-		f, ok := in.(interface{ Fd() uintptr })
-		if !ok {
-			return nil, ErrNotTerminal
+		if err := RequireTerminal(in); err != nil {
+			return nil, err
 		}
-		fd := int(f.Fd())
-		if !term.IsTerminal(fd) {
-			return nil, ErrNotTerminal
-		}
+		fd := int(in.(interface{ Fd() uintptr }).Fd())
 		if prompt != "" {
 			if _, err := io.WriteString(out, prompt); err != nil {
 				return nil, err

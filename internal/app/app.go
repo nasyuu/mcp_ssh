@@ -69,6 +69,11 @@ type Options struct {
 	Logger  *slog.Logger
 	Version string
 	Now     func() time.Time
+	// Vault overrides the credential store opened from Config.CredentialStore.
+	// It exists for isolated tests and embedders that supply their own store
+	// (for example a system keychain over a simulated backend). A nil Vault
+	// keeps the configured store.
+	Vault vault.Store
 }
 
 // App is the facade over every business service.
@@ -146,10 +151,16 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 	}
 	a.store = st
 
-	vs, err := cred.Open(ctx, opts.DataDir, snap.Config.CredentialStore)
-	if err != nil {
-		_ = st.Close()
-		return nil, fmt.Errorf("app: open credential store: %w", err)
+	var vs credVault
+	if opts.Vault != nil {
+		vs = opts.Vault
+	} else {
+		opened, err := cred.Open(ctx, opts.DataDir, snap.Config.CredentialStore)
+		if err != nil {
+			_ = st.Close()
+			return nil, fmt.Errorf("app: open credential store: %w", err)
+		}
+		vs = opened
 	}
 	a.vault = vs
 	a.creds = cred.New(vs, snap.Config.Security.Lock, cred.WithClock(now))

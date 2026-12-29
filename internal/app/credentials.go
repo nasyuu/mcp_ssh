@@ -33,9 +33,9 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 	if a.creds.CheckLock() != nil || a.Locked() {
 		return errcode.ErrCredentialLocked
 	}
-	store, ok := a.vault.(*vault.FileStore)
-	if !ok {
-		return errcode.New(errcode.CodeUnavailable, "credential management requires the file vault")
+	changes, changeErr := credentialChangesFor(a.vault)
+	if changeErr != nil {
+		return changeErr
 	}
 	a.mu.RLock()
 	defer a.mu.RUnlock()
@@ -57,20 +57,30 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 	switch op {
 	case "delete":
 		count := credentialUses(a.snap.Config, r.Name)
-		err = store.Remove(ctx, r, p.Passphrase, count > 0)
+		err = changes.remove(ctx, r, p.Passphrase, count > 0)
 		if errors.Is(err, vault.ErrReferenced) {
 			return errcode.New(errcode.CodeFileConflict, fmt.Sprintf("credential in use by %d reference(s) in active configuration", count))
 		}
 	case "add":
-		err = store.Add(ctx, r, p.Secret, p.Passphrase)
+		err = changes.add(ctx, r, p.Secret, p.Passphrase)
 	case "rotate":
-		err = store.Rotate(ctx, r, p.Secret, p.Passphrase)
+		err = changes.rotate(ctx, r, p.Secret, p.Passphrase)
 	default:
 		return errcode.ErrInvalidArgument
 	}
 	switch {
 	case err == nil:
 		return nil
+	case errors.Is(err, errKeychainPassphraseNotAccepted):
+		return errcode.New(errcode.CodeInvalidArgument, "the system keychain does not accept a vault passphrase")
+	case errors.Is(err, vault.ErrOperatorCancelled):
+		return errcode.New(errcode.CodePermissionDenied, "operator verification cancelled")
+	case errors.Is(err, vault.ErrOperatorUnavailable):
+		return errcode.New(errcode.CodeUnavailable, "operator verification unavailable")
+	case errors.Is(err, vault.ErrOperatorFailed):
+		return errcode.New(errcode.CodeAuthFailed, "operator verification failed")
+	case errors.Is(err, vault.ErrInvalidOperator):
+		return errcode.ErrInvalidArgument
 	case errors.Is(err, vault.ErrNotFound):
 		return errcode.New(errcode.CodeNotFound, "credential not found")
 	case errors.Is(err, vault.ErrUnbound):
@@ -85,6 +95,79 @@ func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op st
 		return errcode.ErrInvalidArgument
 	default:
 		return errcode.New(errcode.CodeInternal, "credential change failed")
+	}
+}
+
+// errKeychainPassphraseNotAccepted rejects a vault passphrase supplied for a
+// system-keychain change. The system keychain has no master passphrase: the
+// operating system verifies the operator, so a non-empty value is not proof
+// of identity and must not be silently ignored.
+var errKeychainPassphraseNotAccepted = errors.New("app: system keychain changes do not accept a vault passphrase")
+
+// credentialChanges is the verified change surface shared by the file store
+// and the system keychain (Q143).
+type credentialChanges interface {
+	add(ctx context.Context, ref vault.Ref, secret, pass []byte) error
+	rotate(ctx context.Context, ref vault.Ref, secret, pass []byte) error
+	remove(ctx context.Context, ref vault.Ref, pass []byte, inUse bool) error
+}
+
+// credentialChangesFor selects the change adapter for the active store.
+func credentialChangesFor(store credVault) (credentialChanges, error) {
+	switch s := store.(type) {
+	case *vault.FileStore:
+		return fileCredentialChanges{s}, nil
+	case *vault.KeychainStore:
+		return keychainCredentialChanges{s}, nil
+	default:
+		return nil, errcode.New(errcode.CodeUnavailable, "credential management requires the file vault or the system keychain")
+	}
+}
+
+type fileCredentialChanges struct{ store *vault.FileStore }
+
+func (c fileCredentialChanges) add(ctx context.Context, ref vault.Ref, secret, pass []byte) error {
+	return c.store.Add(ctx, ref, secret, pass)
+}
+func (c fileCredentialChanges) rotate(ctx context.Context, ref vault.Ref, secret, pass []byte) error {
+	return c.store.Rotate(ctx, ref, secret, pass)
+}
+func (c fileCredentialChanges) remove(ctx context.Context, ref vault.Ref, pass []byte, inUse bool) error {
+	return c.store.Remove(ctx, ref, pass, inUse)
+}
+
+type keychainCredentialChanges struct{ store *vault.KeychainStore }
+
+func (c keychainCredentialChanges) add(ctx context.Context, ref vault.Ref, secret, pass []byte) error {
+	if len(pass) != 0 {
+		return errKeychainPassphraseNotAccepted
+	}
+	return c.store.Add(ctx, ref, secret)
+}
+func (c keychainCredentialChanges) rotate(ctx context.Context, ref vault.Ref, secret, pass []byte) error {
+	if len(pass) != 0 {
+		return errKeychainPassphraseNotAccepted
+	}
+	return c.store.Rotate(ctx, ref, secret)
+}
+func (c keychainCredentialChanges) remove(ctx context.Context, ref vault.Ref, pass []byte, inUse bool) error {
+	if len(pass) != 0 {
+		return errKeychainPassphraseNotAccepted
+	}
+	return c.store.Remove(ctx, ref, inUse)
+}
+
+// CredentialBackend reports the credential store in use: "system" for the
+// operating system keychain, "file" for the encrypted file store and "" for
+// an unknown store.
+func (a *App) CredentialBackend() string {
+	switch a.vault.(type) {
+	case *vault.FileStore:
+		return "file"
+	case *vault.KeychainStore:
+		return "system"
+	default:
+		return ""
 	}
 }
 

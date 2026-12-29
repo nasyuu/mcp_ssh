@@ -2,6 +2,7 @@ package cli
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 
 	"github.com/spf13/cobra"
@@ -14,7 +15,7 @@ import (
 func (e *env) credentialChange(op string) *cobra.Command {
 	var ref vault.Ref
 	var kind string
-	cmd := &cobra.Command{Use: op + " NAME", Short: op + " a bound file-vault credential from a terminal", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	cmd := &cobra.Command{Use: op + " NAME", Short: op + " a bound credential from an interactive terminal", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		ref.Name = args[0]
 		ref.Kind = vault.Kind(kind)
 		p := cred.ChangeRequest{Ref: ref}
@@ -22,10 +23,23 @@ func (e *env) credentialChange(op string) *cobra.Command {
 		if !p.ValidBinding() {
 			return errcode.New(errcode.CodeInvalidArgument, "provide --target, --user, a valid --kind and --stage ssh, su or sudo")
 		}
-		var err error
-		p.Passphrase, err = cred.ReadSecret(e.stdin, e.stderr, "Vault passphrase: ", true)
+		if err := cred.RequireTerminal(e.stdin); err != nil {
+			return err
+		}
+		client, closeFn, err := e.rawClient()
 		if err != nil {
 			return err
+		}
+		defer closeFn()
+		backend, err := credentialBackend(cmd.Context(), client)
+		if err != nil {
+			return err
+		}
+		if backend == "file" {
+			p.Passphrase, err = cred.ReadSecret(e.stdin, e.stderr, "Vault passphrase: ", true)
+			if err != nil {
+				return err
+			}
 		}
 		if op == "delete" {
 			prompt := fmt.Sprintf("\nDelete %q (%q) for %q@%q stage %q if unreferenced? Type DELETE: ", ref.Name, kind, ref.User, ref.Target, ref.Stage)
@@ -38,17 +52,9 @@ func (e *env) credentialChange(op string) *cobra.Command {
 				return errcode.New(errcode.CodeInvalidArgument, "deletion cancelled")
 			}
 			p.Confirm = true
-		} else {
-			p.Secret, err = e.readCredential(kind)
-		}
-		if err != nil {
+		} else if p.Secret, err = e.readCredential(kind); err != nil {
 			return err
 		}
-		client, closeFn, err := e.rawClient()
-		if err != nil {
-			return err
-		}
-		defer closeFn()
 		return client.Call(cmd.Context(), "credential."+op, p, nil)
 	}}
 	f := cmd.Flags()
@@ -57,6 +63,28 @@ func (e *env) credentialChange(op string) *cobra.Command {
 	f.StringVar(&ref.Stage, "stage", "ssh", "ssh, su or sudo")
 	f.StringVar(&kind, "kind", "password", "password, private_key, key_passphrase, token or keyboard_interactive")
 	return cmd
+}
+
+// credentialBackend asks the daemon which store backs credential changes.
+// The system keychain needs no vault passphrase; the file vault does. A
+// daemon that predates the route only supports the file vault, so the
+// lookup falls back to "file" for METHOD_NOT_FOUND (mapped to UNAVAILABLE).
+func credentialBackend(ctx context.Context, client rawCaller) (string, error) {
+	var info struct {
+		Backend string `json:"backend"`
+	}
+	if err := client.Call(ctx, "credential.backend", nil, &info); err != nil {
+		if errcode.Code(err) == errcode.CodeUnavailable {
+			return "file", nil
+		}
+		return "", err
+	}
+	switch info.Backend {
+	case "file", "system":
+		return info.Backend, nil
+	default:
+		return "", errcode.New(errcode.CodeUnavailable, "daemon reported an unknown credential backend")
+	}
 }
 
 func (e *env) readCredential(kind string) ([]byte, error) {

@@ -460,7 +460,7 @@ func TestPOC10_Keychain_NoSecretInLogsOrFormatting(t *testing.T) {
 	if where := h.leak(sentinel); where != "" {
 		t.Errorf("log output contains the secret (%s)", where)
 	}
-	for _, repr := range []string{fmt.Sprintf("%v", s), fmt.Sprintf("%v", *s), fmt.Sprintf("%+v", s), fmt.Sprintf("%#v", s)} {
+	for _, repr := range []string{fmt.Sprintf("%v", s), fmt.Sprintf("%+v", s), fmt.Sprintf("%#v", s), s.String(), s.GoString()} {
 		if strings.Contains(repr, sentinel) {
 			t.Errorf("formatting the keychain store leaks a secret: %q", repr)
 		}
