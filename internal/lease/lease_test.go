@@ -308,3 +308,68 @@ func TestForgetKeepsEpochCounter(t *testing.T) {
 		t.Fatalf("stale epoch accepted after session id reuse: %v", err)
 	}
 }
+
+func TestRevokeHolderAndAllMakeWritesFail(t *testing.T) {
+	var events []string
+	m := lease.NewManager(10*time.Second, lease.WithObserver(func(_ lease.Lease, event string) {
+		events = append(events, event)
+	}))
+	a1, err := m.Acquire("s1", "agent-a", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Acquire("s2", "agent-a", 0); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.Acquire("s3", "agent-b", 0); err != nil {
+		t.Fatal(err)
+	}
+	revoked := m.RevokeHolder("agent-a", "client revoked")
+	if len(revoked) != 2 {
+		t.Fatalf("RevokeHolder revoked %d leases, want 2", len(revoked))
+	}
+	for _, l := range revoked {
+		if !l.Released || l.Reason != "client revoked" {
+			t.Errorf("revoked lease = %+v, want released with reason", l)
+		}
+	}
+	if err := m.Validate("s1", "agent-a", a1.Epoch); !errors.Is(err, lease.ErrReleased) {
+		t.Errorf("revoked holder Validate err = %v, want ErrReleased", err)
+	}
+	if err := m.Validate("s3", "agent-b", 1); err != nil {
+		t.Errorf("other holder Validate: %v", err)
+	}
+	// Revoking the same holder again is a no-op: released leases are skipped.
+	if again := m.RevokeHolder("agent-a", "again"); len(again) != 0 {
+		t.Errorf("second RevokeHolder = %d, want 0", len(again))
+	}
+	rest := m.RevokeAll("emergency stop")
+	if len(rest) != 1 || rest[0].Holder != "agent-b" || rest[0].Reason != "emergency stop" {
+		t.Fatalf("RevokeAll = %+v, want the remaining holder", rest)
+	}
+	if err := m.Validate("s3", "agent-b", 1); !errors.Is(err, lease.ErrReleased) {
+		t.Errorf("RevokeAll left s3 writable: %v", err)
+	}
+	if len(events) != 6 {
+		t.Errorf("events = %v, want 3 acquires and 3 revocations", events)
+	}
+}
+
+func TestRevokeDoesNotRenewEpochButAcquireCanReuse(t *testing.T) {
+	m := lease.NewManager(10 * time.Second)
+	l, err := m.Acquire("s1", "agent-a", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.RevokeHolder("agent-a", "paused")
+	next, err := m.Acquire("s1", "agent-b", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if next.Epoch <= l.Epoch {
+		t.Fatalf("epoch after revocation = %d, want > %d", next.Epoch, l.Epoch)
+	}
+	if err := m.Validate("s1", "agent-a", l.Epoch); !errors.Is(err, lease.ErrTaken) {
+		t.Errorf("revoked holder after takeover Validate = %v, want ErrTaken", err)
+	}
+}

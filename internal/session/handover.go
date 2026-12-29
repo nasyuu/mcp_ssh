@@ -497,6 +497,8 @@ func leaseDenied(err error) error {
 		return errcode.Wrap(errcode.CodeSessionTakenOver, "control was taken over by another client", err)
 	case errors.Is(err, lease.ErrExpired):
 		return errcode.Wrap(errcode.CodeSessionTakenOver, "control lease expired", err)
+	case errors.Is(err, lease.ErrReleased):
+		return errcode.Wrap(errcode.CodePermissionDenied, "control lease was revoked", err)
 	default:
 		return err
 	}

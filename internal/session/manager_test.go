@@ -16,6 +16,7 @@ import (
 	"mssh/internal/config"
 	"mssh/internal/connect"
 	"mssh/internal/cred"
+	"mssh/internal/errcode"
 	"mssh/internal/host"
 	"mssh/internal/policy"
 	"mssh/internal/session"
@@ -422,5 +423,36 @@ func TestKeepaliveLossMarksSessionReconnecting(t *testing.T) {
 	res, err := s.Run(ctx, "echo back", termx.RunOptions{Timeout: 10 * time.Second})
 	if err != nil || res.Output != "back\n" {
 		t.Fatalf("run after reconnect: %+v %v", res, err)
+	}
+}
+
+func TestRevokeClientAndAllLeases(t *testing.T) {
+	f := newFixture(t)
+	m := newManager(t, f)
+	defer func() { _ = m.Close() }()
+	s := openOwned(t, m, agentA, "revocable")
+	defer func() { _ = s.Close() }()
+	own := attach(t, m, s, agentA, true)
+	defer own.Detach()
+
+	if n := m.RevokeClient("agent-a", "client revoked"); n != 1 {
+		t.Fatalf("RevokeClient revoked %d leases, want 1", n)
+	}
+	if l, ok := s.Lease(); !ok || !l.Released || l.Reason != "client revoked" {
+		t.Fatalf("session lease after revoke = %+v ok=%v, want released with reason", l, ok)
+	}
+	if err := own.Write([]byte("id\n")); err == nil || errcode.Code(err) != errcode.CodePermissionDenied {
+		t.Fatalf("write after revoke err = %v, want permission denied", err)
+	}
+	humanAtt := attach(t, m, s, humanOp, true)
+	defer humanAtt.Detach()
+	if err := humanAtt.Write([]byte("\n")); err != nil {
+		t.Fatalf("human write after revoking agent: %v", err)
+	}
+	if n := m.RevokeAllLeases("emergency stop"); n != 1 {
+		t.Fatalf("RevokeAllLeases revoked %d leases, want 1", n)
+	}
+	if err := humanAtt.Write([]byte("id\n")); err == nil || errcode.Code(err) != errcode.CodePermissionDenied {
+		t.Fatalf("human write after RevokeAllLeases err = %v, want permission denied", err)
 	}
 }

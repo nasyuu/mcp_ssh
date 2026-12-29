@@ -1314,3 +1314,36 @@ func (f *FileStore) Delete(id ID) error {
 	}
 	return err
 }
+
+// RevokeClient releases every active write lease held by holder (Q133),
+// for example after that client is revoked. It returns the number of leases
+// revoked. Sessions stay alive and can be attached again by a new holder.
+func (m *Manager) RevokeClient(holder, reason string) int {
+	m.mu.Lock()
+	sessions := make([]*Session, 0, len(m.sess))
+	for _, s := range m.sess {
+		sessions = append(sessions, s)
+	}
+	m.mu.Unlock()
+	n := 0
+	for _, s := range sessions {
+		n += len(s.leases.RevokeHolder(holder, reason))
+	}
+	return n
+}
+
+// RevokeAllLeases releases every active write lease in every session
+// (Q133 emergency stop) and returns how many were revoked.
+func (m *Manager) RevokeAllLeases(reason string) int {
+	m.mu.Lock()
+	sessions := make([]*Session, 0, len(m.sess))
+	for _, s := range m.sess {
+		sessions = append(sessions, s)
+	}
+	m.mu.Unlock()
+	n := 0
+	for _, s := range sessions {
+		n += len(s.leases.RevokeAll(reason))
+	}
+	return n
+}

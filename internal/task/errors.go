@@ -45,6 +45,9 @@ var (
 	// ErrClosed reports that the engine is shut down and accepts no new
 	// work.
 	ErrClosed = errors.New("task: engine is closed")
+	// ErrHalted reports that an emergency stop froze new submissions and
+	// dispatch until Resume is called (Q133).
+	ErrHalted = errors.New("task: engine is halted")
 )
 
 // errcodeOf maps each sentinel onto its stable protocol code.
@@ -60,6 +63,7 @@ var errcodeOf = map[error]string{
 	ErrInvalidRecord:       errcode.CodeInternal,
 	ErrInvalidOptions:      errcode.CodeInternal,
 	ErrClosed:              errcode.CodeUnavailable,
+	ErrHalted:              errcode.CodeUnavailable,
 }
 
 // coded wraps a sentinel with its stable code and a message.

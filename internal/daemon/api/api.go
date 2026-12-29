@@ -69,6 +69,7 @@ func Register(d *daemon.Daemon, a *app.App) *API {
 		}
 	}
 	s.routes()
+	d.OnClientRevoked(s.handleClientRevoked)
 	return s
 }
 
@@ -302,6 +303,23 @@ func (s *API) routes() {
 			return nil, err
 		}
 		return nil, s.unlock(ctx, who, p.Passphrase)
+	})
+	s.route("daemon.emergency_stop", true, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[struct {
+			Reason string `json:"reason"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.a.EmergencyStop(ctx, p.Reason)
+		if err != nil {
+			return nil, err
+		}
+		fields := map[string]any{"halted": true, "revoked_leases": res.RevokedLeases}
+		return mergeTaskFields(fields, res.Tasks), nil
+	})
+	s.route("daemon.resume", true, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
+		return map[string]any{"resumed": s.a.ResumeTasks()}, nil
 	})
 	s.route("host.list", false, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.hostList(), nil

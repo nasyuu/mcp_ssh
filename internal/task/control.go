@@ -18,6 +18,10 @@ func (e *Engine) Approve(ctx context.Context, id ID) error {
 		e.mu.Unlock()
 		return coded(ErrClosed, "task: engine is shut down")
 	}
+	if e.halted {
+		e.mu.Unlock()
+		return coded(ErrHalted, "task: engine is halted by an emergency stop")
+	}
 	rec, ok := e.tasks[id]
 	if !ok {
 		e.mu.Unlock()

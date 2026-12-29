@@ -159,6 +159,10 @@ type Options struct {
 	Redact    func(string) string
 	// RegisterHandler adds business methods; see Router.
 	Handler func(Router)
+	// OnClientRevoked is called after a client is revoked and its IPC
+	// sessions are closed. Its returned fields are merged into the
+	// client.revoke response (Q133).
+	OnClientRevoked func(ctx context.Context, rec ClientRecord) map[string]any
 	// StopGrace bounds how long shutdown waits for in-flight handlers.
 	StopGrace time.Duration
 }
@@ -167,6 +171,8 @@ type Options struct {
 type Router interface {
 	// Handle registers a method. HumanOnly methods refuse automation clients.
 	Handle(method string, humanOnly bool, fn func(ctx context.Context, req *ipc.Request, params json.RawMessage) (any, error))
+	// OnClientRevoked installs the post-revocation hook (Q133).
+	OnClientRevoked(fn func(ctx context.Context, rec ClientRecord) map[string]any)
 }
 
 type route struct {
@@ -224,6 +230,11 @@ func New(opts Options) (*Daemon, error) {
 		opts.Handler(d)
 	}
 	return d, nil
+}
+
+// OnClientRevoked implements Router.
+func (d *Daemon) OnClientRevoked(fn func(ctx context.Context, rec ClientRecord) map[string]any) {
+	d.opts.OnClientRevoked = fn
 }
 
 // Handle implements Router.
@@ -599,13 +610,31 @@ func (d *Daemon) handleRevoke(ctx context.Context, _ *ipc.Request, raw json.RawM
 	if p.ID == "" {
 		return nil, &ipc.Error{Code: ipc.CodeInvalidParams, Message: "id required"}
 	}
+	var rec ClientRecord
+	if list, err := d.opts.Clients.List(ctx); err == nil {
+		for _, c := range list {
+			if c.ID == p.ID {
+				rec = c
+				break
+			}
+		}
+	}
 	now := time.Now()
 	if err := d.opts.Clients.Revoke(ctx, p.ID, now); err != nil {
 		return nil, &ipc.Error{Code: ipc.CodeInvalidParams, Message: err.Error()}
 	}
 	d.closeSessions(p.ID)
 	d.opts.Logger.Info("client revoked", "client", p.ID)
-	return map[string]any{"id": p.ID, "revoked_at": now.UTC().Format(time.RFC3339)}, nil
+	out := map[string]any{"id": p.ID, "revoked_at": now.UTC().Format(time.RFC3339)}
+	if d.opts.OnClientRevoked != nil {
+		if rec.Name == "" {
+			rec.ID = p.ID
+		}
+		for k, v := range d.opts.OnClientRevoked(ctx, rec) {
+			out[k] = v
+		}
+	}
+	return out, nil
 }
 
 // ApprovalItem is the wire form of an approval item.

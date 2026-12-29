@@ -27,6 +27,7 @@ type Engine struct {
 
 	mu      sync.Mutex
 	closed  bool
+	halted  bool // emergency stop froze submission and dispatch (Q133)
 	tasks   map[ID]*record
 	order   []ID // creation order, for List
 	queue   []ID // admitted tasks waiting for capacity, FIFO
@@ -171,6 +172,9 @@ func (e *Engine) Submit(ctx context.Context, req Request) (*Task, error) {
 func (e *Engine) submitLocked(req Request) (Task, error) {
 	if e.closed {
 		return Task{}, coded(ErrClosed, "task: engine is shut down")
+	}
+	if e.halted {
+		return Task{}, coded(ErrHalted, "task: engine is halted by an emergency stop")
 	}
 	spec := req.Spec.Normalized()
 	if err := spec.Validate(); err != nil {

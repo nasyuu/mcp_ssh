@@ -285,3 +285,41 @@ func (m *Manager) Forget(session string) {
 	defer m.mu.Unlock()
 	delete(m.leases, session)
 }
+
+// RevokeHolder releases every active lease currently held by holder and
+// returns copies of the revoked leases (Q133). It is an administrative
+// revocation: the holder's epoch becomes unusable for writes immediately,
+// without waiting for expiry or a takeover. A later Acquire still bumps the
+// epoch.
+func (m *Manager) RevokeHolder(holder, reason string) []Lease {
+	return m.revoke(reason, func(l *Lease, now time.Time) bool {
+		return l.Holder == holder && !l.Released && !now.After(l.ExpiresAt)
+	})
+}
+
+// RevokeAll releases every active lease and returns copies of them (Q133).
+func (m *Manager) RevokeAll(reason string) []Lease {
+	return m.revoke(reason, func(l *Lease, now time.Time) bool {
+		return !l.Released && !now.After(l.ExpiresAt)
+	})
+}
+
+func (m *Manager) revoke(reason string, match func(*Lease, time.Time) bool) []Lease {
+	m.mu.Lock()
+	now := m.now()
+	var out []Lease
+	for _, l := range m.leases {
+		if !match(l, now) {
+			continue
+		}
+		l.Released = true
+		l.Reason = reason
+		out = append(out, *l)
+	}
+	m.mu.Unlock()
+	for i := range out {
+		l := out[i]
+		m.emit(&l, "revoked")
+	}
+	return out
+}

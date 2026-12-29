@@ -115,6 +115,51 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			return err
 		},
 	})
+	var emergencyReason string
+	emergency := &cobra.Command{
+		Use:   "emergency-stop",
+		Short: "Freeze dispatch, revoke leases and stop running tasks",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			cl, err := daemonClient(g)
+			if err != nil {
+				return err
+			}
+			defer func() { _ = cl.Close() }()
+			var out map[string]any
+			if err := cl.Call(cmd.Context(), "daemon.emergency_stop", map[string]any{"reason": emergencyReason}, &out); err != nil {
+				return err
+			}
+			b, err := json.MarshalIndent(out, "", "  ")
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(stdout, string(b))
+			return err
+		},
+	}
+	emergency.Flags().StringVar(&emergencyReason, "reason", "", "reason recorded on stopped tasks")
+	c.AddCommand(emergency)
+	c.AddCommand(&cobra.Command{
+		Use:   "resume",
+		Short: "Allow new tasks after an emergency stop",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			cl, err := daemonClient(g)
+			if err != nil {
+				return err
+			}
+			defer func() { _ = cl.Close() }()
+			var out struct {
+				Resumed bool `json:"resumed"`
+			}
+			if err := cl.Call(cmd.Context(), "daemon.resume", nil, &out); err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(stdout, "tasks resumed:", out.Resumed)
+			return err
+		},
+	})
 	c.AddCommand(&cobra.Command{
 		Use:   "stop",
 		Short: "Stop the running daemon",
