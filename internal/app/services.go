@@ -67,7 +67,7 @@ func (a *App) ServiceExecute(ctx context.Context, client policy.ClientInfo, req 
 	case "container":
 		return a.executeContainerService(pctx, client, plan, hostName, req.ApprovalID, resp)
 	case "kubernetes":
-		return a.executeKubernetesService(pctx, client, plan, resp)
+		return a.executeKubernetesService(pctx, client, plan, hostName, resp)
 	}
 	output, exitCode, err := a.runServiceCommand(pctx, client, hostName, resolved, plan.Command)
 	if err != nil {
@@ -170,13 +170,13 @@ func (a *App) executeContainerService(ctx context.Context, client policy.ClientI
 	return resp, nil
 }
 
-func (a *App) executeKubernetesService(ctx context.Context, client policy.ClientInfo, plan *service.Plan, resp *wire.ServiceResponse) (*wire.ServiceResponse, error) {
+func (a *App) executeKubernetesService(ctx context.Context, client policy.ClientInfo, plan *service.Plan, hostName string, resp *wire.ServiceResponse) (*wire.ServiceResponse, error) {
 	if plan.Cluster == nil {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "kubernetes environment has no cluster binding")
 	}
 	cr := plan.Cluster
 	req := wire.ClusterRequest{
-		Action: cr.Action, Kubeconfig: cr.Kubeconfig, Context: cr.Context, Namespace: cr.Namespace,
+		Action: cr.Action, Host: hostName, Kubeconfig: cr.Kubeconfig, Context: cr.Context, Namespace: cr.Namespace,
 		Kind: cr.Kind, Name: cr.Name, Pod: cr.Pod, WorkloadKind: cr.WorkloadKind, WorkloadName: cr.WorkloadName,
 		Tail: int64(cr.Tail),
 	}
@@ -196,9 +196,19 @@ func (a *App) executeKubernetesService(ctx context.Context, client policy.Client
 	if err != nil {
 		return nil, err
 	}
-	resp.Output = strings.TrimSpace(res.Logs)
-	if res.Text != "" {
+	switch {
+	case res.Text != "":
 		resp.Output = res.Text
+	case strings.TrimSpace(res.Logs) != "":
+		resp.Output = strings.TrimSpace(res.Logs)
+	case len(res.PodLogs) > 0:
+		if data, err := json.Marshal(res.PodLogs); err == nil {
+			resp.Output = a.Redactor().Text(string(data))
+		}
+	case res.List != nil:
+		if data, err := json.Marshal(res.List); err == nil {
+			resp.Output = a.Redactor().Text(string(data))
+		}
 	}
 	return resp, nil
 }

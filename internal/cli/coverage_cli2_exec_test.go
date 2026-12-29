@@ -95,7 +95,13 @@ func TestCovCli2ExecCommand(t *testing.T) {
 	// All flags on one invocation, with stdin and argv.
 	code := 7
 	be.execTask = &wire.TaskInfo{ID: "t2", Status: "succeeded", ExitCode: &code}
-	out, errOut, err := covCli2ExecCLI(t, be, "piped input", "--output", "text", "exec", "h2", "--user", "bob", "--port", "2222", "--jump", "j1", "--mode", "async",
+	if _, _, err := covCli2ExecCLI(t, be, "", "exec", "h2", "--port", "2222", "id"); errcode.Code(err) != errcode.CodeInvalidArgument {
+		t.Fatalf("exec --port should fail: %v", err)
+	}
+	if _, _, err := covCli2ExecCLI(t, be, "", "exec", "h2", "--jump", "j1", "id"); errcode.Code(err) != errcode.CodeInvalidArgument {
+		t.Fatalf("exec --jump should fail: %v", err)
+	}
+	out, errOut, err := covCli2ExecCLI(t, be, "piped input", "--output", "text", "exec", "h2", "--user", "bob", "--mode", "async",
 		"--cwd", "/tmp", "--timeout", "5", "--input-pattern", "in>", "--complete-pattern", "done", "--interactive",
 		"--approval", "ap1", "--idempotency", "key1", "--env", "A=1", "--env", "B=2", "--encoding", "utf-8", "--shell", "/bin/bash",
 		"--pty", "--stdin", "--argv", "printf", "%s", "x")

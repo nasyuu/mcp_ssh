@@ -128,7 +128,7 @@ func (e *env) newK8sCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return e.render(res.Events)
+		return e.render(res.List)
 	}}
 	events.Flags().StringVar(&fieldSelector, "field-selector", "", "field selector")
 	events.Flags().BoolVar(&allNamespaces, "all-namespaces", false, "all namespaces")

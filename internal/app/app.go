@@ -177,7 +177,7 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		vs = opened
 	}
 	a.vault = vs
-	a.creds = cred.New(vs, snap.Config.Security.Lock, cred.WithClock(now))
+	a.creds = cred.New(vs, snap.Config.Security.Lock, cred.WithClock(now), cred.WithUnattended(snap.Config.Security.Unattended))
 
 	cfg := *snap.Config
 	auditDir := cfg.Audit.Dir

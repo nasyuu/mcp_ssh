@@ -387,7 +387,7 @@ func TestCovCli2ContainerImagesAndCompose(t *testing.T) {
 		{args: []string{"images", "push", "img:1"}, action: "image.push"},
 		{args: []string{"images", "remove", "img:1"}, action: "image.remove"},
 		{args: []string{"images", "tag", "img:1", "img:2"}, action: "image.tag", check: func(t *testing.T, req wire.ContainerRequest) {
-			if req.Args["tag"] != "img:2" {
+			if req.Args["target"] != "img:2" {
 				t.Fatalf("tag args = %+v", req.Args)
 			}
 		}},

@@ -534,7 +534,7 @@ func (e *env) newImagesCmd(host, runtime, transport, approval *string) *cobra.Co
 	im.AddCommand(&cobra.Command{Use: "tag <ref> <new-ref>", Args: cobra.ExactArgs(2), RunE: func(cmd *cobra.Command, args []string) error {
 		_, err := call(cmd.Context(), "image.tag", func(r *wire.ContainerRequest) {
 			r.Ref = args[0]
-			r.Args = map[string]any{"tag": args[1]}
+			r.Args = map[string]any{"target": args[1]}
 		})
 		if err != nil {
 			return err

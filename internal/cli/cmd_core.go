@@ -128,7 +128,11 @@ func (e *env) newExecCmd() *cobra.Command {
 			} else {
 				return errcode.New(errcode.CodeInvalidArgument, "a command is required")
 			}
-			req.Env, _ = parseKeyValues(envs)
+			envMap, envErr := parseKeyValues(envs)
+			if envErr != nil {
+				return errcode.Wrap(errcode.CodeInvalidArgument, "invalid --env entry", envErr)
+			}
+			req.Env = envMap
 			req.Encoding, req.Shell, req.PTY, req.User = encoding, shell, pty, user
 			if readStdin {
 				data, err := io.ReadAll(cmd.InOrStdin())
@@ -137,8 +141,9 @@ func (e *env) newExecCmd() *cobra.Command {
 				}
 				req.Stdin = string(data)
 			}
-			_ = port
-			_ = jump
+			if port != 0 || len(jump) > 0 {
+				return errcode.New(errcode.CodeInvalidArgument, "mssh exec does not accept --port or --jump; configure the target host or open a session with mssh connect")
+			}
 			if req.Mode == "" {
 				req.Mode = "sync"
 			}
