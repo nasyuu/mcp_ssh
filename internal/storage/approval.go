@@ -16,6 +16,7 @@ const (
 	StatusApproved  = "approved"
 	StatusDenied    = "denied"
 	StatusCancelled = "cancelled"
+	StatusRevoked   = "revoked"
 	StatusExpired   = "expired"
 )
 
@@ -129,28 +130,40 @@ func (r *ApprovalRepo) Get(ctx context.Context, id string) (ApprovalRecord, erro
 
 // Pending returns the pending approvals, oldest first.
 func (r *ApprovalRepo) Pending(ctx context.Context) ([]ApprovalRecord, error) {
-	rows, err := r.db.QueryContext(ctx,
-		"SELECT "+approvalColumns+" FROM approvals WHERE status = ? ORDER BY created_at, id", StatusPending)
+	return r.list(ctx, true)
+}
+
+// List returns the retained history, including revoked and consumed items.
+func (r *ApprovalRepo) List(ctx context.Context) ([]ApprovalRecord, error) {
+	return r.list(ctx, false)
+}
+
+func (r *ApprovalRepo) list(ctx context.Context, pendingOnly bool) ([]ApprovalRecord, error) {
+	q := "SELECT " + approvalColumns + " FROM approvals"
+	if pendingOnly {
+		q += " WHERE status = 'pending'"
+	}
+	rows, err := r.db.QueryContext(ctx, q+" ORDER BY created_at, id")
 	if err != nil {
-		return nil, fmt.Errorf("storage: list pending approvals: %w", err)
+		return nil, fmt.Errorf("storage: list approvals: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
 
-	var pending []ApprovalRecord
+	var records []ApprovalRecord
 	for rows.Next() {
 		rec, err := scanApproval(rows)
 		if err != nil {
-			return nil, fmt.Errorf("storage: list pending approvals: %w", err)
+			return nil, fmt.Errorf("storage: list approvals: %w", err)
 		}
-		pending = append(pending, rec)
+		records = append(records, rec)
 	}
 	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("storage: list pending approvals: %w", err)
+		return nil, fmt.Errorf("storage: list approvals: %w", err)
 	}
 	if err := rows.Close(); err != nil {
-		return nil, fmt.Errorf("storage: list pending approvals: %w", err)
+		return nil, fmt.Errorf("storage: list approvals: %w", err)
 	}
-	return pending, nil
+	return records, nil
 }
 
 // Decide settles the pending approval id: approved when approve is true and
@@ -215,7 +228,18 @@ func (r *ApprovalRepo) Cancel(ctx context.Context, id string, at time.Time) (App
 	return r.settle(ctx, id, settleParams{status: StatusCancelled, at: at})
 }
 
-// settle moves a pending approval to its final status inside a transaction,
+// Withdraw records revocation or expiry without reopening a settled item.
+func (r *ApprovalRepo) Withdraw(ctx context.Context, id, status, actor, reason string, at time.Time) (ApprovalRecord, error) {
+	if status != StatusRevoked && status != StatusExpired {
+		return ApprovalRecord{}, ErrInvalid
+	}
+	if at.IsZero() {
+		at = r.now()
+	}
+	return r.settle(ctx, id, settleParams{status: status, approver: actor, reason: reason, at: at})
+}
+
+// settle moves an approval to its next status inside a transaction,
 // re-reading the record under the write so a concurrent decision cannot be
 // overwritten.
 type settleParams struct {
@@ -239,18 +263,18 @@ func (r *ApprovalRepo) settle(ctx context.Context, id string, p settleParams) (A
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("storage: settle approval %q: %w", id, err)
 	}
-	if rec.Status != StatusPending {
+	if rec.Status != StatusPending && !(p.status == StatusRevoked && rec.Status == StatusApproved) {
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("%w: approval %q is %s", ErrNotPending, id, rec.Status)
 	}
-	if p.approver != "" && p.approver == rec.Requester {
+	if (p.status == StatusApproved || p.status == StatusDenied) && p.approver == rec.Requester {
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("%w: requester %q cannot decide approval %q", ErrSelfApproval, rec.Requester, id)
 	}
 
 	const q = "UPDATE approvals SET status = ?, approver = ?, decided_at = ?, decision_reason = ? " +
 		"WHERE id = ? AND status = ?"
-	res, err := tx.ExecContext(ctx, q, p.status, p.approver, encodeTime(p.at), p.reason, id, StatusPending)
+	res, err := tx.ExecContext(ctx, q, p.status, p.approver, encodeTime(p.at), p.reason, id, rec.Status)
 	if err != nil {
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("storage: settle approval %q: %w", id, err)
@@ -273,7 +297,7 @@ func (r *ApprovalRepo) settle(ctx context.Context, id string, p settleParams) (A
 	return rec, nil
 }
 
-// Expire moves every pending approval whose ExpiresAt is before now to
+// Expire moves every pending approval whose ExpiresAt is at or before now to
 // expired, recording now as its decision time, and returns how many records
 // changed.
 func (r *ApprovalRepo) Expire(ctx context.Context, now time.Time) (int, error) {
@@ -281,7 +305,7 @@ func (r *ApprovalRepo) Expire(ctx context.Context, now time.Time) (int, error) {
 		now = r.now()
 	}
 	const q = "UPDATE approvals SET status = ?, decided_at = ? " +
-		"WHERE status = ? AND expires_at IS NOT NULL AND expires_at < ?"
+		"WHERE status = ? AND expires_at IS NOT NULL AND expires_at <= ?"
 	res, err := r.db.ExecContext(ctx, q, StatusExpired, encodeTime(now), StatusPending, encodeTime(now))
 	if err != nil {
 		return 0, fmt.Errorf("storage: expire approvals: %w", err)

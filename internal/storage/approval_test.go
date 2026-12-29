@@ -183,7 +183,7 @@ func TestApprovalExpire(t *testing.T) {
 		return in
 	}
 
-	a := enqueue(expiring(`{"cmd":"a"}`, past))
+	a := enqueue(expiring(`{"cmd":"a"}`, now))
 	b := enqueue(expiring(`{"cmd":"b"}`, future))
 	c := enqueue(expiring(`{"cmd":"c"}`, past))
 	if _, err := r.Decide(ctx, c.ID, "alice", true, "ok", now); err != nil {
@@ -406,5 +406,54 @@ func TestApprovalMarkUsedIsPersistentAndSingleUse(t *testing.T) {
 	}
 	if _, err := fresh.MarkUsed(ctx, rec.ID, time.Now()); !errors.Is(err, ErrAlreadyUsed) {
 		t.Fatalf("second use accepted: %v", err)
+	}
+}
+
+func TestApprovalUpgradeFromV2(t *testing.T) {
+	s := openStore(t)
+	ctx := testCtx()
+	if _, err := s.db.ExecContext(ctx, "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL)"); err != nil {
+		t.Fatal(err)
+	}
+	migrations, err := loadMigrations()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, m := range migrations {
+		if m.version <= 2 {
+			if err := s.applyMigration(ctx, m); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	r := NewApprovalRepo(s.db)
+	used, err := r.Enqueue(ctx, pendingApproval("agent", "file.write", "target"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Decide(ctx, used.ID, "operator", true, "approved", time.Now()); err != nil {
+		t.Fatal(err)
+	}
+	used, err = r.MarkUsed(ctx, used.ID, time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	got, err := r.Get(ctx, used.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	assertApprovalEqual(t, got, used)
+	if !got.UsedAt.Equal(used.UsedAt) {
+		t.Fatalf("use time lost: %+v", got)
+	}
+	pending := pendingApproval("agent", "file.write", "target")
+	if _, err := r.Enqueue(ctx, pending); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Enqueue(ctx, pending); err == nil {
+		t.Error("lost unique pending index")
 	}
 }

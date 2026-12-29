@@ -31,6 +31,9 @@ func (s *approvalStore) Enqueue(ctx context.Context, it approval.Item) (approval
 
 func (s *approvalStore) Get(ctx context.Context, id string) (approval.Item, error) {
 	rec, err := s.repo.Get(ctx, id)
+	if errors.Is(err, storage.ErrNotFound) {
+		return approval.Item{}, approval.ErrNotFound
+	}
 	if err != nil {
 		return approval.Item{}, err
 	}
@@ -46,10 +49,7 @@ func (s *approvalStore) Pending(ctx context.Context) ([]approval.Item, error) {
 }
 
 func (s *approvalStore) List(ctx context.Context) ([]approval.Item, error) {
-	// The repository keeps the queue; the list of every decision is served
-	// by the audit trail (Q144), so the store lists pending and decided
-	// items it still holds.
-	recs, err := s.repo.Pending(ctx)
+	recs, err := s.repo.List(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -71,17 +71,11 @@ func (s *approvalStore) Decide(ctx context.Context, id string, status approval.S
 		}
 		return fromApprovalRecord(rec), nil
 	case approval.StatusRevoked, approval.StatusExpired:
-		// Revocation and expiry of an already decided item are tracked by
-		// the audit trail; the record keeps its original decision.
-		rec, err := s.repo.Get(ctx, id)
+		rec, err := s.repo.Withdraw(ctx, id, string(status), approver, reason, at)
 		if err != nil {
 			return approval.Item{}, err
 		}
-		out := fromApprovalRecord(rec)
-		out.Status = status
-		out.DecidedAt = at
-		out.DecisionReason = reason
-		return out, nil
+		return fromApprovalRecord(rec), nil
 	}
 	return approval.Item{}, approval.ErrInvalidRequest
 }
@@ -118,6 +112,7 @@ func toApprovalRecord(it approval.Item) storage.ApprovalRecord {
 		DecidedAt:      it.DecidedAt,
 		ExpiresAt:      it.ExpiresAt,
 		DecisionReason: it.DecisionReason,
+		UsedAt:         it.UsedAt,
 	}
 }
 
@@ -136,6 +131,7 @@ func fromApprovalRecord(r storage.ApprovalRecord) approval.Item {
 		DecidedAt:      r.DecidedAt,
 		ExpiresAt:      r.ExpiresAt,
 		DecisionReason: r.DecisionReason,
+		UsedAt:         r.UsedAt,
 	}
 }
 

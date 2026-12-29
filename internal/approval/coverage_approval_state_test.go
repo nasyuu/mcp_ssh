@@ -281,11 +281,20 @@ func TestCoverageApprovalMemoryStoreEdges(t *testing.T) {
 	if _, err := st.MarkUsed(ctx, "missing", approvalBase); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("mark used missing: %v", err)
 	}
-	used1, err := st.MarkUsed(ctx, "a", approvalBase)
+	if _, err := st.MarkUsed(ctx, "a", approvalBase); !errors.Is(err, ErrNotApproved) {
+		t.Errorf("used pending: %v", err)
+	}
+	if _, err := st.Enqueue(ctx, Item{ID: "once", Status: StatusApproved, Scope: ScopeOnce}); err != nil {
+		t.Fatal(err)
+	}
+	used1, err := st.MarkUsed(ctx, "once", approvalBase)
 	if err != nil || !used1.UsedAt.Equal(approvalBase) {
 		t.Fatalf("mark used: %+v %v", used1, err)
 	}
-	used2, err := st.MarkUsed(ctx, "a", approvalBase.Add(time.Minute))
+	if _, err := st.MarkUsed(ctx, "once", approvalBase.Add(time.Minute)); !errors.Is(err, ErrAlreadyUsed) {
+		t.Errorf("used twice: %v", err)
+	}
+	used2, err := st.Get(ctx, "once")
 	if err != nil || !used2.UsedAt.Equal(approvalBase) {
 		t.Fatalf("second mark used must keep first time: %+v %v", used2, err)
 	}

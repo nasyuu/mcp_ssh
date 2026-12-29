@@ -191,6 +191,9 @@ func (s *Service) Decide(ctx context.Context, id string, ap Approver, approve bo
 		}
 		return Item{}, ErrNotPending
 	}
+	if !it.ExpiresAt.IsZero() && !s.now().Before(it.ExpiresAt) {
+		return Item{}, ErrExpired
+	}
 	if ap.ID == "" {
 		return Item{}, fmt.Errorf("%w: approver id is required", ErrInvalidRequest)
 	}
@@ -281,7 +284,7 @@ func (s *Service) Consume(ctx context.Context, id, planHash string) (Item, error
 	if err != nil {
 		return Item{}, err
 	}
-	if it.Status == StatusExpired || (it.Pending() && !s.now().Before(it.ExpiresAt)) {
+	if it.Status == StatusExpired || (!it.ExpiresAt.IsZero() && !s.now().Before(it.ExpiresAt)) {
 		return Item{}, ErrExpired
 	}
 	if it.Status != StatusApproved {
@@ -465,6 +468,12 @@ func (m *MemoryStore) MarkUsed(_ context.Context, id string, at time.Time) (Item
 	it, ok := m.items[id]
 	if !ok {
 		return Item{}, ErrNotFound
+	}
+	if it.Status != StatusApproved {
+		return Item{}, ErrNotApproved
+	}
+	if !it.UsedAt.IsZero() && it.Scope == ScopeOnce {
+		return Item{}, ErrAlreadyUsed
 	}
 	if it.UsedAt.IsZero() {
 		it.UsedAt = at

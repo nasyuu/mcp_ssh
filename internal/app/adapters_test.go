@@ -62,9 +62,17 @@ func TestApprovalStoreAdapterLifecycle(t *testing.T) {
 	if _, err := store.Decide(ctx, "a1", approval.StatusPending, "bob", "", now); !errors.Is(err, approval.ErrInvalidRequest) {
 		t.Fatalf("invalid decide status = %v", err)
 	}
-	// Revoked/expired decisions are reported without mutating the stored record.
+	// A withdrawal is terminal and must survive a subsequent read.
 	for _, st := range []approval.Status{approval.StatusRevoked, approval.StatusExpired} {
-		out, err := store.Decide(ctx, "a1", st, "bob", "audit", now)
+		record := mk(string(st))
+		record.Subject = string(st)
+		if _, err := store.Enqueue(ctx, record); err != nil {
+			t.Fatal(err)
+		}
+		out, err := store.Decide(ctx, record.ID, st, "bob", "audit", now)
+		if got, readErr := store.Get(ctx, record.ID); readErr != nil || got.Status != st {
+			t.Fatalf("stored decision = %+v: %v", got, readErr)
+		}
 		if err != nil || out.Status != st || out.DecisionReason != "audit" {
 			t.Fatalf("decide %s = %+v, %v", st, out, err)
 		}

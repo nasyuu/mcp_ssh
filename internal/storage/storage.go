@@ -81,7 +81,7 @@ const (
 )
 
 // latestSchemaVersion is the version of the newest embedded migration.
-const latestSchemaVersion = 2
+const latestSchemaVersion = 3
 
 // LatestSchemaVersion returns the newest schema version understood by this
 // build.
