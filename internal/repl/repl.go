@@ -24,6 +24,7 @@ import (
 
 	"golang.org/x/term"
 
+	"mssh/internal/i18n"
 	"mssh/internal/wire"
 )
 
@@ -39,6 +40,7 @@ func (s State) Remote() bool { return s.Host != "" || s.Session != "" }
 
 // Engine executes REPL input.
 type Engine struct {
+	Lang     i18n.Lang
 	In       io.Reader
 	Out      io.Writer
 	Err      io.Writer
@@ -80,15 +82,15 @@ func (e *Engine) Prompt() string {
 		if user == "" {
 			user = "session"
 		}
-		return fmt.Sprintf("remote:%s@%s> ", user, s.Session)
+		return fmt.Sprintf("%s:%s@%s> ", i18n.T(e.Lang, "repl.remote"), user, s.Session)
 	case s.Host != "":
 		user := s.User
 		if user == "" {
 			user = "user"
 		}
-		return fmt.Sprintf("remote:%s@%s> ", user, s.Host)
+		return fmt.Sprintf("%s:%s@%s> ", i18n.T(e.Lang, "repl.remote"), user, s.Host)
 	default:
-		return "local:mssh> "
+		return i18n.T(e.Lang, "repl.local") + ":mssh> "
 	}
 }
 
@@ -444,15 +446,15 @@ func (e *Engine) remoteExec(ctx context.Context, s State, line string) error {
 }
 
 func (e *Engine) printHelp() {
-	_, _ = fmt.Fprintln(e.Out, "Local commands (prefix ':' in a remote context to force local):")
+	_, _ = fmt.Fprintln(e.Out, i18n.T(e.Lang, "repl.context"))
 	_, _ = fmt.Fprintln(e.Out, "  use host <name> | use session <id> | use user <name> | use local | use")
-	_, _ = fmt.Fprintln(e.Out, "  history | !<n> (replay) | !<command> (local shell) | clear | help | exit")
-	_, _ = fmt.Fprintln(e.Out, "Local MSSH commands:")
+	_, _ = fmt.Fprintln(e.Out, i18n.T(e.Lang, "repl.builtin"))
+	_, _ = fmt.Fprintln(e.Out, i18n.T(e.Lang, "repl.commands"))
 	if len(e.Commands) > 0 {
 		_, _ = fmt.Fprintln(e.Out, "  "+strings.Join(e.Commands, " "))
 	}
-	_, _ = fmt.Fprintln(e.Out, "In a remote context plain lines are sent to the remote host or session;")
-	_, _ = fmt.Fprintln(e.Out, "prefix a line with ':' to run a local MSSH command instead.")
+	_, _ = fmt.Fprintln(e.Out, i18n.T(e.Lang, "repl.remote-help"))
+	_, _ = fmt.Fprintln(e.Out, i18n.T(e.Lang, "repl.prefix"))
 }
 
 // completeLocal returns completion candidates for the last whitespace token.

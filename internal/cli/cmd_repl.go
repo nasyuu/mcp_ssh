@@ -24,6 +24,7 @@ func (e *env) newREPLCmd() *cobra.Command {
 			}
 			defer closeFn()
 			eng := &repl.Engine{
+				Lang:     e.lang,
 				In:       e.stdin,
 				Out:      e.stdout,
 				Err:      e.stderr,

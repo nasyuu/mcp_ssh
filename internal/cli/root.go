@@ -66,6 +66,7 @@ func newRoot(stdin io.Reader, stdout, stderr io.Writer, backend wire.Backend) *c
 	root.AddCommand(newDoctorCmd(g, stdout))
 
 	e.registerCommands(root)
+	g.localizeHelp(root)
 
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return errcode.New(errcode.CodeInvalidArgument, strings.TrimSpace(err.Error()))
@@ -142,7 +143,7 @@ func newConfigCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if _, err := g.load(cmd); err != nil {
 				return err
 			}
-			_, _ = fmt.Fprintln(stdout, "configuration is valid")
+			_, _ = fmt.Fprintln(stdout, i18n.T(g.humanLanguage(), "cli.config.valid"))
 			return nil
 		},
 	})

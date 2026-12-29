@@ -32,6 +32,7 @@ func (e *env) newTUICmd() *cobra.Command {
 				}
 			}
 			m := tui.New(backend, raw, width, height)
+			m.Lang = e.lang
 			return m.Run(cmd.Context(), e.stdin, e.stdout)
 		},
 	}

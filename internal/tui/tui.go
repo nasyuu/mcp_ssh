@@ -16,6 +16,7 @@ import (
 
 	"golang.org/x/term"
 
+	"mssh/internal/i18n"
 	"mssh/internal/wire"
 )
 
@@ -50,6 +51,7 @@ func (t Tab) Name() string {
 
 // Model is the TUI state.
 type Model struct {
+	Lang    i18n.Lang
 	Backend wire.Backend
 	Raw     Caller
 	Width   int
@@ -175,7 +177,7 @@ func (m *Model) HandleKey(ctx context.Context, key string) (bool, error) {
 		}
 		return false, nil
 	case "r", "R":
-		m.Message = "refreshed"
+		m.Message = i18n.T(m.Lang, "tui.refreshed")
 		m.refreshCurrent(ctx)
 		return false, nil
 	case "enter":
@@ -214,7 +216,7 @@ func (m *Model) primaryAction(ctx context.Context) error {
 				m.Message = err.Error()
 				return err
 			}
-			m.Message = "cancelled task " + t.ID
+			m.Message = i18n.T(m.Lang, "tui.cancelled") + t.ID
 			m.refreshCurrent(ctx)
 		}
 	case TabLogs:
@@ -237,7 +239,7 @@ func (m *Model) handover(ctx context.Context, mode string) error {
 		m.Message = err.Error()
 		return err
 	}
-	m.Message = fmt.Sprintf("handover (%s) requested for %s", mode, s.ID)
+	m.Message = fmt.Sprintf(i18n.T(m.Lang, "tui.requested"), mode, s.ID)
 	m.refreshCurrent(ctx)
 	return nil
 }
@@ -251,7 +253,7 @@ func (m *Model) closeSession(ctx context.Context) error {
 		m.Message = err.Error()
 		return err
 	}
-	m.Message = "closed session " + s.ID
+	m.Message = i18n.T(m.Lang, "tui.closed") + s.ID
 	m.refreshCurrent(ctx)
 	return nil
 }
@@ -275,7 +277,7 @@ func (m *Model) decide(ctx context.Context, approve bool) error {
 		m.Message = err.Error()
 		return err
 	}
-	m.Message = fmt.Sprintf("%sd approval %s", action, a.ID)
+	m.Message = i18n.T(m.Lang, "tui."+action, a.ID)
 	m.refreshCurrent(ctx)
 	return nil
 }
@@ -296,16 +298,16 @@ func (m *Model) emergency(ctx context.Context) error {
 	// even when the daemon only completes one of the operations.
 	lockErr := m.Backend.Lock(ctx, reason)
 	if stopErr != nil {
-		m.emergencyReport = "emergency stop failed: " + stopErr.Error()
+		m.emergencyReport = i18n.T(m.Lang, "tui.stop-failed") + stopErr.Error()
 	} else {
-		m.emergencyReport = fmt.Sprintf("emergency stop, affected: %d", len(result.Affected))
+		m.emergencyReport = fmt.Sprintf(i18n.T(m.Lang, "tui.affected"), len(result.Affected))
 		for _, task := range result.Unconfirmed {
-			m.emergencyReport += "\nunconfirmed: " + task.ID
+			m.emergencyReport += i18n.T(m.Lang, "tui.unconfirmed") + task.ID
 		}
 	}
-	m.Message = "vault locked"
+	m.Message = i18n.T(m.Lang, "tui.locked")
 	if lockErr != nil {
-		m.Message = "vault lock failed: " + lockErr.Error()
+		m.Message = i18n.T(m.Lang, "tui.lock-failed") + lockErr.Error()
 	}
 	return errors.Join(stopErr, lockErr)
 }
@@ -313,8 +315,9 @@ func (m *Model) emergency(ctx context.Context) error {
 // Render draws the current view.
 func (m *Model) Render() string {
 	var b strings.Builder
-	b.WriteString("MSSH TUI  ")
-	for i, name := range tabNames {
+	b.WriteString(i18n.T(m.Lang, "tui.heading"))
+	for i, label := range tabNames {
+		name := i18n.T(m.Lang, "tui."+strings.ToLower(label))
 		if Tab(i) == m.Tab {
 			_, _ = fmt.Fprintf(&b, "[%d:%s] ", i+1, name)
 		} else {
@@ -334,59 +337,59 @@ func (m *Model) Render() string {
 	}
 	switch m.Tab {
 	case TabHosts:
-		b.WriteString("  NAME\tADDRESS\tUSER\tPROFILE\n")
+		b.WriteString(i18n.T(m.Lang, "tui.hosts-header"))
 		for i := start; i < len(m.hosts) && i < start+rows; i++ {
 			h := m.hosts[i]
 			b.WriteString(m.prefix(i))
 			_, _ = fmt.Fprintf(&b, "%s\t%s:%d\t%s\t%s\n", h.Name, h.Address, h.Port, h.User, h.Profile)
 		}
 		if len(m.hosts) == 0 {
-			b.WriteString("  (no hosts)\n")
+			b.WriteString(i18n.T(m.Lang, "tui.empty-hosts"))
 		}
 	case TabSessions:
-		b.WriteString("  ID\tHOST\tSTATUS\tUSER\tCLIENT\tCONTROL\n")
+		b.WriteString(i18n.T(m.Lang, "tui.sessions-header"))
 		for i := start; i < len(m.sessions) && i < start+rows; i++ {
 			s := m.sessions[i]
 			b.WriteString(m.prefix(i))
 			_, _ = fmt.Fprintf(&b, "%s\t%s\t%s\t%s\t%s\t%s\n", s.ID, s.Host, s.Status, s.User, s.Client, s.Control)
 		}
 		if len(m.sessions) == 0 {
-			b.WriteString("  (no sessions)\n")
+			b.WriteString(i18n.T(m.Lang, "tui.empty-sessions"))
 		}
 	case TabTransfers:
-		b.WriteString("  ID\tSTATUS\tTARGET\tCOMMAND\n")
+		b.WriteString(i18n.T(m.Lang, "tui.tasks-header"))
 		for i := start; i < len(m.tasks) && i < start+rows; i++ {
 			t := m.tasks[i]
 			b.WriteString(m.prefix(i))
 			_, _ = fmt.Fprintf(&b, "%s\t%s\t%s\t%s\n", t.ID, t.Status, t.Target, truncate(t.Command, m.Width-40))
 		}
 		if len(m.tasks) == 0 {
-			b.WriteString("  (no tasks or transfers)\n")
+			b.WriteString(i18n.T(m.Lang, "tui.empty-tasks"))
 		}
 	case TabLogs:
-		b.WriteString("  TIME\tKIND\tDATA\n")
+		b.WriteString(i18n.T(m.Lang, "tui.logs-header"))
 		for i := start; i < len(m.events) && i < start+rows; i++ {
 			e := m.events[i]
 			b.WriteString(m.prefix(i))
 			_, _ = fmt.Fprintf(&b, "%s\t%s\t%s\n", e.Time.Format("15:04:05"), e.Kind, truncate(compact(e.Data), m.Width-30))
 		}
 		if len(m.events) == 0 {
-			b.WriteString("  (no events yet)\n")
+			b.WriteString(i18n.T(m.Lang, "tui.empty-logs"))
 		}
 	case TabApprovals:
-		b.WriteString("  ID\tACTION\tSUBJECT\tREQUESTER\tSTATUS\n")
+		b.WriteString(i18n.T(m.Lang, "tui.approvals-header"))
 		for i := start; i < len(m.approvals) && i < start+rows; i++ {
 			a := m.approvals[i]
 			b.WriteString(m.prefix(i))
 			_, _ = fmt.Fprintf(&b, "%s\t%s\t%s\t%s\t%s\n", a.ID, a.Action, truncate(a.Subject, 40), a.Requester, a.Status)
 		}
 		if len(m.approvals) == 0 {
-			b.WriteString("  (no approvals)\n")
+			b.WriteString(i18n.T(m.Lang, "tui.empty-approvals"))
 		}
 	}
 	b.WriteString(strings.Repeat("─", m.Width))
 	b.WriteString("\n")
-	b.WriteString("1-5/tab switch  j/k select  r refresh  enter act  a/d approve/deny  H queue  h force takeover  x close  e emergency  q quit\n")
+	b.WriteString(i18n.T(m.Lang, "tui.help"))
 	if m.emergencyReport != "" {
 		b.WriteString(m.emergencyReport + "\n")
 	}
