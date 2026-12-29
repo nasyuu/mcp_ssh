@@ -2,6 +2,9 @@ package cli
 
 import (
 	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os/signal"
@@ -30,6 +33,7 @@ func newMCPCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 
 func newMCPServeCmd(g *globalFlags) *cobra.Command {
 	var name, preset string
+	var httpAddr, httpToken, httpCert, httpKey string
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve MSSH tools over MCP stdio (connects to the local daemon)",
@@ -55,11 +59,52 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
+			defer srv.Close()
+			// Streamable HTTP is off unless a listener address is given
+			// (Q170). It serves only MCP behind an independent bearer token
+			// and never exposes daemon management or human approval (Q237).
+			if httpAddr != "" {
+				if httpToken == "" {
+					var buf [32]byte
+					if _, err := rand.Read(buf[:]); err != nil {
+						return err
+					}
+					httpToken = hex.EncodeToString(buf[:])
+					fmt.Fprintf(cmd.ErrOrStderr(), "mssh: MCP HTTP bearer token: %s\n", httpToken)
+				}
+				httpErr := make(chan error, 1)
+				httpOpts := mcpserver.HTTPOptions{
+					Addr:     httpAddr,
+					Token:    httpToken,
+					CertFile: httpCert,
+					KeyFile:  httpKey,
+					Logger:   srv.Logger(),
+				}
+				go func() { httpErr <- srv.ServeHTTP(ctx, httpOpts) }()
+				stdioErr := make(chan error, 1)
+				go func() { stdioErr <- srv.Serve(ctx, &mcp.StdioTransport{}) }()
+				select {
+				case err := <-httpErr:
+					if err != nil {
+						return err
+					}
+					return <-stdioErr
+				case err := <-stdioErr:
+					if err != nil && !errors.Is(err, context.Canceled) {
+						return err
+					}
+					return <-httpErr
+				}
+			}
 			return srv.Serve(ctx, &mcp.StdioTransport{})
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "mcp", "client name registered with the daemon")
-	cmd.Flags().StringVar(&preset, "preset", "full", "tool preset: full, readonly, or a comma-separated tool list")
+	cmd.Flags().StringVar(&preset, "preset", "full", "tool preset: "+strings.Join(mcpserver.Presets(), ", "))
+	cmd.Flags().StringVar(&httpAddr, "http-addr", "", "optional Streamable HTTP listen address (disabled by default; loopback uses http, other addresses require TLS)")
+	cmd.Flags().StringVar(&httpToken, "http-token", "", "bearer token for Streamable HTTP (generated when omitted)")
+	cmd.Flags().StringVar(&httpCert, "http-cert", "", "TLS certificate file for Streamable HTTP")
+	cmd.Flags().StringVar(&httpKey, "http-key", "", "TLS key file for Streamable HTTP")
 	return cmd
 }
 

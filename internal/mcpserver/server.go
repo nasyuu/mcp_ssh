@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"sort"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/modelcontextprotocol/go-sdk/mcp"
@@ -169,6 +170,11 @@ type Server struct {
 	log     *slog.Logger
 	mcp     *mcp.Server
 	tools   []string
+
+	subMu       sync.Mutex
+	subs        map[string]map[*mcp.ServerSession]struct{}
+	watchCancel context.CancelFunc
+	watchDone   chan struct{}
 }
 
 // New builds the MCP server with the tools of the selected preset.
@@ -202,6 +208,19 @@ func New(opts Options) (*Server, error) {
 	s.mcp = mcp.NewServer(&mcp.Implementation{Name: opts.ServerName, Version: opts.Version}, &mcp.ServerOptions{
 		Instructions: "MSSH operates remote hosts through the local daemon. Every call is subject to the configured permission mode; " +
 			"approvals are answered by a human operator, never by the agent. Start with mssh_discover.",
+		Capabilities: &mcp.ServerCapabilities{
+			Experimental: map[string]any{
+				"tasks": map[string]any{
+					"list":   map[string]any{},
+					"cancel": map[string]any{},
+					"requests": map[string]any{
+						"tools": map[string]any{"call": map[string]any{}},
+					},
+				},
+			},
+		},
+		SubscribeHandler:   s.handleSubscribe,
+		UnsubscribeHandler: s.handleUnsubscribe,
 	})
 	catalog := catalog()
 	for _, n := range names {
@@ -211,6 +230,8 @@ func New(opts Options) (*Server, error) {
 		}
 		s.register(def)
 	}
+	s.registerResources()
+	s.registerTasksExtension()
 	return s, nil
 }
 
@@ -224,6 +245,7 @@ func (s *Server) Tools() []string {
 
 // Serve runs the server on the transport until ctx ends.
 func (s *Server) Serve(ctx context.Context, tr mcp.Transport) error {
+	defer s.stopWatcher()
 	return s.mcp.Run(ctx, tr)
 }
 
@@ -252,6 +274,9 @@ func (s *Server) register(def toolDef) {
 	}
 	s.tools = append(s.tools, def.name)
 	s.mcp.AddTool(tool, func(ctx context.Context, req *mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		if req.Session != nil && req.Params != nil {
+			ctx = withProgress(ctx, req.Session, req.Params.GetProgressToken())
+		}
 		args, err := decodeArgs(req.Params.Arguments)
 		if err != nil {
 			return s.errorResult(errcode.Wrap(errcode.CodeInvalidArgument, "arguments", err)), nil
@@ -856,11 +881,7 @@ func (s *Server) toolTask(ctx context.Context, args map[string]json.RawMessage) 
 		}
 		return map[string]any{"task_id": in.TaskID, "output": text}, meta, nil
 	case "wait":
-		info, err := s.backend.TaskWait(ctx, in.TaskID, secondsOr(in.TimeoutSeconds, 30))
-		if err != nil {
-			return nil, nil, err
-		}
-		return info, taskMeta(info), nil
+		return s.waitTask(ctx, in.TaskID, secondsOr(in.TimeoutSeconds, 30))
 	case "cancel":
 		mode := in.CancelMode
 		if mode == "" {
@@ -1013,3 +1034,6 @@ func (s *Server) toolApproval(ctx context.Context, args map[string]json.RawMessa
 	}
 	return map[string]any{"approvals": list}, map[string]any{"count": len(list)}, nil
 }
+
+// Logger returns the server logger.
+func (s *Server) Logger() *slog.Logger { return s.log }
