@@ -72,6 +72,7 @@ type Mark struct {
 
 // Capture is the persisted capture record.
 type Capture struct {
+	owner         string
 	ID            string                    `json:"id"`
 	Name          string                    `json:"name"`
 	Purpose       string                    `json:"purpose,omitempty"`
@@ -117,6 +118,7 @@ type Summary struct {
 
 // StartOptions configures a new capture.
 type StartOptions struct {
+	Owner     string
 	Name      string
 	Purpose   string
 	Sources   []SourceInfo
@@ -198,11 +200,12 @@ func NewManager(opts Options) (*Manager, error) {
 			if err != nil {
 				continue
 			}
-			var c Capture
-			if err := json.Unmarshal(data, &c); err != nil || c.ID == "" {
+			var saved persistedCapture
+			if err := json.Unmarshal(data, &saved); err != nil || saved.ID == "" {
 				continue
 			}
-			m.captures[c.ID] = &c
+			saved.Capture.owner = saved.Owner
+			m.captures[saved.ID] = &saved.Capture
 		}
 	}
 	return m, nil
@@ -219,6 +222,7 @@ func (m *Manager) Start(opts StartOptions) (*Capture, error) {
 	defer m.mu.Unlock()
 	id := m.newIDLocked(now)
 	c := &Capture{
+		owner:     opts.Owner,
 		ID:        id,
 		Name:      name,
 		Purpose:   strings.TrimSpace(opts.Purpose),
@@ -264,13 +268,40 @@ func (m *Manager) Get(id string) (*Capture, error) {
 	return cloneCapture(c), nil
 }
 
+// persistedCapture keeps registration IDs on disk, out of public payloads.
+type persistedCapture struct {
+	Capture
+	Owner string `json:"owner,omitempty"`
+}
+
+// OwnedBy checks the immutable registration assigned on creation. Legacy
+// captures without ownership metadata are not granted to arbitrary clients.
+func (m *Manager) OwnedBy(id, owner string) bool {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	c := m.captures[id]
+	return owner != "" && c != nil && c.owner == owner
+}
+
+// ListOwned returns only summaries belonging to a registration.
+func (m *Manager) ListOwned(owner string) []Summary {
+	if owner == "" {
+		return nil
+	}
+	return m.list(owner)
+}
+
 // List returns summary views ordered by creation time.
-func (m *Manager) List() []Summary {
+func (m *Manager) List() []Summary { return m.list("") }
+
+func (m *Manager) list(owner string) []Summary {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	out := make([]Summary, 0, len(m.captures))
 	for _, c := range m.captures {
-		out = append(out, summarize(c))
+		if owner == "" || c.owner == owner {
+			out = append(out, summarize(c))
+		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
 	return out
@@ -425,6 +456,9 @@ func (m *Manager) Summary(id string) (*Summary, error) {
 	return &s, nil
 }
 
+// Summary returns a summary of this snapshot.
+func (c *Capture) Summary() *Summary { s := summarize(c); return &s }
+
 func summarize(c *Capture) Summary {
 	s := Summary{
 		ID: c.ID, Name: c.Name, Status: c.Status, Window: c.Window,
@@ -494,7 +528,7 @@ func (m *Manager) persistLocked(c *Capture) error {
 	if m.dir == "" {
 		return nil
 	}
-	data, err := json.MarshalIndent(c, "", "  ")
+	data, err := json.MarshalIndent(persistedCapture{Capture: *c, Owner: c.owner}, "", "  ")
 	if err != nil {
 		return err
 	}

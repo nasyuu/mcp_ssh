@@ -231,7 +231,7 @@ func (e *env) newCaptureCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return e.render(res.Summaries, "id", "name", "purpose", "events", "bytes")
+		return e.render(res.Summaries, "id", "name", "status", "events", "bytes")
 	}})
 	var name, purpose string
 	var sources []string
@@ -263,7 +263,7 @@ func (e *env) newCaptureCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return e.render(res.Capture, "id", "name", "purpose", "state", "created_at")
+		return e.render(res.Capture, "id", "name", "purpose", "status", "created_at")
 	}}
 	start.Flags().StringVar(&name, "name", "", "capture name")
 	start.Flags().StringVar(&purpose, "purpose", "", "capture purpose")
@@ -273,15 +273,16 @@ func (e *env) newCaptureCmd() *cobra.Command {
 	start.Flags().StringSliceVar(&tasks, "task", nil, "task ids included in the capture")
 	c.AddCommand(start)
 	var markName, markDetail string
-	c.AddCommand(&cobra.Command{Use: "mark <capture-id>", Short: "Add a mark to a capture", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	mark := &cobra.Command{Use: "mark <capture-id>", Short: "Add a mark to a capture", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		res, err := call(cmd.Context(), wire.CaptureRequest{Action: "mark", CaptureID: args[0], Mark: &capture.Mark{Name: markName, Detail: markDetail}})
 		if err != nil {
 			return err
 		}
 		return e.render(res.Mark)
-	}})
-	c.Commands()[1].Flags().StringVar(&markName, "name", "", "mark name")
-	c.Commands()[1].Flags().StringVar(&markDetail, "detail", "", "mark detail")
+	}}
+	c.AddCommand(mark)
+	mark.Flags().StringVar(&markName, "name", "", "mark name")
+	mark.Flags().StringVar(&markDetail, "detail", "", "mark detail")
 	c.AddCommand(&cobra.Command{Use: "stop <capture-id>", Short: "Stop a capture session", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		res, err := call(cmd.Context(), wire.CaptureRequest{Action: "stop", CaptureID: args[0]})
 		if err != nil {
@@ -295,7 +296,7 @@ func (e *env) newCaptureCmd() *cobra.Command {
 			return err
 		}
 		if isTextOutput(e.g.output) {
-			return e.render(res.Summary, "id", "name", "purpose", "events", "bytes")
+			return e.render(res.Summary, "id", "name", "status", "events", "bytes")
 		}
 		return e.render(res, "id", "name", "purpose", "events", "bytes")
 	}})
@@ -314,7 +315,7 @@ func (e *env) newCaptureCmd() *cobra.Command {
 		}
 		return e.render(res.Export, "path", "format", "bytes", "sha256")
 	}}
-	export.Flags().StringVar(&exportFormat, "format", "json", "export format: json, zip, markdown")
+	export.Flags().StringVar(&exportFormat, "format", "json", "export format: json, zip, tar.gz, markdown")
 	export.Flags().StringVar(&outDir, "out-dir", "", "output directory")
 	export.Flags().StringVar(&fileName, "file", "", "output file name")
 	export.Flags().BoolVar(&omitRaw, "omit-raw", false, "omit raw log payloads")

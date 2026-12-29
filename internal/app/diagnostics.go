@@ -24,6 +24,7 @@ import (
 	"mssh/internal/logwatch"
 	"mssh/internal/policy"
 	"mssh/internal/sshx"
+	"mssh/internal/transfer"
 	"mssh/internal/wire"
 )
 
@@ -717,12 +718,30 @@ func (d *Diagnostics) Capture(ctx context.Context, client policy.ClientInfo, req
 	if action == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "action is required")
 	}
+	owner := transfer.Owner(ctx)
+	if owner == "" && client.Name != "" {
+		// In-process callers have no IPC registration. Keep them in a separate namespace.
+		owner = "local:" + client.Kind + ":" + client.Name
+	}
+	if owner == "" {
+		return nil, errcode.New(errcode.CodePermissionDenied, "capture requires an authenticated client")
+	}
 	switch action {
-	case "start":
-		if err := d.authorize(ctx, client, policy.ActionLogRead, "", "capture.start"); err != nil {
+	case "list", "stop", "summary", "get", "start", "mark", "add_events", "compare", "export":
+		if err := d.authorize(ctx, client, policy.ActionLogRead, "", "capture."+action); err != nil {
 			return nil, err
 		}
+		if action != "list" && action != "start" && !d.captures.OwnedBy(req.CaptureID, owner) {
+			return nil, captureErr(capture.ErrNotFound)
+		}
+		if action == "compare" && !d.captures.OwnedBy(req.CompareID, owner) {
+			return nil, captureErr(capture.ErrNotFound)
+		}
+	}
+	switch action {
+	case "start":
 		opts := capture.StartOptions{
+			Owner:   owner,
 			Name:    req.Name,
 			Purpose: req.Purpose,
 			Sources: req.Sources,
@@ -745,9 +764,6 @@ func (d *Diagnostics) Capture(ctx context.Context, client policy.ClientInfo, req
 		}
 		return &wire.CaptureResult{Capture: c}, nil
 	case "mark":
-		if err := d.authorize(ctx, client, policy.ActionLogRead, "", "capture.mark"); err != nil {
-			return nil, err
-		}
 		mark := capture.Mark{}
 		if req.Mark != nil {
 			mark = *req.Mark
@@ -769,7 +785,7 @@ func (d *Diagnostics) Capture(ctx context.Context, client policy.ClientInfo, req
 		if err != nil {
 			return nil, captureErr(err)
 		}
-		return &wire.CaptureResult{Capture: c}, nil
+		return &wire.CaptureResult{Capture: c, Summary: c.Summary()}, nil
 	case "summary":
 		sum, err := d.captures.Summary(req.CaptureID)
 		if err != nil {
@@ -781,13 +797,10 @@ func (d *Diagnostics) Capture(ctx context.Context, client policy.ClientInfo, req
 		if err != nil {
 			return nil, captureErr(err)
 		}
-		return &wire.CaptureResult{Capture: c}, nil
+		return &wire.CaptureResult{Capture: c, Summary: c.Summary()}, nil
 	case "list":
-		return &wire.CaptureResult{Summaries: d.captures.List()}, nil
+		return &wire.CaptureResult{Summaries: d.captures.ListOwned(owner)}, nil
 	case "add_events":
-		if err := d.authorize(ctx, client, policy.ActionLogRead, "", "capture.add_events"); err != nil {
-			return nil, err
-		}
 		c, err := d.captures.AddEvents(req.CaptureID, req.Events)
 		if err != nil {
 			return nil, captureErr(err)
