@@ -25,14 +25,27 @@ type LogQueryRequest struct {
 	TemporaryPath string             `json:"temporary_path,omitempty"`
 	Filter        logsource.Filter   `json:"filter,omitempty"`
 	MaxEvents     int                `json:"max_events,omitempty"`
+	// Mode is "event" (default) or "line" (Q63).
+	Mode string `json:"mode,omitempty"`
+	// Context adds this many events or lines before and after each match.
+	Context int `json:"context,omitempty"`
+	Before  int `json:"before,omitempty"`
+	After   int `json:"after,omitempty"`
+	// PageSize and Cursor page through matching items without gaps.
+	PageSize int    `json:"page_size,omitempty"`
+	Cursor   uint64 `json:"cursor,omitempty"`
+	// MaxBytes bounds the text retained in one response.
+	MaxBytes int `json:"max_bytes,omitempty"`
 }
 
 // LogQueryResult is the parsed and filtered result of a query.
 type LogQueryResult struct {
-	Host      string            `json:"host"`
-	Sources   []string          `json:"sources"`
-	Events    []logsource.Event `json:"events"`
-	Truncated bool              `json:"truncated,omitempty"`
+	Host       string            `json:"host"`
+	Sources    []string          `json:"sources"`
+	Events     []logsource.Event `json:"events"`
+	Truncated  bool              `json:"truncated,omitempty"`
+	NextCursor uint64            `json:"next_cursor,omitempty"`
+	HasMore    bool              `json:"has_more,omitempty"`
 }
 
 // LogWatchRequest drives live log watching (Q63–Q68).
@@ -123,6 +136,7 @@ type DiagnoseResult struct {
 	Host        string                 `json:"host"`
 	Inspect     *inspect.Snapshot      `json:"inspect,omitempty"`
 	Sources     []string               `json:"sources,omitempty"`
+	Truncated   bool                   `json:"truncated,omitempty"`
 	Timeline    *diagnosis.Timeline    `json:"timeline,omitempty"`
 	Correlation *diagnosis.Correlation `json:"correlation,omitempty"`
 	Clusters    []diagnosis.Cluster    `json:"clusters,omitempty"`
