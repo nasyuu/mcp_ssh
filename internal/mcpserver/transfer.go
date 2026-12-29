@@ -166,7 +166,7 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 		Container: in.ToContainer, Runtime: in.ToRuntime,
 	}
 	for key, t := range map[string]wire.FileTarget{"session": src, "to_session": dst} {
-		if _, ok := args[key]; ok && (in.Action != "copy" || !validSessionTarget(t, false)) {
+		if _, ok := args[key]; ok && (in.Action != "copy" || !validSessionTarget(t, true)) {
 			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid session transfer target")
 		}
 	}

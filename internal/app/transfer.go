@@ -191,9 +191,15 @@ type checkedDestination struct {
 	check func() error
 }
 
+// layerResumePreparer binds a partial file's size before an append; both the
+// login-layer SFTP filesystem and the switched-layer filesystem implement it.
+type layerResumePreparer interface {
+	PrepareResume(ctx context.Context, p string, offset int64) error
+}
+
 // PrepareResume preserves the session destination's staging checks through the source guard.
 func (d checkedDestination) PrepareResume(ctx context.Context, p string, offset int64) error {
-	if remote, ok := d.FS.(*files.SFTPFS); ok {
+	if remote, ok := d.FS.(layerResumePreparer); ok {
 		return remote.PrepareResume(ctx, p, offset)
 	}
 	return nil
