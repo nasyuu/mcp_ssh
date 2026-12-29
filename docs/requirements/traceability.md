@@ -204,7 +204,7 @@
 |[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|待验收|`scripts/check.sh` 与 `scripts/check.ps1` 统一质量入口、`Makefile` `check-local/check-windows/release/vendor`、`scripts/release.sh`；本机 gofmt/go vet/go test 通过；2026-12-29 golangci-lint（含 staticcheck linter）0 issues，见 Phase 14 报告|
 |[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|待验收（部分）| d4eb21f; `make acceptance` 9 套件 PASS（1450 用例：1437 通过、0 失败、13 跳过）；单元/集成/E2E/契约/性能/安全有证据，稳定性仅短时、未跑 72h；详见 `docs/reports/phase-14/README.md` 与 `docs/reports/phase-14/acceptance/`|
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
-|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未达成（NOT MET）| d4eb21f; `docs/reports/phase-14/coverage.txt`：Go 语句覆盖率 22733/33648=67.6%，低于总体 85%；分模块未达标项见 Phase 14 报告第 5 节（不伪造 PASS）|
+|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未达成（NOT MET）| e6ecf82、b8e5982、d4eb21f; `docs/reports/phase-14/coverage.txt`：Go 语句覆盖率 22943/33649=68.2%，低于总体 85%；policy 100.0%、config 91.0%、TUI 89.5% 已达标，其余分模块缺口见 Phase 14 报告第 5 节（不伪造 PASS）|
 |[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
 |[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|待验收|`internal/simulator` 内置场景、Materialize、Request 请求/日志/异常/配置/交互安装可重放（TestBuiltinAndMaterialize、TestInstallReplayValidatesAndHidesSecrets）|
 |[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|待验收（部分）— 模块化容器与轻量 K8s 集成环境：`internal/cluster` 支持 docker/kind/k3d/minikube 等探测与 `internal/simulator` 模拟日志/集群产物；真实本地 K8s 集群 NOT VERIFIED|

@@ -4,13 +4,13 @@
 - 环境：macOS darwin/arm64，Go 1.27.5，隔离回环夹具（`internal/sshtest`、假 CLI Runner、httptest）
 - 原则：本报告只记录可复现的本机自测结果；开发者标记为“待验收”，最终结论由独立验收 Agent 复核后填写。
 - 生成时间：2026-12-29
-- Commit: d4eb21f (acceptance reports were generated on the working tree based on 48df4f7 plus d4eb21f changes)
+- Commit: d4eb21f 基线与本轮覆盖补强 e6ecf82、b8e5982（本报告与 coverage.txt 在补强后更新）
 
 ## 1. 交付摘要
 
 | 工作包 | 状态 | 说明 |
 |---|---|---|
-| 14a 功能与安全回归 | 待验收（部分） | 七套功能/安全验收套件全部执行通过；覆盖率 Q201 未达 85% 目标（67.6%）；真实远端主机、原生 Windows/Linux 运行与真实集群未验证 |
+| 14a 功能与安全回归 | 待验收（部分） | 七套功能/安全验收套件全部执行通过；覆盖率 Q201 总体未达 85% 目标（68.2%，policy/config/TUI 分模块目标已达成）；真实远端主机、原生 Windows/Linux 运行与真实集群未验证 |
 | 14b 故障与性能 | 待验收（部分） | 故障注入与不可误报由单元/集成/验收用例覆盖；性能基准仅 3 项有采样；72h 稳定性 Q212 与大数据 Q215 未执行 |
 | 14c 客户端与模型评测 | 待验收（部分） | 客户端兼容矩阵仅本机配置生成与 CLI 测试；≥50 条模型评测 Q217/Q218 未执行 |
 | 14d 独立验收 | 未开始 | 等待独立验收 Agent 逐项复核并签收 |
@@ -63,6 +63,7 @@ make acceptance                                 # 9 套件全部 PASS
 - 用例总数 1450（通过 1437、失败 0、跳过 13）；环境限制未验证项 11 条，详见验收报告。
 - 跳过项均为平台/环境前提不满足（如 Windows 管道、非 Darwin 钥匙串、缺少原生 daemon），未标记 PASS。
 - 本轮修复并测试：`internal/cluster` 新增 1150 余行测试（Probe/Context/Namespace、Pod 解析、日志/Exec、Apply/Diff/Patch/Scale/Rollout/Delete/Wait、ConfigMap 编辑/冲突/比较、Secret 元数据、Helm、Kustomize、工作负载检查、失败采集、ConfigMap 引用、Pod 诊断）；伴随修复 Get 缺 metadata 时 panic、重复 `-n` 参数、CheckWorkloads 大小写资源类型、ConfigMap immutable 解析、诊断重复执行 `kubectl top`、Get 空 metadata；`internal/cluster` 覆盖率由 0.0% 提升到 66.6%（`go test -cover` 单包口径）。
+- 覆盖补强（e6ecf82、b8e5982）：`internal/policy` 增加规则匹配/时间窗/Shell 权限/策略编译与特权拒绝用例，覆盖率 83.6%→100.0%；`internal/config` 增加 loader/env/CLI 覆盖、YAML Duration 与校验分支用例，覆盖率 83.6%→91.0%，并修复 `Loader.ChangedSince` 对 builtin/env/CLI 合成层来源比较不一致导致每次都判定变化的问题；`internal/tui` 增加全部视图渲染、按键流、操作/审批错误与终端检查用例，覆盖率 48.6%→89.5%。本轮改动包 `-race` 与 `golangci-lint` 通过。
 - 工程工具链：`gofmt`、`go vet`、`golangci-lint` 0 issues；全量 `go test ./...` 通过；改动包 `-race` 通过。
 
 ## 4. 需求追踪矩阵
@@ -73,19 +74,19 @@ make acceptance                                 # 9 套件全部 PASS
 ## 5. 覆盖率报告（Q201）
 
 - 证据：`docs/reports/phase-14/coverage.txt`；命令 `./scripts/coverage.sh`（`go test -count=1 -coverprofile -covermode=atomic ./...`，Go 语句覆盖率口径，不含生成代码/测试文件）。
-- 实测总计：**22733/33648 语句 = 67.6%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
+- 实测总计：**22943/33649 语句 = 68.2%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
 - 分模块达成情况：
 
 | 模块 | Q201 目标 | 实测 | 结论 |
 |---|---:|---:|---|
-| policy / redact | ≥95% | policy 83.6% / redact 97.4% | policy 未达，redact 达标 |
-| session / task / config | ≥90% | 73.4% / 93.2% / 83.6% | task 达标；session、config 未达 |
+| policy / redact | ≥95% | policy 100.0% / redact 97.4% | 均达标 |
+| session / task / config | ≥90% | 73.4% / 93.2% / 91.0% | task、config 达标；session 未达 |
 | files / transfer / log / SSH / MCP | ≥85% | 57.5% / 69.5% / logsource 70.6%、logwatch 80.2% / sshx 81.0% / mcpserver 72.1% | 均未达 |
 | CLI / container / cluster | ≥80% | 42.8% / 72.3% / 66.6% | 均未达 |
-| TUI | ≥70% | 48.6% | 未达 |
-| 总体 | ≥85% | 67.6% | 未达 |
+| TUI | ≥70% | 89.5% | 达标 |
+| 总体 | ≥85% | 68.2% | 未达 |
 
-- 主要缺口：`internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/tui`、`internal/cluster`（本轮已从 0 提升至 66.6%）。补齐路径：为 CLI 命令族与 app 门面补充表驱动测试、daemonclient 契约测试、交互式 TUI/REPL 按键流测试和文件/传输边界测试。未达标的模块不得作为发布签收通过依据。
+- 主要缺口：`internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session`、`internal/cluster`（已从 0 提升至 66.6%）；policy、config、TUI 本轮已补齐至目标以上。补齐路径：为 CLI 命令族与 app 门面补充表驱动测试、daemonclient 契约测试、REPL 按键流测试和文件/传输/会话边界测试。未达标的模块不得作为发布签收通过依据。
 
 ## 6. 性能、故障与稳定性（Q210–Q215）
 
@@ -111,7 +112,7 @@ make acceptance                                 # 9 套件全部 PASS
 
 ## 9. 已知问题与未验证清单
 
-1. **Q201 覆盖率未达标**（67.6% < 85%），见第 5 节；这是发布签收的阻塞项之一（质量门槛，不降低目标）。
+1. **Q201 覆盖率未达标**（68.2% < 85%），见第 5 节；这是发布签收的阻塞项之一（质量门槛，不降低目标）。
 2. **Q212/Q213/Q214/Q215 稳定性与规模性能未验证**，见第 6 节；需专有运行环境/长时执行器。
 3. **Q216–Q218 Agent 模型与六客户端原生评测未验证**，见第 7 节。
 4. 真实 Linux/Windows 原生运行、多 Shell 矩阵、系统钥匙串、服务注册、正式签名私钥、在线发布服务器：NOT VERIFIED（macOS 本机隔离夹具无法覆盖）。
