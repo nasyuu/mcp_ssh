@@ -1,0 +1,6 @@
+PASS
+
+real	0m5.090s
+user	0m6.765s
+sys	0m1.614s
+EXIT=0

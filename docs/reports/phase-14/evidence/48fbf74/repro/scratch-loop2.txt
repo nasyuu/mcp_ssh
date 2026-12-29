@@ -1,0 +1,7 @@
+=== RUN   TestQAScratchDaemonStatusLoop
+    qa_scratch_test.go:42: first failure at iteration 339: UNAVAILABLE: connection closed
+    qa_scratch_test.go:43: failed
+--- FAIL: TestQAScratchDaemonStatusLoop (0.14s)
+FAIL
+FAIL	mssh/internal/cli	0.596s
+FAIL

@@ -1,0 +1,3268 @@
+{
+  "generated_at": "2026-12-30T00:00:32+08:00",
+  "commit": "48fbf74a041b83ba43414c4f71c8e1b01803722d",
+  "branch": "feature/qa-final",
+  "dirty": false,
+  "go_version": "go1.27.5",
+  "platform": "darwin/arm64",
+  "command": "mssh-acceptance -suite log",
+  "suites": [
+    {
+      "name": "log",
+      "packages": [
+        "./internal/logsource",
+        "./internal/logwatch",
+        "./internal/inspect",
+        "./internal/diagnosis",
+        "./internal/capture",
+        "./internal/simulator",
+        "./internal/redact",
+        "./internal/app"
+      ],
+      "status": "PASS",
+      "duration_seconds": 137.460846667,
+      "exit_code": 0,
+      "passed": 581,
+      "failed": 0,
+      "skipped": 5,
+      "tests": [
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAccessorsAndHooks",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAnalyzeSpecClassifiesShellCommands",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAnalyzeSpecMasksSecretsInSummary",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAnalyzeSpecPrivilegeWrappersAndTruncate",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestApprovalAndClientAdaptersFailOnClosedStore",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestApprovalRequiredErrorAndSubject",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestApprovalStoreAdapterLifecycle",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestApproveDecisionPaths",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAuditRecordsDecisions",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestAuthorizeTransferRules",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestBatchFacade",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCheckpointRejectsDifferentWatchTarget",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClassifyApprovalErr",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClassifyQueryErrorCodes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClientPauseAndResumeFacades",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClientStoreAdapterLifecycle",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeConfigMapEditHistoryRollback",
+          "action": "pass",
+          "elapsed": 0.16
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeHelmAndKustomize",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestClusterFacadeKubectlReadWrite",
+          "action": "pass",
+          "elapsed": 0.67
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerOpenShellRealProcess",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerShellFacadeErrorsAndShutdown",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainerShellFacadeLifecycleAndHandover",
+          "action": "pass",
+          "elapsed": 0.35
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContainersFacadeLocalRuntime",
+          "action": "pass",
+          "elapsed": 0.44
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestContextSummaryListsSessionsAndTasks",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchIsPolicyError",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchOutcomeStatus",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchPlanRejectsEmptySelector",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/blank_command",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/empty_command",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/failure_ratio_above_one",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/negative_batch_size",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/negative_canary",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/negative_concurrency",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/negative_failure_threshold",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/negative_interval",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/unknown_on_policy",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2BatchRejectsInvalidRequests/unknown_strategy",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ClassifyQueryError",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2CommandConfirmationPaths",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2CommandValidation",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersErrorClassification",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersErrorClassification/denied",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersErrorClassification/invalid",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersErrorClassification/not-found",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersErrorClassification/unavailable",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersExecContext",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersImagesAndCompose",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersLifecycleActions",
+          "action": "pass",
+          "elapsed": 0.41
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ContainersNoRuntime",
+          "action": "pass",
+          "elapsed": 0.49
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2DiagnosticsDiagnose",
+          "action": "pass",
+          "elapsed": 0.35
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2DiagnosticsInspect",
+          "action": "pass",
+          "elapsed": 0.36
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2DiagnosticsLogQuery",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardDisabled",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/bad_port",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/missing_target",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/remote_local_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/remote_no_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/socks_local_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/socks_no_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/ttl_too_large",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/unknown_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardExecuteValidation/unknown_mode",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures",
+          "action": "pass",
+          "elapsed": 1.58
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/cannot_start",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/context_cancelled",
+          "action": "pass",
+          "elapsed": 0.53
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/exited_before_ready",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/pod_resolution_empty",
+          "action": "pass",
+          "elapsed": 0.34
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/pod_resolution_many",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/port_required",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardKubernetesFailures/ready_and_close",
+          "action": "pass",
+          "elapsed": 0.34
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardLocalTunnelTraffic",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ForwardRemoteHostTunnel",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2LogQueryRedaction",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2SensitiveQueryField",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesCommandCancellation",
+          "action": "pass",
+          "elapsed": 0.09
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesCommandCancellation/command_cannot_start",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer/logs",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer/restart",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer/start",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer/status",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesContainer/stop",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes",
+          "action": "pass",
+          "elapsed": 0.67
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/logs",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/pod_status",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/workload_logs",
+          "action": "pass",
+          "elapsed": 0.13
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/workload_restart",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/workload_start_scales_up",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesKubernetes/workload_status",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesListAndValidation",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesListAndValidation/missing_environment",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesListAndValidation/missing_service",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesListAndValidation/process_logs_unsupported",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesListAndValidation/unsupported_op",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesLocalProcess",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2ServicesRemoteHost",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2TaskExecutorDirect",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2TaskInputAndInterrupt",
+          "action": "pass",
+          "elapsed": 7.24
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2WorkflowActions",
+          "action": "pass",
+          "elapsed": 0.29
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCovApp2WorkflowExecFailure",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageAuthorizeHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageBoundedBufferAndJobErrorClassification",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/apply",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.compare",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.edit",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.get",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.history",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.list",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.references",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/configmap.rollback",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/contexts",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/delete",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/describe",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/diagnose",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/diff",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/events",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/exec",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/get",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.history",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.install",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.list",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.rollback",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.status",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.template",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.uninstall",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.upgrade",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/helm.values",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/inspect",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/kustomize.apply",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/kustomize.build",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/kustomize.diff",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/logs",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/namespaces",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/patch",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/pods",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/probe",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/restart",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/rollout.history",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/rollout.status",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/rollout.undo",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/scale",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/secret.metadata",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/trace",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/wait",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterActionsRejectUnknownHost/watch",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterConfigMapAndSecrets",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterConfigMapHistory",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterDiagnoseInspectTrace",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterHelmAndKustomize",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterHelmInstallUsesInstall",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterQuoteAndResourceRef",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterReadOperations",
+          "action": "pass",
+          "elapsed": 0.44
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterRedactionHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterRemoteActions",
+          "action": "pass",
+          "elapsed": 0.16
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageClusterWriteOperations",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageCredentialAdapters",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageCredentialChangeOutcomes",
+          "action": "pass",
+          "elapsed": 0.27
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageCredentialChangeValidation",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageCredentialUsesEveryField",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectHelpersAndProtocolValidation",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectSignerCredentialHandling",
+          "action": "pass",
+          "elapsed": 0.09
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation",
+          "action": "pass",
+          "elapsed": 0.79
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/destination_exists",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/destination_is_a_directory",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/empty_destination_path",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/empty_source_path",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/missing_source",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/source_is_a_directory",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/unknown_destination_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageDirectTransferPathValidation/unknown_source_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFileHelpersErrorClassification",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFileHelpersPathAndReadOnly",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFileListMkdirMoveErrors",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFilesFacadeDeleteRequiresConfirmation",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFilesFacadeLocalRead",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFilesFacadeLocalWrite",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageFilesMkdirDefaultModeIsUsable",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageHostChangeFileHelpers",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageLayerPlanFilesystem",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageParseFileMode",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoveragePlanCreateValidation",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoveragePlanHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoveragePlansUnavailable",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncReportsMissingLocalBinary",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/container_target",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/empty_destination",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/empty_source",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/local_destination_parent_missing",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/local_source_parent_missing",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/pod_target",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/unknown_destination_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageRsyncValidationErrors/unknown_source_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageSessionHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageTransferFacadeAsyncPackExtractAndJobs",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageTransferFacadeValidation",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageTransferJobLookupErrors",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCoverageTransferJobsUnavailable",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCredentialUsesTemplates",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay",
+          "action": "pass",
+          "elapsed": 4.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay/close",
+          "action": "pass",
+          "elapsed": 0.59
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay/reconnect",
+          "action": "pass",
+          "elapsed": 0.36
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay/revoke",
+          "action": "pass",
+          "elapsed": 0.56
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay/success",
+          "action": "pass",
+          "elapsed": 1.32
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestCrossHostSessionRelay/switch",
+          "action": "pass",
+          "elapsed": 1.31
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDiagnosticsCaptureLocalLifecycle",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDiagnosticsLogWatchActionsWithLocalWatcher",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDiagnosticsResolveSourcesAndValidation",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferAuthorisesEachEndpointSeparately",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferAuthorisesEachEndpointSeparately/destination_deny_is_final_after_source_approval",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferAuthorisesEachEndpointSeparately/source_deny_stops_before_any_approval",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferCancelCleansStagingWithoutReplay",
+          "action": "pass",
+          "elapsed": 0.59
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferConcurrentCopies",
+          "action": "pass",
+          "elapsed": 0.55
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferConcurrentCopies/different_destinations",
+          "action": "pass",
+          "elapsed": 0.26
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferConcurrentCopies/same_destination_without_overwrite",
+          "action": "pass",
+          "elapsed": 0.2
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferFailureCleansStagingWithoutReplay",
+          "action": "pass",
+          "elapsed": 0.58
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferKeepsExistingDestinationAndCleansStaging",
+          "action": "pass",
+          "elapsed": 0.42
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferNeedsOwnApprovalAndUsesForwardedAgent",
+          "action": "pass",
+          "elapsed": 0.34
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/async",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/container_destination",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/local_source",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/max_bytes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/pod_destination",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/resume",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/retry",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/same_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferRejectsUnsupportedRequests/session_source",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestDirectTransferSourceChangeIsRefused",
+          "action": "pass",
+          "elapsed": 0.59
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestEmergencyAndRevokeFacades",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestExecRunnerAdaptersWithoutConnection",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFileSessionCannotFallBack",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesContainerStoreLifecycleAndReadOnlyMount",
+          "action": "pass",
+          "elapsed": 0.56
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesContainerTransferCopyRelay",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesPodStoreLifecycleAndMissingContainer",
+          "action": "pass",
+          "elapsed": 0.69
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFilesRemoteExecStreamFallbackWhenSFTPUnavailable",
+          "action": "pass",
+          "elapsed": 0.25
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestFollowStreamsUntilTheTaskFinishes",
+          "action": "pass",
+          "elapsed": 1.19
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestForwardKubernetesPodPortForward",
+          "action": "skip",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestForwardLocalTunnelLifecycle",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestGrantContextHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestHostChangeApprovalBindingAndRevisionConflict",
+          "action": "pass",
+          "elapsed": 0.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestHostChangeApprovalExpiresAndConcursOnce",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestHostChangeCRUDManagedOnlyAndConflicts",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestHostChangeDeniedPolicyAndInvalidRequests",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestHostChangeImportPreviewApproveApplyCycle",
+          "action": "pass",
+          "elapsed": 0.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeReadRejectsRemoteHost",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeReadRequiresIndependentAuthorization",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeReadUnavailableAndPermissionFailures",
+          "action": "pass",
+          "elapsed": 0.17
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteApprovalAndAudit",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteErrorsAndCancellation",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteLocalOnly",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteMatchesCLIExitCodes",
+          "action": "pass",
+          "elapsed": 0.4
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteRejectsSensitiveMountAndPrivilege",
+          "action": "pass",
+          "elapsed": 0.09
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNativeWriteRequiresIndependentAuthorization",
+          "action": "pass",
+          "elapsed": 0.13
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestNewSessionAppliesLoginProfile",
+          "action": "pass",
+          "elapsed": 1.04
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOSRunnerStartShellFakeRuntimeScript",
+          "action": "pass",
+          "elapsed": 0.27
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOSRunnerStartShellTTYAndPipes",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOpenIsLockedUntilUnlocked",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestOpenValidationErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanConcurrentApplyOnlyOneRuns",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanDeniedApprovalAndCancelPending",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanExpiresAndReportsExpired",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanInvalidRequests",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanRevisionChangeConflictsBeforeExecution",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPlanSyncCreateApproveApplyAndRejectReuse",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestPolicyAskQueuesApprovalAndConsumesOnce",
+          "action": "pass",
+          "elapsed": 0.45
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestQueryAuditScopingAndFilters",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestQuickCommandConfirmationAndLoginTemplate",
+          "action": "pass",
+          "elapsed": 1.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestQuickCommandListAndRun",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRecoverSettlesUnknownTasksFromHistory",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRedactQueryEventsRemovesSecretsRecursively",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestReloadRebindsHostsAndKeepalive",
+          "action": "pass",
+          "elapsed": 0.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRemoteContainerExecCancelAndTimeout",
+          "action": "pass",
+          "elapsed": 3.37
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRemoteContainerExecConcurrentStdin",
+          "action": "pass",
+          "elapsed": 0.44
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRemoteContainerExecReceiptAndRedaction",
+          "action": "pass",
+          "elapsed": 0.4
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRemoteContainerExecStdin",
+          "action": "pass",
+          "elapsed": 0.42
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestRemoteWatchBeyondExecLimit",
+          "action": "pass",
+          "elapsed": 0.4
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestServiceFacade",
+          "action": "pass",
+          "elapsed": 0.12
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestServiceRestartRequiresApprovalInDebugMode",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch",
+          "action": "pass",
+          "elapsed": 4.58
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/cancel",
+          "action": "pass",
+          "elapsed": 0.5
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/cancel-revoked",
+          "action": "pass",
+          "elapsed": 0.51
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/cancel-running",
+          "action": "pass",
+          "elapsed": 0.48
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/corrupt",
+          "action": "pass",
+          "elapsed": 1.54
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/revoked",
+          "action": "pass",
+          "elapsed": 0.52
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncDownloadLeaseEpoch/valid",
+          "action": "pass",
+          "elapsed": 1.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncRelay",
+          "action": "pass",
+          "elapsed": 2.95
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncRelay/closed",
+          "action": "pass",
+          "elapsed": 0.57
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncRelay/release",
+          "action": "pass",
+          "elapsed": 0.57
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncRelay/switch",
+          "action": "pass",
+          "elapsed": 0.67
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncRelay/valid",
+          "action": "pass",
+          "elapsed": 1.13
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch",
+          "action": "pass",
+          "elapsed": 4.78
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/cancel",
+          "action": "pass",
+          "elapsed": 0.55
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/cancel-revoked",
+          "action": "pass",
+          "elapsed": 0.51
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/cancel-running",
+          "action": "pass",
+          "elapsed": 0.55
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/corrupt",
+          "action": "pass",
+          "elapsed": 1.57
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/revoked",
+          "action": "pass",
+          "elapsed": 0.53
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionAsyncUploadLeaseEpoch/valid",
+          "action": "pass",
+          "elapsed": 1.06
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionEditRequiresLoginLease",
+          "action": "pass",
+          "elapsed": 0.28
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionFileReadRequiresLiveLoginLease",
+          "action": "pass",
+          "elapsed": 0.32
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise",
+          "action": "pass",
+          "elapsed": 0.63
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSessionTransferBothDirections",
+          "action": "pass",
+          "elapsed": 0.27
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestShellTaskRunsOnlyForTheSessionOwner",
+          "action": "pass",
+          "elapsed": 0.22
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSourceLeaseLostBeforePublication",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskAnalysesCommandsForRiskAndPrivilege",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskIsDeniedInReadonlyMode",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskRunsExecThroughPolicyAndPool",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionCloseoutCancel",
+          "action": "pass",
+          "elapsed": 2.89
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionCloseoutLayerExit",
+          "action": "pass",
+          "elapsed": 1.4
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionCloseoutReconnect",
+          "action": "pass",
+          "elapsed": 9.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionEdit",
+          "action": "pass",
+          "elapsed": 4.64
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionEditApprovalBoundToDigest",
+          "action": "pass",
+          "elapsed": 2.93
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionPreview",
+          "action": "pass",
+          "elapsed": 1.13
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionStructuredEdit",
+          "action": "pass",
+          "elapsed": 2.19
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncCleanup",
+          "action": "pass",
+          "elapsed": 27.23
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncCleanup/cancel",
+          "action": "pass",
+          "elapsed": 6.42
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncCleanup/corrupt",
+          "action": "pass",
+          "elapsed": 15.29
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncCleanup/revoked",
+          "action": "pass",
+          "elapsed": 5.52
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncPauseResume",
+          "action": "pass",
+          "elapsed": 19.74
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncPauseResume/download",
+          "action": "pass",
+          "elapsed": 6.5
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferAsyncPauseResume/upload",
+          "action": "pass",
+          "elapsed": 13.24
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferRequiresVerifiedLayer",
+          "action": "pass",
+          "elapsed": 1.09
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSwitchedSessionTransferSync",
+          "action": "pass",
+          "elapsed": 6.47
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncPreviewApplyExecuteLocal",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncLocalIncludeExcludeNoChangeAndDelete",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/cross_host",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/max_bytes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/reject_symlinks",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/session_target",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/unknown_protocol",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRejectsUnsupportedRequests/unknown_symlinks",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRemoteRespectsRootsAndRequiresAbsolutePath",
+          "action": "pass",
+          "elapsed": 0.08
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestSyncRsyncRemoteSameHostPreviewExecute",
+          "action": "pass",
+          "elapsed": 0.21
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTaskHistoryIsRedactedAndExportable",
+          "action": "pass",
+          "elapsed": 0.35
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferBatchFanOutAndFanIn",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferBatchValidationAndAsync",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferCopyPackExtractLocal",
+          "action": "pass",
+          "elapsed": 0.03
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel",
+          "action": "pass",
+          "elapsed": 0.58
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel/exec_stream_fallback_when_the_final_hop_has_no_sftp",
+          "action": "pass",
+          "elapsed": 0.18
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel/no_channel_on_the_final_hop_stops_before_writing",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel/relay_hop_without_forwarding_stops_before_writing",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel/sftp_preferred_across_the_jump_hop",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferRoutesVerifyEachHopChannel/unauthorised_jump_hop_stops_before_dialling",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPCancelCleansStageAndKeepsOriginal",
+          "action": "pass",
+          "elapsed": 0.68
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPCancelCleansStageAndKeepsOriginal/download_keeps_local_original",
+          "action": "pass",
+          "elapsed": 0.33
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPCancelCleansStageAndKeepsOriginal/upload_keeps_remote_original",
+          "action": "pass",
+          "elapsed": 0.35
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPFailureKeepsOriginal",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPOverJumpAndDeniedHop",
+          "action": "pass",
+          "elapsed": 0.28
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPOverJumpAndDeniedHop/allowed_jump",
+          "action": "pass",
+          "elapsed": 0.18
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPOverJumpAndDeniedHop/denied_jump_hop",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPRejectsResumeAsyncAndSession",
+          "action": "pass",
+          "elapsed": 0.07
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames",
+          "action": "pass",
+          "elapsed": 0.81
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames/br[ack]et.txt",
+          "action": "pass",
+          "elapsed": 0.14
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames/name_with_space.txt",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames/plain.bin",
+          "action": "pass",
+          "elapsed": 0.16
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames/quote'and\"double.txt",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestTransferSCPUploadDownloadWithAwkwardNames/文件-üni.txt",
+          "action": "pass",
+          "elapsed": 0.15
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestUnavailableAppAndPrivilegeChecks",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestWatchRechecksRegisteredHost",
+          "action": "pass",
+          "elapsed": 0.1
+        },
+        {
+          "package": "mssh/internal/app",
+          "name": "TestWorkflowFacade",
+          "action": "pass",
+          "elapsed": 0.11
+        },
+        {
+          "package": "mssh/internal/capture",
+          "name": "TestCaptureExportFormatsRedactionAndGaps",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/capture",
+          "name": "TestCaptureLifecycleBoundsAndPersistence",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/capture",
+          "name": "TestCompareCaptures",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/capture",
+          "name": "TestReplayFlowCaptureRedactsAndCorrelates",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestBuildTimelineMergesByNormalizedTimeAndAnnotatesClock",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestClusterAnomaliesNormalizesAndReportsStats",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestComparePeriodsIgnoresDynamicValues",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestCorrelateBuildsTreesOnlyWithEvidence",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestCovMid2DiagnosisIntFormatting",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestCovMid2DiagnosisSmallHelpers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/diagnosis",
+          "name": "TestCovMid2DiagnosisStringify",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCollectFallbacksAndFailuresKeepRaw",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCollectNoRunnerAndUnknownProbe",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCollectParsesLinuxEvidence",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectCollectProbeEdges",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParseCPUAndDisk",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParseMemory",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParsePorts",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParseProcesses",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParseServices",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/inspect",
+          "name": "TestCovMid2InspectParseUptimeText",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandOpenerReadArchiveRangeCommand",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandOpenerReadArchiveRangePropagatesRunnerError",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandOpenerReadArchiveRangeRejectsBadInputs",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandOpenerReadArchiveRangeUsesBoundedPipeline",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandOpenerReadArchiveRangeVerifiesShortArchive",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCommandSourcesAndLocators",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCoverageFilterWindowCompileAndMatch",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCoverageParseErrorPaths",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCoverageParseHelpersAndFormats",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCoverageQueryCommandSourceUsesOpen",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestCoverageSourceHelpersAndOpeners",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestFileOpenerArchiveRangeHonorsContext",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestFileOpenerReadArchiveRangeBounded",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestFileOpenerReadArchiveRangeRejectsCorruptArchive",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestFilter",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseBoundedLongLineMemoryAndFlag",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseCustomAndDetect",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseFormatsAndTimezone",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseJSONLAndFields",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseMarksTruncatedLinesInEvents",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseMarksTruncatedLinesInEvents/custom",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseMarksTruncatedLinesInEvents/jsonl",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseMarksTruncatedLinesInEvents/multiline",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseMarksTruncatedLinesInEvents/text",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestParseTextAndMultilineStack",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryByteBudgetStopsAndResumes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryCanceledAndTimedOut",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryCompressedCrossesDecompressedLineWindows",
+          "action": "pass",
+          "elapsed": 0.05
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryContextDoesNotCrossSources",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryDefaultLimitIsExplicit",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryEventPaginationNoDuplicates",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryEventsPreservesMultilineAndContext",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryLineModeContextAndUnicode",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryLineModePaginatesIndependently",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryPagedTail",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryPlainFileCrossesByteWindow",
+          "action": "pass",
+          "elapsed": 0.04
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryRejectsInvalidOptions",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQuerySurfacesParserTruncation",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestQueryTailAndLegacyMaxEvents",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logsource",
+          "name": "TestSourceDiscoveryProfilesAndOpen",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestAppendDoesNotEmitContinuationAsNewEvent",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestBackgroundDrainsBacklogBeforeNextTick",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestBufferBoundsAndCheckpointStore",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCommandSourceDedupeAndRestartGap",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowBadArchiveKeepsPreviousCheckpoint",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowCancel",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowCorruptArchiveFailsAndRecovers",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowEmitsAllSegmentsOnce",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowRestoresAtEventBoundary",
+          "action": "pass",
+          "elapsed": 0.02
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowRotationAndRewrite",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCompressedWindowSpansMultipleReadWindows",
+          "action": "pass",
+          "elapsed": 0.25
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageCheckpointNameAndStoreErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageCheckpointValidationAndErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageSourceKeyBranches",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageWatcherAccessorsAndFilter",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageWatcherNewValidationErrors",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestCoverageWatcherWaitTriggerAndReset",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestFileRangeRejectsEscapesAndOversizedLine",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestFileWindowRestoresAtEventBoundary",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestIdenticalLinesAreDistinctAndBackgroundStart",
+          "action": "pass",
+          "elapsed": 0.01
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestIncrementalReadFilterAndCheckpoint",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestMillionRotatedRecords",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestOversizedEventReportsGapWithinByteLimit",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestRangeFailurePreservesCheckpointAndRetries",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestReconnectGap",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestRotationAndTruncationGaps",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestSingleFile20GB",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestTriggersMatchThresholdSilence",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestTwentyConcurrentWatches",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestUpdateSourcesPodReplaced",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/logwatch",
+          "name": "TestWatchInput10MBps",
+          "action": "skip"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestBytes",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/clean",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/empty",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/literal",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/literal_embedded",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/pattern_bearer",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/pattern_password",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/pattern_pem",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/pattern_url",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/prompt_without_value",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestContainsSecret/redacted_output_is_clean",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestNew_InvalidRulesPanic",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestNew_InvalidRulesPanic/empty_name",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestNew_InvalidRulesPanic/nil_pattern",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestRedactor_ConcurrentUse",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestSecretSet_AddAndShare",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestSecretSet_ShortSecretsSkipVariants",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/access_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/access_key_upper_dash",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/already_redacted_stays",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/api_key_compact",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/api_key_dash",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/api_key_header",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/api_key_snake",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/authorization_empty",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/authorization_json",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/authorization_no_scheme",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/basic",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/bearer",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/certificate_untouched",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/cookie_count_not_a_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/cookie_header",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/cookie_json",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/cookies_plural_not_a_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/host_port_not_credentials",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/passphrase",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/passwd",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_empty",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_empty_quoted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_json",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_quoted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_single_quoted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_snake_prefix",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_upper",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/password_yaml",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/passwordless_not_a_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/pem_full_block",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/pem_header_only",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/pem_openssh",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/pem_truncated",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/prompt_bare",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/prompt_json",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/prompt_password",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/prompt_verification_case",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/prompt_verification_code",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/proxy_authorization",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/public_key_untouched",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/pwd_env_style",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/secret",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/secret_name_not_a_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/set_cookie",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/sudo_prompt_untouched",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/token",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/token_count_not_a_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/two_keys_one_line",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_empty_user",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_https",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_mysql",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_no_password",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_password_with_at",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/url_scheme_with_plus",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DefaultRules/value_ends_at_comma",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_DisabledRules",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_ExtraRuleOverridesDefaultByName",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_Idempotent",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/capped_at_half",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/group_1_is_the_secret",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/group_1_unmatched_is_skipped",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/keep_covers_whole_value",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/keeps_leading_chars",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/no_capturing_group_whole_match",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeepPrefix/short_value_never_kept",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/bare_value_still_stops_at_whitespace",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/empty_quoted_value",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/json_double_quoted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/json_nested",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/json_several_keys",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/quoted_then_more_text",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/quoted_value_already_redacted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/quoted_with_escapes_inside",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/single_quoted",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/unterminated_quote",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/unterminated_quote_multi-line",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_KeyValueQuotedWithSpaces/yaml",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NoSecretsUnchanged",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/clean_non_ascii",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/invalid_utf8_next_to_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/key_value_non_ascii",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/key_value_quoted_non_ascii",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/literal",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_NonASCIISecrets/literal_invalid_utf8",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_PEMPrivateKeyCut",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_PEMPrivateKeyCut/complete_block_then_cut_block",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_PEMPrivateKeyCut/header_only_then_cut",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_PEMPrivateKeyCut/multi-line_body_without_END",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_PEMPrivateKeyCut/not_a_private_key",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_Placeholder",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/base64_raw_std",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/base64_std",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/base64_url",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/json_escaped",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/raw",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/url_path_escape",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/redact",
+          "name": "TestText_SecretSetEncodings/url_query_escape",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestBuiltinAndMaterialize",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestExceptionWritesStackTrace",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestFailureRequestIsNotSilent",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestInstallReplayValidatesAndHidesSecrets",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestLoadScenarioRejectsInvalid",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestReplayIsDeterministicWithFixedClock",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestRequestCountLimitAndCanceledContext",
+          "action": "pass"
+        },
+        {
+          "package": "mssh/internal/simulator",
+          "name": "TestRequestWritesCorrelatedLogsAcrossNodes",
+          "action": "pass"
+        }
+      ]
+    }
+  ],
+  "unverified": [
+    {
+      "q": "Q205",
+      "item": "远端 Linux/Windows 原生运行与多 Shell 矩阵",
+      "reason": "本机为 macOS 隔离夹具；未接入真实 Linux/Windows 主机与多 Shell 目标"
+    },
+    {
+      "q": "Q205",
+      "item": "Docker/Podman/containerd 原生守护进程与真实运行时",
+      "reason": "容器测试使用隔离假 Runner/CLI；未接入真实 daemon"
+    },
+    {
+      "q": "Q209",
+      "item": "真实 Kubernetes/Helm/Kustomize 集群部署失败与回滚",
+      "reason": "使用隔离假 kubectl/helm 夹具；未接入真实集群"
+    },
+    {
+      "q": "Q212",
+      "item": "RC 连续 72 小时稳定性与资源趋势",
+      "reason": "72 小时连续运行超出本次开发会话时长；仅提供可重复的短期压测入口"
+    },
+    {
+      "q": "Q215",
+      "item": "20GB 文件/日志、10,000 文件目录与百万记录大数据量",
+      "reason": "隔离环境磁盘与时长限制；仅执行小规模基准与限额测试"
+    },
+    {
+      "q": "Q216",
+      "item": "六客户端原生兼容矩阵",
+      "reason": "仅测试配置生成与标准 MCP 客户端接入；未逐一安装运行六种客户端"
+    },
+    {
+      "q": "Q217",
+      "item": "至少 50 条自然语言 Agent 评测用例",
+      "reason": "未配置固定模型版本与付费模型调用；不伪造模型评测通过"
+    },
+    {
+      "q": "Q218",
+      "item": "预设/输出模式/上下文消耗对比评测",
+      "reason": "依赖 Q217 的模型评测环境"
+    },
+    {
+      "q": "Q219",
+      "item": "系统钥匙串（macOS/Linux/Windows 原生钥匙串）",
+      "reason": "仅验证文件凭据库与模拟钥匙串接口"
+    },
+    {
+      "q": "Q220",
+      "item": "真实平台用户级服务注册、正式签名私钥与在线升级服务器",
+      "reason": "本机无真实服务管理器权限与正式签名/发布基础设施"
+    },
+    {
+      "q": "Q199",
+      "item": "四平台原生编译器与多 Shell 实测",
+      "reason": "完成六目标交叉编译与隔离测试；未在六平台真机原生运行"
+    }
+  ],
+  "summary": {
+    "suites": 1,
+    "passed_suites": 1,
+    "failed_suites": 0,
+    "skipped_suites": 0,
+    "tests": 586,
+    "tests_passed": 581,
+    "tests_failed": 0,
+    "tests_skipped": 5,
+    "unverified_items": 11
+  }
+}

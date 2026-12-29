@@ -1,0 +1,11 @@
+ok  	mssh/internal/app	1.474s
+ok  	mssh/internal/transfer	0.330s
+ok  	mssh/internal/host	0.306s
+ok  	mssh/internal/cred	0.390s
+ok  	mssh/internal/audit	0.304s [no tests to run]
+ok  	mssh/internal/mcpserver	0.204s
+
+real	0m2.102s
+user	0m1.894s
+sys	0m0.952s
+EXIT=0

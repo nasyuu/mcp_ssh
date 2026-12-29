@@ -1,0 +1,7 @@
+--- FAIL: TestCovCli2DaemonStatusAndLifecycle (0.00s)
+    coverage_cli2_daemon_test.go:93: daemon status json: UNAVAILABLE: connection closed
+--- FAIL: TestCovCli2DaemonStatusAndLifecycle (0.00s)
+    coverage_cli2_daemon_test.go:93: daemon status json: UNAVAILABLE: connection closed
+FAIL
+FAIL	mssh/internal/cli	1.906s
+FAIL

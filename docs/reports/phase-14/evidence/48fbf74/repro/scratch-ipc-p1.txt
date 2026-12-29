@@ -1,0 +1,5 @@
+=== RUN   TestQAScratchDialCallLoop
+    qa_scratch_test.go:31: fails=0
+--- PASS: TestQAScratchDialCallLoop (0.08s)
+PASS
+ok  	mssh/internal/ipc	0.181s
