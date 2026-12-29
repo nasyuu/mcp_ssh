@@ -78,3 +78,37 @@ func TestCoverageClusterRemoteActions(t *testing.T) {
 		t.Fatalf("remote commands did not run through the fixture PATH: %q", string(data))
 	}
 }
+
+// TestCoverageClusterActionsRejectUnknownHost ensures every facade action
+// resolves the target before performing work; an unknown host must fail
+// closed for reads and writes alike without invoking kubectl.
+func TestCoverageClusterActionsRejectUnknownHost(t *testing.T) {
+	f := newFixture(t, "")
+	a := openApp(t, f)
+	ctx := context.Background()
+	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
+		t.Fatalf("unlock: %v", err)
+	}
+	actions := []string{
+		"probe", "contexts", "namespaces", "get", "describe", "events", "watch",
+		"pods", "logs", "exec", "diagnose", "inspect", "trace",
+		"configmap.list", "configmap.get", "configmap.edit", "configmap.compare",
+		"configmap.references", "configmap.history", "configmap.rollback",
+		"secret.metadata", "apply", "diff", "patch", "scale", "restart",
+		"rollout.status", "rollout.history", "rollout.undo", "delete", "wait",
+		"helm.list", "helm.status", "helm.values", "helm.template", "helm.install",
+		"helm.upgrade", "helm.uninstall", "helm.history", "helm.rollback",
+		"kustomize.build", "kustomize.apply", "kustomize.diff",
+	}
+	cl := a.Cluster()
+	for _, action := range actions {
+		t.Run(action, func(t *testing.T) {
+			if _, err := cl.Execute(ctx, f.human, wire.ClusterRequest{Action: action, Host: "no-such-host"}); err == nil {
+				t.Fatalf("action %q accepted an unknown host", action)
+			}
+		})
+	}
+	if _, err := cl.Execute(ctx, f.human, wire.ClusterRequest{Action: "no-such-action", Host: "node"}); err == nil {
+		t.Fatal("unknown cluster action must be rejected")
+	}
+}
