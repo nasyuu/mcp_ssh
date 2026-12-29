@@ -28,6 +28,7 @@ func newMCPCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 	}
 	c.AddCommand(newMCPServeCmd(g))
 	c.AddCommand(newMCPConfigCmd(g, stdout))
+	c.AddCommand(newMCPSkillsCmd(g, stdout))
 	return c
 }
 

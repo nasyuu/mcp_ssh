@@ -55,6 +55,7 @@ func (e *env) registerCommands(root *cobra.Command) {
 	root.AddCommand(e.newCompletionCmd(root))
 	root.AddCommand(e.newTUICmd())
 	root.AddCommand(e.newREPLCmd())
+	e.addReleaseCommands(root)
 }
 
 func (e *env) newConnectCmd() *cobra.Command {

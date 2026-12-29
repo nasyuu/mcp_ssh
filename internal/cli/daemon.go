@@ -7,8 +7,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log/slog"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"strings"
 	"syscall"
 	"time"
@@ -22,6 +24,7 @@ import (
 	"mssh/internal/daemon/api"
 	"mssh/internal/daemonclient"
 	"mssh/internal/errcode"
+	"mssh/internal/userservice"
 	"mssh/internal/wire"
 )
 
@@ -44,6 +47,7 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 		Short: "Run the per-user daemon and manage its lifecycle",
 	}
 	c.AddCommand(newDaemonRunCmd(g, stdout))
+	c.AddCommand(newDaemonServiceCmd(g, stdout))
 	c.AddCommand(&cobra.Command{
 		Use:   "status",
 		Short: "Show daemon status",
@@ -133,7 +137,8 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 }
 
 func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
-	return &cobra.Command{
+	var logFile string
+	c := &cobra.Command{
 		Use:   "run",
 		Short: "Run the daemon in the foreground (one per data directory)",
 		Args:  cobra.NoArgs,
@@ -149,7 +154,19 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 				return err
 			}
 			dataDir := config.DataDir(g.dataDir)
-			a, err := app.Open(ctx, app.Options{DataDir: dataDir, Config: cfg, Version: Version})
+			var logger *slog.Logger
+			if logFile != "" {
+				if err := os.MkdirAll(filepath.Dir(logFile), 0o700); err != nil {
+					return errcode.Wrap(errcode.CodeUnavailable, "cannot create log directory", err)
+				}
+				lf, err := os.OpenFile(logFile, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
+				if err != nil {
+					return errcode.Wrap(errcode.CodeUnavailable, "cannot open log file", err)
+				}
+				defer lf.Close()
+				logger = slog.New(slog.NewTextHandler(lf, &slog.HandlerOptions{Level: slog.LevelInfo}))
+			}
+			a, err := app.Open(ctx, app.Options{DataDir: dataDir, Config: cfg, Version: Version, Logger: logger})
 			if err != nil {
 				return err
 			}
@@ -157,6 +174,7 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			d, err := daemon.New(daemon.Options{
 				DataDir:   dataDir,
 				Version:   Version,
+				Logger:    logger,
 				Clients:   a.ClientStore(),
 				Approvals: a.Approvals(),
 				Redact:    a.Redactor().Text,
@@ -172,6 +190,9 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 				}
 				return err
 			}
+			if logger != nil {
+				logger.Info("daemon listening", "addr", d.Addr(), "version", Version)
+			}
 			_, _ = fmt.Fprintln(stdout, "mssh daemon listening on", d.Addr())
 			select {
 			case <-ctx.Done():
@@ -183,6 +204,121 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			return nil
 		},
 	}
+	c.Flags().StringVar(&logFile, "log-file", "", "append daemon logs to this file")
+	return c
+}
+
+func newDaemonServiceCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
+	c := &cobra.Command{
+		Use:   "service",
+		Short: "Install and manage the optional user-level daemon service",
+	}
+	manager := func() (*userservice.Manager, error) {
+		return userservice.New(userservice.Options{DataDir: config.DataDir(g.dataDir)})
+	}
+	c.AddCommand(&cobra.Command{
+		Use:   "install",
+		Short: "Install user-level autostart for the daemon and start it",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := manager()
+			if err != nil {
+				return err
+			}
+			if err := m.Install(cmd.Context()); err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(stdout, "daemon service installed:", m.UnitPath())
+			return err
+		},
+	})
+	c.AddCommand(&cobra.Command{
+		Use:     "remove",
+		Aliases: []string{"uninstall"},
+		Short:   "Stop and remove the user-level daemon service",
+		Args:    cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := manager()
+			if err != nil {
+				return err
+			}
+			if err := m.Remove(cmd.Context()); err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(stdout, "daemon service removed")
+			return err
+		},
+	})
+	for _, action := range []struct {
+		name string
+		desc string
+		fn   func(*userservice.Manager, context.Context) error
+	}{
+		{"start", "Start the installed daemon service", func(m *userservice.Manager, ctx context.Context) error { return m.Start(ctx) }},
+		{"stop", "Stop the running daemon service", func(m *userservice.Manager, ctx context.Context) error { return m.Stop(ctx) }},
+		{"restart", "Restart the daemon service", func(m *userservice.Manager, ctx context.Context) error { return m.Restart(ctx) }},
+	} {
+		action := action
+		c.AddCommand(&cobra.Command{
+			Use:   action.name,
+			Short: action.desc,
+			Args:  cobra.NoArgs,
+			RunE: func(cmd *cobra.Command, _ []string) error {
+				m, err := manager()
+				if err != nil {
+					return err
+				}
+				if err := action.fn(m, cmd.Context()); err != nil {
+					return err
+				}
+				done := map[string]string{"start": "started", "stop": "stopped", "restart": "restarted"}[action.name]
+				_, err = fmt.Fprintln(stdout, "daemon service", done)
+				return err
+			},
+		})
+	}
+	c.AddCommand(&cobra.Command{
+		Use:   "status",
+		Short: "Show whether the daemon service is active",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := manager()
+			if err != nil {
+				return err
+			}
+			st, err := m.Status(cmd.Context())
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(stdout, st)
+			return err
+		},
+	})
+	var lines int
+	logs := &cobra.Command{
+		Use:   "logs",
+		Short: "Show the tail of the daemon service log",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			m, err := manager()
+			if err != nil {
+				return err
+			}
+			entries, err := m.Logs(lines)
+			if err != nil {
+				return err
+			}
+			for _, l := range entries {
+				if _, err := fmt.Fprintln(stdout, l); err != nil {
+					return err
+				}
+			}
+			return nil
+		},
+	}
+	logs.Flags().IntVar(&lines, "lines", 50, "number of log lines")
+	c.AddCommand(logs)
+	return c
 }
 
 // readPassphrase reads a secret from stdin. On a terminal the input is

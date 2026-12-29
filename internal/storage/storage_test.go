@@ -452,3 +452,19 @@ func equalStrings(a, b []string) bool {
 	}
 	return true
 }
+
+func TestOpenRefusesNewerSchema(t *testing.T) {
+	ctx := testCtx()
+	path := filepath.Join(t.TempDir(), "state.db")
+	s, err := Open(ctx, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.DB().ExecContext(ctx, "CREATE TABLE schema_migrations (version INTEGER PRIMARY KEY, applied_at TEXT NOT NULL); INSERT INTO schema_migrations VALUES (999, 'now')"); err != nil {
+		t.Fatal(err)
+	}
+	_ = s.Close()
+	if _, err := Open(ctx, path); !errors.Is(err, ErrSchemaTooNew) {
+		t.Fatalf("Open newer schema = %v, want ErrSchemaTooNew", err)
+	}
+}

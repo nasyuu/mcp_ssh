@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "mssh": {
+      "args": [
+        "mcp",
+        "serve"
+      ],
+      "command": "mssh"
+    }
+  }
+}
+

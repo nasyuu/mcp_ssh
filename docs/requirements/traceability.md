@@ -7,7 +7,7 @@
 |[Q1](decisions.md#q1)|REQ-1|[02a](../tasks/phase-02.md#t02a)|AT-1|待验收|dc2c4b9；cmd/mssh、cmd/mcp-ssh 单二进制（`make build`）|
 |[Q2](decisions.md#q2)|REQ-2|[02b](../tasks/phase-02.md#t02b)|AT-2|待验收|dc2c4b9；`internal/daemon` 本地 Unix socket|
 |[Q3](decisions.md#q3)|REQ-3|[02b](../tasks/phase-02.md#t02b)|AT-3|待验收|dc2c4b9；会话归属 Daemon（路由层）；客户端离开保留随 Phase 04 会话实现验证|
-|[Q4](decisions.md#q4)|REQ-4|[13a](../tasks/phase-13.md#t13a)|AT-4|未验证|—|
+|[Q4](decisions.md#q4)|REQ-4|[13a](../tasks/phase-13.md#t13a)|AT-4|待验收|`internal/userservice` 系统服务生成与 `wire`/daemonclient；真实 Windows/macOS/Linux 运行时仅本机 darwin 验证，跨平台系统服务注册 NOT VERIFIED|
 |[Q5](decisions.md#q5)|REQ-5|[02c](../tasks/phase-02.md#t02c)|AT-5|待验收|dc2c4b9；策略引擎为独立用例包，`internal/connect` 为首个共享用例|
 |[Q6](decisions.md#q6)|REQ-6|[06a](../tasks/phase-06.md#t06a)|AT-6|待验收|4a19c63、9499313；`internal/mcpserver`（13 测试，含 stdio POC-07）、`internal/daemonclient`（TestDaemonClientRegistersPersistsAndCallsBackend）、CLI `mssh mcp serve`|
 |[Q7](decisions.md#q7)|REQ-7|[03a](../tasks/phase-03.md#t03a)|AT-7|待验收|7a7d482；`host.Resolve` 临时 IP 不登记|
@@ -174,12 +174,12 @@
 |[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
 |[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|待验收|9499313；`internal/doctor` 7 测试、CLI `mssh doctor`（协议/权限/工具/凭据/登录路径，远程探测 --remote-probe 显式开启）|
 |[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|待验收|9499313、72aff97；stdio 默认，`mssh mcp serve --http-addr` 显式开启 Streamable HTTP（非回环需 TLS），独立 Bearer 令牌（TestHTTPTransportIsOptInAndTokenProtected）|
-|[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|未验证|—|
-|[Q172](decisions.md#q172)|REQ-172|[13a](../tasks/phase-13.md#t13a)|AT-172|未验证|—|
-|[Q173](decisions.md#q173)|REQ-173|[13a](../tasks/phase-13.md#t13a)|AT-173|未验证|—|
+|[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|待验收|`scripts/release.sh` 单 `mssh` 可执行文件（`mcp-ssh` 为可选 MCP 启动别名）；`internal/skills` 内嵌六套 Skills 经 `mssh mcp skills` 安装；配置/迁移/帮助/模板在二进制内，运行数据独立（`internal/cli/release_cli_test.go`、`internal/skills/skills_test.go`）|
+|[Q172](decisions.md#q172)|REQ-172|[13a](../tasks/phase-13.md#t13a)|AT-172|待验收|`./scripts/release.sh VERSION=1.0.0` 生成 darwin/linux/windows × amd64/arm64 六包；`mssh-release verify --dir dist` 清单校验通过；六平台仅交叉编译验证，非本机平台运行 NOT VERIFIED|
+|[Q173](decisions.md#q173)|REQ-173|[13a](../tasks/phase-13.md#t13a)|AT-173|待验收|`internal/cli/init.go` 便携模式凭据库固定 file 后端（`TestPortableInitUsesFileCredentialStore`）；标准模式默认系统钥匙串/文件按配置，真实平台钥匙串 NOT VERIFIED|
 |[Q174](decisions.md#q174)|REQ-174|[02a](../tasks/phase-02.md#t02a)|AT-174|待验收|dc2c4b9；`init --portable` 与 `--data-dir`（cli_test）|
 |[Q175](decisions.md#q175)|REQ-175|[02b](../tasks/phase-02.md#t02b)|AT-175|待验收|dc2c4b9；Daemon `Router.Handle(method, humanOnly, fn)`|
-|[Q176](decisions.md#q176)|REQ-176|[13a](../tasks/phase-13.md#t13a)|AT-176|未验证|—|
+|[Q176](decisions.md#q176)|REQ-176|[13a](../tasks/phase-13.md#t13a)|AT-176|待验收|`internal/userservice` 生成 systemd unit/launchd plist/Windows 任务 XML，支持 install/remove/start/stop/restart/status/logs（假 Runner 测试覆盖三 OS）；真实注册 NOT VERIFIED|
 |[Q177](decisions.md#q177)|REQ-177|[05c](../tasks/phase-05.md#t05c)|AT-177|待验收|966d9c9；`App.Recover` 结算历史任务，会话记录中断后可重连|
 |[Q178](decisions.md#q178)|REQ-178|[02a](../tasks/phase-02.md#t02a)|AT-178|待验收|dc2c4b9；`internal/cli/init.go` 向导与 `--non-interactive`|
 |[Q179](decisions.md#q179)|REQ-179|[02a](../tasks/phase-02.md#t02a)|AT-179|待验收|dc2c4b9；`internal/ipc.AcquireSingleInstance`（ipc_test 单实例用例）、daemon.Start|
@@ -187,21 +187,21 @@
 |[Q181](decisions.md#q181)|REQ-181|[12b](../tasks/phase-12.md#t12b)|AT-181|待验收|fc28be0；`internal/share` 共享目录/zip/授权 git 配置包，凭据占位与本地状态剥离、导入预览/校验/合并（5 测试）；CLI `share export/preview/diff/import`，`TestShareExportPreviewAndApply`|
 |[Q182](decisions.md#q182)|REQ-182|[02a](../tasks/phase-02.md#t02a)|AT-182|待验收|dc2c4b9；`internal/config` loader/manager/schema、`config export/import/schema`（schema_test 用 jsonschema-go 校验）|
 |[Q183](decisions.md#q183)|REQ-183|[02d](../tasks/phase-02.md#t02d)|AT-183|待验收|ca73731；`internal/storage` SQLite（WAL、0600、迁移）|
-|[Q184](decisions.md#q184)|REQ-184|[13b](../tasks/phase-13.md#t13b)|AT-184|未验证|—|
-|[Q185](decisions.md#q185)|REQ-185|[13b](../tasks/phase-13.md#t13b)|AT-185|未验证|—|
+|[Q184](decisions.md#q184)|REQ-184|[13b](../tasks/phase-13.md#t13b)|AT-184|待验收|`internal/backup` 五类备份、恢复前快照、哈希校验与失败不改动数据（`internal/backup/backup_test.go`，CLI `TestBackupMigrateCLI`）|
+|[Q185](decisions.md#q185)|REQ-185|[13b](../tasks/phase-13.md#t13b)|AT-185|待验收|`internal/migrate` 只读预览、重大变更 --yes、失败自动恢复、旧版拒写（`internal/migrate/migrate_test.go`、`internal/storage.TestOpenRefusesNewerSchema`）|
 |[Q186](decisions.md#q186)|REQ-186|[00a](../tasks/phase-00.md#t00a)|AT-186|文档待复核|—|
 |[Q187](decisions.md#q187)|REQ-187|[01b](../tasks/phase-01.md#t01b)|AT-187|待验收|688c49e；docs/reports/phase-01/README.md 依赖评审|
 |[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|待验收|dc2c4b9；`daemon.Stop` 优雅停机（CloseGrace）；会话恢复随 Phase 04|
 |[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|待验收|ca73731；迁移 SQL 内嵌（storage）；模板/Skills/帮助随 Phase 12/13 内嵌|
 |[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|待验收|fc28be0；`internal/i18n` 简中/英文翻译与回退（`TestNormalizeAndDetect`/`TestTranslationsAndFallback`），通信字段/命令/错误码固定英文；CLI `--lang`|
 ||Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|待验收|`internal/encoding`（UTF-8 默认，GBK/GB2312/GB18030/Big5/Latin-1 解码编码，14 测试）；9c78d9c|
-|[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|未验证|—|
-|[Q193](decisions.md#q193)|REQ-193|[13b](../tasks/phase-13.md#t13b)|AT-193|未验证|—|
-|[Q194](decisions.md#q194)|REQ-194|[13b](../tasks/phase-13.md#t13b)|AT-194|未验证|—|
+|[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|待验收|默认无外联；更新仅在显式 `mssh update --url/--from` 时发生，遥测/同步无自动启动路径；`mssh mcp serve` HTTP 默认关闭（已有测试）；隔离环境离线测试无网络访问|
+|[Q193](decisions.md#q193)|REQ-193|[13b](../tasks/phase-13.md#t13b)|AT-193|待验收|`internal/upgrade` 离线与显式 URL 升级、哈希/签名验证、预/后健康检查、备份与自动恢复、回滚（`internal/upgrade/upgrade_test.go`、`internal/cli/release_cli_test.go`）；在线 URL 仅本机 httptest/HTTP 路径未直接覆盖，下载函数未做真实网络验证|
+|[Q194](decisions.md#q194)|REQ-194|[13b](../tasks/phase-13.md#t13b)|AT-194|待验收|`internal/release` + `cmd/mssh-release` 语义版本/六包/manifest/SHA256SUMS/Ed25519 签名/SBOM/CHANGELOG/示例/`docs/release/upgrade.md`；正式私钥未置备|
 |[Q195](decisions.md#q195)|REQ-195|[00b](../tasks/phase-00.md#t00b)|AT-195|文档待复核|—|
 |[Q196](decisions.md#q196)|REQ-196|[00b](../tasks/phase-00.md#t00b)|AT-196|文档待复核|—|
 |[Q197](decisions.md#q197)|REQ-197|[00b](../tasks/phase-00.md#t00b)|AT-197|文档待复核|—|
-|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|计划中|计划中：六包构建 `make cross` 已有，签名/校验随 Phase 13|
+|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|待验收|`scripts/check.sh` 与 `scripts/check.ps1` 统一质量入口、`Makefile` `check-local/check-windows/release/vendor`、`scripts/release.sh`；本机 gofmt/go vet/go test 通过，staticcheck 未安装标记 SKIP，golangci-lint 存在历史告警（见 Phase 14）|
 |[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|未验证|—|
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
 |[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
@@ -244,7 +244,7 @@
 |[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|
 |[Q239](decisions.md#q239)|REQ-239|[01a](../tasks/phase-01.md#t01a)|AT-239|待验收|813479c；internal/termx/poc_test.go TestPOC03_MultiLevelLogin、TestPOC04_*|
 |[Q240](decisions.md#q240)|REQ-240|[00b](../tasks/phase-00.md#t00b)|AT-240|文档待复核|—|
-|[Q241](decisions.md#q241)|REQ-241|[13b](../tasks/phase-13.md#t13b)|AT-241|未验证|—|
+|[Q241](decisions.md#q241)|REQ-241|[13b](../tasks/phase-13.md#t13b)|AT-241|待验收|内部版可隔离自用；正式发行未执行（未置备正式签名私钥、未推送/公开发布，需项目负责人授权）|
 |[Q242](decisions.md#q242)|REQ-242|[00b](../tasks/phase-00.md#t00b)|AT-242|文档待复核|—|
 |[Q243](decisions.md#q243)|REQ-243|[00b](../tasks/phase-00.md#t00b)|AT-243|文档待复核|—|
 |[Q244](decisions.md#q244)|REQ-244|[00b](../tasks/phase-00.md#t00b)|AT-244|文档待复核|—|

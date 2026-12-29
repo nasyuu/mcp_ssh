@@ -43,6 +43,7 @@ var BuiltinNames = map[string]bool{
 	"client": true, "policy": true, "approval": true, "audit": true, "emergency": true,
 	"tui": true, "interactive": true, "use": true, "command": true, "commands": true,
 	"audit-verify": true, "share": true, "repl": true,
+	"backup": true, "migrate": true, "update": true,
 }
 
 // Resolve parses args and returns a shortcut, or nil when the invocation is a

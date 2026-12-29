@@ -99,6 +99,11 @@ func runInit(stdin io.Reader, stdout io.Writer, opts initOptions) error {
 	if settings.auditDir != "" {
 		cfg.Audit.Dir = settings.auditDir
 	}
+	if settings.portable {
+		// Portable credentials live in the directory next to the binary and
+		// unlock independently of the system keychain (Q173).
+		cfg.CredentialStore.Backend = config.BackendFile
+	}
 	doc, err := config.ExportYAML(&cfg)
 	if err != nil {
 		return configError(err)

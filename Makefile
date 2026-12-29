@@ -7,7 +7,7 @@ VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
 export GOFLAGS=-mod=mod
 
-.PHONY: all build test test-race test-integration coverage lint check fmt vet staticcheck tidy clean cross
+.PHONY: all build test test-race test-integration coverage lint check fmt vet staticcheck tidy clean cross release check-local check-windows vendor
 
 all: build
 
@@ -54,3 +54,15 @@ cross:
 clean:
 	$(GO) clean
 	rm -rf bin dist coverage.out coverage.html
+
+release:
+	VERSION="$(VERSION)" ./scripts/release.sh
+
+check-local:
+	./scripts/check.sh
+
+check-windows:
+	powershell -NoProfile -File scripts/check.ps1
+
+vendor:
+	$(GO) mod vendor

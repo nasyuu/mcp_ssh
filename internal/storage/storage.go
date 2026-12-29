@@ -51,6 +51,10 @@ var (
 	ErrNotApproved = errors.New("storage: approval is not approved")
 	// ErrAlreadyUsed reports that a once-scoped approval was consumed already.
 	ErrAlreadyUsed = errors.New("storage: approval already used")
+	// ErrSchemaTooNew reports a database created by a newer build. Opening
+	// and writing it is refused so old binaries cannot corrupt new schemas
+	// (Q185).
+	ErrSchemaTooNew = errors.New("storage: database schema is newer than this build")
 )
 
 const (
@@ -78,6 +82,10 @@ const (
 
 // latestSchemaVersion is the version of the newest embedded migration.
 const latestSchemaVersion = 2
+
+// LatestSchemaVersion returns the newest schema version understood by this
+// build.
+func LatestSchemaVersion() int { return latestSchemaVersion }
 
 // migrationFS holds the embedded schema migrations, one file per version.
 //
@@ -120,6 +128,10 @@ func Open(ctx context.Context, path string) (*Store, error) {
 	// sql.Open only validates the name; probe the file so a missing, unreadable
 	// or non-database file fails here instead of at first use.
 	if err := s.probe(ctx); err != nil {
+		_ = db.Close()
+		return nil, fmt.Errorf("storage: open %q: %w", abs, err)
+	}
+	if err := s.checkSchemaVersion(ctx); err != nil {
 		_ = db.Close()
 		return nil, fmt.Errorf("storage: open %q: %w", abs, err)
 	}
@@ -173,6 +185,9 @@ func (s *Store) SchemaVersion(ctx context.Context) (int, error) {
 // schema_migrations row recording it, so an interrupted Migrate leaves only
 // fully applied versions behind. Running it again is a no-op.
 func (s *Store) Migrate(ctx context.Context) error {
+	if err := s.checkSchemaVersion(ctx); err != nil {
+		return err
+	}
 	migrations, err := loadMigrations()
 	if err != nil {
 		return err
@@ -287,6 +302,69 @@ func (s *Store) listKV(ctx context.Context, prefix string) (*sql.Rows, error) {
 }
 
 // probe verifies that the database file is a usable SQLite database.
+// checkSchemaVersion refuses a database whose recorded schema is newer than
+// the migrations embedded in this binary.
+func (s *Store) checkSchemaVersion(ctx context.Context) error {
+	var tables int
+	if err := s.db.QueryRowContext(ctx,
+		"SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'").Scan(&tables); err != nil {
+		return fmt.Errorf("inspect schema_migrations: %w", err)
+	}
+	if tables == 0 {
+		return nil
+	}
+	var version int
+	if err := s.db.QueryRowContext(ctx, "SELECT COALESCE(MAX(version), 0) FROM schema_migrations").Scan(&version); err != nil {
+		return fmt.Errorf("read schema version: %w", err)
+	}
+	if version > latestSchemaVersion {
+		return fmt.Errorf("%w: database version %d, build supports %d", ErrSchemaTooNew, version, latestSchemaVersion)
+	}
+	return nil
+}
+
+// PendingMigrations returns embedded migration versions not yet recorded in
+// the database, in ascending order. It never writes.
+func (s *Store) PendingMigrations(ctx context.Context) ([]int, error) {
+	if err := s.checkSchemaVersion(ctx); err != nil {
+		return nil, err
+	}
+	migrations, err := loadMigrations()
+	if err != nil {
+		return nil, err
+	}
+	var present int
+	if err := s.db.QueryRowContext(ctx,
+		"SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_migrations'").Scan(&present); err != nil {
+		return nil, err
+	}
+	applied := map[int]bool{}
+	if present > 0 {
+		rows, err := s.db.QueryContext(ctx, "SELECT version FROM schema_migrations")
+		if err != nil {
+			return nil, err
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var v int
+			if err := rows.Scan(&v); err != nil {
+				return nil, err
+			}
+			applied[v] = true
+		}
+		if err := rows.Err(); err != nil {
+			return nil, err
+		}
+	}
+	var pending []int
+	for _, m := range migrations {
+		if !applied[m.version] {
+			pending = append(pending, m.version)
+		}
+	}
+	return pending, nil
+}
+
 func (s *Store) probe(ctx context.Context) error {
 	if err := s.db.PingContext(ctx); err != nil {
 		return fmt.Errorf("ping: %w", err)

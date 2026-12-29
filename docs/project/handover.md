@@ -12,6 +12,8 @@
 
 ### 当前进度（2026-12-29）
 
+- Phase 13 完成（13a 多平台发行、13b 迁移与回退，待验收）：`internal/userservice`、`daemon service *`、便携凭据库、`mcp skills` 命令；`internal/backup`、`internal/migrate`、`internal/release`、`internal/upgrade`、`cmd/mssh-release`、CLI `backup/migrate/update`；`scripts/release.sh` 六平台包与 manifest/SHA256SUMS/SBOM/可选签名；`scripts/check.sh`/`check.ps1`、`examples/mcp/*`、`docs/release/upgrade.md`；报告 `docs/reports/phase-13/README.md`。未验证：真实 Linux/Windows 服务与运行、正式签名私钥、真实在线发布服务器；golangci-lint 历史告警待 Phase 14 清理。下一步 Phase 14（全量测试、缺陷修复、发布准备与独立验收交接）。
+
 - 分支 `feat/phase-01-poc`（基于 `main` 1bad54e）：Phase 01 完成（77bd513 → 688c49e，报告在 `docs/reports/phase-01/`）；Phase 02（dc2c4b9、7617f5d、ca73731）与 Phase 03（7a7d482、ca73731、a33e7e0）完成。工作包 01a/01b、02a–02d、03a–03c、04a–04c、05a–05d 均为待验收。
 - 原型包（Phase 02 起将演进为正式模块）：`internal/sshx`（连接、跳板、主机密钥、保活、Exec）、`internal/termx`（持久 Shell、完成判定协议、中断恢复、逐行投递）、`internal/lease`（单写多读租约）、`internal/ipc`+`peercred`（帧协议、令牌认证、对端身份、单实例）、`internal/vault`+`redact`（凭据库、脱敏）、`internal/logx`（日志跟随）、`internal/filex`（传输通道原型）、`internal/session`（会话持有者原型）、`internal/mcpserver`（MCP 原型）、`internal/sshtest`（隔离 SSH 夹具，仅 Unix）。
 - 已知限制：`sshtest` 在 Windows 为存根；MCP Go SDK v1.9.1 无 Tasks 扩展，需自行处理 `tasks/*`；macOS `security` 的 stdin 交互模式需在目标 macOS 版本复核；POC-06 在一次并行全量运行中失败过一次（未复现，见报告）。

@@ -1,0 +1,4 @@
+[mcp_servers.mssh]
+command = "mssh"
+args = ["mcp", "serve"]
+

@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Phase 13（跨平台适配及发布打包、迁移与回退）
+
+- 新增 `internal/userservice`（用户级 daemon 服务 systemd/launchd/Windows 任务计划 XML 渲染、安装/启动/停止/重启/状态/日志/移除，三 OS 假 Runner 测试）、CLI `daemon service *`、`daemon run --log-file`（Q176）。
+- 便携模式 `mssh init --portable` 固定使用文件凭据库（Q173）；`mssh mcp skills list/show/install` 暴露内嵌六套 Agent Skills（Q171）。
+- 新增 `internal/backup`（config/project/data/full/credentials 五类备份、SQLite `VACUUM INTO`、清单哈希校验、恢复前快照、校验失败不改动数据）、`internal/migrate`（只读预览、重大变更 `--yes`、升级前备份、失败自动恢复、旧版拒写）、`internal/release`（语义版本、发布清单、SHA256SUMS、Ed25519 签名/校验、CycloneDX 1.5 SBOM）、`internal/upgrade`（离线/显式 URL 升级、哈希/签名校验、预/后健康检查、数据备份、原子替换、自动恢复与回退）、`cmd/mssh-release`、CLI `backup create/list/verify/restore`、`migrate preview/apply`、`update`（Q184–Q185、Q192–Q194）。
+- `internal/storage` 增加 schema 版本防护（`ErrSchemaTooNew`、`LatestSchemaVersion`、`PendingMigrations`）；`internal/alias` 将 `backup`/`migrate`/`update` 加入内置命令，避免被快捷连接解析。
+- 新增 `scripts/release.sh`（六平台 `CGO_ENABLED=0` 构建与 tar.gz/zip 打包、manifest/SHA256SUMS/SBOM/可选签名）、`scripts/check.sh`、`scripts/check.ps1`、`Makefile` `release/check-local/check-windows/vendor`、`examples/mcp/*` 配置示例、`docs/release/upgrade.md`。
+- 测试：`internal/{userservice,backup,migrate,release,upgrade}` 与新增 CLI 测试通过；`go test ./...`、`gofmt -l .`、`go vet ./...` 通过；`VERSION=1.0.0 ./scripts/release.sh` 生成六包并通过 `mssh-release verify`。真实 Linux/Windows 服务注册与运行、官方签名私钥、真实在线发布服务器 NOT VERIFIED；golangci-lint 历史告警待 Phase 14 清理。
+
 ### Phase 12（TUI、REPL、CLI 及 Skills）
 
 - 新增 `internal/cli` 统一命令行（`cmd_core.go`/`cmd_files.go`/`cmd_logs.go`/`cmd_container.go`/`cmd_cluster.go`/`cmd_automation.go`/`cmd_share.go`/`cmd_repl.go`/`cmd_tui.go`/`attach.go`/`completion.go`/`env.go`）：连接/会话/终端/任务、文件/传输/同步、日志/采集/诊断、容器/集群/转发、命令/服务/批量/工作流、审批/策略/审计/急停、共享/补全/TUI/REPL 等命令族，统一复用 `wire.Backend`/daemon API/app 业务门面。
