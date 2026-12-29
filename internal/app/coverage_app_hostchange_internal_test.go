@@ -12,7 +12,7 @@ func TestCoverageHostChangeFileHelpers(t *testing.T) {
 	if data, exists, err := readManagedFile(path); err != nil || exists || data != nil {
 		t.Fatalf("missing read = %q, %v, %v", data, exists, err)
 	}
-	if err := writeFileAtomic(path, []byte("hosts: []\n"), 0o600); err != nil {
+	if err := writeFileAtomic(path, []byte("hosts: []\n")); err != nil {
 		t.Fatalf("write: %v", err)
 	}
 	if data, exists, err := readManagedFile(path); err != nil || !exists || string(data) != "hosts: []\n" {
@@ -36,10 +36,10 @@ func TestCoverageHostChangeFileHelpers(t *testing.T) {
 	if err := os.Mkdir(target, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := writeFileAtomic(target, []byte("x"), 0o600); err == nil {
+	if err := writeFileAtomic(target, []byte("x")); err == nil {
 		t.Fatal("write over directory succeeded")
 	}
-	if err := writeFileAtomic(filepath.Join(dir, "missing", "file"), []byte("x"), 0o600); err == nil {
+	if err := writeFileAtomic(filepath.Join(dir, "missing", "file"), []byte("x")); err == nil {
 		t.Fatal("write into missing directory succeeded")
 	}
 	entries, err := os.ReadDir(dir)

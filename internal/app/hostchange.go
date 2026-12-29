@@ -668,7 +668,7 @@ func (a *App) ApplyHostChange(ctx context.Context, client policy.ClientInfo, req
 		a.auditHostChange(ctx, client, "host.apply", req.Kind, "allow", "error", map[string]string{"reason": "create managed catalog directory"}, item.ID)
 		return p, errcode.Wrap(errcode.CodeConfigInvalid, "create managed host catalog directory", err)
 	}
-	if err := writeFileAtomic(managedPath, state.after, 0o600); err != nil {
+	if err := writeFileAtomic(managedPath, state.after); err != nil {
 		_ = os.Remove(managedPath + ".tmp")
 		a.auditHostChange(ctx, client, "host.apply", req.Kind, "allow", "error", map[string]string{"reason": "write managed catalog"}, item.ID)
 		return p, errcode.Wrap(errcode.CodeConfigInvalid, "write managed host catalog", err)
@@ -677,7 +677,7 @@ func (a *App) ApplyHostChange(ctx context.Context, client policy.ClientInfo, req
 		// Roll back so a failed reload never leaves the host change half applied.
 		var restoreErr error
 		if state.exists {
-			restoreErr = writeFileAtomic(managedPath, state.before, 0o600)
+			restoreErr = writeFileAtomic(managedPath, state.before)
 		} else {
 			if rmErr := os.Remove(managedPath); rmErr != nil && !os.IsNotExist(rmErr) {
 				restoreErr = rmErr
@@ -711,7 +711,7 @@ func readManagedFile(path string) ([]byte, bool, error) {
 	return data, true, nil
 }
 
-func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
+func writeFileAtomic(path string, data []byte) error {
 	dir := filepath.Dir(path)
 	f, err := os.CreateTemp(dir, ".managed-*.yaml")
 	if err != nil {
@@ -722,7 +722,7 @@ func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
 		_ = f.Close()
 		_ = os.Remove(tmp)
 	}
-	if err := f.Chmod(perm); err != nil {
+	if err := f.Chmod(0o600); err != nil {
 		cleanup()
 		return err
 	}
