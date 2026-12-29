@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
 	"time"
@@ -203,4 +204,64 @@ func TestTransferBatchRoutes(t *testing.T) {
 		"destinations": []map[string]any{{"path": mergeDir}, {"path": d2}},
 	}, &out)
 	wantCode(t, err, "INVALID_ARGUMENT")
+}
+
+func TestSyncProtocolRsyncThroughDaemonAPI(t *testing.T) {
+	if _, err := exec.LookPath("rsync"); err != nil {
+		t.Skip("rsync binary not available in this environment")
+	}
+	h := startHarness(t)
+	ctx := context.Background()
+	root := t.TempDir()
+	src, dst := filepath.Join(root, "src"), filepath.Join(root, "dst")
+	if err := os.MkdirAll(src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, "a.txt"), []byte("alpha"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	req := wire.SyncRequest{
+		Source:      wire.FileTarget{Path: src},
+		Destination: wire.FileTarget{Path: dst},
+		Recursive:   true, PreserveTime: true, Protocol: "rsync",
+	}
+	var plan wire.SyncPlan
+	mustCall(t, h.cli, ctx, "sync.preview", req, &plan)
+	if plan.Protocol != "rsync" || len(plan.Changes) == 0 {
+		t.Fatalf("plan = %+v", plan)
+	}
+	if _, err := os.Stat(filepath.Join(dst, "a.txt")); !os.IsNotExist(err) {
+		t.Fatalf("rsync preview wrote files")
+	}
+	var sum mirror.Summary
+	mustCall(t, h.cli, ctx, "sync.execute", map[string]any{"plan": plan}, &sum)
+	if sum.Copied != 1 {
+		t.Fatalf("summary = %+v", sum)
+	}
+	if got, err := os.ReadFile(filepath.Join(dst, "a.txt")); err != nil || string(got) != "alpha" {
+		t.Fatalf("rsync copy mismatch: %v %q", err, got)
+	}
+	// A plan without protocol stays on the built-in mirror engine.
+	var nativePlan wire.SyncPlan
+	mustCall(t, h.cli, ctx, "sync.preview", wire.SyncRequest{
+		Source: wire.FileTarget{Path: src}, Destination: wire.FileTarget{Path: dst}, Recursive: true,
+	}, &nativePlan)
+	if nativePlan.Protocol != "" {
+		t.Fatalf("native plan protocol = %q", nativePlan.Protocol)
+	}
+	var sum2 mirror.Summary
+	var bad mirror.Summary
+	err := call(t, h.cli, ctx, "sync.apply", wire.SyncRequest{
+		Source: wire.FileTarget{Path: src}, Destination: wire.FileTarget{Path: dst}, Protocol: "bogus",
+	}, &bad)
+	wantCode(t, err, "INVALID_ARGUMENT")
+	mustCall(t, h.cli, ctx, "sync.apply", wire.SyncRequest{
+		Source: wire.FileTarget{Path: src}, Destination: wire.FileTarget{Path: dst}, Recursive: true, Delete: true,
+	}, &sum2)
+	if sum2.Copied != 0 || sum2.Deleted != 0 {
+		t.Fatalf("native no-change summary = %+v", sum2)
+	}
 }

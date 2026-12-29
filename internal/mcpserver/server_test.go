@@ -13,6 +13,7 @@ import (
 	"mssh/internal/errcode"
 	"mssh/internal/inspect"
 	"mssh/internal/mcpserver"
+	"mssh/internal/mirror"
 	"mssh/internal/wire"
 )
 
@@ -42,6 +43,8 @@ type fakeBackend struct {
 	auditReq         wire.AuditQueryRequest
 	auditRes         wire.AuditQueryResult
 	auditErr         error
+	syncReq          wire.SyncRequest
+	syncExecPlan     wire.SyncPlan
 	sessionRead      wire.FilePreviewRequest
 	sessionCopy      wire.TransferCopyRequest
 
@@ -50,6 +53,27 @@ type fakeBackend struct {
 
 	sessionEdit       wire.FileEditRequest
 	sessionStructured wire.FileStructuredEditRequest
+}
+
+func (f *fakeBackend) SyncApply(_ context.Context, r wire.SyncRequest) (*mirror.Summary, error) {
+	f.record("sync.apply", r)
+	f.syncReq = r
+	return &mirror.Summary{}, nil
+}
+
+func (f *fakeBackend) SyncPreview(_ context.Context, r wire.SyncRequest) (*wire.SyncPlan, error) {
+	f.record("sync.preview", r)
+	f.syncReq = r
+	return &wire.SyncPlan{
+		Source: r.Source, Destination: r.Destination, Protocol: r.Protocol,
+		Changes: []mirror.Change{{Path: "a.txt", Kind: mirror.KindAdd, Size: 1}},
+	}, nil
+}
+
+func (f *fakeBackend) SyncExecute(_ context.Context, plan wire.SyncPlan) (*mirror.Summary, error) {
+	f.record("sync.execute", plan)
+	f.syncExecPlan = plan
+	return &mirror.Summary{}, nil
 }
 
 func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequest) (*wire.ContainerResponse, error) {

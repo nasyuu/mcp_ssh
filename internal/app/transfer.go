@@ -77,6 +77,7 @@ type SyncRequest struct {
 	PreserveTime bool     `json:"preserve_time,omitempty"`
 	MaxBytes     int64    `json:"max_bytes,omitempty"`
 	Symlinks     string   `json:"symlinks,omitempty"`
+	Protocol     string   `json:"protocol,omitempty"`
 	ApprovalID   string   `json:"approval_id,omitempty"`
 }
 
@@ -87,6 +88,7 @@ type SyncPlan struct {
 	Destination Target          `json:"destination"`
 	Changes     []mirror.Change `json:"changes"`
 	Options     mirror.Options  `json:"options"`
+	Protocol    string          `json:"protocol,omitempty"`
 }
 
 // TransferJobs returns asynchronous jobs, optionally filtered by status.
@@ -562,10 +564,17 @@ func (f *Files) mirrorOptions(req SyncRequest) mirror.Options {
 // source, without writing (Q94).
 func (f *Files) SyncCompare(ctx context.Context, client policy.ClientInfo, req SyncRequest) ([]mirror.Change, error) {
 	client = f.clientOf(ctx, client)
+	channel, err := syncChannel(req.Protocol)
+	if err != nil {
+		return nil, err
+	}
+	if channel == TransferChannelRsync {
+		return f.syncCompareRsync(ctx, client, req)
+	}
 	opt := f.mirrorOptions(req)
 	opt.DryRun = true
 	var changes []mirror.Change
-	err := f.withTwo(ctx, client, req.Source, req.Destination, "sync-compare", req.ApprovalID, func(src, dst files.FS) error {
+	err = f.withTwo(ctx, client, req.Source, req.Destination, "sync-compare", req.ApprovalID, func(src, dst files.FS) error {
 		var cerr error
 		changes, cerr = mirror.Compare(ctx, src, req.Source.Path, dst, req.Destination.Path, opt)
 		return cerr
@@ -579,10 +588,17 @@ func (f *Files) SyncCompare(ctx context.Context, client policy.ClientInfo, req S
 // SyncPreview produces an executable plan without writing anything (Q97).
 func (f *Files) SyncPreview(ctx context.Context, client policy.ClientInfo, req SyncRequest) (SyncPlan, error) {
 	client = f.clientOf(ctx, client)
+	channel, err := syncChannel(req.Protocol)
+	if err != nil {
+		return SyncPlan{}, err
+	}
+	if channel == TransferChannelRsync {
+		return f.syncPreviewRsync(ctx, client, req)
+	}
 	opt := f.mirrorOptions(req)
 	opt.DryRun = true
 	var plan SyncPlan
-	err := f.withTwo(ctx, client, req.Source, req.Destination, "sync-preview", req.ApprovalID, func(src, dst files.FS) error {
+	err = f.withTwo(ctx, client, req.Source, req.Destination, "sync-preview", req.ApprovalID, func(src, dst files.FS) error {
 		p, perr := mirror.Preview(ctx, src, req.Source.Path, dst, req.Destination.Path, opt)
 		if perr != nil {
 			return perr
@@ -600,9 +616,16 @@ func (f *Files) SyncPreview(ctx context.Context, client policy.ClientInfo, req S
 // keeps extra files; there is no automatic bidirectional mode.
 func (f *Files) SyncApply(ctx context.Context, client policy.ClientInfo, req SyncRequest) (mirror.Summary, error) {
 	client = f.clientOf(ctx, client)
+	channel, err := syncChannel(req.Protocol)
+	if err != nil {
+		return mirror.Summary{}, err
+	}
+	if channel == TransferChannelRsync {
+		return f.syncApplyRsync(ctx, client, req)
+	}
 	opt := f.mirrorOptions(req)
 	var sum mirror.Summary
-	err := f.withTwo(ctx, client, req.Source, req.Destination, "sync-apply", req.ApprovalID, func(src, dst files.FS) error {
+	err = f.withTwo(ctx, client, req.Source, req.Destination, "sync-apply", req.ApprovalID, func(src, dst files.FS) error {
 		s, serr := mirror.Apply(ctx, src, req.Source.Path, dst, req.Destination.Path, opt)
 		sum = s
 		return serr
@@ -618,10 +641,17 @@ func (f *Files) SyncApply(ctx context.Context, client policy.ClientInfo, req Syn
 // preview/approval is required (Q97).
 func (f *Files) SyncExecute(ctx context.Context, client policy.ClientInfo, plan SyncPlan, approvalID string) (mirror.Summary, error) {
 	client = f.clientOf(ctx, client)
+	channel, err := syncChannel(plan.Protocol)
+	if err != nil {
+		return mirror.Summary{}, err
+	}
+	if channel == TransferChannelRsync {
+		return f.syncExecuteRsync(ctx, client, plan, approvalID)
+	}
 	opt := plan.Options
 	opt.DryRun = false
 	var sum mirror.Summary
-	err := f.withTwo(ctx, client, plan.Source, plan.Destination, "sync-execute", approvalID, func(src, dst files.FS) error {
+	err = f.withTwo(ctx, client, plan.Source, plan.Destination, "sync-execute", approvalID, func(src, dst files.FS) error {
 		s, serr := mirror.Execute(ctx, mirror.Plan{Changes: plan.Changes, Options: opt}, src, plan.Source.Path, dst, plan.Destination.Path)
 		sum = s
 		return serr

@@ -45,7 +45,7 @@ func transferCatalog(c map[string]toolDef) {
 		Prop("overwrite", "boolean", "replace existing destinations").
 		Prop("preserve_mode", "boolean", "copy the source permission bits").
 		Prop("preserve_time", "boolean", "copy the source modification time").
-		Prop("protocol", "string", "copy: file data channel; auto (default, SFTP then exec stream) or scp").
+		Prop("protocol", "string", "copy: auto (default, SFTP then exec stream) or scp; sync: auto/native (built-in mirror) or rsync (same-host incremental)").
 		Prop("resume", "boolean", "copy: continue from a verified partial file").
 		Prop("retry", "integer", "copy: additional attempts after transient failures").
 		Prop("rate_limit", "integer", "copy: bytes per second limit (0 = unlimited)").
@@ -235,7 +235,7 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 			Source: src, Destination: dst, Include: in.Include, Exclude: in.Exclude,
 			Recursive: in.Recursive, Delete: in.Delete, DryRun: in.DryRun || in.Action == "sync_preview",
 			PreserveMode: in.PreserveMode, PreserveTime: in.PreserveTime, MaxBytes: in.MaxBytes,
-			Symlinks: in.Symlinks, ApprovalID: in.ApprovalID,
+			Symlinks: in.Symlinks, Protocol: in.Protocol, ApprovalID: in.ApprovalID,
 		}
 		if in.Action == "sync_preview" {
 			return toolResult(s.backend.SyncPreview(ctx, req))

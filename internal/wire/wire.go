@@ -508,6 +508,7 @@ type SyncRequest struct {
 	PreserveTime bool       `json:"preserve_time,omitempty"`
 	MaxBytes     int64      `json:"max_bytes,omitempty"`
 	Symlinks     string     `json:"symlinks,omitempty"`
+	Protocol     string     `json:"protocol,omitempty"`
 	ApprovalID   string     `json:"approval_id,omitempty"`
 }
 
@@ -517,6 +518,7 @@ type SyncPlan struct {
 	Destination FileTarget      `json:"destination"`
 	Changes     []mirror.Change `json:"changes"`
 	Options     mirror.Options  `json:"options"`
+	Protocol    string          `json:"protocol,omitempty"`
 }
 
 // --- file management (Phase 08) ------------------------------------------
