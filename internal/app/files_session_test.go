@@ -10,6 +10,7 @@ import (
 
 	"mssh/internal/app"
 	"mssh/internal/errcode"
+	"mssh/internal/files"
 	"mssh/internal/host"
 	"mssh/internal/policy"
 	"mssh/internal/session"
@@ -111,4 +112,67 @@ func TestSessionFileReadRequiresLiveLoginLease(t *testing.T) {
 		t.Fatal(err)
 	}
 	read(f.human, errcode.CodeCapabilityUnavailable)
+}
+
+func TestSessionEditRequiresLoginLease(t *testing.T) {
+	f := newFixtureWithSFTP(t, "", "operations", false)
+	a := openApp(t, f)
+	ctx := t.Context()
+	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
+		t.Fatal(err)
+	}
+	s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
+	if err != nil {
+		t.Fatal(err)
+	}
+	file := filepath.Join(f.env.Root(), "home", "ops", "lease-edit")
+	if err := os.WriteFile(file, []byte("original"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	req := app.FileEditRequest{Target: app.Target{Host: "node", Session: string(s.ID), Path: "/lease-edit"}, Overwrite: true, Content: []byte("updated")}
+	edit := func(want, content string) {
+		t.Helper()
+		_, err := a.Files().Edit(ctx, f.human, req)
+		if errcode.Code(err) != want {
+			t.Fatalf("edit: got %v, want %q", err, want)
+		}
+		got, err := os.ReadFile(file)
+		if err != nil || string(got) != content {
+			t.Fatalf("file %q, err %v", got, err)
+		}
+	}
+	edit(errcode.CodePermissionDenied, "original")
+	if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+		t.Fatal(err)
+	}
+	edit("", "updated")
+	req.Content = []byte("forbidden")
+	resolved, err := a.Hosts().Resolve("node", host.Call{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	checks := 0
+	err = a.Sessions().WithLoginFiles(ctx, s.ID, f.human, resolved, true, func(ch *sftp.Client, uid uint32, check func() error) error {
+		fs, err := files.NewSFTP(ch, "node", "ops", []string{"/"}, uid)
+		if err != nil {
+			return err
+		}
+		fs.GuardStagedWrites(func() error {
+			checks++
+			if checks == 2 {
+				a.Sessions().RevokeAllLeases("before rename")
+			}
+			return check()
+		})
+		_, err = files.EditFile(ctx, fs, req.Target.Path, files.EditRequest{Overwrite: true, Content: req.Content})
+		return err
+	})
+	if checks != 2 || errcode.Code(err) != errcode.CodePermissionDenied {
+		t.Fatalf("commit checks %d, got %v", checks, err)
+	}
+	temps, err := filepath.Glob(filepath.Join(filepath.Dir(file), ".mssh-tmp-*"))
+	if err != nil || len(temps) != 0 {
+		t.Fatalf("stage leaked: %v, %v", temps, err)
+	}
+	edit(errcode.CodePermissionDenied, "updated")
 }

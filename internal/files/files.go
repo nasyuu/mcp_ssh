@@ -5,7 +5,9 @@
 package files
 
 import (
+	"bytes"
 	"context"
+	"crypto/sha256"
 	"errors"
 	"fmt"
 	"io"
@@ -493,6 +495,8 @@ func (l *LocalFS) Close() error { return nil }
 // execution identity. UID is the remote user's uid; when non-zero writes
 // verify that the parent directory is owned by it.
 type SFTPFS struct {
+	staged string
+	guard  func() error
 	client *sftp.Client
 	roots  []string
 	UID    uint32
@@ -529,6 +533,22 @@ func NewSFTP(client *sftp.Client, host, user string, roots []string, uid uint32)
 		clean = []string{home}
 	}
 	return &SFTPFS{client: client, roots: clean, UID: uid, User: user, Host: host}, nil
+}
+
+// GuardStagedWrites requires a verified parent and a live session for
+// temporary writes and publication. Configure before sharing the channel.
+func (s *SFTPFS) GuardStagedWrites(guard func() error) { s.guard = guard }
+
+func (s *SFTPFS) checkStage(target string) error {
+	info, err := s.client.Stat(path.Dir(target))
+	if err != nil {
+		return mapSFTPError(err)
+	}
+	st, ok := info.Sys().(*sftp.FileStat)
+	if !ok || st == nil || st.UID != s.UID {
+		return errcode.ErrPermissionDenied
+	}
+	return s.guard()
 }
 
 // Roots returns the authorised remote roots.
@@ -698,7 +718,11 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	if err != nil {
 		return 0, err
 	}
-	if s.UID != 0 {
+	if s.guard != nil {
+		if err := s.checkStage(target); err != nil {
+			return 0, err
+		}
+	} else if s.UID != 0 {
 		parent := path.Dir(target)
 		info, err := s.client.Stat(parent)
 		if err != nil {
@@ -718,13 +742,31 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	} else {
 		flags |= os.O_TRUNC
 	}
+	if s.guard != nil && !opt.Append {
+		flags |= os.O_EXCL
+	}
 	f, err := s.client.OpenFile(target, flags)
 	if err != nil {
 		return 0, mapSFTPError(err)
 	}
+	digest := sha256.New()
+	if s.guard != nil {
+		s.staged = target
+		if err := s.client.Chmod(target, 0600); err != nil {
+			_ = f.Close()
+			return 0, mapSFTPError(err)
+		}
+		r = io.TeeReader(r, digest)
+	}
 	n, err := io.Copy(f, r)
+	verify := false
 	if err == nil && opt.Sync {
 		err = f.Sync()
+		var status *sftp.StatusError
+		if s.guard != nil && !opt.Append && errors.As(err, &status) && status.FxCode() == sftp.ErrSSHFxOpUnsupported {
+			verify = true
+			err = nil
+		}
 	}
 	cerr := f.Close()
 	if err != nil {
@@ -733,10 +775,36 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 	if cerr != nil {
 		return n, mapSFTPError(cerr)
 	}
+	if verify {
+		if err := s.verifyStage(target, n, digest.Sum(nil)); err != nil {
+			return n, err
+		}
+	}
 	if !opt.Append {
-		_ = s.client.Chmod(target, mode)
+		if err := s.client.Chmod(target, mode); err != nil && s.guard != nil {
+			return n, mapSFTPError(err)
+		}
 	}
 	return n, nil
+}
+
+// Read-back detects partial writes on servers without fsync. It cannot
+// guarantee persistence after a remote power failure.
+func (s *SFTPFS) verifyStage(target string, n int64, want []byte) error {
+	f, err := s.client.Open(target)
+	if err != nil {
+		return mapSFTPError(err)
+	}
+	defer func() { _ = f.Close() }()
+	h := sha256.New()
+	got, err := io.Copy(h, io.LimitReader(f, n+1))
+	if err != nil {
+		return err
+	}
+	if got != n || !bytes.Equal(h.Sum(nil), want) {
+		return ErrConflict
+	}
+	return nil
 }
 
 // Mkdir creates a remote directory.
@@ -758,6 +826,9 @@ func (s *SFTPFS) Remove(ctx context.Context, p string, recursive bool) error {
 	if err != nil {
 		return err
 	}
+	if s.guard != nil && (target != s.staged || recursive) {
+		return errcode.ErrPermissionDenied
+	}
 	if recursive {
 		info, lerr := s.client.Lstat(target)
 		if lerr == nil && info.Mode()&os.ModeSymlink != 0 {
@@ -777,6 +848,17 @@ func (s *SFTPFS) Rename(ctx context.Context, oldPath, newPath string) error {
 	dst, err := s.resolve(ctx, newPath, false)
 	if err != nil {
 		return err
+	}
+	if s.guard != nil {
+		if src != s.staged || path.Dir(src) != path.Dir(dst) {
+			return errcode.ErrPermissionDenied
+		}
+		if err := s.checkStage(dst); err != nil {
+			return err
+		}
+		if _, ok := s.client.HasExtension("posix-rename@openssh.com"); ok {
+			return mapSFTPError(s.client.PosixRename(src, dst))
+		}
 	}
 	return mapSFTPError(s.client.Rename(src, dst))
 }

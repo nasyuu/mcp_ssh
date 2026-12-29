@@ -2,6 +2,8 @@ package session
 
 import (
 	"context"
+	"strconv"
+	"strings"
 
 	"github.com/pkg/sftp"
 
@@ -13,6 +15,12 @@ import (
 // ReadLoginFiles lends a separate SFTP channel on the verified login
 // connection. The callback must buffer results until the final lease check.
 func (m *Manager) ReadLoginFiles(ctx context.Context, id ID, who policy.ClientInfo, target *host.Target, read func(*sftp.Client) error) error {
+	return m.WithLoginFiles(ctx, id, who, target, false, func(ch *sftp.Client, _ uint32, _ func() error) error { return read(ch) })
+}
+
+// WithLoginFiles verifies a login-layer connection and supplies a guard
+// for rechecking the same lease and identity before each file commit.
+func (m *Manager) WithLoginFiles(ctx context.Context, id ID, who policy.ClientInfo, target *host.Target, writing bool, use func(*sftp.Client, uint32, func() error) error) error {
 	if err := m.CheckAccess(id, who); err != nil {
 		return err
 	}
@@ -54,13 +62,30 @@ func (m *Manager) ReadLoginFiles(ctx context.Context, id ID, who policy.ClientIn
 	if err := check(); err != nil {
 		return err
 	}
-	live, err := s.verify(ctx, h.Shell(), target.Params.User)
-	layers := s.Layers()
-	if err != nil || len(layers) != 1 || live.Host != layers[0].Host {
-		return errcode.ErrPermissionDenied
+	verify := func() error {
+		if err := check(); err != nil {
+			return err
+		}
+		live, err := s.verify(ctx, h.Shell(), target.Params.User)
+		layers := s.Layers()
+		if err != nil || len(layers) != 1 || live.Host != layers[0].Host {
+			return errcode.ErrPermissionDenied
+		}
+		return check()
 	}
-	if err := check(); err != nil {
+	if err := verify(); err != nil {
 		return err
+	}
+	var uid uint64
+	if writing {
+		res, e := conn.Exec(ctx, "id -u", nil)
+		if e != nil || res.ExitCode == nil || *res.ExitCode != 0 || res.StdoutTruncated {
+			return errcode.ErrPermissionDenied
+		}
+		uid, e = strconv.ParseUint(strings.TrimSpace(res.Stdout), 10, 32)
+		if e != nil {
+			return errcode.ErrPermissionDenied
+		}
 	}
 	ch, err := sftp.NewClient(conn.Conn.Client())
 	if err != nil {
@@ -70,7 +95,7 @@ func (m *Manager) ReadLoginFiles(ctx context.Context, id ID, who policy.ClientIn
 	if err := check(); err != nil {
 		return err
 	}
-	readErr := read(ch)
+	readErr := use(ch, uint32(uid), verify)
 	if err := check(); err != nil {
 		return err
 	}

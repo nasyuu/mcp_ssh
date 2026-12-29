@@ -122,14 +122,14 @@ func (f *Files) clientOf(ctx context.Context, client policy.ClientInfo) policy.C
 }
 
 // Check before dispatching by host. An omitted host otherwise selects the daemon filesystem.
-func (t Target) checkSession(allowRead bool) error {
+func (t Target) checkSession(supported bool) error {
 	if t.Session == "" {
 		return nil
 	}
 	if t.local() || strings.TrimSpace(t.Session) != t.Session || t.User != "" || t.Port != 0 {
 		return errcode.New(errcode.CodeInvalidArgument, "a session target requires a remote host and cannot override user or port")
 	}
-	if allowRead && t.Container == "" && t.Pod == "" {
+	if supported && t.Container == "" && t.Pod == "" {
 		return nil
 	}
 	return errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped file operation unavailable")
@@ -179,8 +179,8 @@ func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action 
 	return err
 }
 
-// readSession buffers synchronous read results until the lease is rechecked.
-func (f *Files) readSession(ctx context.Context, client policy.ClientInfo, t Target, op, approvalID string, fn func(files.FS, string) error) error {
+// openSession uses the original login connection and a lease-bound channel.
+func (f *Files) openSession(ctx context.Context, client policy.ClientInfo, t Target, action, op, approvalID string, fn func(files.FS, string) error) error {
 	if strings.TrimSpace(t.Path) == "" {
 		return errcode.ErrInvalidArgument
 	}
@@ -188,15 +188,19 @@ func (f *Files) readSession(ctx context.Context, client policy.ClientInfo, t Tar
 	if err != nil || target.Temporary || target.Name != t.Host {
 		return errcode.ErrPermissionDenied
 	}
-	req := policy.Request{Action: policy.ActionFileRead, Client: client, Host: policy.HostInfo{Name: target.Name, Address: target.Address, Groups: target.Groups}, Resource: t.Path, Identity: target.Params.User}
+	req := policy.Request{Action: action, Client: client, Host: policy.HostInfo{Name: target.Name, Address: target.Address, Groups: target.Groups}, Resource: t.Path, Identity: target.Params.User}
 	detail := map[string]string{"session": t.Session, "host": t.Host, "user": target.Params.User, "operation": op, "path": t.Path}
 	if _, err := f.a.Authorize(ctx, req, Subject{Action: req.Action, Target: t.Path, Detail: detail}, AuthorizeOptions{ApprovalID: approvalID}); err != nil {
 		return err
 	}
-	return classifyFileError(f.a.Sessions().ReadLoginFiles(ctx, session.ID(t.Session), client, target, func(ch *sftp.Client) error {
-		fs, err := files.NewSFTP(ch, target.Name, target.Params.User, f.settings().RemoteRoots, 0)
+	writing := action == policy.ActionFileWrite
+	return classifyFileError(f.a.Sessions().WithLoginFiles(ctx, session.ID(t.Session), client, target, writing, func(ch *sftp.Client, uid uint32, guard func() error) error {
+		fs, err := files.NewSFTP(ch, target.Name, target.Params.User, f.settings().RemoteRoots, uid)
 		if err != nil {
 			return err
+		}
+		if writing {
+			fs.GuardStagedWrites(guard)
 		}
 		return fn(fs, target.Name)
 	}))
@@ -205,11 +209,11 @@ func (f *Files) readSession(ctx context.Context, client policy.ClientInfo, t Tar
 // open resolves the filesystem for a target, authorises the action and runs
 // fn. The filesystem is closed when fn returns.
 func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, action, op string, approvalID string, fn func(fsys files.FS, hostName string) error) error {
-	if err := t.checkSession(action == policy.ActionFileRead); err != nil {
+	if err := t.checkSession(action == policy.ActionFileRead || (action == policy.ActionFileWrite && (op == "edit" || op == "structured_edit"))); err != nil {
 		return err
 	}
 	if t.Session != "" {
-		return f.readSession(ctx, f.clientOf(ctx, client), t, op, approvalID, fn)
+		return f.openSession(ctx, f.clientOf(ctx, client), t, action, op, approvalID, fn)
 	}
 	client = f.clientOf(ctx, client)
 	if strings.TrimSpace(t.Path) == "" {
