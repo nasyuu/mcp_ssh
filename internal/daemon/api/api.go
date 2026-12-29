@@ -335,6 +335,7 @@ func (s *API) routes() {
 	s.sessionRoutes()
 	s.terminalRoutes()
 	s.taskRoutes()
+	s.diagnosticRoutes()
 }
 
 // --- status, lock, hosts, credentials, approvals --------------------------

@@ -49,6 +49,9 @@ const (
 	ToolTerminal       = "mssh_terminal"
 	ToolHandover       = "mssh_handover"
 	ToolApprovalStatus = "mssh_approval_status"
+	ToolLog            = "mssh_log"
+	ToolCapture        = "mssh_capture"
+	ToolDiagnose       = "mssh_diagnose"
 )
 
 // presets maps a preset to the tools it publishes. Tools whose module is
@@ -56,12 +59,12 @@ const (
 // phases land (Q150: only available tools are registered).
 var presets = map[string][]string{
 	PresetMinimal:    {ToolDiscover, ToolSession, ToolTask, ToolApprovalStatus},
-	PresetDebug:      {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
-	PresetDiagnosis:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
-	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
-	PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
-	PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
-	PresetFull:       {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus},
+	PresetDebug:      {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture},
+	PresetDiagnosis:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose},
+	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture},
+	PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture},
+	PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture},
+	PresetFull:       {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose},
 }
 
 // Presets lists the known preset names.
@@ -606,6 +609,7 @@ func catalog() map[string]toolDef {
 			Build(),
 		handler: (*Server).toolApproval,
 	}
+	diagnosticCatalog(c)
 	return c
 }
 

@@ -19,7 +19,8 @@
 - Phase 04 完成（9c78d9c、f878bbc、f0a1e5c）：`internal/login`（Login Profile 执行、逐层验证）、`internal/session`（会话管理器、tmux、保活/重连、交接）、`internal/encoding`。Phase 05 完成（1de79de、bd03ee7、b484a10、9b3113b、966d9c9、f754741）：`internal/task`、`executor`、`shellparse`、`output`、`internal/app`（应用门面：配置→凭据→连接→会话→策略/审批→审计→任务）。工作包 04a–04c、05a–05d 均为待验收（05a 的 stdin/PTY 任务待办）。
 - Phase 06 进展：06a（4a19c63、3c34fcc）与 06b（9499313）已完成并待验收：`internal/wire`、`internal/mcpserver`（8 核心工具、8 预设）、`internal/daemon/api`、`internal/daemonclient`、`internal/mcpconfig`（7 客户端）、`internal/skills`（6 Skills）、`internal/doctor`、CLI `daemon run/status/unlock/lock/stop`、`mcp serve/config`、`doctor`。
 - Phase 06 完成：06c（72aff97）补充 MCP Tasks 扩展协商（`tasks/get`、`tasks/list`、`tasks/cancel`、`tasks/result` 自定义方法）、Resources（mssh://hosts、mssh://sessions/{id}、mssh://tasks/{id}/output，每读经 Backend 复核权限）、事件订阅推送 `notifications/resources/updated`、`notifications/progress` 进度通知、可选 Streamable HTTP（默认关闭；`--http-addr` 显式开启，Bearer 令牌，非回环地址需 TLS 证书/密钥，仅 `/mcp` 路由，无管理/凭据/审批入口）。06a/06b/06c 均为待验收。
-- 下一步：进入 Phase 07（日志、Capture、故障诊断）。
+- Phase 07 完成：07a（346a469）`internal/logsource`；07b（85eaf79）`internal/logwatch`；07c `internal/inspect`/`diagnosis`/`capture`/`simulator` 与 `internal/app.Diagnostics`、`wire`/daemon API/daemonclient/MCP 工具（`mssh_log`、`mssh_capture`、`mssh_diagnose`）集成，配置 `log_profiles` 校验。07a/07b/07c 均为待验收。
+- 下一步：进入 Phase 08（文件管理、传输及配置编辑）。
 - 已知限制补充：（已由 06c 以 SDK 自定义方法实现 tasks/*，见上）；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。

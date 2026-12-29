@@ -11,6 +11,8 @@ package wire
 import (
 	"context"
 	"time"
+
+	"mssh/internal/inspect"
 )
 
 // ClientIdentity is the caller the daemon acts for. It is derived by the
@@ -333,4 +335,10 @@ type Backend interface {
 	TaskWait(ctx context.Context, id string, timeout time.Duration) (*TaskInfo, error)
 
 	Events(ctx context.Context, cursor string, limit int) (*EventPage, error)
+
+	Inspect(ctx context.Context, req InspectRequest) (*inspect.Snapshot, error)
+	LogQuery(ctx context.Context, req LogQueryRequest) (*LogQueryResult, error)
+	LogWatch(ctx context.Context, req LogWatchRequest) (*LogWatchResult, error)
+	Capture(ctx context.Context, req CaptureRequest) (*CaptureResult, error)
+	Diagnose(ctx context.Context, req DiagnoseRequest) (*DiagnoseResult, error)
 }

@@ -11,6 +11,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"mssh/internal/errcode"
+	"mssh/internal/inspect"
 	"mssh/internal/mcpserver"
 	"mssh/internal/wire"
 )
@@ -268,7 +269,7 @@ func TestPresetsPublishOnlyTheirTools(t *testing.T) {
 	}
 	debug := start(t, "debug")
 	got := debug.srv.Tools()
-	if len(got) != 8 || !contains(got, "mssh_exec") || !contains(got, "mssh_terminal") {
+	if len(got) != 10 || !contains(got, "mssh_exec") || !contains(got, "mssh_terminal") || !contains(got, "mssh_log") || !contains(got, "mssh_capture") {
 		t.Fatalf("debug preset tools: %v", got)
 	}
 	if !contains(mcpserver.Presets(), "kubernetes") || len(mcpserver.Presets()) != 8 {
@@ -297,7 +298,7 @@ func TestPresetsPublishOnlyTheirTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Tools) != 8 {
+	if len(list.Tools) != 10 {
 		t.Fatalf("ListTools returned %d tools", len(list.Tools))
 	}
 	for _, tool := range list.Tools {
@@ -320,7 +321,7 @@ func TestDiscoverOverviewDescribeSearch(t *testing.T) {
 		Principles []string        `json:"principles"`
 	}
 	decodeData(t, r, &overview)
-	if overview.Mode != "operations" || len(overview.Hosts) != 1 || overview.Hosts[0].Name != "node" || len(overview.Tools) != 8 {
+	if overview.Mode != "operations" || len(overview.Hosts) != 1 || overview.Hosts[0].Name != "node" || len(overview.Tools) != 10 {
 		t.Fatalf("overview = %+v", overview)
 	}
 	if len(overview.Principles) == 0 {
@@ -629,4 +630,31 @@ func TestDetailLevelsShapeTheText(t *testing.T) {
 	if !strings.Contains(textOf(res), `"ok":true`) || !strings.Contains(textOf(res), `"id":"s-1"`) {
 		t.Fatalf("normal text = %s", textOf(res))
 	}
+}
+
+// --- Phase 07 diagnostics methods ---------------------------------------
+
+func (f *fakeBackend) Inspect(_ context.Context, req wire.InspectRequest) (*inspect.Snapshot, error) {
+	f.record("host.inspect", req)
+	return &inspect.Snapshot{Host: req.Host}, nil
+}
+
+func (f *fakeBackend) LogQuery(_ context.Context, req wire.LogQueryRequest) (*wire.LogQueryResult, error) {
+	f.record("log.query", req)
+	return &wire.LogQueryResult{Host: req.Host, Sources: []string{"app"}, Events: nil}, nil
+}
+
+func (f *fakeBackend) LogWatch(_ context.Context, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {
+	f.record("log.watch", req)
+	return &wire.LogWatchResult{Cursor: 1}, nil
+}
+
+func (f *fakeBackend) Capture(_ context.Context, req wire.CaptureRequest) (*wire.CaptureResult, error) {
+	f.record("capture", req)
+	return &wire.CaptureResult{}, nil
+}
+
+func (f *fakeBackend) Diagnose(_ context.Context, req wire.DiagnoseRequest) (*wire.DiagnoseResult, error) {
+	f.record("diagnose", req)
+	return &wire.DiagnoseResult{Host: req.Host}, nil
 }

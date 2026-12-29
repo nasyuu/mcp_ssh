@@ -230,6 +230,7 @@ type Host struct {
 	Attributes   map[string]string `yaml:"attributes" json:"attributes,omitempty"`
 	Jump         []string          `yaml:"jump" json:"jump,omitempty"`
 	LoginProfile string            `yaml:"login_profile" json:"login_profile"`
+	LogProfiles  []string          `yaml:"log_profiles" json:"log_profiles,omitempty"`
 	Credentials  CredentialRefs    `yaml:"credentials" json:"credentials"`
 	Shell        string            `yaml:"shell" json:"shell"`
 	Encoding     string            `yaml:"encoding" json:"encoding"`
@@ -238,12 +239,13 @@ type Host struct {
 
 // Group bundles hosts and supplies inherited defaults (Q8).
 type Group struct {
-	Name     string            `yaml:"name" json:"name"`
-	Parents  []string          `yaml:"parents" json:"parents,omitempty"`
-	Tags     map[string]string `yaml:"tags" json:"tags,omitempty"`
-	Defaults map[string]string `yaml:"defaults" json:"defaults,omitempty"`
-	Init     []string          `yaml:"init" json:"init,omitempty"`
-	FailOn   []string          `yaml:"fail_on" json:"fail_on,omitempty"`
+	Name        string            `yaml:"name" json:"name"`
+	Parents     []string          `yaml:"parents" json:"parents,omitempty"`
+	Tags        map[string]string `yaml:"tags" json:"tags,omitempty"`
+	Defaults    map[string]string `yaml:"defaults" json:"defaults,omitempty"`
+	Init        []string          `yaml:"init" json:"init,omitempty"`
+	FailOn      []string          `yaml:"fail_on" json:"fail_on,omitempty"`
+	LogProfiles []string          `yaml:"log_profiles" json:"log_profiles,omitempty"`
 }
 
 // LoginStep is one step of a login profile (Q15–Q19). The step vocabulary is
@@ -281,6 +283,24 @@ type LoginProfile struct {
 	Steps  []LoginStep `yaml:"steps" json:"steps,omitempty"`
 	Init   []string    `yaml:"init" json:"init,omitempty"`
 	FailOn []string    `yaml:"fail_on" json:"fail_on,omitempty"`
+}
+
+// LogProfile is a reusable log source definition (Q59). Global profiles live
+// in Config.LogProfiles; hosts and groups reference them by name so product,
+// host and group layers share the same definition.
+type LogProfile struct {
+	Name      string   `yaml:"name" json:"name"`
+	Kind      string   `yaml:"kind" json:"kind,omitempty"` // file | rotated | system | container | pod | command
+	Path      string   `yaml:"path" json:"path,omitempty"`
+	Paths     []string `yaml:"paths" json:"paths,omitempty"`
+	Format    string   `yaml:"format" json:"format,omitempty"`
+	Timezone  string   `yaml:"timezone" json:"timezone,omitempty"`
+	Command   string   `yaml:"command" json:"command,omitempty"`
+	System    string   `yaml:"system" json:"system,omitempty"`
+	Container string   `yaml:"container" json:"container,omitempty"`
+	Namespace string   `yaml:"namespace" json:"namespace,omitempty"`
+	Pod       string   `yaml:"pod" json:"pod,omitempty"`
+	MaxDepth  int      `yaml:"max_depth" json:"max_depth,omitempty"`
 }
 
 // Client is a registered client (Q142).
@@ -343,6 +363,7 @@ type Config struct {
 	Hosts           []Host          `yaml:"hosts" json:"hosts,omitempty"`
 	Groups          []Group         `yaml:"groups" json:"groups,omitempty"`
 	LoginProfiles   []LoginProfile  `yaml:"login_profiles" json:"login_profiles,omitempty"`
+	LogProfiles     []LogProfile    `yaml:"log_profiles" json:"log_profiles,omitempty"`
 	Clients         []Client        `yaml:"clients" json:"clients,omitempty"`
 	Policies        []Policy        `yaml:"policies" json:"policies,omitempty"`
 	Limits          Limits          `yaml:"limits" json:"limits"`
@@ -646,7 +667,63 @@ func (v *validator) top(cfg Config) {
 	v.groups(cfg, groups)
 	v.sessionAndHostSettings(cfg)
 	v.loginProfiles(cfg, profiles)
+	v.logProfiles(cfg)
 	v.policies(cfg, clients)
+}
+
+// logProfiles validates the reusable log profiles and the references from
+// hosts and groups (Q58/Q59).
+func (v *validator) logProfiles(cfg Config) {
+	known := map[string]bool{}
+	for i, lp := range cfg.LogProfiles {
+		p := fmt.Sprintf("log_profiles[%d]", i)
+		if lp.Name == "" {
+			v.addf(p+".name", "log profile name is required")
+		} else if known[lp.Name] {
+			v.addf(p+".name", "duplicate log profile %q", lp.Name)
+		}
+		known[lp.Name] = true
+		switch lp.Kind {
+		case "", "file", "rotated", "command", "journald", "docker", "podman", "containerd", "kubernetes", "k8s":
+		default:
+			v.addf(p+".kind", "unknown log source kind %q", lp.Kind)
+		}
+		switch lp.Format {
+		case "", "auto", "text", "plain", "json", "jsonl", "logfmt", "regex", "nginx", "syslog", "java", "go", "kv":
+		default:
+			v.addf(p+".format", "unknown log format %q", lp.Format)
+		}
+		if lp.Kind == "command" && lp.Command == "" {
+			v.addf(p+".command", "command log profiles require a command")
+		}
+		if lp.Timezone != "" {
+			if _, err := time.LoadLocation(lp.Timezone); err != nil {
+				v.addf(p+".timezone", "unknown timezone %q", lp.Timezone)
+			}
+		}
+		for j, path := range lp.Paths {
+			if path == "" {
+				v.addf(fmt.Sprintf("%s.paths[%d]", p, j), "log path must not be empty")
+			}
+		}
+		if lp.MaxDepth < 0 {
+			v.addf(p+".max_depth", "must not be negative")
+		}
+	}
+	for i, h := range cfg.Hosts {
+		for j, name := range h.LogProfiles {
+			if !known[name] {
+				v.addf(fmt.Sprintf("hosts[%d].log_profiles[%d]", i, j), "unknown log profile %q", name)
+			}
+		}
+	}
+	for i, g := range cfg.Groups {
+		for j, name := range g.LogProfiles {
+			if !known[name] {
+				v.addf(fmt.Sprintf("groups[%d].log_profiles[%d]", i, j), "unknown log profile %q", name)
+			}
+		}
+	}
 }
 
 // indexes builds name → index maps and reports duplicate names.

@@ -60,26 +60,26 @@
 |[Q54](decisions.md#q54)|REQ-54|[11b](../tasks/phase-11.md#t11b)|AT-54|未验证|—|
 |[Q55](decisions.md#q55)|REQ-55|[05a](../tasks/phase-05.md#t05a)|AT-55|待验收|1de79de；幂等键同域同请求返回旧任务，异参拒绝|
 |[Q56](decisions.md#q56)|REQ-56|[05c](../tasks/phase-05.md#t05c)|AT-56|待验收|1de79de、`internal/output`；head/tail/head_tail/range/filter/full/reference 有界视图|
-|[Q57](decisions.md#q57)|REQ-57|[07c](../tasks/phase-07.md#t07c)|AT-57|未验证|—|
-|[Q58](decisions.md#q58)|REQ-58|[07a](../tasks/phase-07.md#t07a)|AT-58|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q59](decisions.md#q59)|REQ-59|[07a](../tasks/phase-07.md#t07a)|AT-59|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q60](decisions.md#q60)|REQ-60|[07a](../tasks/phase-07.md#t07a)|AT-60|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q61](decisions.md#q61)|REQ-61|[07a](../tasks/phase-07.md#t07a)|AT-61|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q62](decisions.md#q62)|REQ-62|[07a](../tasks/phase-07.md#t07a)|AT-62|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q63](decisions.md#q63)|REQ-63|[07a](../tasks/phase-07.md#t07a)|AT-63|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q64](decisions.md#q64)|REQ-64|[07a](../tasks/phase-07.md#t07a)|AT-64|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q65](decisions.md#q65)|REQ-65|[07b](../tasks/phase-07.md#t07b)|AT-65|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q66](decisions.md#q66)|REQ-66|[07b](../tasks/phase-07.md#t07b)|AT-66|未验证|原型 POC-09 通过，正式实现见主任务|
-|[Q67](decisions.md#q67)|REQ-67|[07b](../tasks/phase-07.md#t07b)|AT-67|未验证|—|
-|[Q68](decisions.md#q68)|REQ-68|[07b](../tasks/phase-07.md#t07b)|AT-68|未验证|—|
-|[Q69](decisions.md#q69)|REQ-69|[07c](../tasks/phase-07.md#t07c)|AT-69|未验证|—|
-|[Q70](decisions.md#q70)|REQ-70|[07c](../tasks/phase-07.md#t07c)|AT-70|未验证|—|
-|[Q71](decisions.md#q71)|REQ-71|[07c](../tasks/phase-07.md#t07c)|AT-71|未验证|—|
-|[Q72](decisions.md#q72)|REQ-72|[07c](../tasks/phase-07.md#t07c)|AT-72|未验证|—|
-|[Q73](decisions.md#q73)|REQ-73|[07c](../tasks/phase-07.md#t07c)|AT-73|未验证|—|
-|[Q74](decisions.md#q74)|REQ-74|[07c](../tasks/phase-07.md#t07c)|AT-74|未验证|—|
-|[Q75](decisions.md#q75)|REQ-75|[07b](../tasks/phase-07.md#t07b)|AT-75|未验证|—|
-|[Q76](decisions.md#q76)|REQ-76|[07b](../tasks/phase-07.md#t07b)|AT-76|未验证|—|
+|[Q57](decisions.md#q57)|REQ-57|[07c](../tasks/phase-07.md#t07c)|AT-57|待验收|`internal/inspect/inspect.go` Collect 磁盘/CPU/内存/进程/端口/服务/负载探测，失败保留原文（TestCollectParsesLinuxEvidence、TestCollectFallbacksAndFailuresKeepRaw）|
+|[Q58](decisions.md#q58)|REQ-58|[07a](../tasks/phase-07.md#t07a)|AT-58|待验收|346a469；`internal/logsource` Source/SourcesFromProfile 文件/轮转/压缩/系统/容器/Pod/自定义命令统一源（TestSourceDiscoveryProfilesAndOpen、TestCommandSourcesAndLocators）|
+|[Q59](decisions.md#q59)|REQ-59|[07a](../tasks/phase-07.md#t07a)|AT-59|待验收|346a469；`internal/config` LogProfiles 全局/组/主机引用与校验、临时路径参数（`logprofile_test.go`、TestSourceDiscoveryProfilesAndOpen）|
+|[Q60](decisions.md#q60)|REQ-60|[07a](../tasks/phase-07.md#t07a)|AT-60|待验收|346a469；`internal/logsource` Discover 限深度/数量/时间，进程/服务/授权配置定位（TestCommandSourcesAndLocators、TestSourceDiscoveryProfilesAndOpen）|
+|[Q61](decisions.md#q61)|REQ-61|[07a](../tasks/phase-07.md#t07a)|AT-61|待验收|346a469；时间过滤支持相对/绝对/跨天/前后/最近 N 条/任务窗口并标注时区可信度（TestParseFormatsAndTimezone、TestFilter）|
+|[Q62](decisions.md#q62)|REQ-62|[07a](../tasks/phase-07.md#t07a)|AT-62|待验收|346a469；FilterEvents 关键词/正则/级别/排除/AND-OR/JSON 字段/行范围（TestFilter）|
+|[Q63](decisions.md#q63)|REQ-63|[07a](../tasks/phase-07.md#t07a)|AT-63|待验收|346a469；物理行与事件两种读取，多行堆栈完整上下文（TestParseTextAndMultilineStack）|
+|[Q64](decisions.md#q64)|REQ-64|[07a](../tasks/phase-07.md#t07a)|AT-64|待验收|346a469；文本/JSONL/Java/Nginx/Syslog/Python/自定义正则解析，失败保留原文（TestParseFormatsAndTimezone、TestParseCustomAndDetect）|
+|[Q65](decisions.md#q65)|REQ-65|[07b](../tasks/phase-07.md#t07b)|AT-65|待验收|85eaf79；`internal/logwatch` Watcher Start/Pause/Resume/Stop/Events 独立 Watch 与增量读（TestIncrementalReadFilterAndCheckpoint）|
+|[Q66](decisions.md#q66)|REQ-66|[07b](../tasks/phase-07.md#t07b)|AT-66|待验收|85eaf79；CheckpointStore 按文件身份+偏移/原生游标保存与临时检查点（TestIncrementalReadFilterAndCheckpoint）|
+|[Q67](decisions.md#q67)|REQ-67|[07b](../tasks/phase-07.md#t07b)|AT-67|待验收|85eaf79；轮转/截断/重建/归档/重连/Pod 替换处理重复与缺口（TestRotationAndTruncationGaps、TestReconnectGap、TestUpdateSourcesPodReplaced）|
+|[Q68](decisions.md#q68)|REQ-68|[07b](../tasks/phase-07.md#t07b)|AT-68|待验收|85eaf79；触发器关键词/阈值/静默仅通知，不产生授权（TestTriggersMatchThresholdSilence）|
+|[Q69](decisions.md#q69)|REQ-69|[07c](../tasks/phase-07.md#t07c)|AT-69|待验收|`internal/diagnosis.BuildTimeline` 多节点时序合并/分组并标注时钟偏差、来源与位置（`internal/diagnosis` 测试）|
+|[Q70](decisions.md#q70)|REQ-70|[07c](../tasks/phase-07.md#t07c)|AT-70|待验收|`internal/diagnosis.Correlate` Trace/Span/Request/Session/业务 ID 有证据建树（TestReplayFlowCaptureRedactsAndCorrelates）|
+|[Q71](decisions.md#q71)|REQ-71|[07c](../tasks/phase-07.md#t07c)|AT-71|待验收|`internal/diagnosis.ClusterAnomalies` 异常归一聚类统计频率/首末时间/节点/样本（`internal/diagnosis` 测试）|
+|[Q72](decisions.md#q72)|REQ-72|[07c](../tasks/phase-07.md#t07c)|AT-72|待验收|`internal/capture` Compare 时间段/主机/环境/检查点/任务比较与忽略字段（TestCaptureExportFormatsRedactionAndGaps）|
+|[Q73](decisions.md#q73)|REQ-73|[07c](../tasks/phase-07.md#t07c)|AT-73|待验收|`internal/capture` Start/Mark/Stop 组织来源、业务标记、窗口与任务（TestCaptureExportFormatsRedactionAndGaps）|
+|[Q74](decisions.md#q74)|REQ-74|[07c](../tasks/phase-07.md#t07c)|AT-74|待验收|`internal/capture.Export` ZIP/tar.gz/JSON/Markdown 诊断包，清单列缺口、脱敏、本地输出 0600（TestCaptureExportFormatsRedactionAndGaps）|
+|[Q75](decisions.md#q75)|REQ-75|[07b](../tasks/phase-07.md#t07b)|AT-75|待验收|85eaf79；`internal/logwatch` 远端按需过滤、本地有界缓冲、磁盘缓存与背压（TestBufferBoundsAndCheckpointStore）|
+|[Q76](decisions.md#q76)|REQ-76|[07b](../tasks/phase-07.md#t07b)|AT-76|待验收|85eaf79；缓存/回放/审计独立保留，可固定/清理/禁止落盘并告警（`internal/logwatch` 缓存与 `internal/capture`）|
 |[Q77](decisions.md#q77)|REQ-77|[08a](../tasks/phase-08.md#t08a)|AT-77|未验证|—|
 |[Q78](decisions.md#q78)|REQ-78|[08a](../tasks/phase-08.md#t08a)|AT-78|未验证|—|
 |[Q79](decisions.md#q79)|REQ-79|[08a](../tasks/phase-08.md#t08a)|AT-79|未验证|—|
@@ -206,7 +206,7 @@
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
 |[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
 |[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
-|[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|未验证|—|
+|[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|待验收|`internal/simulator` 内置场景、Materialize、Request 请求/日志/异常/配置/交互安装可重放（TestBuiltinAndMaterialize、TestInstallReplayValidatesAndHidesSecrets）|
 |[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|未验证|—|
 |[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|未验证|—|
 |[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|未验证|—|

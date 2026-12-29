@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+### Phase 07（日志、Capture、故障诊断）
+
+- 新增 `internal/logsource`（346a469）：多格式日志解析（文本/JSONL/Java/Nginx/Syslog/Python/自定义正则）、多行堆栈上下文、时区与时间过滤、关键词/正则/级别/排除/AND-OR/JSON 字段/行范围过滤、物理行与事件两种读取、文件/轮转/压缩/系统/容器/Pod/自定义命令统一日志源、有界目录发现、Log Profile 继承与临时路径。
+- 新增 `internal/logwatch`（85eaf79）：Daemon 独立日志 Watch（启停、暂停、继续、增量读）、文件身份+偏移检查点、轮转/截断/重建/归档/重连/Pod 替换的重复与缺口处理、关键词/阈值/静默触发器（只通知不授权）、有界缓冲与背压、磁盘缓存。
+- 新增 `internal/inspect`、`internal/diagnosis`、`internal/capture`、`internal/simulator`：主机证据探测；多节点时序合并与时钟偏差标注；Trace/Span/Request/Session/业务 ID 关联；异常聚类；时间段/主机/环境/检查点/任务比较；Capture 组织与 ZIP/tar.gz/JSON/Markdown 诊断包（缺口清单、脱敏、本地 0600）；可重放模拟产品。
+- 配置新增 `log_profiles`（全局/组/主机引用）校验与 Schema（`internal/config/logprofile_test.go`）。
+- `internal/app` 新增 `Diagnostics` 门面（策略/审批/审计门控）：主机巡检、日志查询、日志 Watch 管理、Capture 生命周期与导出、关联诊断；`internal/wire` 扩展 `Inspect`/`LogQuery`/`LogWatch`/`Capture`/`Diagnose` Backend 接口与请求结果结构；`internal/daemon/api` 新增 `host.inspect`、`log.query`、`log.watch`、`capture`、`diagnose` 路由；`internal/daemonclient` 对应客户端方法。
+- `internal/mcpserver` 新增 `mssh_log`、`mssh_capture`、`mssh_diagnose` 工具并加入 debug/diagnosis/deployment/container/kubernetes/full 预设（minimal 保持 4 个核心工具）。
+- 测试：`internal/logsource`（7 测试）、`internal/logwatch`（9 测试）、`internal/simulator`（8 测试）、`internal/inspect`（3 测试）、`internal/capture`（含 `TestReplayFlowCaptureRedactsAndCorrelates`）、`internal/diagnosis`、`internal/config`、`internal/app`、`internal/mcpserver`、`internal/daemon/api`、`internal/daemonclient` 全部通过；`go build ./...`、`go test ./...` 全绿。
+
 ### Phase 06（MCP 核心）
 
 - MCP 06c（72aff97）：Tasks 扩展协商与 `tasks/get`、`tasks/list`、`tasks/cancel`、`tasks/result` 自定义方法（保留 Task ID 轮询兼容）；`mssh://hosts`、`mssh://sessions/{id}`、`mssh://tasks/{id}/output` Resources（每读复核权限）；资源订阅经事件游标推送 `notifications/resources/updated`；任务等待推送 `notifications/progress`；可选 Streamable HTTP（默认关闭，`mssh mcp serve --http-addr`，独立 Bearer 令牌，非回环强制 TLS，仅 `/mcp` 路由且仅暴露 MCP 工具）。

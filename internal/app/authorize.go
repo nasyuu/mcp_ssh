@@ -364,6 +364,9 @@ func (a *App) Reload(ctx context.Context) error {
 // Close stops sessions, the credential store, audit and storage.
 func (a *App) Close() error {
 	a.closeOnce.Do(func() {
+		if a.diag != nil {
+			a.diag.close()
+		}
 		if a.history != nil {
 			a.history.stop()
 		}

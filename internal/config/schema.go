@@ -140,6 +140,7 @@ var requiredFields = map[string][]string{
 	"Group":         {"name"},
 	"Policy":        {"name", "effect"},
 	"LoginProfile":  {"name"},
+	"LogProfile":    {"name"},
 	"Client":        {"name"},
 	"LoginStep":     {"action"},
 	"RedactionRule": {"pattern"},

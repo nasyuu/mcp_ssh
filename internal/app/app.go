@@ -95,6 +95,7 @@ type App struct {
 	taskExec *TaskExecutor
 	tasks    *task.Engine
 	history  *taskHistory
+	diag     *Diagnostics
 
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
@@ -179,6 +180,12 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		return nil, fmt.Errorf("app: open task history: %w", err)
 	}
 	a.history = hist
+	diag, err := newDiagnostics(a, opts.DataDir)
+	if err != nil {
+		_ = a.Close()
+		return nil, fmt.Errorf("app: open diagnostics: %w", err)
+	}
+	a.diag = diag
 
 	if err := a.rebind(snap); err != nil {
 		_ = a.Close()
