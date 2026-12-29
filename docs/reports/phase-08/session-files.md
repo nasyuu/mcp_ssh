@@ -52,3 +52,59 @@ go test ./internal/app -run 'TestSwitchedSession(Edit|StructuredEdit)' -count=1
 go test ./internal/app -run 'TestSwitchedSession(Edit|StructuredEdit|EditApprovalBoundToDigest)' -count=1   # ok
 go test ./internal/files ./internal/session ./internal/cli ./internal/mcpserver ./internal/daemon/... -count=1  # ok
 ```
+
+## 08.3f 切层后流式传输（Q90、Q96）
+
+### 行为
+
+- 仅当请求目标同时给出 `session` 与 `user`，且该会话当前活动层为 `su`/`sudo`、`IdentityKnown` 为真、`top.User == user` 时，才为传输打开切换层文件系统；否则拒绝，不回退到 SSH 登录用户或 SFTP 登录层。
+- 每次打开切换层端点都重新授权（动作 `file.transfer`、`Identity=user`、按层类型给出 `Privilege`，主题绑定 `session/host/user/layer/operation/path`），并固定会话控制租约（`PinLoginLease`，绑定租约 epoch 与 `loginRevision`）。源端与目标端各自校验。
+- 新增 `internal/session/layer_fs.go`：实现 `files.FS` 的 `LayerFS`，每次探测前执行 `pin()` 并校验 `whoami`/`hostname`，采用每块一个前台有界探测（`RunFileProbe`，输出不进入终端流、历史、回放和审计）：
+  - `Stat`/`OpenRead`：分块 base64 读取（16 KiB 原始字节/块），脚本复核规范绝对路径、普通文件（拒绝符号链接）、属主/目录属主、`wc -c` 字节数与摘要；`Stat` 返回 kind/size/mode/uid/gid。
+  - `Write`：分块 base64 写入（16 KiB/块），首块创建同目录私有临时名（0000 起步，成功后设置目标模式）并校验字节数与 SHA-256，后续块以 `Append` 续写并校验累积字节数；`WriteOptions.Append` 要求目标存在并按目标属主校验。
+  - `Rename`：替换前复核源/目标身份、属主、规范路径、源摘要与租约，原子 `mv` 后再次校验最终摘要；目标已存在返回 `FILE_CONFLICT`。
+  - `Mkdir`/`Remove`/`RealPath` 同样经当前层身份复核与规范路径检查；`Chtimes` 不修改（返回 nil），`Free` 返回不可知。
+  - `PrepareResume(ctx,p,offset)`：校验暂存文件存在、属主与目的目录一致、为普通文件且当前大小等于已校验前缀 `offset`，否则返回冲突，确保恢复只追加在已校验前缀之后。
+- 异步传输复用既有 `transfer.Job`：`transferCopyAsync` 在提交前对每个会话端点固定租约并预授权，`open` 回调在开始/恢复前重新复核；作业使用隔离私有暂存名（`IsolateResume`），默认模式 0600（除非 `PreserveMode`），保留源端到发布步骤的租约检查（`sessionSource` → `checkedDestination`），取消/清理动作同样经当前层验证。
+- `transfer.Manager` 的作业生命周期：暂停/恢复/取消/进度查询沿用既有接口；恢复时重新打开文件系统并复核前缀摘要；断线、切层退出、重入、撤权后旧作业的租约 pin 失效，恢复或清理都不会借用新身份；失败作业不发布目标文件。
+- 单块写探测参数通过 `layerFSArgs` 传入（允许至 256 KiB，仅用于 base64 分块，不接受控制字符），复用 08.3e 的最小字面量参数限制保持不变。
+- 传输数据不进入命令历史、终端回放、审计或作业标签；作业仅记录源/目标描述与字节/摘要。
+
+### 接口兼容性
+
+- Daemon：`transfer.copy` 请求结构不变；源/目标 `FileTarget` 可在 `session` 之外携带与已切换层一致的 `user`。同步会话传输仍拒绝 `resume`（`session resume unavailable`），异步作业自动续传。
+- CLI：`upload`/`download`/`transfer copy` 的 `--session*` 目标允许同时提供 `--user`；`file list/stat/search` 仍拒绝 `--user`；端口、容器、Pod、本地会话目标仍拒绝。
+- MCP：`mssh_transfer` 的 `copy` 对 `session`/`to_session` 目标允许 `user`/`to_user`；其余动作与覆盖参数校验不变。
+- `transfer.Options` 与 `files.WriteOptions` 的新增字段来自 main 已合入的 SCP 协议改动，本任务仅适配 `LayerFS.Write` 接受 `Size`/`HasSize`（忽略，按流式写）。
+- 主接口合并：已合并 `origin/main`（c726249，含 09/10/14/15/16/18/21/22/23/24），冲突以 main 的 `WriteOptions`、`transfer` 路由与 `FileStructuredEditRequest.KeyPath` 为准。
+
+### 新增测试与覆盖
+
+- `internal/app/files_session_layer_transfer_test.go`
+  - `TestSwitchedSessionTransferSync`：切层上传（保留 0640 模式、SHA-256/字节）、切层下载、两个切层会话间中继；命令历史 `Recent()`、终端输出、审计导出均不含合成文件内容或 base64。
+  - `TestSwitchedSessionTransferRequiresVerifiedLayer`：错误用户拒绝且不写文件；会话目标与登录层混用/缺少已切换层时拒绝且无回退；中继两端分别校验；符号链接目标拒绝；撤销租约后拒绝。
+  - `TestSwitchedSessionTransferAsyncPauseResume`：64 KiB 合成二进制（含 NUL/ESC）切层上传与下载的异步进度、暂停、恢复、私有暂存、最终 SHA-256 与两端状态；`pause` 后进度在受限速率下稳定。
+  - `TestSwitchedSessionTransferAsyncCleanup`：取消后目标不发布且私有暂存被清理；恢复前前缀被破坏 → 拒绝/冲突并清理；租约撤销后旧作业恢复失败、不发布、保留私有暂存（与首层会话异步作业语义一致）。
+- `internal/cli/files_session_layer_transfer_test.go`：`upload`/`download`/`transfer copy` 透传 `--user` 与 `--session*`、`--async/--resume/--rate-limit/--approval`；拒绝端口/容器/空白会话/本地会话。
+- `internal/mcpserver/files_session_layer_transfer_test.go`：`mssh_transfer` `copy` 的 `session`+`user`、`to_session`+`to_user`、本地下载组合；拒绝端口、容器、本地主机、缺主机、空白会话。
+- `internal/app/files_session_closeout_test.go`（08.3 收尾，Q90/Q96）
+  - `TestSwitchedSessionCloseoutLayerExit`：`su` 后切回登录层，旧切换用户读/传均拒绝且不写文件，未回退到登录层；显式登录层预览仍可用（不借用身份）；重新 `su` 后恢复；审批确认期间退出层导致替换被拒绝、原文件与目录无临时文件泄漏。
+  - `TestSwitchedSessionCloseoutReconnect`：切层异步上传中断线 → 作业失败不发布；`Reconnect` 报告更深层丢失且不重放（层只剩登录层）；此后切层读/写/传均拒绝不落盘；显式登录层传输仍可用；旧失败作业恢复不借用新身份且不发布；重新 `su` 后新传输端到端校验；重新进入后错误目标用户的中继仍被拒绝且不写目标。
+  - `TestSwitchedSessionCloseoutCancel`：限速同步切层传输中途取消 → 返回错误、目标不发布、同目录无残留暂存；取消后层仍可用于新的二进制传输。
+
+### 失败复现与修复记录
+
+- 失败 1：`go test ./internal/app -run 'TestSwitchedSessionTransfer' -count=1`（实现前）→ `INVALID_ARGUMENT: a session target requires a remote host and cannot override user or port`（会话目标携带 user 被统一拒绝）。
+- 失败 2：首轮实现后上传报 `FILE_CONFLICT`（exit 48）：macOS BSD `wc -c` 输出前导空格导致脚本字符串比较失败；改用 `wc -c | tr -d ' '` 归一化。
+- 失败 3：16 KiB 写分块被 `layerArgs` 的 4096 字节单参数上限拒绝 → 新增 `layerFSArgs` 仅放宽分块 base64 参数。
+- 失败 4：64 KiB 上传按 2 KiB 分块需 32 次探测、每次约 0.3–0.6 s，叠加上下限速后接近 30 s 默认租约 TTL 而被撤销 → 写分块调整为 16 KiB（每次探测携带约 22 KiB base64 参数），测试通过且保留租约/身份变化保护。
+- 失败 5（08.3 收尾测试初版）：登录层会话目标误用真实绝对路径（会话 SFTP 视图以登录用户 home 为根）→ 改用相对 home 的会话路径 `/closeout-*`；删除夹具中同 uid 无法区分的跨用户断言。最终通过。
+
+### 命令与结果
+
+```sh
+go test ./internal/app -run 'TestSwitchedSessionTransfer' -count=1 -v            # PASS（Sync/RequiresVerifiedLayer/AsyncPauseResume/AsyncCleanup）
+go test ./internal/app -run 'TestSwitchedSessionCloseout' -count=1 -v           # PASS（LayerExit/Reconnect/Cancel）
+go test ./internal/cli -run 'TestSessionLayerTransferCommands' -count=1 -v       # PASS
+go test ./internal/mcpserver -run 'TestMCPSessionLayerTransferTargets' -count=1 -v  # PASS
+```

@@ -232,7 +232,7 @@ mssh credential list
 {"target":{"host":"lab","session":"会话ID","user":"appuser","path":"/var/log/app.log"},"mode":"tail","lines":20}
 ```
 
-这里的 user 必须与已验证的当前用户一致。读取需要控制租约并重新按当前身份授权，需要审批时通过顶层 `approval_id` 携带批准记录。只允许已配置范围内的规范绝对路径，不接受符号链接。文件大小上限取 256 KiB 和配置读取上限中的较小值。远端需支持 sh、whoami、hostname、readlink -f、wc、head -c 和 base64。预览结果仅返回给调用方，终端订阅与回放不收录探测响应。切层后的编辑和传输尚未开放。
+这里的 user 必须与已验证的当前用户一致。读取需要控制租约并重新按当前身份授权，需要审批时通过顶层 `approval_id` 携带批准记录。只允许已配置范围内的规范绝对路径，不接受符号链接。文件大小上限取 256 KiB 和配置读取上限中的较小值。远端需支持 sh、whoami、hostname、readlink -f、wc、head -c 和 base64。预览结果仅返回给调用方，终端订阅与回放不收录探测响应。切层后的有界编辑与传输均已开放，但都只使用当前已验证的切换层身份，不会回退到 SSH 登录用户；离开该层、断线重连后更深层丢失或租约失效时，相关请求会被拒绝。
 
 ### CLI 会话文件操作
 
@@ -244,9 +244,12 @@ mssh file read lab:/var/log/app.log --session SESSION_ID --user appuser --approv
 mssh upload ./input.txt lab:/tmp/input.txt --session SESSION_ID --async
 mssh download lab:/tmp/input.txt ./copy.txt --session SESSION_ID
 mssh transfer copy lab:/tmp/input.txt sink:/tmp/copy.txt --source-session SOURCE_ID --destination-session DEST_ID --async
+mssh upload ./input.bin lab:/home/appuser/input.bin --session SESSION_ID --user appuser --overwrite --async --preserve-mode --rate-limit 1048576 --approval APPROVAL_ID
+mssh download lab:/home/appuser/output.bin ./output.bin --session SESSION_ID --user appuser --overwrite --approval APPROVAL_ID
+mssh transfer copy lab:/home/appuser/a.bin sink:/home/appuser/b.bin --source-session SOURCE_ID --destination-session DEST_ID --user appuser --async --rate-limit 1048576 --approval APPROVAL_ID
 ```
 
-首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后支持 `file read`、`file edit` 和 `file structured-edit`，必须同时提供 `--user` 复核当前已验证身份。有界编辑（单文件上限 256 KiB）在替换前重新校验身份、属主、路径、租约和原始内容摘要，审批绑定会话、目标用户、操作与修改前后的 SHA-256；文件内容只进入前台有界探测，不写入命令历史、回放、审计或备份差异以外的输出。首次提交可省略 `--approval`，按返回的审批流程处理：
+首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后支持 `file read`、`file edit`、`file structured-edit` 以及针对该层的 `upload`、`download` 和 `transfer copy`，必须同时提供 `--user` 核对当前已验证身份。切层传输只访问规范绝对路径下的普通文件，逐块通过当前活动层的有界前台探测读写并复核 `whoami`、`hostname`、属主、路径和租约；数据内容不进入命令历史、终端回放或审计。异步作业支持进度、暂停、恢复和取消，恢复前复核已有分块的前缀摘要；源或目标任一端身份、层、路径或授权不再匹配时立即拒绝且不发布目标文件，取消或失败时清理本次私有暂存文件。同步会话传输与首层一致不接受 `--resume`；异步作业自动使用私有暂存名续传。两端 `--user` 必须分别与各自已验证的切换层用户一致。有界编辑（单文件上限 256 KiB）在替换前重新校验身份、属主、路径、租约和原始内容摘要，审批绑定会话、目标用户、操作与修改前后的 SHA-256；文件内容只进入前台有界探测，不写入命令历史、回放、审计或备份差异以外的输出。首次提交可省略 `--approval`，按返回的审批流程处理：
 
 ```sh
 mssh file edit lab:/home/appuser/app.conf --session SESSION_ID --user appuser --overwrite --content @app.conf --backup --approval APPROVAL_ID
@@ -268,10 +271,12 @@ mssh file structured-edit lab:/home/appuser/config.json name --session SESSION_I
 {"action":"structured_edit","host":"lab","session":"SESSION_ID","user":"appuser","path":"/home/appuser/config.json","key_path":"name","value":"new","backup":true,"approval_id":"APPROVAL_ID"}
 ```
 
-调用 `mssh_transfer` 在两个首层会话间异步中继，使用返回的作业 ID 查询进度。
+调用 `mssh_transfer` 在两个会话间异步中继，使用返回的作业 ID 查询进度（查询、暂停、恢复、取消沿用 `transfer_job` 动作）。切换层后的会话在目标对象中提供与已验证层一致的 `user` / `to_user`；任一端不匹配、层已退出、重连后深层未重新进入或租约失效都会拒绝，不回退到 SSH 登录用户。
 
 ```json
-{"action":"copy","host":"lab","session":"SOURCE_ID","path":"/tmp/input.txt","to_host":"sink","to_session":"DEST_ID","to_path":"/tmp/copy.txt","async":true}
+{"action":"copy","host":"lab","session":"SOURCE_ID","path":"/home/appuser/input.bin","to_host":"sink","to_session":"DEST_ID","to_user":"appuser","to_path":"/home/appuser/copy.bin","async":true,"resume":true,"rate_limit":1048576,"overwrite":true,"approval_id":"APPROVAL_ID"}
 ```
+
+`mssh_transfer` 的 `copy` 对本地与会话端点组合同样适用（例如本地上传到已切换层的会话）。
 
 本地端省略对应主机和会话字段。仅 `copy` 支持顶层 `session` 和 `to_session`。显式空值会被拒绝。
