@@ -1,0 +1,8 @@
+== acceptance suite log ==
+   PASS: passed=581 failed=0 skipped=5 (137.46s) 
+evidence written to /tmp/qa-final48/logsuite (acceptance.md, acceptance.json, acceptance.xml)
+
+real	2m17.881s
+user	0m19.544s
+sys	0m16.969s
+EXIT=0

@@ -1,0 +1,13 @@
+=== gofmt -l . ===
+GOFMT_EXIT=0
+=== gofmt -s -l . ===
+GOFMT_S_EXIT=0
+=== go vet ./... ===
+GOVET_EXIT=0
+=== staticcheck ./... ===
+STATICCHECK_EXIT=0
+=== golangci-lint run ./... ===
+0 issues.
+GOLANGCI_EXIT=0
+=== go build ./... ===
+GOBUILD_EXIT=0

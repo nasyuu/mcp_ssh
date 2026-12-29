@@ -1,0 +1,606 @@
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.02s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+    coverage_cli2_daemon_test.go:122: daemon resume: UNAVAILABLE: connection closed
+--- FAIL: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+    coverage_cli2_daemon_test.go:122: daemon resume: UNAVAILABLE: connection closed
+--- FAIL: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+    coverage_cli2_daemon_test.go:114: daemon emergency-stop: UNAVAILABLE: connection closed
+--- FAIL: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.00s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.00s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.00s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+=== RUN   TestCovCli2DaemonStatusAndLifecycle
+--- PASS: TestCovCli2DaemonStatusAndLifecycle (0.01s)
+FAIL
+FAIL	mssh/internal/cli	1.900s
+FAIL

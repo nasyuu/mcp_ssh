@@ -1,0 +1,46 @@
+package cli
+
+import (
+	"context"
+	"log/slog"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"mssh/internal/app"
+	"mssh/internal/config"
+	"mssh/internal/daemon"
+	"mssh/internal/daemon/api"
+)
+
+func TestQAScratchDaemonStatusLoop(t *testing.T) {
+	dataDir := covCli2ShortDir(t)
+	cfgYAML := "version: 1\nmode: readonly\ncredential_store:\n  backend: file\n"
+	if err := os.WriteFile(filepath.Join(dataDir, "config.yaml"), []byte(cfgYAML), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	loader := config.NewLoader(config.LoaderOptions{DataDir: dataDir})
+	cfg, err := config.NewManager(config.ManagerOptions{Loader: loader})
+	if err != nil { t.Fatal(err) }
+	ctx := context.Background()
+	a, err := app.Open(ctx, app.Options{DataDir: dataDir, Config: cfg})
+	if err != nil { t.Fatal(err) }
+	t.Cleanup(func() { _ = a.Close() })
+	lf, err := os.Create("/tmp/qa-final48/scratch-daemon.log")
+	if err != nil { t.Fatal(err) }
+	defer lf.Close()
+	logger := slog.New(slog.NewTextHandler(lf, &slog.HandlerOptions{Level: slog.LevelDebug}))
+	d, err := daemon.New(daemon.Options{DataDir: dataDir, Version: "test", Logger: logger, Clients: daemon.NewMemoryClientStore(), Approvals: a.Approvals(), Redact: a.Redactor().Text})
+	if err != nil { t.Fatal(err) }
+	h := api.Register(d, a)
+	t.Cleanup(h.Close)
+	t.Cleanup(func() { _ = d.Stop(context.Background()) })
+	if err := d.Start(ctx); err != nil { t.Fatal(err) }
+	for i := 0; i < 3000; i++ {
+		_, _, err := covCli2RunRoot(t, "", "--data-dir", dataDir, "daemon", "status")
+		if err != nil {
+			t.Logf("first failure at iteration %d: %v", i, err)
+			t.Fatalf("failed")
+		}
+	}
+}

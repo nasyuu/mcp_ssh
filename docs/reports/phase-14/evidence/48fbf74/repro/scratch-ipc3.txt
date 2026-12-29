@@ -1,0 +1,7 @@
+=== RUN   TestQAScratchDialCallLoop
+    qa_scratch_test.go:25: call 1310: err=CONNECTION_CLOSED: connection closed doneClosedBefore=true doneClosedNow=true
+    qa_scratch_test.go:27: preClosedCount=0
+--- FAIL: TestQAScratchDialCallLoop (0.10s)
+FAIL
+FAIL	mssh/internal/ipc	0.431s
+FAIL

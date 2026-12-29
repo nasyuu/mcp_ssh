@@ -1,0 +1,102 @@
+# mssh/docs/reports/phase-14/evidence/48fbf74/repro
+found packages cli (cli_scratch_test.go) and ipc (ipc_scratch_test.go) in /Users/nasyuu/Code/mcp_ssh-wt/qa-final/docs/reports/phase-14/evidence/48fbf74/repro
+FAIL	mssh/docs/reports/phase-14/evidence/48fbf74/repro [setup failed]
+ok  	mssh/cmd/mcp-ssh	0.408s
+ok  	mssh/cmd/mssh	0.410s
+ok  	mssh/cmd/mssh-acceptance	2.345s
+ok  	mssh/cmd/mssh-release	0.328s
+ok  	mssh/internal/alias	0.288s
+ok  	mssh/internal/app	142.250s
+ok  	mssh/internal/approval	0.153s
+ok  	mssh/internal/audit	0.247s
+ok  	mssh/internal/backup	0.572s
+ok  	mssh/internal/batch	0.326s
+ok  	mssh/internal/bench	0.069s [no tests to run]
+ok  	mssh/internal/capture	0.310s
+ok  	mssh/internal/changeplan	0.287s
+ok  	mssh/internal/cli	3.200s
+ok  	mssh/internal/cluster	0.083s
+ok  	mssh/internal/config	0.241s
+ok  	mssh/internal/connect	5.603s
+ok  	mssh/internal/connpool	0.577s
+ok  	mssh/internal/container	0.406s
+ok  	mssh/internal/cred	0.935s
+ok  	mssh/internal/daemon	1.279s
+2026/12/29 23:46:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:vKDAIkQE+TMHVjqvRz8LFF+GtJt5CyscprT4oM9Cyvc
+2026/12/29 23:46:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3yJT9ISwhxPN015n2L0kd0y/FN9l2C1onr9MGpcwxp0
+2026/12/29 23:46:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YI/55ifo2hQAkRRa5fh8e4rrbRjfYPNvPWOXF9NeNwM
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3kr2gsmrDKKZ8n7OgsYQyIgQILsfM8MCoqr8P7po3Gg
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3kr2gsmrDKKZ8n7OgsYQyIgQILsfM8MCoqr8P7po3Gg
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3kr2gsmrDKKZ8n7OgsYQyIgQILsfM8MCoqr8P7po3Gg
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:S6ukkooBze6MyZblEABO9EPmr+L1+FAmG8dGmM582h8
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:S6ukkooBze6MyZblEABO9EPmr+L1+FAmG8dGmM582h8
+2026/12/29 23:46:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:S6ukkooBze6MyZblEABO9EPmr+L1+FAmG8dGmM582h8
+2026/12/29 23:46:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gfTp8K1tvMXiE0JrdmqjrFbxgEjw/Nply2aXkyHgYWk
+2026/12/29 23:46:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kFWLlqHf1wHBnMn9Xr1w5FSqwqyCvO0OtS6JeNgJr1s
+2026/12/29 23:46:51 INFO configuration reloaded revision=c3930e3c395f05bd
+2026/12/29 23:46:51 INFO configuration reloaded revision=7d91a498cbaab1ae
+--- FAIL: TestTransferRemoteToLocalOverSFTP (0.09s)
+    transfer_test.go:18: register agent-a: CONNECTION_CLOSED: connection closed
+FAIL
+FAIL	mssh/internal/daemon/api	7.870s
+ok  	mssh/internal/daemonclient	1.537s
+ok  	mssh/internal/diagnosis	0.312s
+ok  	mssh/internal/doctor	0.148s
+ok  	mssh/internal/encoding	0.292s
+ok  	mssh/internal/errcode	0.287s
+ok  	mssh/internal/event	0.578s
+ok  	mssh/internal/executor	6.392s
+ok  	mssh/internal/files	1.467s
+ok  	mssh/internal/filex	0.522s
+ok  	mssh/internal/forward	0.277s
+ok  	mssh/internal/host	0.297s
+ok  	mssh/internal/i18n	0.293s
+ok  	mssh/internal/inspect	0.296s
+ok  	mssh/internal/ipc	1.881s
+ok  	mssh/internal/lease	0.284s
+--- FAIL: TestRunSwitchesUserWithPasswordAndMFA (0.75s)
+    login_test.go:263: whoami after login = "sh: child setpgid (80452 to 80452): Operation not permitted\nappuser\n", <nil>; want appuser
+FAIL
+FAIL	mssh/internal/login	10.178s
+ok  	mssh/internal/logsource	0.343s
+ok  	mssh/internal/logwatch	0.942s
+ok  	mssh/internal/logx	2.423s
+ok  	mssh/internal/mcpconfig	0.081s
+ok  	mssh/internal/mcpserver	4.380s
+ok  	mssh/internal/migrate	0.389s
+ok  	mssh/internal/mirror	0.398s
+ok  	mssh/internal/output	0.510s
+ok  	mssh/internal/peercred	0.288s
+ok  	mssh/internal/policy	0.086s
+ok  	mssh/internal/quickcmd	0.294s
+ok  	mssh/internal/redact	0.092s
+ok  	mssh/internal/release	0.324s
+ok  	mssh/internal/render	0.302s
+ok  	mssh/internal/repl	0.330s
+ok  	mssh/internal/rsync	0.469s
+ok  	mssh/internal/scp	0.951s
+ok  	mssh/internal/service	0.284s
+ok  	mssh/internal/session	36.888s
+ok  	mssh/internal/share	0.190s
+ok  	mssh/internal/shellparse	0.317s
+ok  	mssh/internal/simulator	0.309s
+ok  	mssh/internal/skills	0.073s
+ok  	mssh/internal/sshtest	1.279s
+ok  	mssh/internal/sshx	10.936s
+ok  	mssh/internal/storage	0.640s
+ok  	mssh/internal/task	0.487s
+ok  	mssh/internal/termkeys	0.301s
+ok  	mssh/internal/termx	23.397s
+ok  	mssh/internal/transfer	0.736s
+ok  	mssh/internal/tui	0.320s
+ok  	mssh/internal/upgrade	2.118s
+ok  	mssh/internal/userservice	0.317s
+ok  	mssh/internal/vault	2.659s
+?   	mssh/internal/wire	[no test files]
+ok  	mssh/internal/workflow	0.317s
+FAIL
+
+real	2m23.598s
+user	0m50.008s
+sys	0m33.656s
+EXIT=1

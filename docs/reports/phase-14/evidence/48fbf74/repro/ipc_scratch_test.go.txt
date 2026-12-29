@@ -1,0 +1,32 @@
+package ipc_test
+
+import (
+	"context"
+	"testing"
+	"time"
+
+	"mssh/internal/ipc"
+)
+
+func TestQAScratchDialCallLoop(t *testing.T) {
+	_, path, _, token := newTestServer(t, nil)
+	hello := ipc.Hello{Protocol: ipc.ProtocolVersion, ClientVersion: "test", ClientID: "cli", Token: token}
+	pre, post := 0, 0
+	for i := 0; i < 30000; i++ {
+		c, err := ipc.Dial(context.Background(), path, hello, ipc.DialOptions{Timeout: 2 * time.Second})
+		if err != nil { t.Logf("dial %d: %v", i, err); break }
+		closed := false
+		select { case <-c.Done(): closed = true; default: }
+		if closed { pre++ }
+		var out struct{ Echo int `json:"echo"` }
+		err = c.Call(context.Background(), "echo", map[string]int{"v": i}, &out)
+		if err != nil {
+			select { case <-c.Done(): closed = true; default: }
+			t.Logf("call %d: err=%v doneClosedBefore=%v doneClosedNow=%v", i, err, closed, closed)
+			_ = c.Close()
+			t.Fatalf("preClosedCount=%d", pre)
+		}
+		_ = c.Close()
+	}
+	t.Logf("no failure in 30000 (preClosed=%d post=%d)", pre, post)
+}
