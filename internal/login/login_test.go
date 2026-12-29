@@ -747,7 +747,7 @@ func TestRunSkipVerify(t *testing.T) {
 
 	step.SkipVerify = true
 	sh2 := openShell(t, env, srvHide, "ops", opsPassword)
-	st, err := login.Run(ctx, sh, login.Options{
+	st, err := login.Run(ctx, sh2, login.Options{
 		Target: target(srvHide, "ops", "node-c"), Profile: &config.LoginProfile{Steps: []config.LoginStep{step}},
 		Secrets: secrets, ApprovePrivilege: approver,
 	})

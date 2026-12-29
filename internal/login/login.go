@@ -640,7 +640,7 @@ func (r *runner) loginPrompts(i int, action string, target host.Target, ref stri
 	deadline := time.Now().Add(timeout)
 	prompts := []*regexp.Regexp{passwordPrompt, mfaPrompt}
 	answered := map[*regexp.Regexp]int{passwordPrompt: 0, mfaPrompt: 0}
-	sawOutput, lastLen := false, 0
+	sawContent, lastLen := false, 0
 	var quietSince time.Time
 	for {
 		w := r.window(start)
@@ -658,13 +658,20 @@ func (r *runner) loginPrompts(i int, action string, target host.Target, ref stri
 					return err
 				}
 				// Wait for fresh output before the shell may count as quiet.
-				sawOutput, lastLen = false, len(w)
+				sawContent, lastLen = false, len(w)
 			}
 		}
 		if len(w) > lastLen {
-			lastLen, sawOutput, quietSince = len(w), true, time.Now()
+			fresh := w[lastLen:]
+			lastLen, quietSince = len(w), time.Now()
+			if len(bytes.TrimSpace(fresh)) > 0 {
+				sawContent = true
+			}
 		}
-		if sawOutput && time.Since(quietSince) >= promptQuiet {
+		// A quiet echo or whitespace banner is not a completed login: a
+		// credential prompt may still arrive, so wait until the credential
+		// was actually requested before treating quiet output as the shell.
+		if sawContent && time.Since(quietSince) >= promptQuiet && (ref == "" || answered[passwordPrompt] > 0) {
 			return nil
 		}
 		if err := r.pause(deadline); err != nil {
