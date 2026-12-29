@@ -296,6 +296,9 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 	if err := verifyTransferRoute(conn, resolved); err != nil {
 		return err
 	}
+	if transferChannelOf(ctx) == TransferChannelSCP {
+		return f.openSCPChannel(ctx, conn, resolved, fn)
+	}
 	sftp, sftpErr := filex.OpenSFTP(conn.Conn.Client())
 	if sftpErr != nil {
 		// Q85/Q91: SFTP is preferred, but when the host does not offer the

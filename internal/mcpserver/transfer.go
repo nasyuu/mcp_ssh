@@ -45,6 +45,7 @@ func transferCatalog(c map[string]toolDef) {
 		Prop("overwrite", "boolean", "replace existing destinations").
 		Prop("preserve_mode", "boolean", "copy the source permission bits").
 		Prop("preserve_time", "boolean", "copy the source modification time").
+		Prop("protocol", "string", "copy: file data channel; auto (default, SFTP then exec stream) or scp").
 		Prop("resume", "boolean", "copy: continue from a verified partial file").
 		Prop("retry", "integer", "copy: additional attempts after transient failures").
 		Prop("rate_limit", "integer", "copy: bytes per second limit (0 = unlimited)").
@@ -129,6 +130,7 @@ type transferToolArgs struct {
 	Overwrite       bool            `json:"overwrite"`
 	PreserveMode    bool            `json:"preserve_mode"`
 	PreserveTime    bool            `json:"preserve_time"`
+	Protocol        string          `json:"protocol"`
 	Resume          bool            `json:"resume"`
 	Retry           int             `json:"retry"`
 	RateLimit       int64           `json:"rate_limit"`
@@ -175,7 +177,7 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 		}
 		return toolResult(s.backend.TransferCopy(ctx, wire.TransferCopyRequest{
 			Source: src, Destination: dst, Overwrite: in.Overwrite, PreserveMode: in.PreserveMode,
-			PreserveTime: in.PreserveTime, MaxBytes: in.MaxBytes, RateLimit: in.RateLimit,
+			PreserveTime: in.PreserveTime, Protocol: in.Protocol, MaxBytes: in.MaxBytes, RateLimit: in.RateLimit,
 			Resume: in.Resume, Retry: in.Retry, Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
 		}))
 	case "copy_batch":

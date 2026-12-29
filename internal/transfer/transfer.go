@@ -47,6 +47,9 @@ type Options struct {
 	// (0 = no retry). With Resume the partial file is reused between attempts.
 	Retry      int
 	partSuffix string
+	// srcSize is the bytes announced to channels that need the length up
+	// front (SCP); zero outside an active copy.
+	srcSize int64
 }
 
 // IsolateResume creates a private partial-file name reused only by this job.
@@ -215,6 +218,7 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	if streamOpt.MaxBytes > 0 {
 		streamOpt.MaxBytes -= offset
 	}
+	streamOpt.srcSize = entry.Size - offset
 	written, sum := offset, hex.EncodeToString(h.Sum(nil))
 	var werr error
 	if offset == 0 || offset < entry.Size {
@@ -238,12 +242,12 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	}
 	if werr != nil {
 		if !opt.Resume {
-			_ = dstFS.Remove(ctx, tmpPath, false)
+			removeStage(ctx, dstFS, tmpPath)
 		}
 		return Result{}, werr
 	}
 	if opt.MaxBytes > 0 && written > opt.MaxBytes {
-		_ = dstFS.Remove(ctx, tmpPath, false)
+		removeStage(ctx, dstFS, tmpPath)
 		return Result{}, fmt.Errorf("%w: copied %d bytes exceeds limit %d", files.ErrLimit, written, opt.MaxBytes)
 	}
 	if opt.partSuffix != "" {
@@ -253,7 +257,7 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	}
 	if rerr := dstFS.Rename(ctx, tmpPath, dstPath); rerr != nil {
 		if !opt.Resume {
-			_ = dstFS.Remove(ctx, tmpPath, false)
+			removeStage(ctx, dstFS, tmpPath)
 		}
 		return Result{}, rerr
 	}
@@ -261,6 +265,15 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 		_ = dstFS.Chtimes(ctx, dstPath, entry.ModTime, entry.ModTime)
 	}
 	return Result{SourcePath: srcPath, DestPath: dstPath, Bytes: written, SHA256: sum, Overwritten: existed}, nil
+}
+
+// removeStage deletes a staged file even when the copy context has already
+// been cancelled (Q87); otherwise a cancelled or failed transfer would leak
+// its stage next to the destination.
+func removeStage(ctx context.Context, dst files.FS, p string) {
+	cleanup, cancel := context.WithTimeout(context.WithoutCancel(ctx), 10*time.Second)
+	defer cancel()
+	_ = dst.Remove(cleanup, p, false)
 }
 
 // verifyPartial checks the complete staged file, including any reused prefix.
@@ -383,7 +396,7 @@ func writeStreamFull(ctx context.Context, r io.Reader, dstFS files.FS, dstPath s
 	}
 	done := make(chan writeResult, 1)
 	go func() {
-		n, err := dstFS.Write(dstCtx, dstPath, pr, files.WriteOptions{Mode: mode, Sync: true, Append: appendMode})
+		n, err := dstFS.Write(dstCtx, dstPath, pr, files.WriteOptions{Mode: mode, Sync: true, Append: appendMode, Size: opt.srcSize, HasSize: true})
 		if err != nil {
 			_ = pr.CloseWithError(err)
 		}

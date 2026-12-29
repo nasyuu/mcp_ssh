@@ -53,6 +53,11 @@ type WriteOptions struct {
 	Mode   fs.FileMode
 	Append bool
 	Sync   bool
+	// Size is the number of bytes the reader announces when HasSize is set.
+	// Channels such as SCP must declare the length before sending data.
+	Size int64
+	// HasSize reports whether Size is meaningful; a zero-size file still sets it.
+	HasSize bool
 }
 
 // FS is the minimal filesystem contract shared by local, SFTP and future
