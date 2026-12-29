@@ -210,9 +210,14 @@ func TestSBOMCommand(t *testing.T) {
 	if err := cmdSBOM([]string{"-version", "1.0.0", "-out", filepath.Join(t.TempDir(), "sbom.json"), "-module-dir", filepath.Join(t.TempDir(), "missing")}); err == nil {
 		t.Fatal("sbom with missing module dir must fail")
 	}
-	// Run against the repository module; go list works offline via vendor.
+	// Run against an isolated module so go list never touches the repository's
+	// go.mod/go.sum during tests.
+	moduleDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(moduleDir, "go.mod"), []byte("module example.test/sbom\n\ngo 1.22\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	out := filepath.Join(t.TempDir(), "sbom.json")
-	if err := cmdSBOM([]string{"-version", "1.0.0", "-out", out, "-module-dir", "../.."}); err != nil {
+	if err := cmdSBOM([]string{"-version", "1.0.0", "-out", out, "-module-dir", moduleDir}); err != nil {
 		t.Fatalf("sbom: %v", err)
 	}
 	data, err := os.ReadFile(out)
