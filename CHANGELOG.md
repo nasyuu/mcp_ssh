@@ -6,6 +6,8 @@
 
 ### Phase 06（MCP 核心）
 
+- 新增 `internal/daemon/api`（daemon 业务 API，3c34fcc）：会话打开/进入/退出/关闭、终端读取/输入/按键/调整大小与租约代次、任务执行/查询/输出/取消/等待、交接请求/状态、事件游标页、审批查询、凭据/主机列表与 daemon.lock/unlock/status；自动客户端非人工、跨客户端隔离、Agent 提权走审批。
+- 新增 `internal/daemonclient`、`mssh daemon run/status/unlock/lock/stop`、`mssh mcp serve/config`、`mssh doctor`（9499313）：持久注册凭据（0600、原子写入）、稳定错误码映射、7 客户端 MCP 配置生成、6 个内置 Agent Skills、协议/权限/工具/凭据/登录路径检查及显式开启的远程探测。
 - 新增 `internal/wire`（daemon 与入口共享的 JSON 结构）与 `internal/mcpserver`：8 个核心工具（discover/connect/session/exec/task/terminal/handover/approval_status）、工具分组预设（minimal/debug/…/full/custom）、严格 JSON Schema 校验（拒绝未知字段）、统一结果与稳定错误码信封（含 retryable/approval_available/approval_id/recovery）。
 
 ### Phase 05（任务引擎、命令执行及人工接管）

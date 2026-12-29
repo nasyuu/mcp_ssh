@@ -20,8 +20,8 @@
 |[05b 交互与交接](phase-05.md#t05b)|lead|待验收|f878bbc、4a19c63；`internal/session/handover.go`（只读观察与认证输入隐藏、租约过期失效、人工强制接管保留运行中命令、Agent 排队/超时/取消、交回复核与脱敏摘要、跨 Agent 隔离与授权转移，7 测试）；控制键/方向键/resize 经 MCP 终端工具接入|
 |[05c 历史与增量](phase-05.md#t05c)|lead|待验收|966d9c9；任务历史持久化（脱敏、tmp+rename）、`App.Recover`（未完成任务标记 unknown）、`App.Follow` 增量输出、`App.ContextSummary` 无模型摘要|
 |[05d 审批与撤销](phase-05.md#t05d)|lead|待验收|f754741；`internal/app` 授权门：ALLOW/ASK/DENY→审批队列（人工确认、一次性消费、plan hash）、审计记录、提权步骤前置授权、转移授权|
-|[06a MCP 基础](phase-06.md#t06a)|待分派|计划中|—|
-|[06b 客户端与工具集](phase-06.md#t06b)|待分派|计划中|—|
+|[06a MCP 基础](phase-06.md#t06a)|lead|待验收|4a19c63、3c34fcc；`internal/wire`（共享 JSON 结构）、`internal/mcpserver`（8 核心工具、8 预设、strict schema、统一结果/错误码信封，13 测试含 stdio POC-07）、`internal/daemon/api`（session/terminal/task/handover/events/approval API，4 测试含租约接管、重连保活、Agent 提权审批）；MCP Tasks 扩展/Resources 留 06c|
+|[06b 客户端与工具集](phase-06.md#t06b)|lead|待验收|9499313；`internal/daemonclient`（持久注册凭据 0600、稳定错误映射、wire.Backend 全量调用，e2e 测试）、`internal/mcpconfig`（7 客户端配置生成，3 测试）、`internal/skills`（6 个内置 Skills，测试通过）、`internal/doctor`（协议/权限/工具/凭据/登录路径 + 显式远程探测，7 测试）、CLI `daemon run/status/unlock/lock/stop`、`mcp serve/config`、`doctor`；16 扩展工具随领域阶段补齐|
 |[06c 异步与可选传输](phase-06.md#t06c)|待分派|计划中|—|
 |[07a 日志定位解析](phase-07.md#t07a)|待分派|计划中|—|
 |[07b 监听与检查点](phase-07.md#t07b)|待分派|计划中|—|

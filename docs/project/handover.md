@@ -17,7 +17,8 @@
 - 已知限制：`sshtest` 在 Windows 为存根；MCP Go SDK v1.9.1 无 Tasks 扩展，需自行处理 `tasks/*`；macOS `security` 的 stdin 交互模式需在目标 macOS 版本复核；POC-06 在一次并行全量运行中失败过一次（未复现，见报告）。
 - 正式模块：`internal/config`、`errcode`、`cli`、`daemon`、`policy`、`approval`、`storage`、`audit`、`event`、`host`、`cred`、`connect`、`connpool`；原型包 `sshx`/`termx`/`lease`/`ipc`/`vault`/`redact`/`logx`/`filex`/`session`/`mcpserver` 继续作为底层库使用。
 - Phase 04 完成（9c78d9c、f878bbc、f0a1e5c）：`internal/login`（Login Profile 执行、逐层验证）、`internal/session`（会话管理器、tmux、保活/重连、交接）、`internal/encoding`。Phase 05 完成（1de79de、bd03ee7、b484a10、9b3113b、966d9c9、f754741）：`internal/task`、`executor`、`shellparse`、`output`、`internal/app`（应用门面：配置→凭据→连接→会话→策略/审批→审计→任务）。工作包 04a–04c、05a–05d 均为待验收（05a 的 stdin/PTY 任务待办）。
-- 下一步：Phase 06（06a MCP 基础 4a19c63 已落地 `internal/mcpserver`+`internal/wire`；06b `internal/daemon` 业务 API 与 `internal/daemonclient`、客户端注册/Skills/配置生成；06c Streamable HTTP 与 Tasks 兼容）。
+- Phase 06 进展：06a（4a19c63、3c34fcc）与 06b（9499313）已完成并待验收：`internal/wire`、`internal/mcpserver`（8 核心工具、8 预设）、`internal/daemon/api`、`internal/daemonclient`、`internal/mcpconfig`（7 客户端）、`internal/skills`（6 Skills）、`internal/doctor`、CLI `daemon run/status/unlock/lock/stop`、`mcp serve/config`、`doctor`。
+- 下一步：06c（MCP Tasks 扩展 `tasks/*` 原始 JSON-RPC、事件订阅与通知、Resources、可选 Streamable HTTP 默认关闭且仅授权 MCP），随后进入 Phase 07。
 - 已知限制补充：MCP Tasks 扩展需在 06c 以原始 JSON-RPC 处理 `tasks/*`；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。

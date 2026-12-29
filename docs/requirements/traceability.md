@@ -9,7 +9,7 @@
 |[Q3](decisions.md#q3)|REQ-3|[02b](../tasks/phase-02.md#t02b)|AT-3|待验收|dc2c4b9；会话归属 Daemon（路由层）；客户端离开保留随 Phase 04 会话实现验证|
 |[Q4](decisions.md#q4)|REQ-4|[13a](../tasks/phase-13.md#t13a)|AT-4|未验证|—|
 |[Q5](decisions.md#q5)|REQ-5|[02c](../tasks/phase-02.md#t02c)|AT-5|待验收|dc2c4b9；策略引擎为独立用例包，`internal/connect` 为首个共享用例|
-|[Q6](decisions.md#q6)|REQ-6|[06a](../tasks/phase-06.md#t06a)|AT-6|未验证|—|
+|[Q6](decisions.md#q6)|REQ-6|[06a](../tasks/phase-06.md#t06a)|AT-6|待验收|4a19c63、9499313；`internal/mcpserver`（13 测试，含 stdio POC-07）、`internal/daemonclient`（TestDaemonClientRegistersPersistsAndCallsBackend）、CLI `mssh mcp serve`|
 |[Q7](decisions.md#q7)|REQ-7|[03a](../tasks/phase-03.md#t03a)|AT-7|待验收|7a7d482；`host.Resolve` 临时 IP 不登记|
 |[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|待验收|7a7d482；多级分组/标签/属性（host_test）|
 |[Q9](decisions.md#q9)|REQ-9|[03a](../tasks/phase-03.md#t03a)|AT-9|待验收|7a7d482；参数优先级与权限只收窄（host_test）|
@@ -151,15 +151,15 @@
 |[Q145](decisions.md#q145)|REQ-145|[12a](../tasks/phase-12.md#t12a)|AT-145|未验证|—|
 |[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|待验收|7617f5d；`audit.Export` JSON/CSV/Markdown（export_test）|
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
-|[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|未验证|—|
-|[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|未验证|—|
-|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|—|
-|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|未验证|—|
-|[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|未验证|—|
-|[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|未验证|—|
-|[Q154](decisions.md#q154)|REQ-154|[06a](../tasks/phase-06.md#t06a)|AT-154|未验证|—|
-|[Q155](decisions.md#q155)|REQ-155|[06a](../tasks/phase-06.md#t06a)|AT-155|未验证|—|
-|[Q156](decisions.md#q156)|REQ-156|[06a](../tasks/phase-06.md#t06a)|AT-156|未验证|—|
+|[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
+|[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
+|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
+|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
+|[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
+|[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|
+|[Q154](decisions.md#q154)|REQ-154|[06a](../tasks/phase-06.md#t06a)|AT-154|待验收|4a19c63；统一结果 structuredContent + 文本 + isError（TestErrorEnvelopeCarriesStableCodes）|
+|[Q155](decisions.md#q155)|REQ-155|[06a](../tasks/phase-06.md#t06a)|AT-155|待验收|4a19c63；detail compact/summary/normal/verbose（TestDetailLevelsShapeTheText）|
+|[Q156](decisions.md#q156)|REQ-156|[06a](../tasks/phase-06.md#t06a)|AT-156|待验收|4a19c63；稳定错误码/可重试/恢复建议（TestErrorEnvelopeCarriesStableCodes）|
 |[Q157](decisions.md#q157)|REQ-157|[06c](../tasks/phase-06.md#t06c)|AT-157|未验证|—|
 |[Q158](decisions.md#q158)|REQ-158|[06c](../tasks/phase-06.md#t06c)|AT-158|未验证|—|
 |[Q159](decisions.md#q159)|REQ-159|[06c](../tasks/phase-06.md#t06c)|AT-159|未验证|—|
@@ -171,9 +171,9 @@
 |[Q165](decisions.md#q165)|REQ-165|[12a](../tasks/phase-12.md#t12a)|AT-165|未验证|—|
 |[Q166](decisions.md#q166)|REQ-166|[12a](../tasks/phase-12.md#t12a)|AT-166|未验证|—|
 |[Q167](decisions.md#q167)|REQ-167|[12a](../tasks/phase-12.md#t12a)|AT-167|未验证|—|
-|[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|未验证|—|
-|[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|未验证|—|
-|[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|未验证|—|
+|[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
+|[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|待验收|9499313；`internal/doctor` 7 测试、CLI `mssh doctor`（协议/权限/工具/凭据/登录路径，远程探测 --remote-probe 显式开启）|
+|[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|未验证|stdio 默认路径已由 9499313（`mssh mcp serve` stdio）提供；Streamable HTTP 可选且默认关待 06c|
 |[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|未验证|—|
 |[Q172](decisions.md#q172)|REQ-172|[13a](../tasks/phase-13.md#t13a)|AT-172|未验证|—|
 |[Q173](decisions.md#q173)|REQ-173|[13a](../tasks/phase-13.md#t13a)|AT-173|未验证|—|
