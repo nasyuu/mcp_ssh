@@ -26,14 +26,19 @@ type globalFlags struct {
 	dataDir string
 	output  string
 	sets    []string
+	lang    string
 }
 
 // Execute runs the command line and returns the process exit code. All
 // results are written to stdout and all diagnostics to stderr.
 func Execute(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	expanded, err := expandShortcut(args)
+	if err != nil {
+		return exitFor(err, stderr)
+	}
 	root := NewRoot(stdin, stdout, stderr)
-	root.SetArgs(args)
-	err := root.Execute()
+	root.SetArgs(expanded)
+	err = root.Execute()
 	return exitFor(err, stderr)
 }
 

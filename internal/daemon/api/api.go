@@ -607,7 +607,7 @@ func (s *API) sessionRoutes() {
 // host's assigned references (Q14): a reference that is not assigned is
 // refused before any credential resolution takes place.
 func (s *API) connect(ctx context.Context, who policy.ClientInfo, req wire.ConnectRequest) (*wire.SessionInfo, error) {
-	call := host.Call{User: req.User, Port: req.Port, LoginProfile: req.LoginProfile}
+	call := host.Call{User: req.User, Port: req.Port, Jump: req.Jump, LoginProfile: req.LoginProfile}
 	target, err := s.a.Hosts().Resolve(req.Spec, call)
 	if err != nil {
 		return nil, connect.ClassifyTargetError(err)

@@ -1,26 +1,54 @@
 package cli
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"strings"
 
 	"github.com/spf13/cobra"
 
+	"mssh/internal/alias"
 	"mssh/internal/config"
 	"mssh/internal/errcode"
+	"mssh/internal/i18n"
+	"mssh/internal/wire"
 )
 
 // NewRoot builds the mssh command tree. stdin/stdout/stderr are injected so
 // tests can capture them; the binary wires os.Stdin/os.Stdout/os.Stderr.
 func NewRoot(stdin io.Reader, stdout, stderr io.Writer) *cobra.Command {
+	return newRoot(stdin, stdout, stderr, nil)
+}
+
+// NewRootWithBackend builds the command tree with an injected backend. It is
+// used by tests and by embedders that already hold a daemon connection.
+func NewRootWithBackend(stdin io.Reader, stdout, stderr io.Writer, backend wire.Backend) *cobra.Command {
+	return newRoot(stdin, stdout, stderr, backend)
+}
+
+func newRoot(stdin io.Reader, stdout, stderr io.Writer, backend wire.Backend) *cobra.Command {
 	g := &globalFlags{}
+	e := newEnv(g, stdin, stdout, stderr, backend)
 	root := &cobra.Command{
 		Use:               "mssh",
 		Short:             "MSSH: an operations client for people and AI agents",
 		SilenceUsage:      true,
 		SilenceErrors:     true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			if err := validateOutput(g.output); err != nil {
+				return err
+			}
+			if g.lang != "" {
+				l, err := i18n.Normalize(g.lang)
+				if err != nil {
+					return errcode.New(errcode.CodeInvalidArgument, err.Error())
+				}
+				e.lang = l
+			}
+			return nil
+		},
 	}
 	root.SetIn(stdin)
 	root.SetOut(stdout)
@@ -28,6 +56,7 @@ func NewRoot(stdin io.Reader, stdout, stderr io.Writer) *cobra.Command {
 	root.PersistentFlags().StringVar(&g.dataDir, "data-dir", "", "data directory (default ~/.mssh)")
 	root.PersistentFlags().StringVar(&g.output, "output", "table", "output format: table, text, json, jsonl, yaml, csv, markdown, quiet")
 	root.PersistentFlags().StringSliceVar(&g.sets, "set", nil, "override a configuration value for this invocation (dotted.path=value)")
+	root.PersistentFlags().StringVar(&g.lang, "lang", "", "UI language: en or zh-CN (default from MSSH_LANG and the system locale)")
 
 	root.AddCommand(newVersionCmd(stdout))
 	root.AddCommand(newConfigCmd(g, stdout))
@@ -35,6 +64,8 @@ func NewRoot(stdin io.Reader, stdout, stderr io.Writer) *cobra.Command {
 	root.AddCommand(newDaemonCmd(g, stdout))
 	root.AddCommand(newMCPCmd(g, stdout))
 	root.AddCommand(newDoctorCmd(g, stdout))
+
+	e.registerCommands(root)
 
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return errcode.New(errcode.CodeInvalidArgument, strings.TrimSpace(err.Error()))
@@ -242,4 +273,122 @@ func runImport(g *globalFlags, stdout io.Writer, path string, dryRun bool) error
 	}
 	_, _ = fmt.Fprintf(stdout, "written: %s\n", target)
 	return nil
+}
+
+// globalFlagValue reports whether name is a persistent flag that takes a value.
+func globalFlagValue(name string) bool {
+	switch name {
+	case "--data-dir", "--output", "--set", "--lang":
+		return true
+	}
+	return false
+}
+
+// knownHostTarget reports whether target names a configured host or alias.
+func knownHostTarget(pre []string, target string) bool {
+	dataDir := ""
+	for i := 0; i < len(pre); i++ {
+		a := pre[i]
+		if a == "--data-dir" && i+1 < len(pre) {
+			dataDir = pre[i+1]
+		} else if strings.HasPrefix(a, "--data-dir=") {
+			dataDir = strings.TrimPrefix(a, "--data-dir=")
+		}
+	}
+	l := config.NewLoader(config.LoaderOptions{DataDir: config.DataDir(dataDir), Env: environ()})
+	snap, err := l.Load(context.Background())
+	if err != nil {
+		return false
+	}
+	for _, h := range snap.Config.Hosts {
+		if h.Name == target {
+			return true
+		}
+		for _, a := range h.Aliases {
+			if a == target {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// expandShortcut implements the mssh <target> [command] shortcut. It returns
+// args unchanged when the invocation names a built-in command, has no
+// shortcut shape or carries an error.
+func expandShortcut(args []string) ([]string, error) {
+	var pre []string
+	i := 0
+	for i < len(args) {
+		a := args[i]
+		if a == "--" || !strings.HasPrefix(a, "-") {
+			break
+		}
+		name := a
+		hasEq := false
+		if eq := strings.Index(a, "="); eq >= 0 {
+			name = a[:eq]
+			hasEq = true
+		}
+		if !globalFlagValue(name) {
+			break
+		}
+		pre = append(pre, a)
+		i++
+		if !hasEq {
+			if i >= len(args) {
+				break
+			}
+			pre = append(pre, args[i])
+			i++
+		}
+	}
+	rest := args[i:]
+	if len(rest) == 0 {
+		return args, nil
+	}
+	if alias.BuiltinNames[rest[0]] {
+		return args, nil
+	}
+	sc, err := alias.Resolve(rest)
+	if err != nil {
+		return nil, errcode.New(errcode.CodeInvalidArgument, err.Error())
+	}
+	if sc == nil {
+		return args, nil
+	}
+	// A plain word that matches no configured host is treated as an unknown
+	// command rather than as a connection shortcut. Targets carrying user,
+	// address or path syntax are always shortcuts.
+	if (sc.Kind == alias.Connect || sc.Kind == alias.Exec) && strings.IndexAny(sc.Target, ".:/@") < 0 && !knownHostTarget(pre, sc.Target) {
+		return args, nil
+	}
+	var out []string
+	out = append(out, pre...)
+	switch sc.Kind {
+	case alias.Connect:
+		out = append(out, "connect", "--non-interactive", sc.Target)
+		if sc.User != "" {
+			out = append(out, "--user", sc.User)
+		}
+		if sc.Port != 0 {
+			out = append(out, "--port", fmt.Sprint(sc.Port))
+		}
+		if len(sc.Jump) > 0 {
+			out = append(out, "--jump", strings.Join(sc.Jump, ","))
+		}
+	case alias.Exec:
+		out = append(out, "exec", "--non-interactive")
+		if sc.User != "" {
+			out = append(out, "--user", sc.User)
+		}
+		if sc.Port != 0 {
+			out = append(out, "--port", fmt.Sprint(sc.Port))
+		}
+		if len(sc.Jump) > 0 {
+			out = append(out, "--jump", strings.Join(sc.Jump, ","))
+		}
+		out = append(out, sc.Target, "--", sc.Command)
+	}
+	return out, nil
 }

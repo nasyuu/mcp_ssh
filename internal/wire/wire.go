@@ -100,6 +100,7 @@ type ConnectRequest struct {
 	Spec         string            `json:"spec"`
 	User         string            `json:"user,omitempty"`
 	Port         int               `json:"port,omitempty"`
+	Jump         []string          `json:"jump,omitempty"`
 	Name         string            `json:"name,omitempty"`
 	Purpose      string            `json:"purpose,omitempty"`
 	Tags         map[string]string `json:"tags,omitempty"`
