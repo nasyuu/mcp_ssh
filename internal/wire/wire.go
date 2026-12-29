@@ -380,6 +380,7 @@ type Backend interface {
 	FileRestore(ctx context.Context, req FileRestoreRequest) (*files.EditResult, error)
 
 	TransferCopy(ctx context.Context, req TransferCopyRequest) (*TransferResult, error)
+	TransferBatch(ctx context.Context, req TransferBatchRequest) (*TransferBatchResult, error)
 	TransferPack(ctx context.Context, req TransferPackRequest) (*TransferResult, error)
 	TransferExtract(ctx context.Context, req TransferExtractRequest) (*TransferResult, error)
 	TransferJobs(ctx context.Context, status string) ([]transfer.Job, error)
@@ -424,6 +425,37 @@ type TransferCopyRequest struct {
 	Async        bool       `json:"async,omitempty"`
 	Label        string     `json:"label,omitempty"`
 	ApprovalID   string     `json:"approval_id,omitempty"`
+}
+
+// TransferBatchRequest copies one file to many targets (fan-out) or many
+// files into one destination directory (fan-in) through the daemon relay
+// (Q89). Exactly one of Sources or Destinations must contain one item.
+type TransferBatchRequest struct {
+	Sources      []FileTarget `json:"sources"`
+	Destinations []FileTarget `json:"destinations"`
+	Overwrite    bool         `json:"overwrite,omitempty"`
+	PreserveMode bool         `json:"preserve_mode,omitempty"`
+	PreserveTime bool         `json:"preserve_time,omitempty"`
+	MaxBytes     int64        `json:"max_bytes,omitempty"`
+	RateLimit    int64        `json:"rate_limit,omitempty"`
+	Resume       bool         `json:"resume,omitempty"`
+	Retry        int          `json:"retry,omitempty"`
+	Async        bool         `json:"async,omitempty"`
+	Label        string       `json:"label,omitempty"`
+	ApprovalID   string       `json:"approval_id,omitempty"`
+}
+
+// TransferBatchItem is one resolved copy pair and its result.
+type TransferBatchItem struct {
+	Source      FileTarget      `json:"source"`
+	Destination FileTarget      `json:"destination"`
+	Result      transfer.Result `json:"result"`
+}
+
+// TransferBatchResult is the synchronous item list or the asynchronous job.
+type TransferBatchResult struct {
+	Items []TransferBatchItem `json:"items"`
+	Job   *transfer.Job       `json:"job,omitempty"`
 }
 
 // TransferPackRequest creates a tar/gz/bz2/xz/zip archive (Q95).

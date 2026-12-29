@@ -26,6 +26,24 @@ func (s *API) transferRoutes() {
 			Async: p.Async, Label: p.Label, ApprovalID: p.ApprovalID,
 		})
 	})
+	s.route("transfer.copy_batch", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[wire.TransferBatchRequest](raw)
+		if err != nil {
+			return nil, err
+		}
+		req := app.TransferBatchRequest{
+			Overwrite: p.Overwrite, PreserveMode: p.PreserveMode, PreserveTime: p.PreserveTime,
+			MaxBytes: p.MaxBytes, RateLimit: p.RateLimit, Resume: p.Resume, Retry: p.Retry,
+			Async: p.Async, Label: p.Label, ApprovalID: p.ApprovalID,
+		}
+		for _, src := range p.Sources {
+			req.Sources = append(req.Sources, fileTarget(src))
+		}
+		for _, dst := range p.Destinations {
+			req.Destinations = append(req.Destinations, fileTarget(dst))
+		}
+		return s.a.Files().TransferBatch(ctx, who, req)
+	})
 	s.route("transfer.pack", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.TransferPackRequest](raw)
 		if err != nil {

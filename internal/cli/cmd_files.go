@@ -516,6 +516,61 @@ func (e *env) newTransferCmds() *cobra.Command {
 		return cmd
 	}
 	c.AddCommand(makeCopy("copy <source> <destination>", "Copy one file between local and remote targets"))
+	// Batch copy: repeatable --source/--destination flags express one-to-many
+	// and many-to-one copies without ambiguous positional arguments (Q89).
+	batchFlags := &transferFlags{}
+	var batchSources, batchDests []string
+	batch := &cobra.Command{
+		Use:   "batch --source <target> --destination <target> [--source ...] [--destination ...]",
+		Short: "Copy one file to many targets or many files into one directory",
+		Args:  cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if len(batchSources) == 0 || len(batchDests) == 0 {
+				return errcode.New(errcode.CodeInvalidArgument, "batch requires at least one --source and one --destination")
+			}
+			req := wire.TransferBatchRequest{
+				Overwrite: batchFlags.overwrite, PreserveMode: batchFlags.preserveMode, PreserveTime: batchFlags.preserveTime,
+				MaxBytes: batchFlags.maxBytes, RateLimit: batchFlags.rate, Resume: batchFlags.resume, Retry: batchFlags.retry,
+				Async: batchFlags.async, Label: batchFlags.label, ApprovalID: batchFlags.approval,
+			}
+			for _, src := range batchSources {
+				req.Sources = append(req.Sources, splitFileTarget(src, batchFlags.user, batchFlags.port))
+			}
+			for _, dst := range batchDests {
+				req.Destinations = append(req.Destinations, splitFileTarget(dst, batchFlags.user, batchFlags.port))
+			}
+			var out *wire.TransferBatchResult
+			if err := e.withBackend(func(b wire.Backend) error {
+				var err error
+				out, err = b.TransferBatch(cmd.Context(), req)
+				return err
+			}); err != nil {
+				return err
+			}
+			if out.Job != nil {
+				return e.renderTransferJob(out.Job, true)
+			}
+			type batchRow struct {
+				SourcePath  string `json:"source_path"`
+				DestPath    string `json:"dest_path"`
+				Bytes       int64  `json:"bytes"`
+				SHA256      string `json:"sha256"`
+				Overwritten bool   `json:"overwritten"`
+			}
+			rows := make([]batchRow, 0, len(out.Items))
+			for _, item := range out.Items {
+				rows = append(rows, batchRow{
+					SourcePath: item.Source.Path, DestPath: item.Destination.Path,
+					Bytes: item.Result.Bytes, SHA256: item.Result.SHA256, Overwritten: item.Result.Overwritten,
+				})
+			}
+			return e.render(rows, "source_path", "dest_path", "bytes", "sha256", "overwritten")
+		},
+	}
+	batch.Flags().StringArrayVar(&batchSources, "source", nil, "source target (repeatable; host:path or local:path)")
+	batch.Flags().StringArrayVar(&batchDests, "destination", nil, "destination target (repeatable; host:path or local:path)")
+	batchFlags.bindCopy(batch)
+	c.AddCommand(batch)
 
 	c.AddCommand(e.newPackCmd())
 

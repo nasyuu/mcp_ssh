@@ -14,8 +14,8 @@ func transferCatalog(c map[string]toolDef) {
 	schema := NewSchema("File transfer and directory synchronisation between local and configured hosts: "+
 		"copy, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume, job_cancel. "+
 		"Transfers stream through the daemon. Synchronisation is one-way and does not delete destination files unless delete is true.").
-		Prop("action", "string", "copy, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume or job_cancel",
-			"copy", "pack", "extract", "sync", "sync_preview", "sync_execute", "jobs", "job_get", "job_pause", "job_resume", "job_cancel").
+		Prop("action", "string", "copy, copy_batch, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume or job_cancel",
+			"copy", "copy_batch", "pack", "extract", "sync", "sync_preview", "sync_execute", "jobs", "job_get", "job_pause", "job_resume", "job_cancel").
 		Prop("host", "string", "source host (omit or local for this machine)").
 		Prop("user", "string", "source ssh user override (explicit; never silently elevated)").
 		Prop("port", "integer", "source ssh port override").
@@ -37,6 +37,8 @@ func transferCatalog(c map[string]toolDef) {
 		Prop("to_runtime", "string", "destination container runtime (docker, podman, nerdctl)").
 		Prop("to_path", "string", "destination path (file for copy, directory for extract/sync)").
 		Prop("sources", "array", "pack: source paths on the source host").
+		Prop("source_targets", "array", "copy_batch: source target objects (host, user, port, path, pod, namespace, context, kubeconfig, container, runtime, session); omit to use the top-level source fields").
+		Prop("destinations", "array", "copy_batch: destination target objects with the same fields; omit to use the top-level destination fields").
 		Prop("format", "string", "pack: tar, tar.gz, tar.bz2, tar.xz, zip or 7z (7z extraction only)").
 		Prop("overwrite", "boolean", "replace existing destinations").
 		Prop("preserve_mode", "boolean", "copy the source permission bits").
@@ -62,11 +64,35 @@ func transferCatalog(c map[string]toolDef) {
 	props := schema["properties"].(map[string]any)
 	delete(props, "plan")
 	props["plan"] = map[string]any{"description": "sync_execute: plan object returned by sync_preview"}
+	props["source_targets"] = map[string]any{"type": "array", "description": "copy_batch: source target objects", "items": map[string]any{"type": "object"}}
+	props["destinations"] = map[string]any{"type": "array", "description": "copy_batch: destination target objects", "items": map[string]any{"type": "object"}}
 	c[ToolTransfer] = toolDef{
 		name:    ToolTransfer,
 		desc:    "Transfer files between hosts (copy/pack/extract), track asynchronous jobs, and preview/execute one-way directory synchronisation.",
 		schema:  schema,
 		handler: (*Server).toolTransfer,
+	}
+}
+
+type fileTargetArg struct {
+	Host       string `json:"host"`
+	User       string `json:"user"`
+	Port       int    `json:"port"`
+	Path       string `json:"path"`
+	Pod        string `json:"pod"`
+	Namespace  string `json:"namespace"`
+	Context    string `json:"context"`
+	Kubeconfig string `json:"kubeconfig"`
+	Container  string `json:"container"`
+	Runtime    string `json:"runtime"`
+	Session    string `json:"session"`
+}
+
+func (a fileTargetArg) toWire() wire.FileTarget {
+	return wire.FileTarget{
+		Host: a.Host, User: a.User, Port: a.Port, Path: a.Path, Pod: a.Pod,
+		Namespace: a.Namespace, Context: a.Context, Kubeconfig: a.Kubeconfig,
+		Container: a.Container, Runtime: a.Runtime, Session: a.Session,
 	}
 }
 
@@ -93,6 +119,8 @@ type transferToolArgs struct {
 	ToRuntime       string          `json:"to_runtime"`
 	ToPath          string          `json:"to_path"`
 	Sources         []string        `json:"sources"`
+	SourceTargets   []fileTargetArg `json:"source_targets"`
+	Destinations    []fileTargetArg `json:"destinations"`
 	Format          string          `json:"format"`
 	Overwrite       bool            `json:"overwrite"`
 	PreserveMode    bool            `json:"preserve_mode"`
@@ -141,6 +169,27 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 			PreserveTime: in.PreserveTime, MaxBytes: in.MaxBytes, RateLimit: in.RateLimit,
 			Resume: in.Resume, Retry: in.Retry, Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
 		}))
+	case "copy_batch":
+		batch := wire.TransferBatchRequest{
+			Overwrite: in.Overwrite, PreserveMode: in.PreserveMode, PreserveTime: in.PreserveTime,
+			MaxBytes: in.MaxBytes, RateLimit: in.RateLimit, Resume: in.Resume, Retry: in.Retry,
+			Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
+		}
+		if len(in.SourceTargets) == 0 {
+			batch.Sources = []wire.FileTarget{src}
+		} else {
+			for _, t := range in.SourceTargets {
+				batch.Sources = append(batch.Sources, t.toWire())
+			}
+		}
+		if len(in.Destinations) == 0 {
+			batch.Destinations = []wire.FileTarget{dst}
+		} else {
+			for _, t := range in.Destinations {
+				batch.Destinations = append(batch.Destinations, t.toWire())
+			}
+		}
+		return toolResult(s.backend.TransferBatch(ctx, batch))
 	case "pack":
 		if strings.TrimSpace(in.Path) == "" {
 			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "pack requires path (archive path)")

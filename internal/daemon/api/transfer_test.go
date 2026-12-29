@@ -150,3 +150,49 @@ func TestTransferAndSyncRoutes(t *testing.T) {
 		t.Fatalf("extract mismatch: %v", err)
 	}
 }
+
+func TestTransferBatchRoutes(t *testing.T) {
+	h := startHarness(t)
+	ctx := context.Background()
+	root := t.TempDir()
+	src := filepath.Join(root, "one.txt")
+	if err := os.WriteFile(src, []byte("batch"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	d1 := filepath.Join(root, "a", "one.txt")
+	d2 := filepath.Join(root, "b", "one.txt")
+	var out wire.TransferBatchResult
+	mustCall(t, h.cli, ctx, "transfer.copy_batch", map[string]any{
+		"sources":      []map[string]any{{"path": src}},
+		"destinations": []map[string]any{{"path": d1}, {"path": d2}},
+	}, &out)
+	if len(out.Items) != 2 {
+		t.Fatalf("fan-out items = %d, want 2", len(out.Items))
+	}
+	for _, dst := range []string{d1, d2} {
+		if got, err := os.ReadFile(dst); err != nil || string(got) != "batch" {
+			t.Fatalf("fan-out %s = %q, %v", dst, got, err)
+		}
+	}
+	mergeDir := filepath.Join(root, "merged")
+	if err := os.MkdirAll(mergeDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	src2 := filepath.Join(root, "two.txt")
+	if err := os.WriteFile(src2, []byte("second"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out = wire.TransferBatchResult{}
+	mustCall(t, h.cli, ctx, "transfer.copy_batch", map[string]any{
+		"sources":      []map[string]any{{"path": src}, {"path": src2}},
+		"destinations": []map[string]any{{"path": mergeDir}},
+	}, &out)
+	if len(out.Items) != 2 || out.Items[0].Destination.Path != filepath.Join(mergeDir, "one.txt") || out.Items[1].Destination.Path != filepath.Join(mergeDir, "two.txt") {
+		t.Fatalf("fan-in result = %+v", out.Items)
+	}
+	err := call(t, h.cli, ctx, "transfer.copy_batch", map[string]any{
+		"sources":      []map[string]any{{"path": src}, {"path": d1}},
+		"destinations": []map[string]any{{"path": mergeDir}, {"path": d2}},
+	}, &out)
+	wantCode(t, err, "INVALID_ARGUMENT")
+}

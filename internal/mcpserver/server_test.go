@@ -34,6 +34,8 @@ type fakeBackend struct {
 	containerReq  wire.ContainerRequest
 	containerResp wire.ContainerResponse
 	containerErr  error
+
+	transferBatchReq wire.TransferBatchRequest
 }
 
 func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequest) (*wire.ContainerResponse, error) {
@@ -44,6 +46,12 @@ func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequ
 	}
 	out := f.containerResp
 	return &out, nil
+}
+
+func (f *fakeBackend) TransferBatch(_ context.Context, r wire.TransferBatchRequest) (*wire.TransferBatchResult, error) {
+	f.record("transfer.copy_batch", r)
+	f.transferBatchReq = r
+	return &wire.TransferBatchResult{Items: []wire.TransferBatchItem{}}, nil
 }
 
 func (f *fakeBackend) record(name string, _ any) { f.calls = append(f.calls, name) }

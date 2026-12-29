@@ -17,6 +17,15 @@ func (c *Client) TransferCopy(ctx context.Context, req wire.TransferCopyRequest)
 	return &out, nil
 }
 
+// TransferBatch implements wire.Backend.
+func (c *Client) TransferBatch(ctx context.Context, req wire.TransferBatchRequest) (*wire.TransferBatchResult, error) {
+	var out wire.TransferBatchResult
+	if err := c.call(ctx, "transfer.copy_batch", req, &out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // TransferPack implements wire.Backend.
 func (c *Client) TransferPack(ctx context.Context, req wire.TransferPackRequest) (*wire.TransferResult, error) {
 	var out wire.TransferResult
