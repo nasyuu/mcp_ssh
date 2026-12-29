@@ -152,10 +152,10 @@
 |[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|待验收|7617f5d；`audit.Export` JSON/CSV/Markdown（export_test）|
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
-|[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
+|[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
 |[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
-|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
-|[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
+|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
+|[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
 |[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|
 |[Q154](decisions.md#q154)|REQ-154|[06a](../tasks/phase-06.md#t06a)|AT-154|待验收|4a19c63；统一结果 structuredContent + 文本 + isError（TestErrorEnvelopeCarriesStableCodes）|
 |[Q155](decisions.md#q155)|REQ-155|[06a](../tasks/phase-06.md#t06a)|AT-155|待验收|4a19c63；detail compact/summary/normal/verbose（TestDetailLevelsShapeTheText）|

@@ -219,3 +219,10 @@ func TestInteractiveExecAndTaskInputFlags(t *testing.T) {
 		t.Errorf("task input --help = %q", out)
 	}
 }
+
+func TestMCPServeDefaultPreset(t *testing.T) {
+	code, out, stderr := run(t, "mcp", "serve", "--help")
+	if code != 0 || !strings.Contains(out, `(default "debug")`) {
+		t.Fatalf("serve must default to debug: %d %s %s", code, out, stderr)
+	}
+}

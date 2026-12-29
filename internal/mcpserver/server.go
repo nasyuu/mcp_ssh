@@ -186,6 +186,7 @@ func New(opts Options) (*Server, error) {
 	preset := opts.Preset
 	if preset == "" {
 		preset = DefaultPreset
+		opts.Preset = preset
 	}
 	var names []string
 	switch preset {

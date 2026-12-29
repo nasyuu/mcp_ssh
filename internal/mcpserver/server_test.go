@@ -697,3 +697,18 @@ func (f *fakeBackend) Diagnose(_ context.Context, req wire.DiagnoseRequest) (*wi
 	f.record("diagnose", req)
 	return &wire.DiagnoseResult{Host: req.Host}, nil
 }
+
+func TestDiscoverEffectivePreset(t *testing.T) {
+	for _, tc := range []struct{ input, want string }{{"", "debug"}, {"minimal", "minimal"}, {"full", "full"}} {
+		h := start(t, tc.input)
+		r, _ := h.call("mssh_discover", map[string]any{"action": "overview"})
+		var result struct {
+			Preset string
+			Tools  []string
+		}
+		decodeData(t, r, &result)
+		if !r.OK || result.Preset != tc.want || len(result.Tools) != len(h.srv.Tools()) || tc.input == "" && len(result.Tools) != 12 {
+			t.Errorf("requested %q got %q, %d tools", tc.input, result.Preset, len(result.Tools))
+		}
+	}
+}

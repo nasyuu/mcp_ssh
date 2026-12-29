@@ -128,6 +128,8 @@ mssh log watch stop WATCH_ID
 
 ## 5. 接入 Codex 和其他 MCP 客户端
 
+省略 `--preset` 时使用 `debug` 的 12 个工具，`mssh_discover` 的 overview 返回实际预设。之前依赖默认全量工具的客户端应显式传入 `--preset full`。下例主动选择 `minimal`。
+
 先启动 Daemon，确认客户端与 Daemon 使用同一系统用户和数据目录。在项目根目录生成 Codex 配置片段。
 
 ```sh

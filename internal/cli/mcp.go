@@ -101,7 +101,7 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "mcp", "client name registered with the daemon")
-	cmd.Flags().StringVar(&preset, "preset", "full", "tool preset: "+strings.Join(mcpserver.Presets(), ", "))
+	cmd.Flags().StringVar(&preset, "preset", mcpserver.DefaultPreset, "tool preset: "+strings.Join(mcpserver.Presets(), ", "))
 	cmd.Flags().StringVar(&httpAddr, "http-addr", "", "optional Streamable HTTP listen address (disabled by default; loopback uses http, other addresses require TLS)")
 	cmd.Flags().StringVar(&httpToken, "http-token", "", "bearer token for Streamable HTTP (generated when omitted)")
 	cmd.Flags().StringVar(&httpCert, "http-cert", "", "TLS certificate file for Streamable HTTP")
