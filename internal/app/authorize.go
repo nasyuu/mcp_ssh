@@ -424,3 +424,10 @@ func (a *App) Close() error {
 	})
 	return a.closeErr
 }
+
+// InventoryPolicy returns a matching registry and engine from one configuration snapshot.
+func (a *App) InventoryPolicy() (*host.Registry, *policy.Engine) {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	return a.hosts, a.engine
+}

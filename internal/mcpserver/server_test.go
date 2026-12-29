@@ -22,6 +22,7 @@ type fakeBackend struct {
 	wire.Backend
 	status   wire.DaemonStatus
 	hosts    []wire.HostInfo
+	hostErr  error
 	connect  wire.SessionInfo
 	exec     wire.TaskInfo
 	out      wire.TaskOutput
@@ -70,7 +71,7 @@ func (f *fakeBackend) Unlock(_ context.Context, _ wire.UnlockRequest) error {
 }
 func (f *fakeBackend) HostList(_ context.Context) ([]wire.HostInfo, error) {
 	f.record("host.list", nil)
-	return f.hosts, nil
+	return f.hosts, f.hostErr
 }
 func (f *fakeBackend) CredentialList(_ context.Context) ([]wire.CredentialInfo, error) {
 	f.record("credential.list", nil)

@@ -364,8 +364,8 @@ func (s *API) routes() {
 		}
 		return mergeTaskFields(fields, res.Tasks), nil
 	})
-	s.route("host.list", false, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
-		return s.hostList(), nil
+	s.route("host.list", false, func(_ context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
+		return s.hostList(who), nil
 	})
 	s.route("credential.list", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.credentialList(ctx)
@@ -466,24 +466,40 @@ func (s *API) unlock(ctx context.Context, who policy.ClientInfo, passphrase stri
 	return nil
 }
 
-func (s *API) hostList() []wire.HostInfo {
-	reg := s.a.Hosts()
-	if reg == nil {
+func (s *API) hostList(who policy.ClientInfo) []wire.HostInfo {
+	reg, engine := s.a.InventoryPolicy()
+	if reg == nil || engine == nil {
 		return []wire.HostInfo{}
 	}
 	hosts := reg.List()
 	out := make([]wire.HostInfo, 0, len(hosts))
+	visible := make(map[string]bool, len(hosts))
 	for _, h := range hosts {
+		groups := reg.GroupsFor(h.Name)
+		req := policy.Request{Action: policy.ActionHostRead, Client: who, Host: policy.HostInfo{Name: h.Name, Address: h.Address, Groups: groups}, Identity: h.User}
+		if engine.Decide(req).Effect != policy.Allow {
+			continue
+		}
+		visible[h.Name] = true
 		out = append(out, wire.HostInfo{
 			Name:    h.Name,
 			Address: h.Address,
 			Port:    h.Port,
 			User:    h.User,
-			Groups:  append([]string(nil), h.Groups...),
+			Groups:  groups,
 			Tags:    cloneTags(h.Tags),
 			Jump:    append([]string(nil), h.Jump...),
 			Profile: h.LoginProfile,
 		})
+	}
+	// A visible destination may use a jump host that is not visible.
+	for i, h := range out {
+		for _, name := range h.Jump {
+			if !visible[name] {
+				out[i].Jump = nil
+				break
+			}
+		}
 	}
 	return out
 }

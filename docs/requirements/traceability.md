@@ -11,7 +11,7 @@
 |[Q5](decisions.md#q5)|REQ-5|[02c](../tasks/phase-02.md#t02c)|AT-5|待验收|dc2c4b9；策略引擎为独立用例包，`internal/connect` 为首个共享用例|
 |[Q6](decisions.md#q6)|REQ-6|[06a](../tasks/phase-06.md#t06a)|AT-6|待验收|4a19c63、9499313；`internal/mcpserver`（13 测试，含 stdio POC-07）、`internal/daemonclient`（TestDaemonClientRegistersPersistsAndCallsBackend）、CLI `mssh mcp serve`|
 |[Q7](decisions.md#q7)|REQ-7|[03a](../tasks/phase-03.md#t03a)|AT-7|待验收|7a7d482；`host.Resolve` 临时 IP 不登记|
-|[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|待验收|7a7d482；多级分组/标签/属性（host_test）|
+|[Q8](decisions.md#q8)|REQ-8|[03a](../tasks/phase-03.md#t03a)|AT-8|待验收|补缺 03 mssh_host 支持可见主机和分组查询，写操作仍待实现。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：7a7d482；多级分组/标签/属性（host_test）|
 |[Q9](decisions.md#q9)|REQ-9|[03a](../tasks/phase-03.md#t03a)|AT-9|待验收|7a7d482；参数优先级与权限只收窄（host_test）|
 |[Q10](decisions.md#q10)|REQ-10|[03a](../tasks/phase-03.md#t03a)|AT-10|待验收|7a7d482；`host.Risk`/`Apply` 需审批（host_test）|
 |[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|待验收|ca73731；`cred.Rotate`（TestRotationIsVisibleToTheNextConnection）|
@@ -127,7 +127,7 @@
 |[Q121](decisions.md#q121)|REQ-121|[10b](../tasks/phase-10.md#t10b)|AT-121|待验收 — 多文档 YAML、Kustomize build、Diff、dry-run、发布检查与失败采集（`internal/cluster/apply.go`、`kustomize.go`；`TestClusterFacadeHelmAndKustomize`）|—|
 |[Q122](decisions.md#q122)|REQ-122|[11b](../tasks/phase-11.md#t11b)|AT-122|待验收|`internal/service`（`TestResolveSystemdAndProcess`/`TestResolveContainerAndKubernetes`/`TestResolveErrors`）；`internal/app.TestServiceFacade`（本地 process 与假 systemd/容器/集群映射）；真实远端服务 NOT VERIFIED|
 |[Q123](decisions.md#q123)|REQ-123|[02c](../tasks/phase-02.md#t02c)|AT-123|待验收|dc2c4b9；`internal/policy` 模式基线（TestModeBaselines）|
-|[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|f8ba50d 已有 Watch 按主机再授权，P0 待复核，[监听复测](../reports/phase-14/watch.md)。历史记录：dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
+|[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|补缺 03 mssh_host 支持可见主机和分组查询，写操作仍待实现。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：f8ba50d 已有 Watch 按主机再授权，P0 待复核，[监听复测](../reports/phase-14/watch.md)。历史记录：dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
 |[Q125](decisions.md#q125)|REQ-125|[02c](../tasks/phase-02.md#t02c)|AT-125|待验收|dc2c4b9；未匹配按模式基线、custom 全拒绝（TestAskConvertsAllowAndUnmatchedIsDenied）|
 |[Q126](decisions.md#q126)|REQ-126|[02c](../tasks/phase-02.md#t02c)|AT-126|待验收|dc2c4b9；L1/L2/L3 shell 等级（TestShellLevelsAndPrivilege）|
 |[Q127](decisions.md#q127)|REQ-127|[05d](../tasks/phase-05.md#t05d)|AT-127|待验收|9b3113b；`policy.Request.HighRisk` 高危命令强制审批|
@@ -153,7 +153,7 @@
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
 |[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
-|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
+|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|补缺 03 mssh_host 支持可见主机和分组查询，写操作仍待实现。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
 |[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
 |[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
 |[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|

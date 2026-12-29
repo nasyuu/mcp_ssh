@@ -703,3 +703,12 @@ func equalStrings(a, b []string) bool {
 	}
 	return true
 }
+
+// GroupsFor returns the registered host's direct and inherited memberships,
+// including hosts whose connection parameters are not yet complete.
+func (r *Registry) GroupsFor(name string) []string {
+	if h, ok := r.hosts[name]; ok {
+		return r.hostGroups(h)
+	}
+	return nil
+}

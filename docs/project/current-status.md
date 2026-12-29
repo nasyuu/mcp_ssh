@@ -1,4 +1,5 @@
 # 当前状态
+补缺 03 已自测，待验收。mssh_host 支持可见主机和分组查询，写操作仍待实现。 [计划](../plans/remaining-v1.md)
 补缺 02 已自测，待验收。自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [计划](../plans/remaining-v1.md)
 补缺 01 已自测，待验收。MCP 默认预设统一为 debug，发现结果显示实际预设。 [计划](../plans/remaining-v1.md)
 2026-12-29 至 d5c8d8e，文件分段监听、检查点、CLI、主机权限修复待验收。20 GB 单日志、10 MB/s 短测和 20 路本地监听已自测。Q201 行估算 74.2%，未达标。[监听复测](../reports/phase-14/watch.md)

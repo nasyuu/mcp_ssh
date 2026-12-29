@@ -65,7 +65,7 @@ var presets = map[string][]string{
 	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 	PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer},
 	PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolCluster, ToolTunnel},
-	PresetFull:       {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
+	PresetFull:       {ToolHost, ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 }
 
 // Presets lists the known preset names.
@@ -519,6 +519,7 @@ func sortedKeys(m map[string]any) []string {
 
 func catalog() map[string]toolDef {
 	c := map[string]toolDef{}
+	addInventoryTools(c)
 	c[ToolDiscover] = toolDef{
 		name: ToolDiscover,
 		desc: "Overview of what this MSSH instance allows: authorised hosts, tools, limits and examples. " +

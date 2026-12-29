@@ -170,3 +170,13 @@ mssh mcp config --client codex --preset custom --tool mssh_discover --tool mssh_
 ```
 
 每个工具使用一个 `--tool`。自定义集合至少包含一个已知工具，不允许重复，也不能与覆盖启动参数的 `--arg` 混用。预设只决定工具清单，不改变 Daemon 授权或资源权限。
+
+### MCP 查询主机和分组
+
+在 `full` 或显式选择 `mssh_host` 的自定义预设中调用。查询不会建立 SSH 连接。以下为工具参数。
+
+```json
+{"action":"list","group":"lab","offset":0,"limit":20}
+```
+
+`list` 返回可见主机，`group` 返回去重排序的分组名称。可用 `name` 精确匹配登记名，`group` 匹配直接分组及上级分组。先筛选后分页，默认每页 50 项，最多 500 项，`total` 为筛选后的总数。Daemon 的 `host.list` 按客户端的 `host.read` 权限过滤，无法查看的跳板链不会展示。

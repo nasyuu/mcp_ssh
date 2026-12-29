@@ -83,6 +83,11 @@ func seedVault(t *testing.T, dataDir string) {
 
 func startHarness(t *testing.T) *harness {
 	t.Helper()
+	return startHarnessWithPolicy(t, "")
+}
+
+func startHarnessWithPolicy(t *testing.T, extra string) *harness {
+	t.Helper()
 	env := sshtest.NewEnv(t)
 	srv := env.Start(t, sshtest.Options{
 		Hostname: "node",
@@ -110,7 +115,7 @@ login_profiles:
       - action: su
         user: appuser
         credential: app-pw
-`, srv.Port()))
+`, srv.Port())+extra)
 	writeFile(t, dataDir, "known_hosts", strings.Join(env.KnownHostsLines(), "\n")+"\n")
 	seedVault(t, dataDir)
 	loader := config.NewLoader(config.LoaderOptions{DataDir: dataDir})
@@ -593,5 +598,23 @@ func TestHostListUsesConfigPort(t *testing.T) {
 	port, err := strconv.Atoi(strings.TrimSpace(fmt.Sprint(hosts[0].Port)))
 	if err != nil || port <= 0 {
 		t.Fatalf("port = %d %v", hosts[0].Port, err)
+	}
+}
+
+func TestInventoryAccess(t *testing.T) {
+	h := startHarnessWithPolicy(t, `
+policies:
+  - name: hide
+    effect: deny
+    match:
+      actions: [host.read]
+      hosts: [node]
+      kinds: [mcp]
+`)
+	var hidden, visible []wire.HostInfo
+	mustCall(t, h.mcp, t.Context(), "host.list", nil, &hidden)
+	mustCall(t, h.cli, t.Context(), "host.list", nil, &visible)
+	if len(hidden) != 0 || len(visible) != 1 {
+		t.Fatalf("host counts MCP=%d CLI=%d", len(hidden), len(visible))
 	}
 }

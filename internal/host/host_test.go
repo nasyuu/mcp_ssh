@@ -304,3 +304,13 @@ func TestMutationsRequireApprovalForTargetChangeEscalationAndBulkDelete(t *testi
 		t.Errorf("bulk delete must require approval: %+v", risk)
 	}
 }
+
+func TestGroupsForIncludesAncestors(t *testing.T) {
+	r := mustRegistry(t, sampleConfig())
+	if got := r.GroupsFor("app2"); strings.Join(got, ",") != "apps,prod,core" {
+		t.Fatalf("memberships: %v", got)
+	}
+	if got := r.GroupsFor("missing"); len(got) > 0 {
+		t.Fatalf("unregistered: %v", got)
+	}
+}
