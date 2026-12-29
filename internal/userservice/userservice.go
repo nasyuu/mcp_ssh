@@ -96,7 +96,7 @@ func New(opts Options) (*Manager, error) {
 		return nil, errcode.Wrap(errcode.CodeInvalidArgument, "cannot resolve data directory", err)
 	}
 	opts.DataDir = abs
-	if opts.UID == "" {
+	if opts.GOOS == "darwin" && opts.UID == "" {
 		opts.UID = strconv.Itoa(os.Getuid())
 	}
 	return &Manager{
@@ -180,7 +180,7 @@ func (m *Manager) renderLaunchd() []byte {
 
 func (m *Manager) renderWindowsTask() []byte {
 	// A logon trigger runs the daemon with the standard user token only.
-	return []byte("<?xml version=\"1.0\" encoding=\"UTF-16\"?>\r\n" +
+	return []byte("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\r\n" +
 		"<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">\r\n" +
 		"  <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>\r\n" +
 		"  <Principals><Principal id=\"Author\"><LogonType>InteractiveToken</LogonType><RunLevel>LeastPrivilege</RunLevel></Principal></Principals>\r\n" +

@@ -14,6 +14,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -22,6 +23,7 @@ import (
 
 	_ "modernc.org/sqlite" // registers the pure-Go sqlite database/sql driver
 
+	"mssh/internal/config"
 	"mssh/internal/errcode"
 )
 
@@ -101,7 +103,7 @@ type scope struct {
 }
 
 func scopeFor(kind Kind) scope {
-	config := []string{"config.yaml"}
+	configFiles := []string{"config.yaml"}
 	project := []string{"sessions", "checkpoints", "k8s-configmaps", "tasks", filepath.Join("files", "history")}
 	data := []string{"state.db", "known_hosts", "audit", "bundles", "logs"}
 	credentials := []string{"vault.enc", "clients"}
@@ -111,13 +113,15 @@ func scopeFor(kind Kind) scope {
 	}
 	switch kind {
 	case KindConfig:
-		add(config)
+		add(configFiles)
+		s.dirs = config.ModularDirectories()
 	case KindProject:
 		add(project)
 	case KindData:
 		add(data)
 	case KindFull:
-		add(config)
+		add(configFiles)
+		s.dirs = config.ModularDirectories()
 		add(project)
 		add(data)
 	case KindCredentials:
@@ -289,7 +293,38 @@ func collect(ctx context.Context, dataDir string, s scope, staging string) ([]Fi
 		}
 	}
 	for _, d := range s.dirs {
-		_ = d
+		// Mirror the loader's flat YAML sections. In particular, clients/
+		// also contains JSON tokens that belong only in credential backups.
+		dir := filepath.Join(dataDir, d)
+		fi, err := os.Lstat(dir)
+		if errors.Is(err, os.ErrNotExist) {
+			continue
+		}
+		if err != nil {
+			return nil, err
+		}
+		if !fi.IsDir() {
+			continue
+		}
+		files, err := os.ReadDir(dir)
+		if err != nil {
+			return nil, err
+		}
+		for _, f := range files {
+			if ext := filepath.Ext(f.Name()); ext != ".yaml" && ext != ".yml" {
+				continue
+			}
+			info, err := f.Info()
+			if err != nil {
+				return nil, err
+			}
+			if !info.Mode().IsRegular() {
+				continue
+			}
+			if err := addFile(filepath.Join(d, f.Name()), filepath.Join(dir, f.Name()), info); err != nil {
+				return nil, err
+			}
+		}
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].Path < entries[j].Path })
 	return entries, nil
@@ -297,7 +332,16 @@ func collect(ctx context.Context, dataDir string, s scope, staging string) ([]Fi
 
 func snapshotDB(ctx context.Context, src, dst string) error {
 	quoted := strings.ReplaceAll(filepath.ToSlash(dst), "'", "''")
-	db, err := sql.Open("sqlite", src+"?_pragma=busy_timeout(5000)")
+	abs, err := filepath.Abs(src)
+	if err != nil {
+		return err
+	}
+	path := filepath.ToSlash(abs)
+	if !strings.HasPrefix(path, "/") {
+		path = "/" + path
+	}
+	uri := url.URL{Scheme: "file", Path: path, RawQuery: "_pragma=busy_timeout(5000)"}
+	db, err := sql.Open("sqlite", uri.String())
 	if err != nil {
 		return errcode.Wrap(errcode.CodeUnavailable, "cannot open database for snapshot", err)
 	}

@@ -288,10 +288,20 @@ var sectionDirs = map[string]string{
 	"clients":        "clients",
 	"redaction":      "redaction",
 	"services":       "services",
-	"logsources":     "log_sources",
+	"logsources":     "log_profiles",
 	"commands":       "commands",
 	"workflows":      "workflows",
 	"clusters":       "clusters",
+}
+
+// ModularDirectories returns the supported user configuration directories.
+func ModularDirectories() []string {
+	names := make([]string, 0, len(sectionDirs))
+	for name := range sectionDirs {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	return names
 }
 
 func isSectionDir(name string) bool { _, ok := sectionDirs[name]; return ok }

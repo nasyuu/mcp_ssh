@@ -18,6 +18,7 @@ import (
 	"mssh/internal/backup"
 	"mssh/internal/config"
 	"mssh/internal/errcode"
+	"mssh/internal/i18n"
 	"mssh/internal/migrate"
 	"mssh/internal/release"
 	"mssh/internal/upgrade"
@@ -106,7 +107,7 @@ func (e *env) newBackupCmd() *cobra.Command {
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if !yes {
-				return errcode.New(errcode.CodeInvalidArgument, "restore overwrites local data; pass --yes to confirm")
+				return errcode.New(errcode.CodeInvalidArgument, i18n.T(e.g.humanLanguage(), "cli.restore.confirm"))
 			}
 			res, err := backup.Restore(cmd.Context(), backup.RestoreOptions{Archive: args[0], DataDir: config.DataDir(e.g.dataDir), Version: Version})
 			if err != nil {
