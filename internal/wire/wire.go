@@ -548,14 +548,15 @@ type FileListRequest struct {
 
 // FilePreviewRequest reads a bounded preview of a file (Q77, Q79).
 type FilePreviewRequest struct {
-	Target   FileTarget `json:"target"`
-	Mode     string     `json:"mode,omitempty"` // auto|head|tail|lines|bytes
-	Lines    int        `json:"lines,omitempty"`
-	FromLine int        `json:"from_line,omitempty"`
-	ToLine   int        `json:"to_line,omitempty"`
-	Offset   int64      `json:"offset,omitempty"`
-	Length   int64      `json:"length,omitempty"`
-	MaxBytes int64      `json:"max_bytes,omitempty"`
+	ApprovalID string     `json:"approval_id,omitempty"`
+	Target     FileTarget `json:"target"`
+	Mode       string     `json:"mode,omitempty"` // auto|head|tail|lines|bytes
+	Lines      int        `json:"lines,omitempty"`
+	FromLine   int        `json:"from_line,omitempty"`
+	ToLine     int        `json:"to_line,omitempty"`
+	Offset     int64      `json:"offset,omitempty"`
+	Length     int64      `json:"length,omitempty"`
+	MaxBytes   int64      `json:"max_bytes,omitempty"`
 }
 
 // FileEditRequest applies guarded edits to a file (Q82, Q85). Content is

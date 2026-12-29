@@ -543,14 +543,15 @@ type FileListRequest struct {
 
 // FilePreviewRequest is a file-operation request handled by the file facade.
 type FilePreviewRequest struct {
-	Target   Target
-	Mode     string // auto|head|tail|lines|bytes
-	Lines    int
-	FromLine int
-	ToLine   int
-	Offset   int64
-	Length   int64
-	MaxBytes int
+	ApprovalID string
+	Target     Target
+	Mode       string // auto|head|tail|lines|bytes
+	Lines      int
+	FromLine   int
+	ToLine     int
+	Offset     int64
+	Length     int64
+	MaxBytes   int
 }
 
 // FileEditRequest is a file-operation request handled by the file facade.
@@ -673,8 +674,11 @@ func (f *Files) Preview(ctx context.Context, client policy.ClientInfo, req FileP
 	if maxBytes <= 0 || int64(maxBytes) > limit {
 		maxBytes = int(limit)
 	}
-	err := f.open(ctx, client, req.Target, policy.ActionFileRead, "read", "", func(fsys files.FS, _ string) error {
-		opt := files.PreviewOptions{Mode: req.Mode, Lines: req.Lines, FromLine: req.FromLine, ToLine: req.ToLine, Offset: req.Offset, Length: req.Length, MaxBytes: int64(maxBytes)}
+	opt := files.PreviewOptions{Mode: req.Mode, Lines: req.Lines, FromLine: req.FromLine, ToLine: req.ToLine, Offset: req.Offset, Length: req.Length, MaxBytes: int64(maxBytes)}
+	if req.Target.Session != "" && req.Target.User != "" {
+		return f.previewLayer(ctx, f.clientOf(ctx, client), req, opt)
+	}
+	err := f.open(ctx, client, req.Target, policy.ActionFileRead, "read", req.ApprovalID, func(fsys files.FS, _ string) error {
 		p, perr := files.PreviewFile(ctx, fsys, req.Target.Path, opt)
 		if perr != nil {
 			return perr

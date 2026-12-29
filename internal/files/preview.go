@@ -176,6 +176,14 @@ func PreviewFile(ctx context.Context, fsys FS, p string, opt PreviewOptions) (Pr
 		}
 		return Preview{}, err
 	}
+	return PreviewBytes(p, raw, opt)
+}
+
+// PreviewBytes applies the same decoding and range selection to a bounded response.
+func PreviewBytes(p string, raw []byte, opt PreviewOptions) (Preview, error) {
+	if int64(len(raw)) > HardMaxPreviewBytes+1 {
+		return Preview{}, ErrLimit
+	}
 	sum := sha256.Sum256(raw)
 	pv := Preview{Path: p, TotalBytes: int64(len(raw)), SHA256: hex.EncodeToString(sum[:])}
 	text, enc, binary := decodeText(raw)
@@ -263,7 +271,7 @@ func PreviewFile(ctx context.Context, fsys FS, p string, opt PreviewOptions) (Pr
 			off = int64(len(raw))
 		}
 		length := opt.Length
-		if length <= 0 || off+length > int64(len(raw)) {
+		if length <= 0 || length > int64(len(raw))-off {
 			length = int64(len(raw)) - off
 		}
 		if length > maxBytes {

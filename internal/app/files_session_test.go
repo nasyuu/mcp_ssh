@@ -384,3 +384,64 @@ func testSessionResume(t *testing.T, direction string) {
 		})
 	}
 }
+
+func TestSwitchedSessionPreview(t *testing.T) {
+	f := newFixture(t, "")
+	a := openApp(t, f)
+	ctx := t.Context()
+	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
+		t.Fatal(err)
+	}
+	allow := true
+	a.SetConfirmHuman(func(_ context.Context, c policy.ClientInfo, _ app.Subject) (bool, error) {
+		return allow && c.Human, nil
+	})
+	s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human, LoginProfile: "app"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+		t.Fatal(err)
+	}
+	p := filepath.Join(f.env.Root(), "home", "appuser", "only app's.txt")
+	const content = "switched-fixture"
+	writeFile(t, filepath.Dir(p), filepath.Base(p), content)
+	p, err = filepath.EvalSymlinks(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req := app.FilePreviewRequest{Target: app.Target{Host: "node", Session: string(s.ID), User: "appuser", Path: p}, Mode: "head"}
+	read := func(want string) {
+		t.Helper()
+		pv, err := a.Files().Preview(ctx, f.human, req)
+		if errcode.Code(err) != want || (want != "" && pv != nil) || (want == "" && (pv == nil || pv.Content != content)) {
+			t.Fatalf("preview got %v, want %q", err, want)
+		}
+	}
+	allow = false
+	read(errcode.CodePermissionDenied)
+	allow = true
+	read("")
+	if bytes.Contains(s.Shell().Recent(), []byte("c3dpdGNoZWQtZml4dHVyZQ")) {
+		t.Fatal("file content entered terminal replay")
+	}
+	writeFile(t, filepath.Dir(p), filepath.Base(p), "binary\x00fixture")
+	pv, err := a.Files().Preview(ctx, f.human, req)
+	if err != nil || !pv.Binary || pv.Content != "YmluYXJ5AGZpeHR1cmU=" {
+		t.Fatalf("binary preview: %v", err)
+	}
+	writeFile(t, filepath.Dir(p), filepath.Base(p), strings.Repeat("a", (256<<10)+1))
+	read(errcode.CodeInvalidArgument)
+	writeFile(t, filepath.Dir(p), filepath.Base(p), content)
+	req.Target.User = "ops"
+	read(errcode.CodePermissionDenied)
+	req.Target.User = "appuser"
+	if err := os.Symlink(p, p+".link"); err != nil {
+		t.Fatal(err)
+	}
+	req.Target.Path = p + ".link"
+	read(errcode.CodePermissionDenied)
+	req.Target.Path = p
+	a.Sessions().RevokeAllLeases("test")
+	read(errcode.CodePermissionDenied)
+}

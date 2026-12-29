@@ -34,7 +34,7 @@ func (s *API) fileRoutes() {
 		if err != nil {
 			return nil, err
 		}
-		return s.a.Files().Preview(ctx, who, app.FilePreviewRequest{
+		return s.a.Files().Preview(ctx, who, app.FilePreviewRequest{ApprovalID: p.ApprovalID,
 			Target: fileTarget(p.Target), Mode: p.Mode, Lines: p.Lines, FromLine: p.FromLine, ToLine: p.ToLine,
 			Offset: p.Offset, Length: p.Length, MaxBytes: int(p.MaxBytes),
 		})

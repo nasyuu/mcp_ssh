@@ -111,6 +111,15 @@ func normalisePath(p string) (string, error) {
 	return path.Clean(p), nil
 }
 
+// CheckProbePath rejects ambiguous paths before a terminal-based read.
+func CheckProbePath(p string, roots []string) error {
+	clean, err := normalisePath(p)
+	if err != nil || clean != p || !withinRoots(p, roots) {
+		return ErrNotAuthorized
+	}
+	return nil
+}
+
 // withinRoots reports whether p is equal to or under one of roots in
 // lexical form (roots are cleaned absolute paths).
 func withinRoots(p string, roots []string) bool {
