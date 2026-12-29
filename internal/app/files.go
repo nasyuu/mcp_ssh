@@ -118,8 +118,22 @@ func (f *Files) clientOf(ctx context.Context, client policy.ClientInfo) policy.C
 	return client
 }
 
+// Check before dispatching by host. An omitted host otherwise selects the daemon filesystem.
+func (t Target) checkSession() error {
+	if t.Session == "" {
+		return nil
+	}
+	if t.local() || strings.TrimSpace(t.Session) != t.Session || t.User != "" || t.Port != 0 {
+		return errcode.New(errcode.CodeInvalidArgument, "a session target requires a remote host and cannot override user or port")
+	}
+	return errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped file access is unavailable")
+}
+
 // authorize checks policy for a file action against a target.
 func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action string, t Target, detail map[string]string, approvalID string) error {
+	if err := t.checkSession(); err != nil {
+		return err
+	}
 	client = f.clientOf(ctx, client)
 	hostName := "local"
 	var hostInfo policy.HostInfo
@@ -162,6 +176,9 @@ func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action 
 // open resolves the filesystem for a target, authorises the action and runs
 // fn. The filesystem is closed when fn returns.
 func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, action, op string, approvalID string, fn func(fsys files.FS, hostName string) error) error {
+	if err := t.checkSession(); err != nil {
+		return err
+	}
 	client = f.clientOf(ctx, client)
 	if strings.TrimSpace(t.Path) == "" {
 		return errcode.New(errcode.CodeInvalidArgument, "path is required")
@@ -192,6 +209,9 @@ func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, ac
 // target. Asynchronous jobs call it with a fresh context after their
 // authorisation was checked at submission time.
 func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS, hostName string) error) error {
+	if err := t.checkSession(); err != nil {
+		return err
+	}
 	if strings.TrimSpace(t.Path) == "" {
 		return errcode.New(errcode.CodeInvalidArgument, "path is required")
 	}
@@ -220,11 +240,6 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		return classifyFileTargetError(err)
 	}
 	t.Host = resolved.Name
-	// Session-scoped transfers are not silently downgraded to the login user:
-	// targets that name a session resolve through the explicit user fields.
-	if strings.TrimSpace(t.Session) != "" {
-		return errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped transfers are not available; name the ssh user explicitly")
-	}
 	client := policy.ClientInfo{}
 	conn, err := f.a.Connect().Dial(ctx, t.Host, host.Call{User: t.User, Port: t.Port}, client)
 	if err != nil {
@@ -759,6 +774,9 @@ func (f *Files) Mkdir(ctx context.Context, client policy.ClientInfo, req FileMkd
 // Move renames or moves a file or directory. A single filesystem is used:
 // moving across hosts or between the local machine and a host is rejected.
 func (f *Files) Move(ctx context.Context, client policy.ClientInfo, req FileMoveRequest) error {
+	if err := req.To.checkSession(); err != nil {
+		return err
+	}
 	if req.From.local() != req.To.local() || (!req.From.local() && (req.From.Host != req.To.Host)) {
 		return errcode.New(errcode.CodeInvalidArgument, "move requires source and destination on the same filesystem; use transfer for cross-host copies")
 	}
