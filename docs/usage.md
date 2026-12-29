@@ -1,6 +1,6 @@
 # MSSH 当前使用指南
 
-适用于 2026-12-29 开发版 `0.1.0-dev`，代码基线 `5d4b190`。MSSH 由本地 Daemon 管理会话、任务和审批。命令行与 MCP 客户端连接同一个 Daemon。只想在本机试用时，完成第一节即可，无需 SSH 服务器。
+适用于 2026-12-29 开发版 `0.1.0-dev`，包含本地提交 `8d24c05` 和 `4e67404` 的 Watch 更新。MSSH 由本地 Daemon 管理会话、任务和审批。命令行与 MCP 客户端连接同一个 Daemon。只想在本机试用时，完成第一节即可，无需 SSH 服务器。
 
 ## 1. 从源码启动
 
@@ -97,7 +97,34 @@ mssh transfer jobs
 mssh transfer show JOB_ID
 ```
 
-需要暂停或恢复时先检查任务是否支持续传，再使用 `mssh transfer pause JOB_ID` 或 `mssh transfer resume JOB_ID`。大日志优先使用已轮转的小文件。当前 Watch 仍会整源读取，避免直接监听单个超大文件。
+需要暂停或恢复时先检查任务是否支持续传，再使用 `mssh transfer pause JOB_ID` 或 `mssh transfer resume JOB_ID`。
+
+### 持续监听和恢复
+
+先用已授权的测试主机启动 Watch。把下文的 `WATCH_ID` 换成返回的 `watch.watch_id`。以下命令中的 `--output json` 便于查看游标和缺口。
+
+```sh
+mssh log watch start --host lab --source /srv/demo/app.log --max 2000 --output json
+mssh log watch status WATCH_ID --output json
+mssh log watch events WATCH_ID --since-seq 0 --limit 50 --output json
+mssh log watch pause WATCH_ID
+mssh log watch checkpoint WATCH_ID --checkpoint lab-before
+mssh log watch checkpoints
+mssh log watch resume WATCH_ID
+```
+
+下一页把 `--since-seq` 改为上次返回的 `cursor`。若 `truncated` 为真，可能还有下一页，也可能有旧事件已被缓冲区淘汰。检查序号是否连续、状态里的 `dropped` 和 `gaps`。监听器会自动分段追赶，积压很大时客户端仍可能来不及读取全部历史。检查点记录的是监听器读取位置，不代表客户端已经消费到该位置。
+
+需要回到已保存的位置时，先暂停，执行下列操作。恢复旧位置可能再次读到后续事件，现有缓冲不会清空。只对同一台主机、同一日志源使用该检查点。
+
+```sh
+mssh log watch pause WATCH_ID
+mssh log watch load_checkpoint WATCH_ID --checkpoint lab-before
+mssh log watch resume WATCH_ID
+mssh log watch stop WATCH_ID
+```
+
+普通文件 Watch 每段最多读 4 MiB、解析 16,384 行。远端需要可用的 `stat` 和 `dd`。单行超过读取窗口时会报错并保留进度，检查 `last_error`。压缩文件、命令输出与一次性查询不适用这一分段保证。查询和操作已有 Watch 也会复核目标主机的 `log.read` 权限。
 
 ## 5. 接入 Codex 和其他 MCP 客户端
 

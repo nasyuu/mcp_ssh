@@ -68,3 +68,7 @@
 - **Resources**（每次读取都由 daemon 按调用者身份重新授权，等价 Tool 保留）：`mssh://hosts`（授权主机元数据）、`mssh://sessions/{session_id}`（会话状态与控制权）、`mssh://tasks/{task_id}/output`（最近 200 行脱敏输出）。订阅资源后，适配器按事件游标轮询 `events` 并推送 `notifications/resources/updated`；事件推送只是加速，客户端仍可用游标接口兜底续读。
 - **进度通知**：`mssh_task` 的 `wait` 在请求携带 `progressToken` 时按秒分片等待并发送 `notifications/progress`（进度值为已等待秒数、总值为超时秒数），最终结果仍以工具返回为准。
 - **可选 Streamable HTTP**：默认关闭。`mssh mcp serve --http-addr 127.0.0.1:PORT` 显式开启（`--http-token` 指定 Bearer 令牌，缺省随机生成并输出到 stderr；`--http-cert`/`--http-key` 用于 TLS）。非回环地址必须配置 TLS，否则启动失败；只暴露 `/mcp` 一个路由，其它路径 404；HTTP 会话使用非人工的 MCP 客户端身份，不暴露 daemon 管理方法、凭据接口或人工审批决定入口（审批仍由本机操作者处理，Agent 只能查询状态）。
+
+## mssh_log 监听与恢复
+
+使用 `action=watch` 创建，`events` 传 `watch_id`、`since_seq` 和 `limit`。查询进度使用 `stats`，操作命名检查点使用 `save_checkpoint`、`load_checkpoint` 和 `checkpoints`。读写检查点时需要 `watch_id` 和 `checkpoint`。对已有监听器的操作根据实际目标重新检查 `log.read`，请求中的 host 不能替换已绑定的目标。协议字段沿用现有 Schema。

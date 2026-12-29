@@ -34,3 +34,7 @@ mssh capture export cap1 --output diagnosis.zip
 简写 mssh node-a、mssh user@node-a、mssh node-a -J bastion、mssh node-a "pwd"。补全适配 zsh、bash、fish、PowerShell，候选按权限过滤。REPL 提示当前环境及目标，区分管理和远端输入。TUI 关键动作都有 CLI 等价入口。
 
 默认人工可读。--output 支持 table、text、json、jsonl、yaml、csv、markdown、quiet。结果走 stdout，进度诊断走 stderr。非交互不等待人工，返回审批引用或错误。[退出码](error-codes.md)独立于远端命令码。
+
+## 07b / 12a 已实现的日志监听命令
+
+[使用和恢复步骤](../usage.md#持续监听和恢复)。`log watch status ID` 对应 Daemon 的 `stats`，`checkpoint ID --checkpoint NAME` 对应 `save_checkpoint`。也可以直接传 `stats`、`save_checkpoint` 或 `load_checkpoint`。`events ID --since-seq N --limit M` 按序号分页，`--max` 在启动时设置缓冲事件数。客户端分页游标与文件检查点独立。
