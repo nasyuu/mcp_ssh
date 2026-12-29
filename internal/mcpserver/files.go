@@ -34,7 +34,6 @@ func fileCatalog(c map[string]toolDef) {
 		Prop("recursive", "boolean", "list: descend directories; delete: remove a directory tree").
 		Prop("max_depth", "integer", "list/search: maximum directory levels to descend").
 		Prop("limit", "integer", "list: maximum number of entries").
-		Prop("offset", "integer", "list: entry offset for paging").
 		Prop("include_hidden", "boolean", "list/search: include dot files").
 		Prop("pattern", "string", "search: text to find").
 		Prop("regex", "boolean", "search: treat pattern as a regular expression").
@@ -46,7 +45,7 @@ func fileCatalog(c map[string]toolDef) {
 		Prop("lines", "integer", "read: number of lines for head/tail").
 		Prop("from_line", "integer", "read lines: first line (1-based)").
 		Prop("to_line", "integer", "read lines: last line (1-based)").
-		Prop("offset", "integer", "read bytes: starting offset").
+		Prop("offset", "integer", "list: entry offset for paging; read: byte offset to start from").
 		Prop("length", "integer", "read bytes: number of bytes").
 		Prop("max_bytes", "integer", "read: maximum bytes to return").
 		Prop("expected_sha256", "string", "edit/structured_edit: require the current content to hash to this value").

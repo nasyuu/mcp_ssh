@@ -46,13 +46,13 @@ type windowsBackend struct {
 	service string
 }
 
-func (b *windowsBackend) available() bool { return true }
+func (b *windowsBackend) Available() bool { return true }
 
 func (b *windowsBackend) target(account string) (*uint16, error) {
 	return windows.UTF16PtrFromString(b.service + "/" + account)
 }
 
-func (b *windowsBackend) put(ctx context.Context, account string, payload []byte) error {
+func (b *windowsBackend) Put(ctx context.Context, account string, payload []byte) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -84,7 +84,7 @@ func (b *windowsBackend) put(ctx context.Context, account string, payload []byte
 	return nil
 }
 
-func (b *windowsBackend) get(ctx context.Context, account string) ([]byte, error) {
+func (b *windowsBackend) Get(ctx context.Context, account string) ([]byte, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -111,7 +111,7 @@ func (b *windowsBackend) get(ctx context.Context, account string) ([]byte, error
 	return blob, nil
 }
 
-func (b *windowsBackend) delete(ctx context.Context, account string) error {
+func (b *windowsBackend) Delete(ctx context.Context, account string) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
@@ -131,7 +131,7 @@ func (b *windowsBackend) delete(ctx context.Context, account string) error {
 
 // list enumerates every credential whose target name starts with
 // <service>/, as produced by put.
-func (b *windowsBackend) list(ctx context.Context) ([]string, error) {
+func (b *windowsBackend) List(ctx context.Context) ([]string, error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
@@ -164,6 +164,6 @@ func (b *windowsBackend) list(ctx context.Context) ([]string, error) {
 }
 
 // newSystemBackend returns the Credential Manager backend on Windows.
-func newSystemBackend(service string) keychainBackend {
+func newSystemBackend(service string) KeychainBackend {
 	return &windowsBackend{service: service}
 }

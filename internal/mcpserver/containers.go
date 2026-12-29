@@ -130,6 +130,9 @@ func (s *Server) toolContainer(ctx context.Context, args map[string]json.RawMess
 		Args: in.Args, Command: in.Command, Exec: in.Exec, Compose: in.Compose,
 		Services: in.Services, ApprovalID: in.ApprovalID,
 	}
+	if !actionAllowed(ToolContainer, req.Action) {
+		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown container action "+in.Action)
+	}
 	switch req.Action {
 	case "container.run", "container.create":
 		if strings.TrimSpace(in.Image) == "" {

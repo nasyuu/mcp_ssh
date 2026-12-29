@@ -185,24 +185,26 @@ mssh mcp config --client codex --preset custom --tool mssh_discover --tool mssh_
 
 在 `full` 或显式选用 `mssh_credential_list` 的自定义预设中，可传 `{"target":"lab","stage":"ssh","offset":0,"limit":20}`。目标和认证阶段均可省略。结果仅含授权引用的名称、类型、目标、用户、阶段和更新时间。锁定时返回 `CREDENTIAL_LOCKED`。未绑定、主机不可见、需要另行审批或被拒绝的引用不会因列表查询而获得授权。该工具不接受密码、密钥或写操作。
 
-## 用本地终端管理文件库凭据
+## 用本地终端管理凭据
 
-在已解锁的文件库中操作。默认 debug 和 operations 模式允许人工 CLI 管理，策略还需允许 host.read 和 credential.manage。下面的 lab 和 tester 对应前文示例。
+默认 debug 和 operations 模式允许人工 CLI 管理，策略还需允许 host.read 和 credential.manage。MCP 客户端不能调用凭据新增、轮换、删除或后端查询。下面的 lab 和 tester 对应前文示例。
 
 ```sh
 mssh credential add lab-login --target lab --user tester
 mssh credential list
 ```
 
-按隐藏提示依次输入库主口令和新秘密。禁止通过命令行或管道传入秘密。默认阶段为 ssh，指定其他阶段可用 `--stage su` 或 `--stage sudo`。默认类型为 password，其他类型见 `mssh credential add --help`。private_key 按提示逐行输入 PEM，包含结束行，最多 64 KiB。相同名称和类型不能重复新增。新增不会自动修改主机的凭据引用。系统钥匙串暂不支持这些写操作。
+文件库后端按隐藏提示依次输入库主口令和新秘密。系统钥匙串后端无需库主口令，但每次新增、轮换、删除都要通过操作系统弹窗由操作者确认：macOS 请求管理员授权，Linux 请求 polkit 授权；拒绝、取消、无法验证或验证失败都会拒绝操作，不写入也不删除。系统钥匙串后端提交非空库主口令会返回 `INVALID_ARGUMENT`，不会把口令当作身份证明，也不会静默忽略。Windows Credential Manager 的写入验证尚未实现，当前一律拒绝，不能视为已验证支持。
+
+禁止通过命令行或管道传入秘密，命令要求交互式终端。默认阶段为 ssh，指定其他阶段可用 `--stage su` 或 `--stage sudo`。默认类型为 password，其他类型见 `mssh credential add --help`。private_key 按提示逐行输入 PEM，包含结束行，最多 64 KiB。相同名称和类型不能重复新增。新增不会自动修改主机的凭据引用。
 
 ### 轮换本地凭据
 
-`mssh credential rotate lab-login --target lab --user tester` 会再次验证主口令并要求输入新秘密。名称、类型、主机、用户、阶段必须与现有记录完全一致。保存失败时保留旧值。此操作仅更新本地文件库，远端密码和已建立的 SSH 会话保持不变。
+`mssh credential rotate lab-login --target lab --user tester` 会再次验证主口令（文件库）或要求操作者重新确认系统钥匙串弹窗，并要求输入新秘密。名称、类型、主机、用户、阶段必须与现有记录完全一致。保存失败时保留旧值。此操作仅更新本地凭据存储，远端密码和已建立的 SSH 会话保持不变。
 
 ### 删除本地凭据
 
-`mssh credential delete lab-login --target lab --user tester` 要求重新输入主口令，核对终端显示的绑定并键入大写 `DELETE`。其他输入取消操作。当前加载的主机、登录步骤或交互分支中仍有同名引用时，命令返回冲突及引用数量，保留记录。检查范围包含 `${credential:lab-login}` 模板，按名称保守匹配，不扫描未加载的配置。删除前请先修改引用并确认 Daemon 已载入新配置。
+`mssh credential delete lab-login --target lab --user tester` 要求重新输入主口令（文件库）或通过系统钥匙串的操作者验证，核对终端显示的绑定并键入大写 `DELETE`。其他输入取消操作。当前加载的主机、登录步骤或交互分支中仍有同名引用时，命令返回冲突及引用数量，保留记录；引用冲突只在操作者确认与验证之后报告，验证未通过不会泄露引用状态。检查范围包含 `${credential:lab-login}` 模板，按名称保守匹配，不扫描未加载的配置。删除前请先修改引用并确认 Daemon 已载入新配置。
 
 ### 会话文件目标限制
 

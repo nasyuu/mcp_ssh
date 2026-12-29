@@ -150,20 +150,20 @@ func TestPOC10_SecretTool_ClassifiesExitOne(t *testing.T) {
 	}
 	for name, tc := range cases {
 		b := &secretToolBackend{service: "mssh", run: stub(tc.stderr, 1)}
-		if _, err := b.get(ctx, "acct"); !errors.Is(err, tc.want) {
+		if _, err := b.Get(ctx, "acct"); !errors.Is(err, tc.want) {
 			t.Errorf("get: %s = %v, want %v", name, err, tc.want)
 		}
-		if err := b.delete(ctx, "acct"); !errors.Is(err, tc.want) {
+		if err := b.Delete(ctx, "acct"); !errors.Is(err, tc.want) {
 			t.Errorf("delete: %s = %v, want %v", name, err, tc.want)
 		}
 	}
 	// store never means "not found": exit 1 is a failure with the
 	// tool's message attached.
 	b := &secretToolBackend{service: "mssh", run: stub("secret-tool: prompt dismissed\n", 1)}
-	if err := b.put(ctx, "acct", []byte("AA==")); !errors.Is(err, ErrLocked) {
+	if err := b.Put(ctx, "acct", []byte("AA==")); !errors.Is(err, ErrLocked) {
 		t.Errorf("put with a dismissed prompt = %v, want ErrLocked", err)
 	}
-	if err := b.put(ctx, "acct", []byte("AA==")); errors.Is(err, ErrNotFound) {
+	if err := b.Put(ctx, "acct", []byte("AA==")); errors.Is(err, ErrNotFound) {
 		t.Error("put must never report ErrNotFound")
 	}
 
@@ -171,7 +171,7 @@ func TestPOC10_SecretTool_ClassifiesExitOne(t *testing.T) {
 	failing := &secretToolBackend{service: "mssh", run: func(context.Context, []byte, string, ...string) ([]byte, []byte, int, error) {
 		return nil, nil, -1, errors.New("broken pipe")
 	}}
-	if _, err := failing.get(ctx, "acct"); err == nil || errors.Is(err, ErrNotFound) {
+	if _, err := failing.Get(ctx, "acct"); err == nil || errors.Is(err, ErrNotFound) {
 		t.Errorf("get with a failed process = %v, want the process error", err)
 	}
 }

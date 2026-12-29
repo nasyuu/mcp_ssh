@@ -382,6 +382,9 @@ func (s *API) routes() {
 	s.route("credential.list", false, func(ctx context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.credentialList(ctx, who)
 	})
+	s.route("credential.backend", true, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
+		return map[string]string{"backend": s.a.CredentialBackend()}, nil
+	})
 	s.route("approval.list", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.approvalList(ctx)
 	})

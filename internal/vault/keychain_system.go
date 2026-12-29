@@ -6,7 +6,7 @@ import "runtime"
 
 // newSystemBackend returns the secure-storage backend of this operating
 // system, or nil when there is none.
-func newSystemBackend(service string) keychainBackend {
+func newSystemBackend(service string) KeychainBackend {
 	switch runtime.GOOS {
 	case "darwin":
 		return &securityBackend{service: service, run: execRunner}

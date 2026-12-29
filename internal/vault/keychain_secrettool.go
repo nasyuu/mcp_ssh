@@ -25,12 +25,12 @@ const (
 	secretToolExitNotFound = 1
 )
 
-func (b *secretToolBackend) available() bool {
+func (b *secretToolBackend) Available() bool {
 	_, err := exec.LookPath("secret-tool")
 	return err == nil
 }
 
-func (b *secretToolBackend) put(ctx context.Context, account string, payload []byte) error {
+func (b *secretToolBackend) Put(ctx context.Context, account string, payload []byte) error {
 	_, stderr, code, err := b.run(ctx, payload, "secret-tool", "store", "--label=mssh:"+account, secretToolAttribute, account)
 	if code == secretToolExitNotFound {
 		// store never means "not found": a dismissed or locked prompt is
@@ -40,7 +40,7 @@ func (b *secretToolBackend) put(ctx context.Context, account string, payload []b
 	return checkRun("secret-tool store", code, err, stderr)
 }
 
-func (b *secretToolBackend) get(ctx context.Context, account string) ([]byte, error) {
+func (b *secretToolBackend) Get(ctx context.Context, account string) ([]byte, error) {
 	out, stderr, code, err := b.run(ctx, nil, "secret-tool", "lookup", secretToolAttribute, account)
 	if code == secretToolExitNotFound {
 		return nil, classifySecretToolFailure(stderr)
@@ -51,7 +51,7 @@ func (b *secretToolBackend) get(ctx context.Context, account string) ([]byte, er
 	return bytes.TrimRight(out, "\r\n"), nil
 }
 
-func (b *secretToolBackend) delete(ctx context.Context, account string) error {
+func (b *secretToolBackend) Delete(ctx context.Context, account string) error {
 	_, stderr, code, err := b.run(ctx, nil, "secret-tool", "clear", secretToolAttribute, account)
 	if code == secretToolExitNotFound {
 		return classifySecretToolFailure(stderr)
@@ -97,6 +97,6 @@ func containsAny(s string, subs ...string) bool {
 
 // list is unsupported: secret-tool has no enumeration command. The Secret
 // Service D-Bus API could be used instead; that is out of scope for the POC.
-func (b *secretToolBackend) list(context.Context) ([]string, error) {
+func (b *secretToolBackend) List(context.Context) ([]string, error) {
 	return nil, fmt.Errorf("%w: secret-tool cannot enumerate items", ErrUnsupportedList)
 }

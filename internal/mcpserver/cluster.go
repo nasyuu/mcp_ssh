@@ -18,7 +18,12 @@ const ToolTunnel = "mssh_tunnel"
 func clusterCatalog(c map[string]toolDef) {
 	schema := NewSchema("Kubernetes, Helm and Kustomize operations through kubectl/helm: probe, contexts, namespaces, get/describe/events/watch/pods, pod logs and exec, diagnose, namespace inspect, ingress trace, ConfigMap edit/compare/references/history/rollback, Secret metadata (never values), kubectl apply/diff/patch/scale/restart/rollout/delete/wait, Helm list/status/values/template/install/upgrade/uninstall/history/rollback, and Kustomize build/apply/diff. "+
 		"Every request binds host, kubeconfig, context and namespace explicitly; the shared current-context is never modified. Writes and exec require a single resolved pod. Policy actions k8s.read/k8s.exec/k8s.write/deploy.run apply; helm deploy mutations can ASK for human approval.").
-		Prop("action", "string", "cluster action: probe, contexts, namespaces, get, describe, events, watch, pods, logs, exec, diagnose, inspect, trace, configmap.list, configmap.get, configmap.edit, configmap.compare, configmap.references, configmap.history, configmap.rollback, secret.metadata, apply, diff, patch, scale, restart, rollout.status, rollout.history, rollout.undo, delete, wait, helm.list, helm.status, helm.values, helm.template, helm.install, helm.upgrade, helm.uninstall, helm.history, helm.rollback, kustomize.build, kustomize.apply, kustomize.diff").
+		Prop("action", "string", "cluster action: probe, contexts, namespaces, get, describe, events, watch, pods, logs, exec, diagnose, inspect, trace, configmap.list, configmap.get, configmap.edit, configmap.compare, configmap.references, configmap.history, configmap.rollback, secret.metadata, apply, diff, patch, scale, restart, rollout.status, rollout.history, rollout.undo, delete, wait, helm.list, helm.status, helm.values, helm.template, helm.install, helm.upgrade, helm.uninstall, helm.history, helm.rollback, kustomize.build, kustomize.apply, kustomize.diff",
+			"probe", "contexts", "namespaces", "get", "describe", "events", "watch", "pods", "logs", "exec", "diagnose", "inspect", "trace",
+			"configmap.list", "configmap.get", "configmap.edit", "configmap.compare", "configmap.references", "configmap.history", "configmap.rollback", "secret.metadata",
+			"apply", "diff", "patch", "scale", "restart", "rollout.status", "rollout.history", "rollout.undo", "delete", "wait",
+			"helm.list", "helm.status", "helm.values", "helm.template", "helm.install", "helm.upgrade", "helm.uninstall", "helm.history", "helm.rollback",
+			"kustomize.build", "kustomize.apply", "kustomize.diff").
 		Prop("host", "string", "configured SSH host running kubectl/helm; omit or local to run on this machine").
 		Prop("kubeconfig", "string", "kubeconfig path on the target host").
 		Prop("context", "string", "kubeconfig context name").
@@ -118,6 +123,9 @@ func (s *Server) toolCluster(ctx context.Context, args map[string]json.RawMessag
 	req.Action = strings.TrimSpace(req.Action)
 	if req.Action == "" {
 		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "action is required")
+	}
+	if !actionAllowed(ToolCluster, req.Action) {
+		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown cluster action "+req.Action)
 	}
 	return toolResult(s.backend.ClusterExecute(ctx, req))
 }

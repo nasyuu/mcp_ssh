@@ -279,5 +279,5 @@ func openFileStoreIn(ctx context.Context, dataDir string) (*FileStore, error) {
 // never reads or writes the keychain.
 func IsAvailable() (system bool) {
 	b := newSystemBackend(DefaultService)
-	return b != nil && b.available()
+	return b != nil && b.Available()
 }
