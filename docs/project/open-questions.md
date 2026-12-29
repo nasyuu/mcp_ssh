@@ -31,7 +31,7 @@
 
 |事项|当前结论|后续|
 |---|---|---|
-|Q201 覆盖率门槛|Go 语句覆盖率 25221/35781=70.5%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
+|Q201 覆盖率门槛|Go 语句覆盖率 25344/35781=70.8%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
 |Q133 急停/撤销联动|已实现（619647f、bc0e715）：紧急停、客户端撤权、租约/会话吊销、unknown/unconfirmed 列表、API/CLI；客户端显式暂停/恢复与 IPC 断连自动暂停（重连仅清除自动暂停）；运行中任务的远程挂起无通用原语，文档已说明保持运行|独立验收确认运行中任务“暂停”语义是否满足 Q133；如需强制停止应使用 client.revoke/emergency stop|
 |Q212 连续 72h 稳定性|未执行，无 CPU/RSS/goroutine/句柄/连接趋势数据（NOT VERIFIED）|在隔离 Linux 环境运行 72h 周期负载并归档曲线；另选时可保留长时 CI 任务|
 |Q213 资源/启动/延迟校准|仅 3 项微基准（redact、logsource parse、task ring append）；未测量 Daemon RSS/CPU、CLI/Daemon 启动、MCP 本地 P95（NOT VERIFIED）|固定构建/硬件/数据集，每场景 ≥100 样本报告中位数与 P95；对照测试计划初始目标校准并留痕|
