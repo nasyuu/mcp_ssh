@@ -25,7 +25,8 @@
 - Phase 10 完成（10a–10d，待验收）：`internal/cluster`、`internal/forward`、`internal/app.Cluster`/`Forward`、`wire`/daemon API `cluster.execute`/`forward.execute`/daemonclient/MCP `mssh_k8s`/`mssh_tunnel`；测试经隔离假 kubectl/helm 与本地回环验证；真实 K8s/Helm/SSH 远程转发 NOT VERIFIED；Q92 容器/Pod 文件接口未接入文件门面。
 - Phase 11 完成（11a 批量编排、11b 服务与工作流，待验收）：`internal/quickcmd`、`internal/service`、`internal/batch`、`internal/workflow`、`internal/app.Commands`/`Services`/`Workflows`、`internal/config/automation.go`（commands/services/workflows 声明与校验）、`wire`/daemon API `command.*`/`service.*`/`batch.*`/`workflow.*`/daemonclient/MCP `mssh_command`/`mssh_service`/`mssh_batch`/`mssh_workflow`。测试：各新包单测、`internal/app` 自动化 6 项、`internal/mcpserver` 4 项、`internal/daemon/api` 2 项、`internal/daemonclient` 1 项、`internal/config` 自动化校验 34 类错误通过；全量 `go test ./...`、`go vet ./...` 通过；真实远端 systemd/容器/集群服务执行 NOT VERIFIED（以本地/隔离夹具验证）。
 - 修复：`internal/sshx` 握手超时看门狗竞态（超时标志先于连接关闭记录），`TestDialTimeoutStalledHandshake` 重复 10 次通过。
-- 下一步：进入 Phase 12（TUI、REPL、CLI 及 Skills）。
+- Phase 12 完成（12a CLI 与审计、12b TUI/REPL 与交付模板，待验收，fc28be0）：`internal/cli` 统一命令族（connect/session/task/file/transfer/sync/log/capture/diagnose/container/k8s/helm/batch/workflow/service/share/tui/repl 等）、`internal/alias`、`internal/i18n`、`internal/render`、`internal/tui`、`internal/repl`、`internal/share`、`internal/skills`；`completion` 生成 zsh/bash/fish/PowerShell 并支持主机/别名/会话/用户上下文；`audit export` JSON/CSV/Markdown 与 `audit verify`；修复未知命令快捷展开误判。测试：`go test ./...`、`go vet ./...`、新包 `-race` 通过。
+- 下一步：进入 Phase 13（跨平台适配及发布打包）。
 - 已知限制补充：（已由 06c 以 SDK 自定义方法实现 tasks/*，见上）；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。

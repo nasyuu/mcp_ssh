@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Phase 12（TUI、REPL、CLI 及 Skills）
+
+- 新增 `internal/cli` 统一命令行（`cmd_core.go`/`cmd_files.go`/`cmd_logs.go`/`cmd_container.go`/`cmd_cluster.go`/`cmd_automation.go`/`cmd_share.go`/`cmd_repl.go`/`cmd_tui.go`/`attach.go`/`completion.go`/`env.go`）：连接/会话/终端/任务、文件/传输/同步、日志/采集/诊断、容器/集群/转发、命令/服务/批量/工作流、审批/策略/审计/急停、共享/补全/TUI/REPL 等命令族，统一复用 `wire.Backend`/daemon API/app 业务门面。
+- 新增 `internal/alias`（别名/IP/用户/端口/跳板/快捷执行解析，内置名冲突需显式 `connect`，`internal/cli/root.go` 配置感知快捷展开）、`internal/i18n`（简中/英文与回退）、`internal/render`（table/text/json/jsonl/yaml/csv/markdown/quiet 与严格 stdout/stderr 分离）、`internal/share`（目录/zip/git 配置共享包，凭据占位、本地状态剥离、导入预览/校验/合并）。
+- 新增 `internal/tui`（主机/会话/传输/日志/审批视图、接管 queue/force、取消任务、审批决定、急停锁定）、`internal/repl`（本地/远端提示符与输入路由、上下文 `use`、本地 `!`/`:`、历史与补全、管道模式）；CLI `share export/preview/diff/import`、`completion <shell>`（zsh/bash/fish/PowerShell 及主机/别名/会话/用户上下文）、`audit export` JSON/CSV/Markdown 与 `audit verify`、`tui`/`repl`。
+- 修复未知命令误走快捷连接导致退出码错误（仅配置中的主机/别名或含地址语法的目标才作为快捷连接），`TestUnknownCommandAndBadFlagAreInvalidArguments` 恢复通过。
+- 测试：`go test ./...`、`go vet ./...` 通过，`internal/{alias,i18n,render,cli,share,repl,tui}` `-race` 通过；`internal/cli`（`TestOutputStrictlySeparated`/`TestUnknownCommandAndBadFlagAreInvalidArguments`/`TestCompletionContextsAndShells`/`TestREPLCommandPiped`/`TestTUIRequiresTerminal`/`TestShareExportPreviewAndApply`）、`internal/alias`、`internal/i18n`、`internal/render`、`internal/share`、`internal/repl`、`internal/tui`、`internal/skills` 测试通过。
+
 ### Phase 11（批量操作、Workflow 与服务模型）
 
 - 新增 `internal/quickcmd`（Q44/Q53）：快捷命令参数解析与类型/默认值/允许值/正则校验，模板渲染（引号与注入拒绝），Login Profile 参数实例化（密钥参数只引用凭据名），目标与分组约束校验。

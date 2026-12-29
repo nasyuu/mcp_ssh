@@ -148,7 +148,7 @@
 |[Q142](decisions.md#q142)|REQ-142|[02b](../tasks/phase-02.md#t02b)|AT-142|待验收|dc2c4b9；`client.register/list/revoke`（daemon_test 撤销后会话被关闭）|
 |[Q143](decisions.md#q143)|REQ-143|[02c](../tasks/phase-02.md#t02c)|AT-143|待验收|ca73731；`internal/cred` 绑定目标/用户/阶段（cred_test）|
 |[Q144](decisions.md#q144)|REQ-144|[02d](../tasks/phase-02.md#t02d)|AT-144|待验收|7617f5d；哈希链校验、轮转、保留、低磁盘降级（rotate_test/tamper_test/degraded_unix_test）|
-|[Q145](decisions.md#q145)|REQ-145|[12a](../tasks/phase-12.md#t12a)|AT-145|未验证|—|
+|[Q145](decisions.md#q145)|REQ-145|[12a](../tasks/phase-12.md#t12a)|AT-145|待验收|fc28be0；`internal/audit` 哈希链与事件关联（task/session/approval/plan/capture ID）；`cli audit export` 支持 JSON/CSV/Markdown 与 class/since/until/client/action/limit 过滤，`internal/audit/export_test.go`、`internal/cli/cmd_logs.go`；`TestOutputStrictlySeparated`|
 |[Q146](decisions.md#q146)|REQ-146|[02d](../tasks/phase-02.md#t02d)|AT-146|待验收|7617f5d；`audit.Export` JSON/CSV/Markdown（export_test）|
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
@@ -163,14 +163,14 @@
 |[Q157](decisions.md#q157)|REQ-157|[06c](../tasks/phase-06.md#t06c)|AT-157|待验收|72aff97；`internal/mcpserver/tasks_ext.go` 协商 experimental tasks 能力并提供 tasks/get、tasks/list、tasks/cancel、tasks/result 自定义方法，Task ID 轮询路径保留（TestTasksExtensionNegotiationAndMethods）|
 |[Q158](decisions.md#q158)|REQ-158|[06c](../tasks/phase-06.md#t06c)|AT-158|待验收|72aff97；`internal/mcpserver/resources.go` 事件轮询推送 resources/updated，`progress.go` 等待任务时 notifications/progress，游标分页兜底（TestResourceSubscriptionsPushUpdatesFromEvents、TestTaskWaitEmitsProgressNotifications）|
 |[Q159](decisions.md#q159)|REQ-159|[06c](../tasks/phase-06.md#t06c)|AT-159|待验收|72aff97；mssh://hosts、mssh://sessions/{id}、mssh://tasks/{id}/output 每次读取经 Backend 复核权限，等价 Tool 保留（TestResourcesAreReadThroughTheBackendPerCall）|
-|[Q160](decisions.md#q160)|REQ-160|[12b](../tasks/phase-12.md#t12b)|AT-160|未验证|原型 POC-07 通过，正式实现见主任务|
-|[Q161](decisions.md#q161)|REQ-161|[12a](../tasks/phase-12.md#t12a)|AT-161|未验证|原型 POC-07 通过，正式实现见主任务|
-|[Q162](decisions.md#q162)|REQ-162|[12a](../tasks/phase-12.md#t12a)|AT-162|未验证|—|
-|[Q163](decisions.md#q163)|REQ-163|[12b](../tasks/phase-12.md#t12b)|AT-163|未验证|—|
-|[Q164](decisions.md#q164)|REQ-164|[12b](../tasks/phase-12.md#t12b)|AT-164|未验证|—|
-|[Q165](decisions.md#q165)|REQ-165|[12a](../tasks/phase-12.md#t12a)|AT-165|未验证|—|
-|[Q166](decisions.md#q166)|REQ-166|[12a](../tasks/phase-12.md#t12a)|AT-166|未验证|—|
-|[Q167](decisions.md#q167)|REQ-167|[12a](../tasks/phase-12.md#t12a)|AT-167|未验证|—|
+|[Q160](decisions.md#q160)|REQ-160|[12b](../tasks/phase-12.md#t12b)|AT-160|待验收|fc28be0；`internal/skills` 内嵌 6 套 Skills（mssh/mssh-debug/mssh-deployment/mssh-environment-check/mssh-k8s-diagnosis/mssh-log-analysis，均含 MSSH 工具引用），`TestShipsSixSkillsWithFrontMatter`/`TestInstallWritesOnlyChangedFiles`；CLI `mssh mcp serve` 与 client 接入|
+|[Q161](decisions.md#q161)|REQ-161|[12a](../tasks/phase-12.md#t12a)|AT-161|待验收|fc28be0；`internal/cli` 统一多层级资源/动作/目标/选项（`cmd_core.go`/`cmd_files.go`/`cmd_logs.go`/`cmd_container.go`/`cmd_cluster.go`/`cmd_automation.go` 等），全部复用 `wire.Backend` 与 app 业务门面|
+|[Q162](decisions.md#q162)|REQ-162|[12a](../tasks/phase-12.md#t12a)|AT-162|待验收|fc28be0；`internal/alias` 解析别名/IP/`user@host`/端口/跳板/快捷命令，内置名冲突时不做快捷展开（需显式 `connect`）；`internal/cli/root.go` `expandShortcut` 与 `knownHostTarget`；`TestResolveShortcuts`/`TestResolveLeavesBuiltinsAndErrors`/`TestUnknownCommandAndBadFlagAreInvalidArguments`|
+|[Q163](decisions.md#q163)|REQ-163|[12b](../tasks/phase-12.md#t12b)|AT-163|待验收|fc28be0；`internal/tui` 主机/会话/传输/日志/审批标签、导航与操作（接管 queue/force、关闭会话、取消任务、审批决定、急停锁定），`TestModelViewsAndKeys`/`TestCursorStaysInRange`/`TestTUIRequiresTerminal`；`internal/cli/cmd_tui.go`|
+|[Q164](decisions.md#q164)|REQ-164|[12b](../tasks/phase-12.md#t12b)|AT-164|待验收|fc28be0；`internal/repl` 本地/远端提示符与输入路由、`use` 上下文、`:` 强制本地、`!` 本地命令、历史/补全/管道模式（4 测试）；`internal/cli/cmd_repl.go`、`TestREPLCommandPiped`|
+|[Q165](decisions.md#q165)|REQ-165|[12a](../tasks/phase-12.md#t12a)|AT-165|待验收|fc28be0；`internal/render` table/text/json/jsonl/yaml/csv/markdown/quiet 输出并拒绝未知格式（6 测试）；CLI 结果走 stdout、进度/错误走 stderr，`TestOutputStrictlySeparated`|
+|[Q166](decisions.md#q166)|REQ-166|[12a](../tasks/phase-12.md#t12a)|AT-166|待验收|fc28be0；`internal/cli/completion.go` 生成 zsh/bash/fish/PowerShell 补全脚本，`connect`/`exec` 主机与别名（经后端 HostList 权限过滤）及 `--user` 允许用户上下文，会话命令 ID 补全；`TestCompletionContextsAndShells`|
+|[Q167](decisions.md#q167)|REQ-167|[12a](../tasks/phase-12.md#t12a)|AT-167|待验收|fc28be0；非交互模式有界等待（`--timeout`、`--non-interactive` 不等待人工），退出码由 `errcode.ExitCode` 稳定映射，远端命令码独立不在退出码中；`internal/cli/cli.go`/`root.go`/`cmd_core.go`|
 |[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
 |[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|待验收|9499313；`internal/doctor` 7 测试、CLI `mssh doctor`（协议/权限/工具/凭据/登录路径，远程探测 --remote-probe 显式开启）|
 |[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|待验收|9499313、72aff97；stdio 默认，`mssh mcp serve --http-addr` 显式开启 Streamable HTTP（非回环需 TLS），独立 Bearer 令牌（TestHTTPTransportIsOptInAndTokenProtected）|
@@ -184,7 +184,7 @@
 |[Q178](decisions.md#q178)|REQ-178|[02a](../tasks/phase-02.md#t02a)|AT-178|待验收|dc2c4b9；`internal/cli/init.go` 向导与 `--non-interactive`|
 |[Q179](decisions.md#q179)|REQ-179|[02a](../tasks/phase-02.md#t02a)|AT-179|待验收|dc2c4b9；`internal/ipc.AcquireSingleInstance`（ipc_test 单实例用例）、daemon.Start|
 |[Q180](decisions.md#q180)|REQ-180|[02a](../tasks/phase-02.md#t02a)|AT-180|待验收|dc2c4b9；`internal/daemon` start/stop/status、`EnsureRunning`|
-|[Q181](decisions.md#q181)|REQ-181|[12b](../tasks/phase-12.md#t12b)|AT-181|未验证|—|
+|[Q181](decisions.md#q181)|REQ-181|[12b](../tasks/phase-12.md#t12b)|AT-181|待验收|fc28be0；`internal/share` 共享目录/zip/授权 git 配置包，凭据占位与本地状态剥离、导入预览/校验/合并（5 测试）；CLI `share export/preview/diff/import`，`TestShareExportPreviewAndApply`|
 |[Q182](decisions.md#q182)|REQ-182|[02a](../tasks/phase-02.md#t02a)|AT-182|待验收|dc2c4b9；`internal/config` loader/manager/schema、`config export/import/schema`（schema_test 用 jsonschema-go 校验）|
 |[Q183](decisions.md#q183)|REQ-183|[02d](../tasks/phase-02.md#t02d)|AT-183|待验收|ca73731；`internal/storage` SQLite（WAL、0600、迁移）|
 |[Q184](decisions.md#q184)|REQ-184|[13b](../tasks/phase-13.md#t13b)|AT-184|未验证|—|
@@ -193,7 +193,7 @@
 |[Q187](decisions.md#q187)|REQ-187|[01b](../tasks/phase-01.md#t01b)|AT-187|待验收|688c49e；docs/reports/phase-01/README.md 依赖评审|
 |[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|待验收|dc2c4b9；`daemon.Stop` 优雅停机（CloseGrace）；会话恢复随 Phase 04|
 |[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|待验收|ca73731；迁移 SQL 内嵌（storage）；模板/Skills/帮助随 Phase 12/13 内嵌|
-|[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|未验证|—|
+|[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|待验收|fc28be0；`internal/i18n` 简中/英文翻译与回退（`TestNormalizeAndDetect`/`TestTranslationsAndFallback`），通信字段/命令/错误码固定英文；CLI `--lang`|
 ||Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|待验收|`internal/encoding`（UTF-8 默认，GBK/GB2312/GB18030/Big5/Latin-1 解码编码，14 测试）；9c78d9c|
 |[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|未验证|—|
 |[Q193](decisions.md#q193)|REQ-193|[13b](../tasks/phase-13.md#t13b)|AT-193|未验证|—|
