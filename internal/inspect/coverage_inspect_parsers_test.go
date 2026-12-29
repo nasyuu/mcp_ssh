@@ -45,7 +45,7 @@ func TestCovMid2InspectParseMemory(t *testing.T) {
 	if err := parseMemory(freeRaw, &snap); err != nil {
 		t.Fatalf("free parse: %v", err)
 	}
-	if snap.Memory == nil || snap.Memory.MemTotalKB != 8000000 || snap.Memory.MemAvailableKB != 1000000 || snap.Memory.SwapTotalKB != 2000000 || snap.Memory.SwapFreeKB != 2000000 {
+	if snap.Memory == nil || snap.Memory.MemTotalKB != 8000000 || snap.Memory.MemFreeKB != 2000000 || snap.Memory.MemAvailableKB != 3000000 || snap.Memory.SwapTotalKB != 2000000 || snap.Memory.SwapFreeKB != 2000000 {
 		t.Fatalf("free = %+v", snap.Memory)
 	}
 

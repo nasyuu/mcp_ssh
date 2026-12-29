@@ -194,7 +194,7 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			cfg, err := config.NewManager(config.ManagerOptions{Loader: loader})
+			cfg, err := config.NewManager(config.ManagerOptions{Loader: loader, PollInterval: 5 * time.Second})
 			if err != nil {
 				return err
 			}

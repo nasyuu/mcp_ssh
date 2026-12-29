@@ -227,6 +227,11 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		_ = a.Close()
 		return nil, err
 	}
+	if recovered, err := a.Recover(); err != nil {
+		a.log.Warn("app: task recovery failed", "err", err)
+	} else if len(recovered) > 0 {
+		a.log.Info("app: marked unfinished tasks unknown after restart", "count", len(recovered))
+	}
 	return a, nil
 }
 

@@ -13,7 +13,7 @@ func TestBytesKnownKeysAndFunctionKeys(t *testing.T) {
 		"home": "\x1b[H", "end": "\x1b[F", "pageup": "\x1b[5~", "pagedown": "\x1b[6~",
 		"backspace": "\x7f", "delete": "\x1b[3~", "space": " ",
 		"f1": "\x1bOP", "F2": "\x1bOQ", "f3": "\x1bOR", "f4": "\x1bOS",
-		"f5": "\x1b[6~", "f12": "\x1b[13~",
+		"f5": "\x1b[15~", "f12": "\x1b[24~",
 	}
 	for key, want := range cases {
 		got, ok := Bytes(key)

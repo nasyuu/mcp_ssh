@@ -52,7 +52,8 @@ func Bytes(key string) ([]byte, bool) {
 			if n <= 4 {
 				return []byte("\x1bO" + string(rune('P'+n-1))), true
 			}
-			return []byte(fmt.Sprintf("\x1b[%d~", n+1)), true
+			codes := [...]int{15, 17, 18, 19, 20, 21, 23, 24}
+			return []byte(fmt.Sprintf("\x1b[%d~", codes[n-5])), true
 		}
 	}
 	return nil, false

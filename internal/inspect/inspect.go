@@ -376,9 +376,6 @@ func parseMemory(raw string, snap *Snapshot) error {
 			if fields[0] == "Mem:" && len(vals) >= 3 {
 				info.MemTotalKB = vals[0]
 				info.MemFreeKB = vals[2]
-				if vals[1] >= 0 {
-					info.MemFreeKB = vals[1]
-				}
 				if len(lines) > i+1 {
 					sf := strings.Fields(lines[i+1])
 					if len(sf) >= 4 && sf[0] == "Swap:" {
@@ -387,7 +384,11 @@ func parseMemory(raw string, snap *Snapshot) error {
 						info.SwapTotalKB, info.SwapFreeKB = st, sfree
 					}
 				}
-				info.MemAvailableKB = info.MemFreeKB
+				if len(vals) >= 6 {
+					info.MemAvailableKB = vals[5]
+				} else {
+					info.MemAvailableKB = info.MemFreeKB
+				}
 			}
 		}
 	}

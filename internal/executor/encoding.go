@@ -24,7 +24,9 @@ func lookupEncoding(name string) (encoding.Encoding, error) {
 		return simplifiedchinese.GBK, nil
 	case "gb18030":
 		return simplifiedchinese.GB18030, nil
-	case "gb2312", "hz-gb-2312", "hzgb2312":
+	case "gb2312":
+		return simplifiedchinese.GBK, nil
+	case "hz-gb-2312", "hzgb2312":
 		return simplifiedchinese.HZGB2312, nil
 	case "big5", "big-5":
 		return traditionalchinese.Big5, nil
