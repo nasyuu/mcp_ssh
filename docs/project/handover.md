@@ -1,3 +1,4 @@
+2026-12-30 02:40 主控 lead：QA 报 D14（golangci-lint 9 条问题，含 codex closeout 合入引入项）。已修复并推送 main 1b627d0；`golangci-lint run ./...` 0 issues，受影响包 go test/go vet 通过。待 qa-verifier 按当前 main 1b627d0 复验全部门禁后签收；D13 sshx 覆盖率 87.8% 已定点通过。
 2026-12-30 02:35 主控 lead：QA 复验 2ea374e 仅阻断 D13（sshx 覆盖率 83.6%/83.7% <85%）。已补强 sshx 测试并推送 main 095c308（`go test -count=1 -coverprofile=/tmp/sshx_new.cov ./internal/sshx` 语句 87.8%，`go test -race ./internal/sshx` 通过，vet/staticcheck/gofmt 通过），并入 QA 报告（48be464）。待 qa-verifier 复验 Q201/全仓 race/acceptance 后签收；Q218 及真实环境项保持 NOT VERIFIED。
 2026-12-30 01:45 主控 lead：在 D9 复核期间修复新暴露的时序缺陷并推送 main：D10 login 提示判定（563b909）、D11 sshx exec 信号门控（c36fd10）、D12 sshx.Dial 连接生命周期与请求 ctx 解耦（26ae22f）。本地定向：sshx/connect 包通过，6×20 次 `-race TestBatchAndWorkflowAPIRoutes` 全过（修复前 3/6 进程失败）。下一步：qa-verifier 在 `26ae22f` 复验全仓 go test/race、D10/D11/D12 定向与 make acceptance 后签收；Q218 及真实环境项保持 NOT VERIFIED。
 # 开发交接单

@@ -56,3 +56,5 @@
 
 |14d 2ea374e 独立复验|独立验收 Agent（qa-verifier）|不通过（NOT READY；唯一阻断 D13）| 报告 `docs/reports/phase-14/independent-acceptance-2ea374e.md` 与 `evidence/2ea374e/`：静态全过、普通 go test 73 包 ok、全仓 race 连续 3 轮 EXIT=0（0 DATA RACE）、make acceptance 9/9 PASS（5039 用例：5020 过/0 败/19 跳）；D9–D12 关闭，D8/D2/P0–P1 定向通过；唯一阻断 D13（P1，Q201 sshx 语句 83.6%/估算行 83.7% <85%）|
 |14d D13 sshx 覆盖率补强|lead|待独立复验| 提交 095c308：`internal/sshx/coverage_internal_test.go` 覆盖证书解析/类型/公钥不匹配、agent socket 配置与未知认证类型；`internal/sshx/sshx_test.go` 覆盖 exec 环境变量、非零退出与关闭连接后 StartExec。`go test -count=1 -coverprofile=/tmp/sshx_new.cov ./internal/sshx` => ok 9.211s，语句覆盖率 87.8%（≥85%）；`go test -race -count=1 ./internal/sshx` ok 12.221s，go vet/staticcheck/gofmt 通过。QA 报告已合入（48be464）。待 qa-verifier 复验 Q201/全仓 race/acceptance 后签收|
+
+|14d D14 静态门禁修复|lead|待独立复验| 提交 1b627d0：修复 golangci-lint 9 条问题（`internal/backup/modular_test.go` st.Close 错误检查、`internal/cli/cmd_logs.go` Fprintln 错误处理、5 个文件 goimports 按 `local-prefixes: mssh` 分组、`internal/capture/capture.go` 嵌入式选择器 QF1008、`internal/storage/approval.go` De Morgan QF1001）。`golangci-lint run ./...` => 0 issues；affected packages go test/go vet 通过。待 qa-verifier 复验|
