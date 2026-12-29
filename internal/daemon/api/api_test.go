@@ -36,6 +36,7 @@ type harness struct {
 	cliTk string
 	mcpID string
 	mcpTk string
+	root  string
 }
 
 func shortDataDir(t *testing.T) string {
@@ -138,7 +139,7 @@ login_profiles:
 	if err != nil {
 		t.Fatal(err)
 	}
-	h := &harness{d: d, app: a, api: api.Register(d, a)}
+	h := &harness{d: d, app: a, api: api.Register(d, a), root: env.Root()}
 	t.Cleanup(h.api.Close)
 	t.Cleanup(func() { _ = d.Stop(context.Background()) })
 	if err := d.Start(ctx); err != nil {

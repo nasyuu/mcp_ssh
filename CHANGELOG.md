@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Phase 08（文件管理、传输及配置编辑）
+
+- 新增 `internal/files`：LocalFS/SFTPFS、授权根与真实链接检查、目录与元数据、复制/移动/删除/创建、按目录/文件内容搜索（深度、分页、软链接与二进制过滤）、文件预览（头尾/行/字节段、编码与换行识别、二进制 base64）、编辑操作（精确/正则/插入/追加/删行/Patch/覆盖、意外匹配停止、并发修改冲突）、结构化编辑（JSON/YAML/TOML/INI/Properties/XML/env、保留注释与变化预览）、原子写入与临时文件改名、历史版本/对比/恢复、Diff 与敏感值掩码。
+- 新增 `internal/transfer`：SFTP 流式复制（重试、限速、空间检查、续传前缀复核、SHA-256、完成后改名）、tar/tar.gz/tar.bz2/tar.xz/zip 归档与解包（越界与链接检查、可选 7z 解包）、异步 Job 管理器（进度/速度/ETA/校验、暂停/继续/取消）。
+- 新增 `internal/mirror`：目录比较、增量同步、include/exclude、dry-run、mirror 模式（默认不删）、链接策略、计划预览与执行前复核（`ErrStalePlan`）。
+- `internal/app.Files` 门面接入策略、审批、脱敏、限额与审计；`internal/wire`/`internal/daemon/api`/`internal/daemonclient` 新增 `file.*`、`transfer.*`、`sync.*` 路由与方法；`internal/mcpserver` 新增 `mssh_file` 与 `mssh_transfer` 工具；配置新增 `files` 限额设置。
+- 测试：`internal/files`、`internal/transfer`、`internal/mirror`、`internal/app`（文件与传输/同步）、`internal/daemon/api`（会话与传输路由）通过。
+
 ### Phase 07（日志、Capture、故障诊断）
 
 - 新增 `internal/logsource`（346a469）：多格式日志解析（文本/JSONL/Java/Nginx/Syslog/Python/自定义正则）、多行堆栈上下文、时区与时间过滤、关键词/正则/级别/排除/AND-OR/JSON 字段/行范围过滤、物理行与事件两种读取、文件/轮转/压缩/系统/容器/Pod/自定义命令统一日志源、有界目录发现、Log Profile 继承与临时路径。

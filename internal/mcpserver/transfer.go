@@ -1,0 +1,173 @@
+package mcpserver
+
+import (
+	"context"
+	"encoding/json"
+	"strings"
+
+	"mssh/internal/errcode"
+	"mssh/internal/wire"
+)
+
+// transferCatalog contributes the transfer/sync tool to the catalog (Phase 08).
+func transferCatalog(c map[string]toolDef) {
+	schema := NewSchema("File transfer and directory synchronisation between local and configured hosts: "+
+		"copy, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume, job_cancel. "+
+		"Transfers stream through the daemon. Synchronisation is one-way and does not delete destination files unless delete is true.").
+		Prop("action", "string", "copy, pack, extract, sync, sync_preview, sync_execute, jobs, job_get, job_pause, job_resume or job_cancel",
+			"copy", "pack", "extract", "sync", "sync_preview", "sync_execute", "jobs", "job_get", "job_pause", "job_resume", "job_cancel").
+		Prop("host", "string", "source host (omit or local for this machine)").
+		Prop("user", "string", "source ssh user override (explicit; never silently elevated)").
+		Prop("port", "integer", "source ssh port override").
+		Prop("path", "string", "source path; for pack the archive path; for extract the archive path").
+		Prop("to_host", "string", "destination host (omit or local for this machine)").
+		Prop("to_user", "string", "destination ssh user override").
+		Prop("to_port", "integer", "destination ssh port override").
+		Prop("to_path", "string", "destination path (file for copy, directory for extract/sync)").
+		Prop("sources", "array", "pack: source paths on the source host").
+		Prop("format", "string", "pack: tar, tar.gz, tar.bz2, tar.xz, zip or 7z (7z extraction only)").
+		Prop("overwrite", "boolean", "replace existing destinations").
+		Prop("preserve_mode", "boolean", "copy the source permission bits").
+		Prop("preserve_time", "boolean", "copy the source modification time").
+		Prop("resume", "boolean", "copy: continue from a verified partial file").
+		Prop("retry", "integer", "copy: additional attempts after transient failures").
+		Prop("rate_limit", "integer", "copy: bytes per second limit (0 = unlimited)").
+		Prop("max_bytes", "integer", "maximum transfer or archive size").
+		Prop("async", "boolean", "run the operation as a tracked background job").
+		Prop("label", "string", "optional job label").
+		Prop("include", "array", "sync: path globs to include").
+		Prop("exclude", "array", "sync: path globs to exclude").
+		Prop("recursive", "boolean", "sync: descend into subdirectories").
+		Prop("delete", "boolean", "sync: mirror mode, delete destination-only entries").
+		Prop("dry_run", "boolean", "sync: preview only").
+		Prop("symlinks", "string", "sync: skip (default), reject or follow", "skip", "reject", "follow").
+		Prop("strip_components", "integer", "extract: leading path components to strip").
+		Prop("id", "string", "job id for job_get/pause/resume/cancel").
+		Prop("status", "string", "jobs: filter by status (pending, running, paused, completed, failed, cancelled)").
+		Prop("plan", "any", "sync_execute: plan object returned by sync_preview").
+		Prop("approval_id", "string", "approval id returned by a previous approval_required error").
+		Require("action").Build()
+	props := schema["properties"].(map[string]any)
+	delete(props, "plan")
+	props["plan"] = map[string]any{"description": "sync_execute: plan object returned by sync_preview"}
+	c[ToolTransfer] = toolDef{
+		name:    ToolTransfer,
+		desc:    "Transfer files between hosts (copy/pack/extract), track asynchronous jobs, and preview/execute one-way directory synchronisation.",
+		schema:  schema,
+		handler: (*Server).toolTransfer,
+	}
+}
+
+type transferToolArgs struct {
+	Action          string          `json:"action"`
+	Host            string          `json:"host"`
+	User            string          `json:"user"`
+	Port            int             `json:"port"`
+	Path            string          `json:"path"`
+	ToHost          string          `json:"to_host"`
+	ToUser          string          `json:"to_user"`
+	ToPort          int             `json:"to_port"`
+	ToPath          string          `json:"to_path"`
+	Sources         []string        `json:"sources"`
+	Format          string          `json:"format"`
+	Overwrite       bool            `json:"overwrite"`
+	PreserveMode    bool            `json:"preserve_mode"`
+	PreserveTime    bool            `json:"preserve_time"`
+	Resume          bool            `json:"resume"`
+	Retry           int             `json:"retry"`
+	RateLimit       int64           `json:"rate_limit"`
+	MaxBytes        int64           `json:"max_bytes"`
+	Async           bool            `json:"async"`
+	Label           string          `json:"label"`
+	Include         []string        `json:"include"`
+	Exclude         []string        `json:"exclude"`
+	Recursive       bool            `json:"recursive"`
+	Delete          bool            `json:"delete"`
+	DryRun          bool            `json:"dry_run"`
+	Symlinks        string          `json:"symlinks"`
+	StripComponents int             `json:"strip_components"`
+	ID              string          `json:"id"`
+	Status          string          `json:"status"`
+	Plan            json.RawMessage `json:"plan"`
+	ApprovalID      string          `json:"approval_id"`
+}
+
+func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
+	var in transferToolArgs
+	if err := parse(args, &in); err != nil {
+		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolTransfer, err)
+	}
+	src := wire.FileTarget{Host: in.Host, User: in.User, Port: in.Port, Path: in.Path}
+	dst := wire.FileTarget{Host: in.ToHost, User: in.ToUser, Port: in.ToPort, Path: in.ToPath}
+	switch in.Action {
+	case "copy":
+		if strings.TrimSpace(in.Path) == "" || strings.TrimSpace(in.ToPath) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "copy requires path and to_path")
+		}
+		return toolResult(s.backend.TransferCopy(ctx, wire.TransferCopyRequest{
+			Source: src, Destination: dst, Overwrite: in.Overwrite, PreserveMode: in.PreserveMode,
+			PreserveTime: in.PreserveTime, MaxBytes: in.MaxBytes, RateLimit: in.RateLimit,
+			Resume: in.Resume, Retry: in.Retry, Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
+		}))
+	case "pack":
+		if strings.TrimSpace(in.Path) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "pack requires path (archive path)")
+		}
+		archive := src
+		var sources []wire.FileTarget
+		for _, p := range in.Sources {
+			t := src
+			t.Path = p
+			sources = append(sources, t)
+		}
+		if len(sources) == 0 {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "pack requires at least one source path in sources")
+		}
+		return toolResult(s.backend.TransferPack(ctx, wire.TransferPackRequest{
+			Sources: sources, Archive: archive, Format: in.Format, Overwrite: in.Overwrite,
+			Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
+		}))
+	case "extract":
+		if strings.TrimSpace(in.Path) == "" || strings.TrimSpace(in.ToPath) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "extract requires path (archive) and to_path (destination)")
+		}
+		return toolResult(s.backend.TransferExtract(ctx, wire.TransferExtractRequest{
+			Archive: src, Destination: dst, Overwrite: in.Overwrite, Strip: in.StripComponents,
+			MaxBytes: in.MaxBytes, Async: in.Async, Label: in.Label, ApprovalID: in.ApprovalID,
+		}))
+	case "sync", "sync_preview":
+		if strings.TrimSpace(in.Path) == "" || strings.TrimSpace(in.ToPath) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "sync requires path and to_path")
+		}
+		req := wire.SyncRequest{
+			Source: src, Destination: dst, Include: in.Include, Exclude: in.Exclude,
+			Recursive: in.Recursive, Delete: in.Delete, DryRun: in.DryRun || in.Action == "sync_preview",
+			PreserveMode: in.PreserveMode, PreserveTime: in.PreserveTime, MaxBytes: in.MaxBytes,
+			Symlinks: in.Symlinks, ApprovalID: in.ApprovalID,
+		}
+		if in.Action == "sync_preview" {
+			return toolResult(s.backend.SyncPreview(ctx, req))
+		}
+		return toolResult(s.backend.SyncApply(ctx, req))
+	case "sync_execute":
+		if len(in.Plan) == 0 {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "sync_execute requires plan")
+		}
+		var plan wire.SyncPlan
+		if err := json.Unmarshal(in.Plan, &plan); err != nil {
+			return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, "plan", err)
+		}
+		return toolResult(s.backend.SyncExecute(ctx, plan))
+	case "jobs":
+		return toolResult(s.backend.TransferJobs(ctx, in.Status))
+	case "job_get":
+		return toolResult(s.backend.TransferJob(ctx, in.ID))
+	case "job_pause":
+		return toolResult(s.backend.TransferJobPause(ctx, in.ID))
+	case "job_resume":
+		return toolResult(s.backend.TransferJobResume(ctx, in.ID))
+	case "job_cancel":
+		return toolResult(s.backend.TransferJobCancel(ctx, in.ID))
+	}
+	return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown transfer action "+in.Action)
+}

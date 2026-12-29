@@ -336,6 +336,8 @@ func (s *API) routes() {
 	s.terminalRoutes()
 	s.taskRoutes()
 	s.diagnosticRoutes()
+	s.fileRoutes()
+	s.transferRoutes()
 }
 
 // --- status, lock, hosts, credentials, approvals --------------------------

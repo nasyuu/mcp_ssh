@@ -12,7 +12,10 @@ import (
 	"context"
 	"time"
 
+	"mssh/internal/files"
 	"mssh/internal/inspect"
+	"mssh/internal/mirror"
+	"mssh/internal/transfer"
 )
 
 // ClientIdentity is the caller the daemon acts for. It is derived by the
@@ -341,4 +344,217 @@ type Backend interface {
 	LogWatch(ctx context.Context, req LogWatchRequest) (*LogWatchResult, error)
 	Capture(ctx context.Context, req CaptureRequest) (*CaptureResult, error)
 	Diagnose(ctx context.Context, req DiagnoseRequest) (*DiagnoseResult, error)
+
+	FileList(ctx context.Context, req FileListRequest) (*files.ListResult, error)
+	FileStat(ctx context.Context, req FileStatRequest) (*files.Entry, error)
+	FileRead(ctx context.Context, req FilePreviewRequest) (*files.Preview, error)
+	FileEdit(ctx context.Context, req FileEditRequest) (*files.EditResult, error)
+	FileStructuredEdit(ctx context.Context, req FileStructuredEditRequest) (*files.EditResult, error)
+	FileDelete(ctx context.Context, req FileDeleteRequest) error
+	FileMkdir(ctx context.Context, req FileMkdirRequest) error
+	FileMove(ctx context.Context, req FileMoveRequest) error
+	FileSearch(ctx context.Context, req FileSearchRequest) (*files.SearchResult, error)
+	FileHistory(ctx context.Context, req FileHistoryRequest) ([]files.HistoryVersion, error)
+	FileRestore(ctx context.Context, req FileRestoreRequest) (*files.EditResult, error)
+
+	TransferCopy(ctx context.Context, req TransferCopyRequest) (*TransferResult, error)
+	TransferPack(ctx context.Context, req TransferPackRequest) (*TransferResult, error)
+	TransferExtract(ctx context.Context, req TransferExtractRequest) (*TransferResult, error)
+	TransferJobs(ctx context.Context, status string) ([]transfer.Job, error)
+	TransferJob(ctx context.Context, id string) (*transfer.Job, error)
+	TransferJobPause(ctx context.Context, id string) (*transfer.Job, error)
+	TransferJobResume(ctx context.Context, id string) (*transfer.Job, error)
+	TransferJobCancel(ctx context.Context, id string) (*transfer.Job, error)
+	SyncCompare(ctx context.Context, req SyncRequest) ([]mirror.Change, error)
+	SyncApply(ctx context.Context, req SyncRequest) (*mirror.Summary, error)
+	SyncPreview(ctx context.Context, req SyncRequest) (*SyncPlan, error)
+	SyncExecute(ctx context.Context, plan SyncPlan) (*mirror.Summary, error)
+}
+
+// --- transfer and synchronisation (Phase 08b/08c) -------------------------
+
+// TransferCopyRequest copies one file between targets (Q85–Q91).
+type TransferCopyRequest struct {
+	Source       FileTarget `json:"source"`
+	Destination  FileTarget `json:"destination"`
+	Overwrite    bool       `json:"overwrite,omitempty"`
+	PreserveMode bool       `json:"preserve_mode,omitempty"`
+	PreserveTime bool       `json:"preserve_time,omitempty"`
+	MaxBytes     int64      `json:"max_bytes,omitempty"`
+	RateLimit    int64      `json:"rate_limit,omitempty"`
+	Resume       bool       `json:"resume,omitempty"`
+	Retry        int        `json:"retry,omitempty"`
+	Async        bool       `json:"async,omitempty"`
+	Label        string     `json:"label,omitempty"`
+	ApprovalID   string     `json:"approval_id,omitempty"`
+}
+
+// TransferPackRequest creates a tar/gz/bz2/xz/zip archive (Q95).
+type TransferPackRequest struct {
+	Sources    []FileTarget `json:"sources"`
+	Archive    FileTarget   `json:"archive"`
+	Format     string       `json:"format,omitempty"`
+	Overwrite  bool         `json:"overwrite,omitempty"`
+	Async      bool         `json:"async,omitempty"`
+	Label      string       `json:"label,omitempty"`
+	ApprovalID string       `json:"approval_id,omitempty"`
+}
+
+// TransferExtractRequest extracts an archive with traversal/link checks (Q95).
+type TransferExtractRequest struct {
+	Archive     FileTarget `json:"archive"`
+	Destination FileTarget `json:"destination"`
+	Overwrite   bool       `json:"overwrite,omitempty"`
+	Strip       int        `json:"strip_components,omitempty"`
+	MaxBytes    int64      `json:"max_bytes,omitempty"`
+	Async       bool       `json:"async,omitempty"`
+	Label       string     `json:"label,omitempty"`
+	ApprovalID  string     `json:"approval_id,omitempty"`
+}
+
+// TransferResult wraps a synchronous transfer result or an async job.
+type TransferResult struct {
+	Result transfer.Result `json:"result"`
+	Job    *transfer.Job   `json:"job,omitempty"`
+}
+
+// SyncRequest drives directory compare and synchronisation (Q94, Q97).
+type SyncRequest struct {
+	Source       FileTarget `json:"source"`
+	Destination  FileTarget `json:"destination"`
+	Include      []string   `json:"include,omitempty"`
+	Exclude      []string   `json:"exclude,omitempty"`
+	Recursive    bool       `json:"recursive,omitempty"`
+	Delete       bool       `json:"delete,omitempty"`
+	DryRun       bool       `json:"dry_run,omitempty"`
+	PreserveMode bool       `json:"preserve_mode,omitempty"`
+	PreserveTime bool       `json:"preserve_time,omitempty"`
+	MaxBytes     int64      `json:"max_bytes,omitempty"`
+	Symlinks     string     `json:"symlinks,omitempty"`
+	ApprovalID   string     `json:"approval_id,omitempty"`
+}
+
+// SyncPlan is a previewed, re-validated synchronisation plan (Q97).
+type SyncPlan struct {
+	Source      FileTarget      `json:"source"`
+	Destination FileTarget      `json:"destination"`
+	Changes     []mirror.Change `json:"changes"`
+	Options     mirror.Options  `json:"options"`
+}
+
+// --- file management (Phase 08) ------------------------------------------
+
+// FileTarget names a path on the local machine (Host empty or "local") or
+// on a configured host. User and Port optionally override the host's login
+// parameters for this operation.
+type FileTarget struct {
+	Host    string `json:"host,omitempty"`
+	User    string `json:"user,omitempty"`
+	Port    int    `json:"port,omitempty"`
+	Path    string `json:"path"`
+	Session string `json:"session,omitempty"`
+}
+
+// FileStatRequest asks for the metadata of one path.
+type FileStatRequest struct {
+	Target FileTarget `json:"target"`
+}
+
+// FileListRequest lists the entries of a directory (Q78).
+type FileListRequest struct {
+	Target        FileTarget `json:"target"`
+	Recursive     bool       `json:"recursive,omitempty"`
+	MaxDepth      int        `json:"max_depth,omitempty"`
+	Limit         int        `json:"limit,omitempty"`
+	Offset        int        `json:"offset,omitempty"`
+	IncludeHidden bool       `json:"include_hidden,omitempty"`
+	ApprovalID    string     `json:"approval_id,omitempty"`
+}
+
+// FilePreviewRequest reads a bounded preview of a file (Q77, Q79).
+type FilePreviewRequest struct {
+	Target   FileTarget `json:"target"`
+	Mode     string     `json:"mode,omitempty"` // auto|head|tail|lines|bytes
+	Lines    int        `json:"lines,omitempty"`
+	FromLine int        `json:"from_line,omitempty"`
+	ToLine   int        `json:"to_line,omitempty"`
+	Offset   int64      `json:"offset,omitempty"`
+	Length   int64      `json:"length,omitempty"`
+	MaxBytes int64      `json:"max_bytes,omitempty"`
+}
+
+// FileEditRequest applies guarded edits to a file (Q82, Q85). Content is
+// the full replacement for overwrite/create requests (JSON base64).
+type FileEditRequest struct {
+	Target         FileTarget            `json:"target"`
+	Operations     []files.EditOperation `json:"operations,omitempty"`
+	ExpectedSHA256 string                `json:"expected_sha256,omitempty"`
+	Overwrite      bool                  `json:"overwrite,omitempty"`
+	Content        []byte                `json:"content,omitempty"`
+	Backup         bool                  `json:"backup,omitempty"`
+	IncludeChanges bool                  `json:"include_changes,omitempty"`
+	ApprovalID     string                `json:"approval_id,omitempty"`
+}
+
+// FileStructuredEditRequest edits one value of a structured document.
+type FileStructuredEditRequest struct {
+	Target         FileTarget `json:"target"`
+	Path           string     `json:"path"` // dotted path inside the document
+	Value          any        `json:"value,omitempty"`
+	Delete         bool       `json:"delete,omitempty"`
+	Format         string     `json:"format,omitempty"`
+	ExpectedSHA256 string     `json:"expected_sha256,omitempty"`
+	Backup         bool       `json:"backup,omitempty"`
+	IncludeChanges bool       `json:"include_changes,omitempty"`
+	ApprovalID     string     `json:"approval_id,omitempty"`
+}
+
+// FileDeleteRequest removes a file or directory (Q81).
+type FileDeleteRequest struct {
+	Target     FileTarget `json:"target"`
+	Recursive  bool       `json:"recursive,omitempty"`
+	ApprovalID string     `json:"approval_id,omitempty"`
+}
+
+// FileMkdirRequest creates a directory.
+type FileMkdirRequest struct {
+	Target     FileTarget `json:"target"`
+	All        bool       `json:"all,omitempty"`
+	Mode       string     `json:"mode,omitempty"`
+	ApprovalID string     `json:"approval_id,omitempty"`
+}
+
+// FileMoveRequest renames or moves a path within one filesystem.
+type FileMoveRequest struct {
+	From       FileTarget `json:"from"`
+	To         FileTarget `json:"to"`
+	Overwrite  bool       `json:"overwrite,omitempty"`
+	ApprovalID string     `json:"approval_id,omitempty"`
+}
+
+// FileSearchRequest greps file contents below a directory (Q80).
+type FileSearchRequest struct {
+	Target        FileTarget `json:"target"`
+	Pattern       string     `json:"pattern"`
+	Regex         bool       `json:"regex,omitempty"`
+	IgnoreCase    bool       `json:"ignore_case,omitempty"`
+	MaxDepth      int        `json:"max_depth,omitempty"`
+	MaxResults    int        `json:"max_results,omitempty"`
+	Include       []string   `json:"include,omitempty"`
+	Exclude       []string   `json:"exclude,omitempty"`
+	IncludeHidden bool       `json:"include_hidden,omitempty"`
+	ApprovalID    string     `json:"approval_id,omitempty"`
+}
+
+// FileHistoryRequest lists versions of a file or reads one version's path.
+type FileHistoryRequest struct {
+	Target  FileTarget `json:"target"`
+	Version string     `json:"version,omitempty"`
+}
+
+// FileRestoreRequest writes a saved version back (Q83).
+type FileRestoreRequest struct {
+	Target     FileTarget `json:"target"`
+	Version    string     `json:"version"`
+	ApprovalID string     `json:"approval_id,omitempty"`
 }

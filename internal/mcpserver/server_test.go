@@ -19,6 +19,7 @@ import (
 // fakeBackend records calls and returns canned answers; it never talks to a
 // daemon so the adapter's contract is tested in isolation.
 type fakeBackend struct {
+	wire.Backend
 	status   wire.DaemonStatus
 	hosts    []wire.HostInfo
 	connect  wire.SessionInfo
@@ -269,7 +270,7 @@ func TestPresetsPublishOnlyTheirTools(t *testing.T) {
 	}
 	debug := start(t, "debug")
 	got := debug.srv.Tools()
-	if len(got) != 10 || !contains(got, "mssh_exec") || !contains(got, "mssh_terminal") || !contains(got, "mssh_log") || !contains(got, "mssh_capture") {
+	if len(got) != 12 || !contains(got, "mssh_exec") || !contains(got, "mssh_terminal") || !contains(got, "mssh_log") || !contains(got, "mssh_capture") || !contains(got, "mssh_file") {
 		t.Fatalf("debug preset tools: %v", got)
 	}
 	if !contains(mcpserver.Presets(), "kubernetes") || len(mcpserver.Presets()) != 8 {
@@ -298,7 +299,7 @@ func TestPresetsPublishOnlyTheirTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(list.Tools) != 10 {
+	if len(list.Tools) != 12 {
 		t.Fatalf("ListTools returned %d tools", len(list.Tools))
 	}
 	for _, tool := range list.Tools {
@@ -321,7 +322,7 @@ func TestDiscoverOverviewDescribeSearch(t *testing.T) {
 		Principles []string        `json:"principles"`
 	}
 	decodeData(t, r, &overview)
-	if overview.Mode != "operations" || len(overview.Hosts) != 1 || overview.Hosts[0].Name != "node" || len(overview.Tools) != 10 {
+	if overview.Mode != "operations" || len(overview.Hosts) != 1 || overview.Hosts[0].Name != "node" || len(overview.Tools) != 12 {
 		t.Fatalf("overview = %+v", overview)
 	}
 	if len(overview.Principles) == 0 {

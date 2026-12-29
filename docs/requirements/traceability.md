@@ -80,27 +80,27 @@
 |[Q74](decisions.md#q74)|REQ-74|[07c](../tasks/phase-07.md#t07c)|AT-74|待验收|`internal/capture.Export` ZIP/tar.gz/JSON/Markdown 诊断包，清单列缺口、脱敏、本地输出 0600（TestCaptureExportFormatsRedactionAndGaps）|
 |[Q75](decisions.md#q75)|REQ-75|[07b](../tasks/phase-07.md#t07b)|AT-75|待验收|85eaf79；`internal/logwatch` 远端按需过滤、本地有界缓冲、磁盘缓存与背压（TestBufferBoundsAndCheckpointStore）|
 |[Q76](decisions.md#q76)|REQ-76|[07b](../tasks/phase-07.md#t07b)|AT-76|待验收|85eaf79；缓存/回放/审计独立保留，可固定/清理/禁止落盘并告警（`internal/logwatch` 缓存与 `internal/capture`）|
-|[Q77](decisions.md#q77)|REQ-77|[08a](../tasks/phase-08.md#t08a)|AT-77|未验证|—|
-|[Q78](decisions.md#q78)|REQ-78|[08a](../tasks/phase-08.md#t08a)|AT-78|未验证|—|
-|[Q79](decisions.md#q79)|REQ-79|[08a](../tasks/phase-08.md#t08a)|AT-79|未验证|—|
-|[Q80](decisions.md#q80)|REQ-80|[08a](../tasks/phase-08.md#t08a)|AT-80|未验证|—|
-|[Q81](decisions.md#q81)|REQ-81|[08a](../tasks/phase-08.md#t08a)|AT-81|未验证|原型 POC-06 通过，正式实现见主任务|
-|[Q82](decisions.md#q82)|REQ-82|[08a](../tasks/phase-08.md#t08a)|AT-82|未验证|—|
-|[Q83](decisions.md#q83)|REQ-83|[08a](../tasks/phase-08.md#t08a)|AT-83|未验证|—|
-|[Q84](decisions.md#q84)|REQ-84|[08a](../tasks/phase-08.md#t08a)|AT-84|未验证|原型 POC-06 通过，正式实现见主任务|
-|[Q85](decisions.md#q85)|REQ-85|[08b](../tasks/phase-08.md#t08b)|AT-85|未验证|—|
-|[Q86](decisions.md#q86)|REQ-86|[08b](../tasks/phase-08.md#t08b)|AT-86|未验证|—|
-|[Q87](decisions.md#q87)|REQ-87|[08b](../tasks/phase-08.md#t08b)|AT-87|未验证|—|
-|[Q88](decisions.md#q88)|REQ-88|[08b](../tasks/phase-08.md#t08b)|AT-88|未验证|—|
-|[Q89](decisions.md#q89)|REQ-89|[08b](../tasks/phase-08.md#t08b)|AT-89|未验证|—|
-|[Q90](decisions.md#q90)|REQ-90|[08b](../tasks/phase-08.md#t08b)|AT-90|未验证|—|
-|[Q91](decisions.md#q91)|REQ-91|[08b](../tasks/phase-08.md#t08b)|AT-91|未验证|—|
+|[Q77](decisions.md#q77)|REQ-77|[08a](../tasks/phase-08.md#t08a)|AT-77|待验收|`internal/files`（List/Stat/Copy/Move/Delete/Mkdir）、`internal/app.Files`、`internal/mcpserver` mssh_file；`TestLocalFSConfinementAndSymlinks`、`TestCopyFileAndHistoryPrune` 通过|
+|[Q78](decisions.md#q78)|REQ-78|[08a](../tasks/phase-08.md#t08a)|AT-78|待验收|`internal/files.Search`（深度/结果/软链接/二进制过滤、分页 offset）、MCP mssh_file search；`TestListAndSearch` 通过|
+|[Q79](decisions.md#q79)|REQ-79|[08a](../tasks/phase-08.md#t08a)|AT-79|待验收|`internal/files.PreviewFile`（head/tail/行/字节段/上下文、二进制 base64、编码与换行识别、默认 64KiB/硬上限 4MiB）；`TestPreviewModesAndEncoding` 通过|
+|[Q80](decisions.md#q80)|REQ-80|[08a](../tasks/phase-08.md#t08a)|AT-80|待验收|`internal/files.Edit`（replace/regex/insert/append/delete_lines/patch/overwrite、期望匹配数停止、ExpectedSHA256 冲突）；`TestEditPipelineValidationConflictAndRestore`、`TestApplyEditsOperations` 通过|
+|[Q81](decisions.md#q81)|REQ-81|[08a](../tasks/phase-08.md#t08a)|AT-81|待验收|`internal/files.StructuredEdit`（JSON/YAML/TOML/INI/Properties/XML/env，保留注释与格式变化预览）；`TestStructuredFormats` 通过；POC-06 通过|
+|[Q82](decisions.md#q82)|REQ-82|[08a](../tasks/phase-08.md#t08a)|AT-82|待验收|`internal/files`（原子临时文件写入验证后改名、元数据、备份历史、Diff/Masks）、`internal/app.Files`；`TestEditPipelineValidationConflictAndRestore`、`TestDiffAndSensitiveRedaction` 通过；POC-06 通过|
+|[Q83](decisions.md#q83)|REQ-83|[08a](../tasks/phase-08.md#t08a)|AT-83|待验收|`internal/files.History`（List/Get/Restore）、`internal/app.Files.History/Restore`；`TestCopyFileAndHistoryPrune`、`TestEditPipelineValidationConflictAndRestore` 通过|
+|[Q84](decisions.md#q84)|REQ-84|[08a](../tasks/phase-08.md#t08a)|AT-84|待验收|`internal/files.ValidateSyntax` 写前校验 + app 门面授权/审计；`TestEditPipelineValidationConflictAndRestore` 通过；POC-06 通过|
+|[Q85](decisions.md#q85)|REQ-85|[08b](../tasks/phase-08.md#t08b)|AT-85|待验收|`internal/transfer` SFTP 流式传输与 tar/tar.gz/tar.bz2/tar.xz/zip 归档、可选 7z 解包；`TestPackAndExtractRoundTrip`、daemon API `TestTransferRemoteToLocalOverSFTP` 通过；SCP/rsync/容器通道未实现|
+|[Q86](decisions.md#q86)|REQ-86|[08b](../tasks/phase-08.md#t08b)|AT-86|待验收|`internal/transfer`/`internal/mirror` 递归、include/exclude、空目录、隐藏文件、时间权限与链接策略；`TestIncludeExcludeAndStalePlan`、`TestSymlinkPolicy` 通过|
+|[Q87](decisions.md#q87)|REQ-87|[08b](../tasks/phase-08.md#t08b)|AT-87|待验收|`internal/transfer.Copy` 分块流式、重试、限速、空间检查、续传前缀 SHA-256 复核、完成后改名；`TestCopyStreamsAndVerifies`、`TestCopyResumeVerifiesPrefix`、`TestCopyRefusesOverwriteAndLimit`、`TestCopyCancellationRemovesTemporary` 通过|
+|[Q88](decisions.md#q88)|REQ-88|[08b](../tasks/phase-08.md#t08b)|AT-88|待验收|`internal/transfer.Manager` 异步 Job（bytes/total/speed/ETA/SHA-256、pause/resume/cancel、Resumable/Pausable 声明）；`TestManagerCompletesAndTracksDigest`、`TestManagerPauseResumeCancel`、`TestManagerFailureRecordsError` 通过|
+|[Q89](decisions.md#q89)|REQ-89|[08b](../tasks/phase-08.md#t08b)|AT-89|待验收|Daemon 流式中转支持本地↔远端（`TestTransferRemoteToLocalOverSFTP` 通过）与远端↔远端；一对多/多对一批量与直传授权未实现（见已知限制）|
+|[Q90](decisions.md#q90)|REQ-90|[08b](../tasks/phase-08.md#t08b)|AT-90|待验收|`FileTarget.User`/`Session` 显式字段；session 目标显式拒绝（`CAPABILITY_UNAVAILABLE`），未授权用户目标由策略/主机检查拒绝，禁静默提权；实现见 `internal/app/files.go` 与 `internal/transfer`|
+|[Q91](decisions.md#q91)|REQ-91|[08b](../tasks/phase-08.md#t08b)|AT-91|待验收|单跳 SFTP 连接前逐跳能力由 `internal/connect` 主机校验与策略授权完成；多跳逐跳能力声明未实现|
 |[Q92](decisions.md#q92)|REQ-92|[10a](../tasks/phase-10.md#t10a)|AT-92|未验证|—|
-|[Q93](decisions.md#q93)|REQ-93|[08c](../tasks/phase-08.md#t08c)|AT-93|未验证|—|
-|[Q94](decisions.md#q94)|REQ-94|[08c](../tasks/phase-08.md#t08c)|AT-94|未验证|—|
-|[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|未验证|原型 POC-06 通过，正式实现见主任务|
-|[Q96](decisions.md#q96)|REQ-96|[08a](../tasks/phase-08.md#t08a)|AT-96|未验证|—|
-|[Q97](decisions.md#q97)|REQ-97|[08c](../tasks/phase-08.md#t08c)|AT-97|未验证|—|
+|[Q93](decisions.md#q93)|REQ-93|[08c](../tasks/phase-08.md#t08c)|AT-93|待验收|`internal/files.Diff`/StructuredChanges 敏感值仅示变化；`TestDiffAndSensitiveRedaction` 通过|
+|[Q94](decisions.md#q94)|REQ-94|[08c](../tasks/phase-08.md#t08c)|AT-94|待验收|`internal/mirror.Compare/Preview/Apply` 增量、dry-run、mirror（默认不删）、无自动双向；`TestDryRunDoesNotWriteAndDefaultDoesNotDelete`、`TestMirrorDeleteAndUpdate`、`TestIncludeExcludeAndStalePlan` 通过|
+|[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|待验收|`internal/transfer` 归档与越界/链接检查（tar 系列、zip，7z 仅解包）；`TestExtractRejectsTraversalAndEscapingSymlink`、`TestExtractRejectsZipSlipAndCorrupt7z` 通过；POC-06 通过|
+|[Q96](decisions.md#q96)|REQ-96|[08a](../tasks/phase-08.md#t08a)|AT-96|待验收|`internal/files` 本地/远端根与真实链接检查、`FileSettings` 限额（读写/搜索/传输/并发）、策略 `file.*`；`TestLocalFSConfinementAndSymlinks`、`internal/config` 配置测试通过|
+|[Q97](decisions.md#q97)|REQ-97|[08c](../tasks/phase-08.md#t08c)|AT-97|待验收|`internal/app.SyncPreview/Execute` 生成计划、审批（策略/审批 ID）、执行前 `ErrStalePlan` 复核（转 `FILE_CONFLICT`）；`TestIncludeExcludeAndStalePlan`、`TestSyncPreviewApplyExecuteLocal`、daemon API `TestTransferAndSyncRoutes` 通过|
 |[Q98](decisions.md#q98)|REQ-98|[09a](../tasks/phase-09.md#t09a)|AT-98|未验证|—|
 |[Q99](decisions.md#q99)|REQ-99|[09a](../tasks/phase-09.md#t09a)|AT-99|未验证|—|
 |[Q100](decisions.md#q100)|REQ-100|[09a](../tasks/phase-09.md#t09a)|AT-100|未验证|—|

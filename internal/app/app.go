@@ -36,6 +36,7 @@ import (
 	"mssh/internal/sshx"
 	"mssh/internal/storage"
 	"mssh/internal/task"
+	"mssh/internal/transfer"
 	"mssh/internal/vault"
 )
 
@@ -96,6 +97,8 @@ type App struct {
 	tasks    *task.Engine
 	history  *taskHistory
 	diag     *Diagnostics
+	files    *Files
+	jobs     *transfer.Manager
 
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
@@ -186,6 +189,8 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		return nil, fmt.Errorf("app: open diagnostics: %w", err)
 	}
 	a.diag = diag
+	a.files = newFiles(a, opts.DataDir)
+	a.jobs = transfer.NewManager()
 
 	if err := a.rebind(snap); err != nil {
 		_ = a.Close()

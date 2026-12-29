@@ -107,13 +107,18 @@ func (d Duration) MarshalJSON() ([]byte, error) { return json.Marshal(d.String()
 
 // Defaults.
 const (
-	DefaultLockIdle             = 15 * time.Minute
-	DefaultAuditMaxSize         = 16 << 20
-	DefaultAuditMinFree         = 64 << 20
-	DefaultMaxConcurrentTasks   = 8
-	DefaultMaxSessionsPerHost   = 4
-	DefaultMaxSessionsPerClient = 4
-	DefaultPollInterval         = 5 * time.Second
+	DefaultLockIdle               = 15 * time.Minute
+	DefaultAuditMaxSize           = 16 << 20
+	DefaultAuditMinFree           = 64 << 20
+	DefaultMaxConcurrentTasks     = 8
+	DefaultMaxSessionsPerHost     = 4
+	DefaultMaxFileReadBytes       = int64(64 * 1024)
+	DefaultMaxFileSearchResults   = 100
+	DefaultMaxFileDepth           = 4
+	DefaultFileHistoryKeep        = 50
+	DefaultMaxConcurrentTransfers = 4
+	DefaultMaxSessionsPerClient   = 4
+	DefaultPollInterval           = 5 * time.Second
 )
 
 // LockPolicy controls when the credential store locks (Q136).
@@ -347,6 +352,22 @@ type Limits struct {
 	MaxSessionsPerClient int `yaml:"max_sessions_per_client" json:"max_sessions_per_client"`
 }
 
+// FileSettings bounds file management, transfers and synchronisation
+// (Q76–Q98). Roots are absolute directories local and remote operations may
+// touch; an empty list means the filesystem root.
+type FileSettings struct {
+	LocalRoots             []string `yaml:"local_roots" json:"local_roots,omitempty"`
+	RemoteRoots            []string `yaml:"remote_roots" json:"remote_roots,omitempty"`
+	MaxReadBytes           int64    `yaml:"max_read_bytes" json:"max_read_bytes"`
+	MaxWriteBytes          int64    `yaml:"max_write_bytes" json:"max_write_bytes"`
+	MaxSearchResults       int      `yaml:"max_search_results" json:"max_search_results"`
+	MaxDepth               int      `yaml:"max_depth" json:"max_depth"`
+	MaxTransferBytes       int64    `yaml:"max_transfer_bytes" json:"max_transfer_bytes"`
+	RateLimit              int64    `yaml:"rate_limit" json:"rate_limit"`
+	HistoryKeep            int      `yaml:"history_keep" json:"history_keep"`
+	MaxConcurrentTransfers int      `yaml:"max_concurrent_transfers" json:"max_concurrent_transfers"`
+}
+
 // Config is the complete configuration document.
 type Config struct {
 	Version         int             `yaml:"version" json:"version"`
@@ -367,6 +388,7 @@ type Config struct {
 	Clients         []Client        `yaml:"clients" json:"clients,omitempty"`
 	Policies        []Policy        `yaml:"policies" json:"policies,omitempty"`
 	Limits          Limits          `yaml:"limits" json:"limits"`
+	Files           FileSettings    `yaml:"files" json:"files"`
 }
 
 // CredentialStore selects where secrets are kept (Q13).
@@ -454,6 +476,16 @@ func Defaults() Config {
 			MaxConcurrentTasks:   DefaultMaxConcurrentTasks,
 			MaxSessionsPerHost:   DefaultMaxSessionsPerHost,
 			MaxSessionsPerClient: DefaultMaxSessionsPerClient,
+		},
+		Files: FileSettings{
+			LocalRoots:             []string{"/"},
+			RemoteRoots:            []string{"/"},
+			MaxReadBytes:           DefaultMaxFileReadBytes,
+			MaxWriteBytes:          4 * 1024 * 1024,
+			MaxSearchResults:       DefaultMaxFileSearchResults,
+			MaxDepth:               DefaultMaxFileDepth,
+			HistoryKeep:            DefaultFileHistoryKeep,
+			MaxConcurrentTransfers: DefaultMaxConcurrentTransfers,
 		},
 	}
 }
