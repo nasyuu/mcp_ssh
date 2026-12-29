@@ -1,4 +1,5 @@
 # 当前状态
+2026-12-29 22:28 独立验收 Agent 完成固定候选 cbcddb8 复验：发布判定不通过（NOT READY），报告 docs/reports/phase-14/independent-acceptance-cbcddb8.md 与证据 evidence/cbcddb8/。五项静态检查与 go test/race 通过；make acceptance 7 PASS/2 FAIL（ssh、k8s）；覆盖率 73.0%/74.6%（D1 P1）；缺陷 D2–D4 P2（负载下登录身份、会话层绑定、取消上传残留 .mssh-part）、D5 P3（event 竞态测试记账）、D6 P3（追踪表/phase-06 报告陈旧）。main 已合并 coverage 补强（全仓 78.5%）、termx setpgid 噪声过滤（90028b9，可能消除 D2/D3 根因）；defect-fixes Agent 与 5 个覆盖率 Agent 正在并行处理 D1/D4/D5 并复核 D2/D3。最终候选需重新同步独立复验。
 2026-12-29 主控集成（main bc473f7）：剩余计划 08.3e/08.3f、09、10、11、13、14、15、16、17、18、19、20、21、22、23、24 已开发自测、合并 main 并逐功能推送，均标「待验收」；12 另授权远端直传与 08 收尾测试、Q201 覆盖率补强正在并行开发。开发侧证据见 [剩余计划](../plans/remaining-v1.md#开发复测) 与各 phase 报告。14d 独立验收 Agent 正对固定候选提交复验，尚未签收。已知遗留 flaky（internal/app TestSessionAsyncRelay、TestSwitchedSessionEditApprovalBoundToDigest，internal/login、internal/event 各一例）及 Q201 覆盖率 74.2%<85%、Q212–Q218 等未验证项仍开放。
 补缺 08.3d 已自测，待验收。MCP 文件读取传递会话与审批 ID，单文件复制支持两端会话。 [计划](../plans/remaining-v1.md)
 补缺 08.3c 已自测，待验收。CLI 文件、上传下载和双端复制支持显式会话参数。 [计划](../plans/remaining-v1.md)
