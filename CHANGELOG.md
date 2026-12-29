@@ -3,6 +3,8 @@
 遵循 Keep a Changelog 与 SemVer；条目引用任务与 Q 编号。
 
 ## [Unreleased]
+- 14a Q40/Q48/Q206（e0c0297）：SSH 命令完成后可重复等待同一结果，退出后发信号稳定返回 ErrClosed。
+- 14a Q201/Q207（5139b7f）：修复 CLI 连接终端时首屏被调整窗口响应覆盖、窗口尺寸未知时停止轮询的问题。
 - 2026-12-29 覆盖率补强 Q201/Q124：新增 `internal/app/authorize_extra_test.go`，覆盖 ApprovalRequiredError/Subject.Encode、authorizeTransfer（人类接收者、无策略引擎、显式 allow、默认拒绝）、GrantContext/PlanGrantContext 匹配规则、classifyApprovalErr 五类审批错误及透传、approveDecision（Deny/Allow/计划授权/直接授权/未配置策略）；`internal/app/authorize.go` 覆盖率 67.5%→79.8%、app 包 60.6%（提交 2be8bea）。改动包 `-race` 通过、`golangci-lint` 0 issues；`make acceptance` 9/9 PASS（1750 用例：1737 通过、0 失败、13 跳过），全量语句覆盖率 25894/35785=72.4%，仍未达 85%。
 - 2026-12-29 覆盖率补强 Q201：新增 `internal/app/adapters_test.go`，覆盖审批适配器 Enqueue/Get/Pending/List/Decide（approved/denied/cancelled/revoked/expired/非法状态）/MarkUsed（未批准/重复使用）/Expire 与重复入队，以及 ClientStore Create/ByTokenHash/List/Touch/Revoke/缺失与重复撤销、双向记录转换；`internal/app/adapters.go` 覆盖率 36.2%→92.8%、app 包 60.1%（提交 07d4f40）。改动包 `-race` 通过、`golangci-lint` 0 issues；`make acceptance` 9/9 PASS（1750 用例：1737 通过、0 失败、13 跳过），全量语句覆盖率 25894/35785=72.4%，仍未达 85%。
 - 2026-12-29 覆盖率补强 Q201/Q133：新增 `internal/app/emergency_facade_test.go`，覆盖 `EmergencyStop`/`ResumeTasks`/`RevokeClient` 与 `PauseClient`/`PauseClientOnDisconnect`/`ResumeClient`/`ResumeClientAuto` 的显式暂停、自动暂停不覆盖显式暂停、自动恢复仅清除自动暂停、重复操作与零值 App 安全空操作；`internal/app/emergency.go` 覆盖率 0%→93.8%、app 包 59.2%（提交 2b3b28a）。改动包 `-race` 通过、`golangci-lint` 0 issues；`make acceptance` 9/9 PASS（1750 用例：1737 通过、0 失败、13 跳过），全量语句覆盖率 25894/35785=72.4%，仍未达 85%。

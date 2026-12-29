@@ -1,4 +1,6 @@
 # 当前状态
+Phase 14a SSH 命令完成通知修复 e0c0297，待独立验收。
+2026-12-29 接管更新：Codex 已接续 Phase 14a，CLI 终端轮询与首屏修复 5139b7f 待验收，详见[交接单](handover.md)。
 
 Phase 01（技术原型与基础测试环境）已完成开发与自测，工作包 01a/01b 标记"待验收"，见 [Phase 01 自测报告](../reports/phase-01/README.md)与证据表 `docs/reports/phase-01/poc-evidence.tsv`。十项 POC 在本机隔离 SSH 夹具上全部通过；Windows/Linux 运行时、真实系统钥匙串为 NOT VERIFIED。
 
