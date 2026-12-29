@@ -190,7 +190,7 @@ func TestCoverageFilesFacadeLocalWrite(t *testing.T) {
 	if err := fs.Move(ctx, f.human, app.FileMoveRequest{From: app.Target{Path: dst}, To: app.Target{Path: existing}, Overwrite: true}); err != nil {
 		t.Fatalf("move overwrite = %v", err)
 	}
-	if err := fs.Move(ctx, f.human, app.FileMoveRequest{From: app.Target{Path: existing}, To: app.Target{Host: "node", Session: "s-1", Path: "/x"}}); errcode.Code(err) != errcode.CodeInvalidArgument {
+	if err := fs.Move(ctx, f.human, app.FileMoveRequest{From: app.Target{Path: existing}, To: app.Target{Host: "node", Session: "s-1", Path: "/x"}}); errcode.Code(err) != errcode.CodeCapabilityUnavailable {
 		t.Fatalf("move session destination = %v", err)
 	}
 }
