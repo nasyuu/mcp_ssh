@@ -375,6 +375,9 @@ func (a *App) Close() error {
 			a.tasks.Shutdown(ctx)
 			cancel()
 		}
+		if a.forward != nil {
+			a.forward.CloseTunnels()
+		}
 		if a.sessions != nil {
 			_ = a.sessions.Close()
 		}

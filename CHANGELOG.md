@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+### Phase 10（Kubernetes、Helm、Kustomize 与端口转发）
+
+- 新增 `internal/cluster`：kubectl/helm/kustomize CLI 适配（显式 kubeconfig/context/namespace、参数数组校验、无 shell 注入）、集群探测与 Context/Namespace 列举、Pod/工作负载/Service/标签解析（写入和交互要求唯一目标）、多容器 Exec/日志（当前/上次/Init/Sidecar/multi 副本）、异常诊断（事件/退出码/探针/资源/挂载/节点）、Ingress 关系追踪与授权范围巡检、README/多文档 YAML Apply/Diff/Patch/Edit/Scale/Restart/回滚/Delete/Wait、ConfigMap 编辑/比较/引用/回滚（乐观并发冲突与敏感键脱敏）、Secret 默认仅元数据、Helm 查询/Values/模板/离线安装/升级/卸载/历史/回滚、Kustomize build 与 dry-run。
+- 新增 `internal/forward`：本地回环转发、K8s Pod/Service 转发、目标/端口/有效期限制、远程转发与 SOCKS5 默认禁用并按范围授权、并发统计与关闭清理。
+- 新增 `internal/app.Cluster`/`Forward` 门面：策略 `k8s.read/write/exec`、`tunnel.open/remote/socks5`，审批、审计、脱敏、所有权隔离、本地进程与远端 SSH Runner、失败采集。
+- `internal/wire` 新增 `ClusterRequest`/`ClusterResponse`/`ForwardRequest`/`ForwardResponse` 与 `Backend.ClusterExecute`/`ForwardExecute`；daemon API 新增 `cluster.execute`、`forward.execute`；daemonclient 与 MCP 工具 `mssh_k8s`、`mssh_tunnel`（kubernetes 预设）。
+- 测试：`internal/forward` 6 项、`internal/app` 的 Cluster/Forward 5 项、`internal/mcpserver` 2 项、`internal/daemonclient` 端到端 1 项通过；`go test ./...`、`go vet ./...` 通过。真实 K8s/Helm/Kustomize/SSH 远程转发 NOT VERIFIED（无集群环境）。
+
 ### Phase 09（Docker、Podman、containerd）
 
 - 新增 `internal/container`：Docker/Podman/nerdctl 兼容 CLI 适配（参数数组、无 shell 注入、敏感挂载/特权/Secret 环境识别、参数校验）、按需只读探测与缓存（版本/Context/Rootless/Compose）、容器列表/检查/统计/日志/执行/生命周期、镜像 list/inspect/history/tag/pull/push/remove/save/load/摘要比较、Compose 发现/校验/配置解析/依赖顺序/up/down/restart/stop/logs（down 永不删除卷）。

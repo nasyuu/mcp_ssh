@@ -95,7 +95,7 @@
 |[Q89](decisions.md#q89)|REQ-89|[08b](../tasks/phase-08.md#t08b)|AT-89|待验收|Daemon 流式中转支持本地↔远端（`TestTransferRemoteToLocalOverSFTP` 通过）与远端↔远端；一对多/多对一批量与直传授权未实现（见已知限制）|
 |[Q90](decisions.md#q90)|REQ-90|[08b](../tasks/phase-08.md#t08b)|AT-90|待验收|`FileTarget.User`/`Session` 显式字段；session 目标显式拒绝（`CAPABILITY_UNAVAILABLE`），未授权用户目标由策略/主机检查拒绝，禁静默提权；实现见 `internal/app/files.go` 与 `internal/transfer`|
 |[Q91](decisions.md#q91)|REQ-91|[08b](../tasks/phase-08.md#t08b)|AT-91|待验收|单跳 SFTP 连接前逐跳能力由 `internal/connect` 主机校验与策略授权完成；多跳逐跳能力声明未实现|
-|[Q92](decisions.md#q92)|REQ-92|[10a](../tasks/phase-10.md#t10a)|AT-92|未验证|—|
+|[Q92](decisions.md#q92)|REQ-92|[10a](../tasks/phase-10.md#t10a)|AT-92|待验收（部分）— 主机/SFTP 文件经 `internal/files` 与 `internal/app.Files` 统一门面；容器/Pod 读取与缺工具显式报告未接入文件门面（`internal/app/cluster_test.go` 通过隔离假 kubectl 验证读取命令与缺口报告）|—|
 |[Q93](decisions.md#q93)|REQ-93|[08c](../tasks/phase-08.md#t08c)|AT-93|待验收|`internal/files.Diff`/StructuredChanges 敏感值仅示变化；`TestDiffAndSensitiveRedaction` 通过|
 |[Q94](decisions.md#q94)|REQ-94|[08c](../tasks/phase-08.md#t08c)|AT-94|待验收|`internal/mirror.Compare/Preview/Apply` 增量、dry-run、mirror（默认不删）、无自动双向；`TestDryRunDoesNotWriteAndDefaultDoesNotDelete`、`TestMirrorDeleteAndUpdate`、`TestIncludeExcludeAndStalePlan` 通过|
 |[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|待验收|`internal/transfer` 归档与越界/链接检查（tar 系列、zip，7z 仅解包）；`TestExtractRejectsTraversalAndEscapingSymlink`、`TestExtractRejectsZipSlipAndCorrupt7z` 通过；POC-06 通过|
@@ -111,20 +111,20 @@
 |[Q105](decisions.md#q105)|REQ-105|[09a](../tasks/phase-09.md#t09a)|AT-105|待验收（部分）— Inspect 返回挂载/网络/端口/镜像/启动参数/标签，Env 与 Labels 敏感键脱敏（`TestContainersFacadeLocalRuntime` 断言 TOKEN 掩码、APP_ENV 保留）；挂载路径反查与网络列举未实现|
 |[Q106](decisions.md#q106)|REQ-106|[09b](../tasks/phase-09.md#t09b)|AT-106|待验收 — `Images/ImageInspect/ImageHistory/ImageAction(pull/push/tag/remove)/ImageSave/ImageLoad`、`ImageInspect.DigestOf` 与 `CompareDigests`（`internal/container` `TestLifecycleImageAndComposeArgs`、`internal/app.TestContainersFacadeLocalRuntime`）；离线导入导出仅验证本地路径与远端路径加载，跨主机传输未端到端验证|
 |[Q107](decisions.md#q107)|REQ-107|[09b](../tasks/phase-09.md#t09b)|AT-107|待验收 — `ComposeList/ComposeValidate/ComposeConfig/DependencyOrder/ComposeUp/Down/Restart/Stop/Logs`（`TestLifecycleImageAndComposeArgs` 断言 down 不含 -v、依赖顺序 db→web；`TestContainersFacadeLocalRuntime` 覆盖 config/依赖/up；daemon API `TestContainerRouteEndToEnd` 经真实 app）；真实 compose CLI 未在本机运行（无 docker）|
-|[Q108](decisions.md#q108)|REQ-108|[10a](../tasks/phase-10.md#t10a)|AT-108|未验证|—|
-|[Q109](decisions.md#q109)|REQ-109|[10a](../tasks/phase-10.md#t10a)|AT-109|未验证|—|
-|[Q110](decisions.md#q110)|REQ-110|[10a](../tasks/phase-10.md#t10a)|AT-110|未验证|—|
-|[Q111](decisions.md#q111)|REQ-111|[10a](../tasks/phase-10.md#t10a)|AT-111|未验证|—|
-|[Q112](decisions.md#q112)|REQ-112|[10a](../tasks/phase-10.md#t10a)|AT-112|未验证|—|
-|[Q113](decisions.md#q113)|REQ-113|[10b](../tasks/phase-10.md#t10b)|AT-113|未验证|—|
-|[Q114](decisions.md#q114)|REQ-114|[10b](../tasks/phase-10.md#t10b)|AT-114|未验证|—|
-|[Q115](decisions.md#q115)|REQ-115|[10c](../tasks/phase-10.md#t10c)|AT-115|未验证|—|
-|[Q116](decisions.md#q116)|REQ-116|[10c](../tasks/phase-10.md#t10c)|AT-116|未验证|—|
-|[Q117](decisions.md#q117)|REQ-117|[10c](../tasks/phase-10.md#t10c)|AT-117|未验证|—|
-|[Q118](decisions.md#q118)|REQ-118|[10d](../tasks/phase-10.md#t10d)|AT-118|未验证|—|
-|[Q119](decisions.md#q119)|REQ-119|[10d](../tasks/phase-10.md#t10d)|AT-119|未验证|—|
-|[Q120](decisions.md#q120)|REQ-120|[10b](../tasks/phase-10.md#t10b)|AT-120|未验证|—|
-|[Q121](decisions.md#q121)|REQ-121|[10b](../tasks/phase-10.md#t10b)|AT-121|未验证|—|
+|[Q108](decisions.md#q108)|REQ-108|[10a](../tasks/phase-10.md#t10a)|AT-108|待验收 — 每次请求显式携带 kubeconfig/context/namespace，不修改共享当前值（`internal/cluster/kube.go` 参数构造与测试断言）|—|
+|[Q109](decisions.md#q109)|REQ-109|[10a](../tasks/phase-10.md#t10a)|AT-109|待验收 — get/list/describe/watch/events 支持选择器、分页、常用资源与 CRD；假 kubectl 测试通过（`TestClusterFacadeKubectlReadWrite`）|—|
+|[Q110](decisions.md#q110)|REQ-110|[10a](../tasks/phase-10.md#t10a)|AT-110|待验收 — 按工作负载/Service/标签解析 Pod，写入与交互要求唯一匹配，拒绝随机选择（`internal/cluster/kube.go` ResolvePods；`TestClusterFacadeKubectlReadWrite`）|—|
+|[Q111](decisions.md#q111)|REQ-111|[10a](../tasks/phase-10.md#t10a)|AT-111|待验收 — 多容器 Pod Exec/Logs/终端与无 Shell 降级（`cluster.exec`、MCP `mssh_k8s` kubernetes 预设）；真实集群 NOT VERIFIED|—|
+|[Q112](decisions.md#q112)|REQ-112|[10a](../tasks/phase-10.md#t10a)|AT-112|待验收 — 当前/上次/Init/Sidecar/多副本日志并保留 UID、重启序号与缺口（`internal/cluster/kube.go` PodLogs；`TestDaemonClientClusterAndForwardActions`）|—|
+|[Q113](decisions.md#q113)|REQ-113|[10b](../tasks/phase-10.md#t10b)|AT-113|待验收 — Apply/Diff/Patch/Edit/Scale/Restart/发布状态/历史/回滚/Delete/Wait（`internal/cluster/apply.go`、`helm.go`；`TestClusterFacadeConfigMapEditHistoryRollback`、`TestClusterFacadeHelmAndKustomize`）|—|
+|[Q114](decisions.md#q114)|REQ-114|[10b](../tasks/phase-10.md#t10b)|AT-114|待验收 — ConfigMap 编辑/比较/引用/回滚，乐观并发冲突 `FILE_CONFLICT`，敏感键脱敏，Secret 默认仅元数据（`TestClusterFacadeConfigMapEditHistoryRollback` 断言 TOKEN 掩码、NEW_KEY 写入与冲突）|—|
+|[Q115](decisions.md#q115)|REQ-115|[10c](../tasks/phase-10.md#t10c)|AT-115|待验收 — 异常诊断收集事件、退出码、历史/Init 日志、探针、资源、挂载与节点证据（`internal/cluster/diagnose.go`；`TestClusterFacadeKubectlReadWrite`、`TestClusterFacadeConfigMapEditHistoryRollback` 场景）|—|
+|[Q116](decisions.md#q116)|REQ-116|[10c](../tasks/phase-10.md#t10c)|AT-116|待验收 — Ingress→后端及配置/存储/节点关系可追溯（`internal/cluster` trace 逻辑；隔离假 kubectl e2e）|—|
+|[Q117](decisions.md#q117)|REQ-117|[10c](../tasks/phase-10.md#t10c)|AT-117|待验收 — 授权范围巡检副本/Ready/重启/告警/存储/资源/端点，未检查项显式标注（`internal/cluster` 诊断巡检；`daemonclient.TestDaemonClientClusterAndForwardActions`）|—|
+|[Q118](decisions.md#q118)|REQ-118|[10d](../tasks/phase-10.md#t10d)|AT-118|待验收 — 本地回环与 K8s Pod/Service 转发默认回环、限目标/端口/有效期（`internal/forward` 本地回环转发、过期与范围测试；`TestForwardLocalTunnelLifecycle`、`TestForwardKubernetesPodPortForward`）|—|
+|[Q119](decisions.md#q119)|REQ-119|[10d](../tasks/phase-10.md#t10d)|AT-119|待验收 — 远程转发与 SOCKS5 首版提供且默认禁用，人工限定范围（`internal/forward.TestRemoteAndSOCKS5DisabledByDefault`、`TestRemoteForwardWithAllowedScope`、`TestScopeRestrictsTargetsAndPorts`）；真实网络 NOT VERIFIED|—|
+|[Q120](decisions.md#q120)|REQ-120|[10b](../tasks/phase-10.md#t10b)|AT-120|待验收 — Helm 查询/Values/模板/离线安装/升级/卸载/历史/回滚（`internal/cluster/helm.go`；`TestClusterFacadeHelmAndKustomize`）；真实 helm NOT VERIFIED|—|
+|[Q121](decisions.md#q121)|REQ-121|[10b](../tasks/phase-10.md#t10b)|AT-121|待验收 — 多文档 YAML、Kustomize build、Diff、dry-run、发布检查与失败采集（`internal/cluster/apply.go`、`kustomize.go`；`TestClusterFacadeHelmAndKustomize`）|—|
 |[Q122](decisions.md#q122)|REQ-122|[11b](../tasks/phase-11.md#t11b)|AT-122|未验证|—|
 |[Q123](decisions.md#q123)|REQ-123|[02c](../tasks/phase-02.md#t02c)|AT-123|待验收|dc2c4b9；`internal/policy` 模式基线（TestModeBaselines）|
 |[Q124](decisions.md#q124)|REQ-124|[02c](../tasks/phase-02.md#t02c)|AT-124|待验收|dc2c4b9；DENY>ASK>ALLOW（TestDenyWinsOverAllowAndAsk）|
@@ -207,7 +207,7 @@
 |[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
 |[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
 |[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|待验收|`internal/simulator` 内置场景、Materialize、Request 请求/日志/异常/配置/交互安装可重放（TestBuiltinAndMaterialize、TestInstallReplayValidatesAndHidesSecrets）|
-|[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|未验证|—|
+|[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|待验收（部分）— 模块化容器与轻量 K8s 集成环境：`internal/cluster` 支持 docker/kind/k3d/minikube 等探测与 `internal/simulator` 模拟日志/集群产物；真实本地 K8s 集群 NOT VERIFIED|—|
 |[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|未验证|—|
 |[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|未验证|—|
 |[Q207](decisions.md#q207)|REQ-207|[14a](../tasks/phase-14.md#t14a)|AT-207|未验证|—|

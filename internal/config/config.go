@@ -368,6 +368,25 @@ type FileSettings struct {
 	MaxConcurrentTransfers int      `yaml:"max_concurrent_transfers" json:"max_concurrent_transfers"`
 }
 
+// ForwardSettings bounds port forwarding (Q118, Q119). Remote listeners and
+// SOCKS5 are disabled unless explicitly enabled; the local listener binds a
+// loopback address unless ListenHost names another interface.
+type ForwardSettings struct {
+	Enabled      bool     `yaml:"enabled" json:"enabled"`
+	AllowRemote  bool     `yaml:"allow_remote" json:"allow_remote"`
+	AllowSOCKS5  bool     `yaml:"allow_socks5" json:"allow_socks5"`
+	AllowedHosts []string `yaml:"allowed_hosts" json:"allowed_hosts,omitempty"`
+	AllowedPorts []int    `yaml:"allowed_ports" json:"allowed_ports,omitempty"`
+	DefaultTTL   Duration `yaml:"default_ttl" json:"default_ttl"`
+	MaxTTL       Duration `yaml:"max_ttl" json:"max_ttl"`
+}
+
+// Defaults for ForwardSettings.
+const (
+	DefaultForwardTTL    = 5 * time.Minute
+	DefaultForwardMaxTTL = time.Hour
+)
+
 // Config is the complete configuration document.
 type Config struct {
 	Version         int             `yaml:"version" json:"version"`
@@ -389,6 +408,7 @@ type Config struct {
 	Policies        []Policy        `yaml:"policies" json:"policies,omitempty"`
 	Limits          Limits          `yaml:"limits" json:"limits"`
 	Files           FileSettings    `yaml:"files" json:"files"`
+	Forward         ForwardSettings `yaml:"forward" json:"forward"`
 }
 
 // CredentialStore selects where secrets are kept (Q13).
@@ -486,6 +506,11 @@ func Defaults() Config {
 			MaxDepth:               DefaultMaxFileDepth,
 			HistoryKeep:            DefaultFileHistoryKeep,
 			MaxConcurrentTransfers: DefaultMaxConcurrentTransfers,
+		},
+		Forward: ForwardSettings{
+			Enabled:    true,
+			DefaultTTL: Duration{DefaultForwardTTL},
+			MaxTTL:     Duration{DefaultForwardMaxTTL},
 		},
 	}
 }

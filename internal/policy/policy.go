@@ -75,7 +75,10 @@ const (
 	ActionComposeWrite        = "compose.write"
 	ActionK8sRead             = "k8s.read"
 	ActionK8sWrite            = "k8s.write"
+	ActionK8sExec             = "k8s.exec"
 	ActionTunnelOpen          = "tunnel.open"
+	ActionTunnelRemote        = "tunnel.remote"
+	ActionTunnelSOCKS5        = "tunnel.socks5"
 	ActionPlanExecute         = "plan.execute"
 	ActionWorkflowRun         = "workflow.run"
 	ActionPrivilegeSu         = "privilege.su"
@@ -97,8 +100,8 @@ var Actions = []string{
 	ActionLogRead, ActionCaptureExport, ActionContainerExec,
 	ActionContainerRead, ActionContainerWrite, ActionContainerPrivileged,
 	ActionImageRead, ActionImageWrite, ActionComposeRead, ActionComposeWrite,
-	ActionK8sRead, ActionK8sWrite,
-	ActionTunnelOpen, ActionPlanExecute, ActionWorkflowRun,
+	ActionK8sRead, ActionK8sWrite, ActionK8sExec,
+	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun,
 	ActionPrivilegeSu, ActionPrivilegeSudo, ActionPrivilegeRoot,
 	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionPolicyManage, ActionAuditExport,
 }
@@ -149,7 +152,10 @@ var baselines = map[string]baseline{
 	ActionDeploy:          asksFor(),
 	ActionSystemChange:    modeMap(config.ModeDebug, Deny, config.ModeOperations, Ask),
 	ActionK8sWrite:        asksFor(),
+	ActionK8sExec:         modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
 	ActionTunnelOpen:      asksFor(),
+	ActionTunnelRemote:    asksFor(),
+	ActionTunnelSOCKS5:    asksFor(),
 	ActionPlanExecute:     asksFor(),
 	ActionWorkflowRun:     asksFor(),
 	ActionSessionTakeover: asksFor(),

@@ -12,8 +12,10 @@ import (
 	"context"
 	"time"
 
+	"mssh/internal/cluster"
 	"mssh/internal/container"
 	"mssh/internal/files"
+	"mssh/internal/forward"
 	"mssh/internal/inspect"
 	"mssh/internal/mirror"
 	"mssh/internal/transfer"
@@ -372,6 +374,9 @@ type Backend interface {
 	SyncExecute(ctx context.Context, plan SyncPlan) (*mirror.Summary, error)
 
 	ContainerExecute(ctx context.Context, req ContainerRequest) (*ContainerResponse, error)
+
+	ClusterExecute(ctx context.Context, req ClusterRequest) (*ClusterResponse, error)
+	ForwardExecute(ctx context.Context, req ForwardRequest) (*ForwardResponse, error)
 }
 
 // --- transfer and synchronisation (Phase 08b/08c) -------------------------
@@ -601,4 +606,126 @@ type ContainerResponse struct {
 	Loaded     string                        `json:"loaded,omitempty"`
 	Projects   []container.ComposeProject    `json:"projects,omitempty"`
 	Compose    *container.ComposeConfig      `json:"compose,omitempty"`
+}
+
+// --- cluster and port forwarding (Phase 10) -------------------------------
+
+// ClusterRequest is one Kubernetes, Helm or Kustomize operation. Target
+// bindings (kubeconfig/context/namespace) are explicit per request; no shared
+// current-context is ever mutated.
+type ClusterRequest struct {
+	Action                  string            `json:"action"`
+	Host                    string            `json:"host,omitempty"`
+	Kubeconfig              string            `json:"kubeconfig,omitempty"`
+	Context                 string            `json:"context,omitempty"`
+	Namespace               string            `json:"namespace,omitempty"`
+	Kind                    string            `json:"kind,omitempty"`
+	Name                    string            `json:"name,omitempty"`
+	ResourceKind            string            `json:"resource_kind,omitempty"`
+	ResourceName            string            `json:"resource_name,omitempty"`
+	Selector                string            `json:"selector,omitempty"`
+	FieldSelector           string            `json:"field_selector,omitempty"`
+	AllNamespaces           bool              `json:"all_namespaces,omitempty"`
+	Limit                   int               `json:"limit,omitempty"`
+	Continue                string            `json:"continue,omitempty"`
+	Pod                     string            `json:"pod,omitempty"`
+	WorkloadKind            string            `json:"workload_kind,omitempty"`
+	WorkloadName            string            `json:"workload_name,omitempty"`
+	Service                 string            `json:"service,omitempty"`
+	Container               string            `json:"container,omitempty"`
+	Previous                bool              `json:"previous,omitempty"`
+	Init                    bool              `json:"init,omitempty"`
+	AllContainers           bool              `json:"all_containers,omitempty"`
+	Tail                    int64             `json:"tail,omitempty"`
+	Timestamps              bool              `json:"timestamps,omitempty"`
+	Since                   string            `json:"since,omitempty"`
+	MaxBytes                int64             `json:"max_bytes,omitempty"`
+	Command                 []string          `json:"command,omitempty"`
+	Stdin                   []byte            `json:"stdin,omitempty"`
+	NoShell                 bool              `json:"no_shell,omitempty"`
+	ExecUser                string            `json:"exec_user,omitempty"`
+	Manifests               string            `json:"manifests,omitempty"`
+	DryRun                  string            `json:"dry_run,omitempty"`
+	ServerSide              bool              `json:"server_side,omitempty"`
+	Force                   bool              `json:"force,omitempty"`
+	FieldManager            string            `json:"field_manager,omitempty"`
+	PatchType               string            `json:"patch_type,omitempty"`
+	Patch                   string            `json:"patch,omitempty"`
+	Replicas                *int              `json:"replicas,omitempty"`
+	Revision                int64             `json:"revision,omitempty"`
+	TimeoutSeconds          int               `json:"timeout_seconds,omitempty"`
+	Condition               string            `json:"condition,omitempty"`
+	GracePeriod             *int64            `json:"grace_period,omitempty"`
+	Cascade                 string            `json:"cascade,omitempty"`
+	All                     bool              `json:"all,omitempty"`
+	Dir                     string            `json:"dir,omitempty"`
+	LoadRestrictorNone      bool              `json:"load_restrictor_none,omitempty"`
+	EnableHelm              bool              `json:"enable_helm,omitempty"`
+	Data                    map[string]string `json:"data,omitempty"`
+	ExpectedResourceVersion string            `json:"expected_resource_version,omitempty"`
+	CompareTo               string            `json:"compare_to,omitempty"`
+	Release                 string            `json:"release,omitempty"`
+	Chart                   string            `json:"chart,omitempty"`
+	Values                  string            `json:"values,omitempty"`
+	CreateNamespace         bool              `json:"create_namespace,omitempty"`
+	Wait                    bool              `json:"wait,omitempty"`
+	Atomic                  bool              `json:"atomic,omitempty"`
+	Offline                 bool              `json:"offline,omitempty"`
+	ChartVersion            string            `json:"chart_version,omitempty"`
+	KeepHistory             bool              `json:"keep_history,omitempty"`
+	AllValues               bool              `json:"all_values,omitempty"`
+	Ingress                 string            `json:"ingress,omitempty"`
+	ApprovalID              string            `json:"approval_id,omitempty"`
+}
+
+// ClusterResponse carries the typed result of one cluster action.
+type ClusterResponse struct {
+	Probe         *cluster.Probe            `json:"probe,omitempty"`
+	Contexts      []string                  `json:"contexts,omitempty"`
+	Namespaces    []string                  `json:"namespaces,omitempty"`
+	List          *cluster.ListResult       `json:"list,omitempty"`
+	Text          string                    `json:"text,omitempty"`
+	HasDiff       bool                      `json:"has_diff,omitempty"`
+	Exec          *cluster.ExecResult       `json:"exec,omitempty"`
+	Logs          string                    `json:"logs,omitempty"`
+	Pods          []cluster.PodRef          `json:"pods,omitempty"`
+	PodLogs       []cluster.PodLogsResult   `json:"pod_logs,omitempty"`
+	Diagnosis     *cluster.PodDiagnosis     `json:"diagnosis,omitempty"`
+	Inspection    *cluster.InspectionResult `json:"inspection,omitempty"`
+	Trace         *cluster.IngressTrace     `json:"trace,omitempty"`
+	ConfigMaps    []cluster.ConfigMapInfo   `json:"configmaps,omitempty"`
+	ConfigMapDiff *cluster.ConfigMapDiff    `json:"configmap_diff,omitempty"`
+	ConfigMapRefs []cluster.ConfigMapRef    `json:"configmap_refs,omitempty"`
+	Secrets       []cluster.SecretMeta      `json:"secrets,omitempty"`
+	HelmReleases  []cluster.HelmRelease     `json:"helm_releases,omitempty"`
+	Checks        []cluster.CheckResult     `json:"checks,omitempty"`
+	Events        []cluster.WatchEvent      `json:"events,omitempty"`
+	Apply         *cluster.ApplyResult      `json:"apply,omitempty"`
+	Versions      []string                  `json:"versions,omitempty"`
+}
+
+// ForwardRequest opens, lists or closes a tunnel (Phase 10d).
+type ForwardRequest struct {
+	Action       string `json:"action"`
+	ID           string `json:"id,omitempty"`
+	Mode         string `json:"mode,omitempty"`
+	Host         string `json:"host,omitempty"`
+	Namespace    string `json:"namespace,omitempty"`
+	Kubeconfig   string `json:"kubeconfig,omitempty"`
+	Context      string `json:"context,omitempty"`
+	Pod          string `json:"pod,omitempty"`
+	Service      string `json:"service,omitempty"`
+	Target       string `json:"target,omitempty"`
+	Listen       string `json:"listen,omitempty"`
+	LocalTarget  string `json:"local_target,omitempty"`
+	RemoteListen string `json:"remote_listen,omitempty"`
+	Port         int    `json:"port,omitempty"`
+	TTLSeconds   int    `json:"ttl_seconds,omitempty"`
+	ApprovalID   string `json:"approval_id,omitempty"`
+}
+
+// ForwardResponse carries tunnel state.
+type ForwardResponse struct {
+	Tunnel  *forward.Info  `json:"tunnel,omitempty"`
+	Tunnels []forward.Info `json:"tunnels,omitempty"`
 }

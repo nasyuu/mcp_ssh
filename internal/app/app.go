@@ -99,6 +99,8 @@ type App struct {
 	diag       *Diagnostics
 	files      *Files
 	containers *Containers
+	cluster    *Cluster
+	forward    *Forward
 	jobs       *transfer.Manager
 
 	confirmHostKey ConfirmHostKey
@@ -192,6 +194,8 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 	a.diag = diag
 	a.files = newFiles(a, opts.DataDir)
 	a.containers = newContainers(a)
+	a.cluster = newCluster(a)
+	a.forward = newForward(a)
 	a.jobs = transfer.NewManager()
 
 	if err := a.rebind(snap); err != nil {
