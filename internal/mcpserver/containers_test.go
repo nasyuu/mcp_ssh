@@ -50,6 +50,18 @@ func TestContainerToolFlattensRunAndDispatches(t *testing.T) {
 		t.Fatalf("samples request = %+v, res %+v", f.containerReq, res)
 	}
 
+	f.containerResp = wire.ContainerResponse{Mounts: []container.MountUse{{Container: "web", Mount: container.Mount{Source: "/srv/data", Destination: "/data"}}}}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "mounts.lookup", "host": "node", "source": "/srv/data", "all": true})
+	if !res.OK || f.containerReq.Action != "mounts.lookup" || f.containerReq.Source != "/srv/data" || !f.containerReq.All {
+		t.Fatalf("mounts lookup request = %+v, res %+v", f.containerReq, res)
+	}
+
+	f.containerResp = wire.ContainerResponse{Networks: []container.NetworkInfo{{ID: "n1", Name: "bridge", Driver: "bridge"}}}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "networks.list", "host": "node"})
+	if !res.OK || f.containerReq.Action != "networks.list" {
+		t.Fatalf("networks request = %+v, res %+v", f.containerReq, res)
+	}
+
 	// Backend errors surface with their code and the tool never silently succeeds.
 	f.containerErr = errcode.New(errcode.CodePermissionDenied, "denied by policy")
 	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "compose.up", "compose": map[string]any{"project": "app", "file": "/srv/app/compose.yaml"}})

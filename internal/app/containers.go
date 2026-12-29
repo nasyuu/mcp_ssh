@@ -300,6 +300,43 @@ func (c *Containers) ContainerProcesses(ctx context.Context, client policy.Clien
 	return pl, nil
 }
 
+// ContainerMounts finds containers using source as a host path, volume name
+// or in-container destination (Q105). Container labels are redacted.
+func (c *Containers) ContainerMounts(ctx context.Context, client policy.ClientInfo, hostName, runtimeName, source string, all bool, approvalID string) ([]container.MountUse, error) {
+	s, err := c.openRuntime(ctx, client, hostName, runtimeName, policy.ActionContainerRead, source, map[string]string{"operation": "mounts.lookup"}, approvalID)
+	if err != nil {
+		return nil, err
+	}
+	defer s.Close()
+	uses, err := s.client.MountLookup(ctx, source, all)
+	if err != nil {
+		return nil, classifyContainerError(err)
+	}
+	for i := range uses {
+		uses[i].Mount.Source = c.a.Redactor().Text(uses[i].Mount.Source)
+		uses[i].Mount.Destination = c.a.Redactor().Text(uses[i].Mount.Destination)
+		uses[i].Mount.Name = c.a.Redactor().Text(uses[i].Mount.Name)
+	}
+	return uses, nil
+}
+
+// Networks lists the networks of the target container runtime (Q105).
+func (c *Containers) Networks(ctx context.Context, client policy.ClientInfo, hostName, runtimeName, approvalID string) ([]container.NetworkInfo, error) {
+	s, err := c.openRuntime(ctx, client, hostName, runtimeName, policy.ActionContainerRead, "networks", map[string]string{"operation": "networks.list"}, approvalID)
+	if err != nil {
+		return nil, err
+	}
+	defer s.Close()
+	networks, err := s.client.Networks(ctx)
+	if err != nil {
+		return nil, classifyContainerError(err)
+	}
+	for i := range networks {
+		networks[i].Labels = c.a.Redactor().Text(networks[i].Labels)
+	}
+	return networks, nil
+}
+
 // ContainerStatsSeries samples resource usage count times, waiting
 // intervalMS milliseconds between samples. Counts are bounded by
 // container.MaxStatsSamples.

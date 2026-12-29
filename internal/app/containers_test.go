@@ -24,7 +24,8 @@ case "$1 $2" in
   "compose version") echo "v2.24.0" ;;
   "compose ls") echo '[{"Name":"app","Status":"running(1)","ConfigFiles":"/srv/app/compose.yaml"}]' ;;
   "ps --no-trunc") if [ "$3" = "--format" ]; then echo '{"ID":"abc","Names":"web","Image":"nginx:1.25","Command":"nginx","State":"running","Status":"Up 1 minute","Ports":"0.0.0.0:8080->80/tcp"}'; fi ;;
-  "inspect web") echo '[{"Id":"abc","Name":"/web","Config":{"Image":"nginx:1.25","Env":["TOKEN=secret","APP_ENV=prod"],"Labels":{"app":"web"}},"State":{"Status":"running","Running":true}}]' ;;
+  "inspect web"|"inspect abc") echo '[{"Id":"abc","Name":"/web","Config":{"Image":"nginx:1.25","Env":["TOKEN=secret","APP_ENV=prod"],"Labels":{"app":"web"}},"State":{"Status":"running","Running":true},"Mounts":[{"Type":"bind","Source":"/srv/data","Destination":"/data","Name":"data","RW":true}]}]' ;;
+  "network ls") echo '{"ID":"n1","Name":"bridge","Driver":"bridge","Scope":"local","Labels":"TOKEN=secret"}' ;;
   "stats --no-stream") echo '{"Name":"web","CPUPerc":"1.00%","MemUsage":"1MiB / 10MiB","MemPerc":"10%","NetIO":"1kB / 2kB","BlockIO":"0B / 0B","PIDs":"3"}' ;;
   "top web") printf 'PID PPID USER STAT ELAPSED %%CPU %%MEM COMMAND\n1 0 root S 00:01 0.0 0.1 /bin/sh\n42 1 app R 00:00 1.5 2.0 worker --token=topsecret\n' ;;
   "logs --tail") echo "hello line" ;;
@@ -118,6 +119,14 @@ func TestContainersFacadeLocalRuntime(t *testing.T) {
 	}
 	if _, err := a.Containers().ContainerStatsSeries(ctx, agent, "local", "", "web", 61, 0, ""); errcode.Code(err) != errcode.CodeInvalidArgument {
 		t.Fatalf("oversized series should be invalid, got %v", err)
+	}
+	uses, err := a.Containers().ContainerMounts(ctx, agent, "local", "", "/srv/data", true, "")
+	if err != nil || len(uses) != 1 || uses[0].Container != "web" || uses[0].Mount.Destination != "/data" {
+		t.Fatalf("mount lookup = %+v, %v", uses, err)
+	}
+	nets, err := a.Containers().Networks(ctx, agent, "local", "", "")
+	if err != nil || len(nets) != 1 || nets[0].Name != "bridge" || !strings.Contains(nets[0].Labels, "[REDACTED]") {
+		t.Fatalf("networks = %+v, %v", nets, err)
 	}
 	// privileged runs need an explicit container.privileged grant
 	_, err = a.Containers().ContainerRun(ctx, agent, "local", "", container.RunRequest{Name: "p", Image: "alpine", Privileged: true}, "")

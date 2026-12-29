@@ -118,6 +118,23 @@ func (e *env) newContainerCmd() *cobra.Command {
 		}
 		return e.render(res.Processes)
 	}})
+	var allMounts bool
+	add(&cobra.Command{Use: "mounts <source>", Args: cobra.ExactArgs(1), Short: "Find containers using a host path, volume name or destination", RunE: func(cmd *cobra.Command, args []string) error {
+		res, err := run(cmd, "mounts.lookup", func(r *wire.ContainerRequest) { r.Source, r.All = args[0], allMounts })
+		if err != nil {
+			return err
+		}
+		return e.render(res.Mounts)
+	}}, func(c *cobra.Command) {
+		c.Flags().BoolVarP(&allMounts, "all", "a", false, "include stopped containers")
+	})
+	add(&cobra.Command{Use: "networks", Aliases: []string{"network"}, Args: cobra.NoArgs, Short: "List runtime networks", RunE: func(cmd *cobra.Command, _ []string) error {
+		res, err := run(cmd, "networks.list", nil)
+		if err != nil {
+			return err
+		}
+		return e.render(res.Networks)
+	}})
 	for _, verb := range []string{"start", "stop", "kill", "pause", "unpause", "restart", "remove"} {
 		v := verb
 		add(&cobra.Command{Use: v + " <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {

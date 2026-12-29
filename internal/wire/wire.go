@@ -591,6 +591,7 @@ type ContainerRequest struct {
 	ID         string                 `json:"id,omitempty"`
 	Ref        string                 `json:"ref,omitempty"`
 	Path       string                 `json:"path,omitempty"`
+	Source     string                 `json:"source,omitempty"`
 	Tail       int                    `json:"tail,omitempty"`
 	Timestamps bool                   `json:"timestamps,omitempty"`
 	Run        *container.RunRequest  `json:"run,omitempty"`
@@ -612,6 +613,8 @@ type ContainerResponse struct {
 	Stats      *container.Stats              `json:"stats,omitempty"`
 	Processes  *container.ProcessList        `json:"processes,omitempty"`
 	Samples    []container.Stats             `json:"samples,omitempty"`
+	Mounts     []container.MountUse          `json:"mounts,omitempty"`
+	Networks   []container.NetworkInfo       `json:"networks,omitempty"`
 	Logs       string                        `json:"logs,omitempty"`
 	ID         string                        `json:"id,omitempty"`
 	Exec       *container.ExecResult         `json:"exec,omitempty"`

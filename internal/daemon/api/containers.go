@@ -53,6 +53,10 @@ func (s *API) containerExecute(ctx context.Context, who policy.ClientInfo, req w
 		var series container.StatsSeries
 		series, err = c.ContainerStatsSeries(ctx, who, req.Host, req.Runtime, req.ID, req.Count, req.IntervalMS, req.ApprovalID)
 		resp.Samples = series.Samples
+	case "mounts.lookup", "container.mounts":
+		resp.Mounts, err = c.ContainerMounts(ctx, who, req.Host, req.Runtime, req.Source, req.All, req.ApprovalID)
+	case "networks.list", "network.list":
+		resp.Networks, err = c.Networks(ctx, who, req.Host, req.Runtime, req.ApprovalID)
 	case "container.logs":
 		resp.Logs, err = c.ContainerLogs(ctx, who, req.Host, req.Runtime, req.ID, req.Tail, req.Timestamps, req.ApprovalID)
 	case "container.run":
