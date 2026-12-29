@@ -300,3 +300,30 @@ func (s *syncBuffer) String() string {
 	defer s.mu.Unlock()
 	return s.b.String()
 }
+
+func TestFileProbeOutputIsNotReplayed(t *testing.T) {
+	env := sshtest.NewEnv(t)
+	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
+	sh, _ := openShell(t, env, s, "ops", "ops-pass", 24, 80)
+	chunks, cancel := sh.Subscribe()
+	defer cancel()
+	const sentinel = "fixture-file-sentinel"
+	res, err := sh.RunFileProbe(t.Context(), "echo "+sentinel, 4096)
+	if err != nil || strings.TrimSpace(res.Output) != sentinel {
+		t.Fatalf("probe failed: %v", err)
+	}
+	if _, err := sh.Run(t.Context(), "echo ordinary-output", termx.RunOptions{}); err != nil {
+		t.Fatal(err)
+	}
+	recent := string(sh.Recent())
+	if strings.Contains(recent, sentinel) || !strings.Contains(recent, "ordinary-output") {
+		t.Fatal("incorrect replay visibility")
+	}
+	var live strings.Builder
+	for len(chunks) > 0 {
+		live.Write(<-chunks)
+	}
+	if strings.Contains(live.String(), sentinel) || !strings.Contains(live.String(), "ordinary-output") {
+		t.Fatal("incorrect live visibility")
+	}
+}

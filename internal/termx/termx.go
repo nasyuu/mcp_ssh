@@ -87,6 +87,7 @@ type Shell struct {
 
 // RunOptions configures Run.
 type RunOptions struct {
+	fileProbe      bool
 	Timeout        time.Duration // 0 means no limit
 	InterruptGrace time.Duration // time to wait for the marker after ^C; default 3s
 	MaxOutputBytes int           // captured output cap; default 8 MiB
@@ -363,6 +364,19 @@ func (s *Shell) Recent() []byte { return s.out.recent() }
 // consumers; use Recent to catch up. Call cancel to stop.
 func (s *Shell) Subscribe() (<-chan []byte, func()) { return s.out.subscribe() }
 
+// RunFileProbe returns a bounded response to an authorised file operation.
+// Its output must not enter terminal history, observers or prompt waiters.
+// Only internal, foreground probes with no background writers are supported.
+func (s *Shell) RunFileProbe(ctx context.Context, command string, limit int) (RunResult, error) {
+	if limit <= 0 || limit > 8<<20 {
+		return RunResult{}, errors.New("termx: invalid file probe limit")
+	}
+	if err := ctx.Err(); err != nil {
+		return RunResult{}, err
+	}
+	return s.Run(ctx, command, RunOptions{fileProbe: true, Timeout: 15 * time.Second, MaxOutputBytes: limit})
+}
+
 // Run executes cmd in the persistent shell and returns its outcome. Only one
 // Run may be active at a time: a second call while one is running fails with
 // ErrBusy instead of waiting.
@@ -392,9 +406,20 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 		return RunResult{Unknown: true}, fmt.Errorf("termx: %w", err)
 	}
 	if err := s.writePaced([]byte(s.wrap(r.nonce, cmdText))); err != nil {
+		if opt.fileProbe {
+			_ = s.Close()
+		}
 		return RunResult{Unknown: true}, err
 	}
 	res, how := s.await(ctx, r, opt.Timeout)
+	// Do not release a partially framed file response to the next observer.
+	if opt.fileProbe && (how == awaitTimedOut || how == awaitCancelled) {
+		res, err := s.interrupt(ctx, r, res, start, grace, how == awaitTimedOut)
+		if err != nil || res.Unknown {
+			_ = s.Close()
+		}
+		return res, err
+	}
 	switch how {
 	case awaitCompleted:
 		res.Duration = time.Since(start)
@@ -737,6 +762,11 @@ func newStream(max int) *stream {
 func (s *stream) feed(p []byte) {
 	s.mu.Lock()
 	s.inTotal += len(p)
+	if run := s.run; run != nil && run.opts.fileProbe {
+		s.mu.Unlock()
+		run.feed(p)
+		return
+	}
 	s.ring = append(s.ring, p...)
 	if len(s.ring) > s.max {
 		s.ring = append([]byte(nil), s.ring[len(s.ring)-s.max:]...)
