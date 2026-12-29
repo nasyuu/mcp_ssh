@@ -31,7 +31,8 @@
 
 |事项|当前结论|后续|
 |---|---|---|
-|Q201 覆盖率门槛|Go 语句覆盖率 23515/34305=68.5%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
+|Q201 覆盖率门槛|Go 语句覆盖率 23684/34542=68.6%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
+|Q133 急停/撤销联动|紧急停、客户端撤权、租约/会话吊销、unknown/unconfirmed 列表与 API/CLI 已实现（619647f）；客户端显式暂停与断连后的自动任务暂停联动仍未实现|与独立验收确认“暂停客户端/断连”是否要求自动暂停运行中任务；若是，补 daemon 会话断连事件到 task.StopClient/Pause 的联动测试|
 |Q212 连续 72h 稳定性|未执行，无 CPU/RSS/goroutine/句柄/连接趋势数据（NOT VERIFIED）|在隔离 Linux 环境运行 72h 周期负载并归档曲线；另选时可保留长时 CI 任务|
 |Q213 资源/启动/延迟校准|仅 3 项微基准（redact、logsource parse、task ring append）；未测量 Daemon RSS/CPU、CLI/Daemon 启动、MCP 本地 P95（NOT VERIFIED）|固定构建/硬件/数据集，每场景 ≥100 样本报告中位数与 P95；对照测试计划初始目标校准并留痕|
 |Q214 并发基准|未执行 1,000 主机、50 同连、100 Shell、30 并发命令、10 MCP 客户端、20 监听、5 传输等负载（NOT VERIFIED）|建立隔离压测夹具分别及混合施压，记录排队/限流/资源|
