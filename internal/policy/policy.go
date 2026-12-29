@@ -88,6 +88,7 @@ const (
 	ActionApprovalDecide      = "approval.decide"
 	ActionTrustManage         = "trust.manage"
 	ActionClientManage        = "client.manage"
+	ActionCredentialManage    = "credential.manage"
 	ActionPolicyManage        = "policy.manage"
 	ActionAuditExport         = "audit.export"
 )
@@ -104,13 +105,13 @@ var Actions = []string{
 	ActionK8sRead, ActionK8sWrite, ActionK8sExec,
 	ActionTunnelOpen, ActionTunnelRemote, ActionTunnelSOCKS5, ActionPlanExecute, ActionWorkflowRun, ActionCommandRun,
 	ActionPrivilegeSu, ActionPrivilegeSudo, ActionPrivilegeRoot,
-	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionPolicyManage, ActionAuditExport,
+	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionCredentialManage, ActionPolicyManage, ActionAuditExport,
 }
 
 // humanOnly actions may only be requested by a verified person (Q143).
 var humanOnly = map[string]bool{
 	ActionApprovalDecide: true, ActionTrustManage: true, ActionClientManage: true,
-	ActionPolicyManage: true, ActionAuditExport: true,
+	ActionCredentialManage: true, ActionPolicyManage: true, ActionAuditExport: true,
 }
 
 // baseline is the per-mode matrix from docs/architecture/security-model.md.
@@ -139,36 +140,37 @@ var baselines = map[string]baseline{
 	// ActionContainerPrivileged has no baseline rule: privileged containers,
 	// sensitive host mounts and secret-like environment variables are denied
 	// unless an explicit policy grants container.privileged (Q140).
-	ActionSessionObserve:  allAllow(),
-	ActionSessionOpen:     allAllow(),
-	ActionTaskExec:        allAllow(), // structured level-1 execution; L2/L3 handled separately
-	ActionFileTransfer:    modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionSessionWrite:    modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionFileWrite:       modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionServiceRestart:  modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionContainerExec:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionCaptureExport:   modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionFileDelete:      modeMap(config.ModeDebug, Ask),
-	ActionHostDelete:      modeMap(config.ModeDebug, Ask),
-	ActionDeploy:          asksFor(),
-	ActionSystemChange:    modeMap(config.ModeDebug, Deny, config.ModeOperations, Ask),
-	ActionK8sWrite:        asksFor(),
-	ActionK8sExec:         modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionTunnelOpen:      asksFor(),
-	ActionTunnelRemote:    asksFor(),
-	ActionTunnelSOCKS5:    asksFor(),
-	ActionPlanExecute:     asksFor(),
-	ActionWorkflowRun:     asksFor(),
-	ActionCommandRun:      asksFor(),
-	ActionSessionTakeover: asksFor(),
-	ActionPrivilegeSu:     asksFor(),
-	ActionPrivilegeSudo:   asksFor(),
-	ActionPrivilegeRoot:   asksFor(),
-	ActionApprovalDecide:  asksFor(),
-	ActionTrustManage:     asksFor(),
-	ActionClientManage:    asksFor(),
-	ActionPolicyManage:    asksFor(),
-	ActionAuditExport:     asksFor(),
+	ActionSessionObserve:   allAllow(),
+	ActionSessionOpen:      allAllow(),
+	ActionTaskExec:         allAllow(), // structured level-1 execution; L2/L3 handled separately
+	ActionFileTransfer:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionSessionWrite:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionFileWrite:        modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionServiceRestart:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionContainerExec:    modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionCaptureExport:    modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionFileDelete:       modeMap(config.ModeDebug, Ask),
+	ActionHostDelete:       modeMap(config.ModeDebug, Ask),
+	ActionDeploy:           asksFor(),
+	ActionSystemChange:     modeMap(config.ModeDebug, Deny, config.ModeOperations, Ask),
+	ActionK8sWrite:         asksFor(),
+	ActionK8sExec:          modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionTunnelOpen:       asksFor(),
+	ActionTunnelRemote:     asksFor(),
+	ActionTunnelSOCKS5:     asksFor(),
+	ActionPlanExecute:      asksFor(),
+	ActionWorkflowRun:      asksFor(),
+	ActionCommandRun:       asksFor(),
+	ActionSessionTakeover:  asksFor(),
+	ActionPrivilegeSu:      asksFor(),
+	ActionPrivilegeSudo:    asksFor(),
+	ActionPrivilegeRoot:    asksFor(),
+	ActionApprovalDecide:   asksFor(),
+	ActionTrustManage:      asksFor(),
+	ActionClientManage:     asksFor(),
+	ActionCredentialManage: modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionPolicyManage:     asksFor(),
+	ActionAuditExport:      asksFor(),
 }
 
 // all grants e in every mode except custom, where only explicit rules apply.

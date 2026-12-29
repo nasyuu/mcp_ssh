@@ -184,3 +184,14 @@ mssh mcp config --client codex --preset custom --tool mssh_discover --tool mssh_
 ### MCP 查询凭据引用
 
 在 `full` 或显式选用 `mssh_credential_list` 的自定义预设中，可传 `{"target":"lab","stage":"ssh","offset":0,"limit":20}`。目标和认证阶段均可省略。结果仅含授权引用的名称、类型、目标、用户、阶段和更新时间。锁定时返回 `CREDENTIAL_LOCKED`。未绑定、主机不可见、需要另行审批或被拒绝的引用不会因列表查询而获得授权。该工具不接受密码、密钥或写操作。
+
+## 用本地终端管理文件库凭据
+
+在已解锁的文件库中操作。默认 debug 和 operations 模式允许人工 CLI 管理，策略还需允许 host.read 和 credential.manage。下面的 lab 和 tester 对应前文示例。
+
+```sh
+mssh credential add lab-login --target lab --user tester
+mssh credential list
+```
+
+按隐藏提示依次输入库主口令和新秘密。禁止通过命令行或管道传入秘密。默认阶段为 ssh，指定其他阶段可用 `--stage su` 或 `--stage sudo`。默认类型为 password，其他类型见 `mssh credential add --help`。private_key 按提示逐行输入 PEM，包含结束行，最多 64 KiB。相同名称和类型不能重复新增。新增不会自动修改主机的凭据引用。系统钥匙串暂不支持这些写操作。

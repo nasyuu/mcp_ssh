@@ -6,6 +6,7 @@ import (
 	"crypto/aes"
 	"crypto/cipher"
 	"crypto/rand"
+	"crypto/subtle"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -341,6 +342,33 @@ func (s *FileStore) Locked() bool {
 // structurally valid ref so entries stored without a binding remain
 // readable and deletable.
 func (s *FileStore) Put(ctx context.Context, ref Ref, secret []byte) error {
+	return s.put(ctx, ref, secret, nil, false)
+}
+
+// ErrExists prevents an add operation from overwriting an existing entry.
+var ErrExists = errors.New("vault: credential already exists")
+
+// Add reauthenticates and creates a new binding under the same lock.
+func (s *FileStore) Add(ctx context.Context, ref Ref, secret, pass []byte) error {
+	return s.put(ctx, ref, secret, pass, true)
+}
+
+func (s *FileStore) verifyLocked(pass []byte) error {
+	if len(pass) == 0 {
+		return ErrWrongPassphrase
+	}
+	key, _, err := s.derive(pass)
+	if err != nil {
+		return err
+	}
+	defer Wipe(key)
+	if subtle.ConstantTimeCompare(s.state.key, key) != 1 {
+		return ErrWrongPassphrase
+	}
+	return nil
+}
+
+func (s *FileStore) put(ctx context.Context, ref Ref, secret, pass []byte, create bool) error {
 	if err := validateBoundRef(ref); err != nil {
 		return err
 	}
@@ -352,6 +380,14 @@ func (s *FileStore) Put(ctx context.Context, ref Ref, secret []byte) error {
 	defer st.mu.Unlock()
 	if err := s.readyLocked(ctx); err != nil {
 		return err
+	}
+	if create {
+		if err := s.verifyLocked(pass); err != nil {
+			return err
+		}
+		if _, ok := st.entries[refKey(ref)]; ok {
+			return ErrExists
+		}
 	}
 	now := time.Now().UTC()
 	key := refKey(ref)

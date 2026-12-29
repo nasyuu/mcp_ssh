@@ -246,3 +246,10 @@ func TestCustomToolSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestCredentialAddRejectsPipe(t *testing.T) {
+	code, _, stderr := run(t, "credential", "add", "spare", "--target", "node", "--user", "ops")
+	if code == 0 || !strings.Contains(stderr, "terminal") {
+		t.Fatalf("need terminal: %s", stderr)
+	}
+}

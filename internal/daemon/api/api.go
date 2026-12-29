@@ -367,6 +367,14 @@ func (s *API) routes() {
 	s.route("host.list", false, func(_ context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.hostList(who), nil
 	})
+	s.route("credential.add", true, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[cred.ChangeRequest](raw)
+		defer p.Wipe()
+		if err != nil {
+			return nil, errcode.New(errcode.CodeInvalidArgument, "invalid credential parameters")
+		}
+		return nil, s.a.AddCredential(ctx, who, p)
+	})
 	s.route("credential.list", false, func(ctx context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.credentialList(ctx, who)
 	})
