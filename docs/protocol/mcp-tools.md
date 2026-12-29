@@ -61,3 +61,10 @@
 ## 配套交付
 
 客户端配置生成覆盖 Codex、Claude Code、Claude Desktop、Cursor、VS Code、通用 JSON 和内部 Agent。默认预览，显式合并，保留原配置。提供 mssh、mssh-debug、mssh-log-analysis、mssh-deployment、mssh-k8s-diagnosis、mssh-environment-check 六套通用 Skills。每套附触发条件、所需工具、拒绝或降级条件及一个可复现示例。
+
+## 06c 已实现的扩展与资源
+
+- **Tasks 扩展协商**：`initialize` 的 `capabilities.experimental.tasks` 公布 `list`、`cancel` 与 `requests.tools.call`。支持扩展的客户端可使用自定义 JSON-RPC 方法：`tasks/get`（`{"taskId"}` → `{"task": {...}}`，状态映射为 `working`/`input_required`/`completed`/`failed`/`cancelled`）、`tasks/list`（`{"cursor","limit"}` → `{"tasks":[...],"nextCursor"}`，按创建时间分页）、`tasks/cancel`（中断运行中的任务）、`tasks/result`（仅终态任务返回 `{"task":...,"output":{"taskId","output","cursor","truncated","done"}}`）。不支持扩展的客户端继续用 `mssh_task` 按 task_id 轮询，行为不变。
+- **Resources**（每次读取都由 daemon 按调用者身份重新授权，等价 Tool 保留）：`mssh://hosts`（授权主机元数据）、`mssh://sessions/{session_id}`（会话状态与控制权）、`mssh://tasks/{task_id}/output`（最近 200 行脱敏输出）。订阅资源后，适配器按事件游标轮询 `events` 并推送 `notifications/resources/updated`；事件推送只是加速，客户端仍可用游标接口兜底续读。
+- **进度通知**：`mssh_task` 的 `wait` 在请求携带 `progressToken` 时按秒分片等待并发送 `notifications/progress`（进度值为已等待秒数、总值为超时秒数），最终结果仍以工具返回为准。
+- **可选 Streamable HTTP**：默认关闭。`mssh mcp serve --http-addr 127.0.0.1:PORT` 显式开启（`--http-token` 指定 Bearer 令牌，缺省随机生成并输出到 stderr；`--http-cert`/`--http-key` 用于 TLS）。非回环地址必须配置 TLS，否则启动失败；只暴露 `/mcp` 一个路由，其它路径 404；HTTP 会话使用非人工的 MCP 客户端身份，不暴露 daemon 管理方法、凭据接口或人工审批决定入口（审批仍由本机操作者处理，Agent 只能查询状态）。

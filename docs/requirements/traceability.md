@@ -160,9 +160,9 @@
 |[Q154](decisions.md#q154)|REQ-154|[06a](../tasks/phase-06.md#t06a)|AT-154|待验收|4a19c63；统一结果 structuredContent + 文本 + isError（TestErrorEnvelopeCarriesStableCodes）|
 |[Q155](decisions.md#q155)|REQ-155|[06a](../tasks/phase-06.md#t06a)|AT-155|待验收|4a19c63；detail compact/summary/normal/verbose（TestDetailLevelsShapeTheText）|
 |[Q156](decisions.md#q156)|REQ-156|[06a](../tasks/phase-06.md#t06a)|AT-156|待验收|4a19c63；稳定错误码/可重试/恢复建议（TestErrorEnvelopeCarriesStableCodes）|
-|[Q157](decisions.md#q157)|REQ-157|[06c](../tasks/phase-06.md#t06c)|AT-157|未验证|—|
-|[Q158](decisions.md#q158)|REQ-158|[06c](../tasks/phase-06.md#t06c)|AT-158|未验证|—|
-|[Q159](decisions.md#q159)|REQ-159|[06c](../tasks/phase-06.md#t06c)|AT-159|未验证|—|
+|[Q157](decisions.md#q157)|REQ-157|[06c](../tasks/phase-06.md#t06c)|AT-157|待验收|72aff97；`internal/mcpserver/tasks_ext.go` 协商 experimental tasks 能力并提供 tasks/get、tasks/list、tasks/cancel、tasks/result 自定义方法，Task ID 轮询路径保留（TestTasksExtensionNegotiationAndMethods）|
+|[Q158](decisions.md#q158)|REQ-158|[06c](../tasks/phase-06.md#t06c)|AT-158|待验收|72aff97；`internal/mcpserver/resources.go` 事件轮询推送 resources/updated，`progress.go` 等待任务时 notifications/progress，游标分页兜底（TestResourceSubscriptionsPushUpdatesFromEvents、TestTaskWaitEmitsProgressNotifications）|
+|[Q159](decisions.md#q159)|REQ-159|[06c](../tasks/phase-06.md#t06c)|AT-159|待验收|72aff97；mssh://hosts、mssh://sessions/{id}、mssh://tasks/{id}/output 每次读取经 Backend 复核权限，等价 Tool 保留（TestResourcesAreReadThroughTheBackendPerCall）|
 |[Q160](decisions.md#q160)|REQ-160|[12b](../tasks/phase-12.md#t12b)|AT-160|未验证|原型 POC-07 通过，正式实现见主任务|
 |[Q161](decisions.md#q161)|REQ-161|[12a](../tasks/phase-12.md#t12a)|AT-161|未验证|原型 POC-07 通过，正式实现见主任务|
 |[Q162](decisions.md#q162)|REQ-162|[12a](../tasks/phase-12.md#t12a)|AT-162|未验证|—|
@@ -173,7 +173,7 @@
 |[Q167](decisions.md#q167)|REQ-167|[12a](../tasks/phase-12.md#t12a)|AT-167|未验证|—|
 |[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
 |[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|待验收|9499313；`internal/doctor` 7 测试、CLI `mssh doctor`（协议/权限/工具/凭据/登录路径，远程探测 --remote-probe 显式开启）|
-|[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|未验证|stdio 默认路径已由 9499313（`mssh mcp serve` stdio）提供；Streamable HTTP 可选且默认关待 06c|
+|[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|待验收|9499313、72aff97；stdio 默认，`mssh mcp serve --http-addr` 显式开启 Streamable HTTP（非回环需 TLS），独立 Bearer 令牌（TestHTTPTransportIsOptInAndTokenProtected）|
 |[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|未验证|—|
 |[Q172](decisions.md#q172)|REQ-172|[13a](../tasks/phase-13.md#t13a)|AT-172|未验证|—|
 |[Q173](decisions.md#q173)|REQ-173|[13a](../tasks/phase-13.md#t13a)|AT-173|未验证|—|
@@ -240,7 +240,7 @@
 ||Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|待验收|`internal/login`、`internal/session`（身份不明拒绝继续）；9c78d9c|
 ||Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|待验收|`internal/session` ReconnectReport（重连/上下文恢复/终端接回分别记录）；9c78d9c|
 |[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|未验证|—|
-|[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|未验证|—|
+|[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|待验收|72aff97；HTTP 路由仅 /mcp、仅授权 MCP 工具，未知路由 404，MCP 客户端为非人工身份，无 daemon 管理/凭据/人工审批入口（TestHTTPTransportIsOptInAndTokenProtected）|
 |[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|
 |[Q239](decisions.md#q239)|REQ-239|[01a](../tasks/phase-01.md#t01a)|AT-239|待验收|813479c；internal/termx/poc_test.go TestPOC03_MultiLevelLogin、TestPOC04_*|
 |[Q240](decisions.md#q240)|REQ-240|[00b](../tasks/phase-00.md#t00b)|AT-240|文档待复核|—|

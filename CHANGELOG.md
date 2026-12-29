@@ -6,6 +6,7 @@
 
 ### Phase 06（MCP 核心）
 
+- MCP 06c（72aff97）：Tasks 扩展协商与 `tasks/get`、`tasks/list`、`tasks/cancel`、`tasks/result` 自定义方法（保留 Task ID 轮询兼容）；`mssh://hosts`、`mssh://sessions/{id}`、`mssh://tasks/{id}/output` Resources（每读复核权限）；资源订阅经事件游标推送 `notifications/resources/updated`；任务等待推送 `notifications/progress`；可选 Streamable HTTP（默认关闭，`mssh mcp serve --http-addr`，独立 Bearer 令牌，非回环强制 TLS，仅 `/mcp` 路由且仅暴露 MCP 工具）。
 - 新增 `internal/daemon/api`（daemon 业务 API，3c34fcc）：会话打开/进入/退出/关闭、终端读取/输入/按键/调整大小与租约代次、任务执行/查询/输出/取消/等待、交接请求/状态、事件游标页、审批查询、凭据/主机列表与 daemon.lock/unlock/status；自动客户端非人工、跨客户端隔离、Agent 提权走审批。
 - 新增 `internal/daemonclient`、`mssh daemon run/status/unlock/lock/stop`、`mssh mcp serve/config`、`mssh doctor`（9499313）：持久注册凭据（0600、原子写入）、稳定错误码映射、7 客户端 MCP 配置生成、6 个内置 Agent Skills、协议/权限/工具/凭据/登录路径检查及显式开启的远程探测。
 - 新增 `internal/wire`（daemon 与入口共享的 JSON 结构）与 `internal/mcpserver`：8 个核心工具（discover/connect/session/exec/task/terminal/handover/approval_status）、工具分组预设（minimal/debug/…/full/custom）、严格 JSON Schema 校验（拒绝未知字段）、统一结果与稳定错误码信封（含 retryable/approval_available/approval_id/recovery）。
