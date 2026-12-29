@@ -1192,7 +1192,7 @@ func (m *Manager) Recover() []Record {
 		if err := m.opts.Store.Save(r); err != nil {
 			m.opts.Logger.Warn("session: recover: save record", "err", err)
 		}
-		s := &Session{ID: r.ID, m: m, Name: r.Name, Purpose: r.Purpose, Tags: r.Tags, status: StatusInterrupted, rec: r, closeReason: r.CloseReason, call: r.Call, leases: lease.NewManager(30 * time.Second), tmuxMode: r.TmuxMode, encoding: r.Encoding, info: policy.ClientInfo{Name: r.Client, Human: true}}
+		s := &Session{ID: r.ID, m: m, Name: r.Name, Purpose: r.Purpose, Tags: r.Tags, status: StatusInterrupted, rec: r, closeReason: r.CloseReason, call: r.Call, leases: lease.NewManager(30 * time.Second), tmuxMode: r.TmuxMode, encoding: r.Encoding, info: policy.ClientInfo{Name: r.Client}}
 		m.mu.Lock()
 		m.sess[r.ID] = s
 		m.mu.Unlock()

@@ -119,7 +119,7 @@ login_profiles:
 		t.Fatalf("unlock: %v", err)
 	}
 	a.SetConfirmHuman(func(_ context.Context, c policy.ClientInfo, _ app.Subject) (bool, error) { return c.Human, nil })
-	d, err := daemon.New(daemon.Options{
+	d, err := daemon.New(daemon.Options{VerifyHuman: func(context.Context, string, bool) bool { return true },
 		DataDir:   dataDir,
 		Version:   "test",
 		Clients:   daemon.NewMemoryClientStore(),

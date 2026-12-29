@@ -383,6 +383,9 @@ func TestRecordsPersistAndRecoverAsInterrupted(t *testing.T) {
 	if len(recs) != 1 || recs[0].Status != session.StatusInterrupted || recs[0].Name != "keep" {
 		t.Fatalf("recover: %+v", recs)
 	}
+	if recovered, err := m2.Get(recs[0].ID); err != nil || recovered.Client().Human {
+		t.Fatal("recovery must not restore human authority")
+	}
 	if err := m2.Forget(recs[0].ID); err != nil {
 		t.Fatal(err)
 	}

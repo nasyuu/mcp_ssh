@@ -519,22 +519,19 @@ func TestCoverageAuthenticateBranches(t *testing.T) {
 	if len(w.Features) != 2 || w.Features[0] != "client" || w.Features[1] != "automation" {
 		t.Fatalf("automation welcome = %+v", w)
 	}
-	// A human client gets the "human" class.
+	// Historical human flags cannot substitute for fresh operator verification.
 	token2, _ := newToken()
 	rec2, err := store.Create(ctx, ClientRecord{ID: "human", Name: "h", Kind: "cli", Human: true, TokenHash: coverageTokenHash(token2), CreatedAt: time.Now()})
 	if err != nil {
 		t.Fatalf("Create human: %v", err)
 	}
 	w, err = a.Authenticate(ctx, ipc.Hello{ClientID: rec2.ID, Token: token2}, ipc.PeerIdentity{})
-	if err != nil || len(w.Features) != 2 || w.Features[1] != "human" {
+	if err != nil || len(w.Features) != 2 || w.Features[1] != "automation" {
 		t.Fatalf("human welcome = %+v, %v", w, err)
 	}
 	touched, _ := store.ByTokenHash(ctx, coverageTokenHash(token2))
 	if touched.LastSeenAt.IsZero() {
 		t.Fatal("successful authentication must Touch the record")
-	}
-	if clientClass(ClientRecord{Human: true}) != "human" || clientClass(ClientRecord{}) != "automation" {
-		t.Fatal("clientClass mapping wrong")
 	}
 }
 

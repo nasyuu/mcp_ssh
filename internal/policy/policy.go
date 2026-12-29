@@ -210,9 +210,18 @@ func modeMap(pairs ...any) baseline {
 
 // ClientInfo describes the requester.
 type ClientInfo struct {
+	ID    string // authenticated registration, distinct from the display name
 	Kind  string // mcp | cli | tui | repl | daemon
 	Name  string
 	Human bool // a verified human is operating this client (Q143)
+}
+
+// Principal identifies an authenticated caller or a local in-process client.
+func (c ClientInfo) Principal() string {
+	if c.ID != "" {
+		return c.ID
+	}
+	return c.Name
 }
 
 // HostInfo describes the target as resolved by the daemon (not as claimed).

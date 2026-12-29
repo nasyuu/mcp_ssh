@@ -380,3 +380,9 @@ func TestPolicyCompilationAndPrivilegeDenials(t *testing.T) {
 		t.Errorf("ask rule must be approvable: %+v", d)
 	}
 }
+
+func TestRegistrationPrincipal(t *testing.T) {
+	if (policy.ClientInfo{ID: "reg", Name: "label"}).Principal() != "reg" || (policy.ClientInfo{Name: "local"}).Principal() != "local" {
+		t.Fatal("requester must identify the registration")
+	}
+}

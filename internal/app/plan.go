@@ -315,6 +315,13 @@ func (a *App) ApplyPlan(ctx context.Context, client policy.ClientInfo, id string
 		}, p.ApprovalID)
 		return p, errcode.New(errcode.CodePermissionDenied, "plan approval does not match the frozen plan")
 	}
+	if err := a.checkAuditHealth(ctx, audit.Record{
+		Time: a.now(), Class: audit.ClassSecurity, Actor: actorOf(client),
+		Action: "plan.apply", Target: p.ID, Decision: "allow", Result: "checking",
+		ApprovalID: p.ApprovalID, Detail: map[string]string{"kind": p.Kind, "hash": p.Hash},
+	}); err != nil {
+		return p, err
+	}
 	if _, err := approvals.Consume(ctx, p.ApprovalID, p.Hash); err != nil && !errors.Is(err, approval.ErrAlreadyUsed) {
 		if errors.Is(err, approval.ErrExpired) || errors.Is(err, approval.ErrNotApproved) || errors.Is(err, approval.ErrPlanChanged) {
 			a.auditPlan(ctx, client, "plan.apply", p.ID, "ask", "denied", map[string]string{

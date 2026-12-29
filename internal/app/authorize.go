@@ -95,7 +95,9 @@ func (a *App) Authorize(ctx context.Context, req policy.Request, subject Subject
 		a.logRecord(ctx, rec)
 		return nil, errcode.New(errcode.CodePermissionDenied, dec.Reason)
 	case policy.Allow:
-		a.logRecord(ctx, rec)
+		if err := a.logSecurityRecord(ctx, rec); err != nil {
+			return nil, err
+		}
 		return &Authorization{Decision: dec}, nil
 	case policy.Ask:
 	}
@@ -144,14 +146,17 @@ func (a *App) Authorize(ctx context.Context, req policy.Request, subject Subject
 		}
 	}
 	if opts.ApprovalID != "" {
+		if err := checkApprovalMatch(ctx, approvals, opts.ApprovalID, opts.PlanHash, req.Action, req.Client.Name, subject); err != nil {
+			a.logRecord(ctx, rec)
+			return nil, err
+		}
+		if err := a.checkAuditHealth(ctx, rec); err != nil {
+			return nil, err
+		}
 		it, err := approvals.Consume(ctx, opts.ApprovalID, opts.PlanHash)
 		if err != nil {
 			a.logRecord(ctx, rec)
 			return nil, classifyApprovalErr(err)
-		}
-		if it.Action != req.Action || it.Requester != req.Client.Name {
-			a.logRecord(ctx, rec)
-			return nil, errcode.New(errcode.CodePermissionDenied, "approval does not match this request")
 		}
 		rec.ApprovalID = it.ID
 		rec.Result = "approved"
@@ -227,7 +232,83 @@ func (a *App) logRecord(ctx context.Context, rec audit.Record) {
 	}
 	if err := a.audit.Log(ctx, rec); err != nil {
 		a.log.Warn("app: audit write failed", "action", rec.Action, "err", err)
+		a.publishAuditDegraded(ctx, rec.Action, err)
 	}
+}
+
+func (a *App) logSecurityRecord(ctx context.Context, rec audit.Record) error {
+	if a.audit == nil {
+		return nil
+	}
+	if err := a.audit.Log(ctx, rec); err != nil {
+		a.log.Warn("app: audit write failed", "action", rec.Action, "err", err)
+		a.publishAuditDegraded(ctx, rec.Action, err)
+		if isHighRiskAuditAction(rec.Action) && errors.Is(err, audit.ErrDegraded) {
+			return errcode.Wrap(errcode.CodeUnavailable, "audit store is degraded; high-risk changes are paused", err)
+		}
+	}
+	return nil
+}
+
+func (a *App) checkAuditHealth(ctx context.Context, rec audit.Record) error {
+	if a.audit == nil || !isHighRiskAuditAction(rec.Action) {
+		return nil
+	}
+	if err := a.audit.Log(ctx, rec); err != nil {
+		a.log.Warn("app: audit write failed", "action", rec.Action, "err", err)
+		a.publishAuditDegraded(ctx, rec.Action, err)
+		if errors.Is(err, audit.ErrDegraded) {
+			return errcode.Wrap(errcode.CodeUnavailable, "audit store is degraded; high-risk changes are paused", err)
+		}
+	}
+	return nil
+}
+
+func (a *App) publishAuditDegraded(ctx context.Context, action string, err error) {
+	if a.events == nil || !errors.Is(err, audit.ErrDegraded) {
+		return
+	}
+	_, _ = a.events.Publish(ctx, "audit", event.Kind("audit.degraded"), event.Origin{}, map[string]any{
+		"action": action,
+		"error":  err.Error(),
+	})
+}
+
+func isHighRiskAuditAction(action string) bool {
+	switch action {
+	case policy.ActionHostRead,
+		policy.ActionSessionObserve,
+		policy.ActionFileRead,
+		policy.ActionServiceRead,
+		policy.ActionLogRead,
+		policy.ActionContainerRead,
+		policy.ActionContainerNativeRead,
+		policy.ActionImageRead,
+		policy.ActionComposeRead,
+		policy.ActionK8sRead,
+		policy.ActionAuditQuery,
+		policy.ActionAuditExport:
+		return false
+	default:
+		return true
+	}
+}
+
+func checkApprovalMatch(ctx context.Context, approvals *approval.Service, id, planHash, action, requester string, subject Subject) error {
+	it, err := approvals.Get(ctx, id)
+	if err != nil {
+		return classifyApprovalErr(err)
+	}
+	if it.Action != action || it.Requester != requester {
+		return errcode.New(errcode.CodePermissionDenied, "approval does not match this request")
+	}
+	if it.PlanHash != "" && it.PlanHash != planHash {
+		return classifyApprovalErr(approval.ErrPlanChanged)
+	}
+	if it.Subject != subject.Encode() {
+		return errcode.New(errcode.CodePermissionDenied, "approval does not match this request")
+	}
+	return nil
 }
 
 // approveDecision is the hook the connection service calls for ASK

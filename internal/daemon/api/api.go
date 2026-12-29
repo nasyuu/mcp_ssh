@@ -209,11 +209,11 @@ type handlerFunc func(ctx context.Context, who policy.ClientInfo, params json.Ra
 
 func (s *API) route(method string, humanOnly bool, fn handlerFunc) {
 	s.d.Handle(method, humanOnly, func(ctx context.Context, req *ipc.Request, params json.RawMessage) (any, error) {
-		rec, ok := s.d.Client(req)
+		rec, ok := s.d.RequestClient(ctx, req)
 		if !ok {
 			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "client is not authenticated"}
 		}
-		who := policy.ClientInfo{Name: rec.Name, Kind: rec.Kind, Human: rec.Human}
+		who := policy.ClientInfo{ID: rec.ID, Name: rec.Name, Kind: rec.Kind, Human: rec.Human}
 		ctx = app.WithClient(ctx, who)
 		ctx = transfer.WithOwner(ctx, rec.ID)
 		out, err := fn(ctx, who, params)
@@ -934,7 +934,12 @@ func layerInfos(layers []session.Layer) []wire.LayerInfo {
 
 func (s *API) handoverRequest(who policy.ClientInfo, req wire.HandoverRequest) (*wire.ControlRequestInfo, error) {
 	switch req.Mode {
-	case "", "queue", "force":
+	case "", "queue":
+		who.Human = false
+	case "force":
+		if !who.Human {
+			return nil, errcode.New(errcode.CodePermissionDenied, "forced takeover requires operator verification")
+		}
 	default:
 		return nil, errcode.New(errcode.CodeInvalidArgument, "mode must be queue or force")
 	}

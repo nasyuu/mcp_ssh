@@ -33,7 +33,7 @@ func shortDataDir(t *testing.T) string {
 
 func startDaemon(t *testing.T, dataDir string, opts ...func(*daemon.Options)) *daemon.Daemon {
 	t.Helper()
-	o := daemon.Options{
+	o := daemon.Options{VerifyHuman: func(context.Context, string, bool) bool { return true },
 		DataDir:   dataDir,
 		Version:   "test",
 		Clients:   daemon.NewMemoryClientStore(),
@@ -332,4 +332,16 @@ func TestEnsureRunningStartsDaemonAndSurvivesContention(t *testing.T) {
 		t.Fatalf("dial after start: %v", err)
 	}
 	_ = c.Close()
+}
+
+func TestClientClaimAloneDoesNotAuthorizeManagement(t *testing.T) {
+	d := startDaemon(t, shortDataDir(t), func(o *daemon.Options) { o.VerifyHuman = nil })
+	id, tok := register(t, d.Addr(), "unverified", "cli", true)
+	c := mustDial(t, d.Addr(), id, tok)
+	if rec, ok := coverageFindClient(t, c, id); !ok || rec.Human {
+		t.Fatalf("unverified registration gained human role: found=%v human=%v", ok, rec.Human)
+	}
+	if err := c.Call(t.Context(), "daemon.stop", nil, nil); err == nil {
+		t.Fatal("unverified management request succeeded")
+	}
 }

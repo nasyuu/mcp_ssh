@@ -676,11 +676,16 @@ func (e *env) newApprovalCmd() *cobra.Command {
 			return e.render(out, "id", "requester", "action", "subject", "reason", "status", "approver", "decision_reason")
 		},
 	})
-	var reason string
-	decide := func(approve bool, verb string) *cobra.Command {
+	for verb, short := range map[string]string{
+		"approve": "Approve a pending request",
+		"deny":    "Deny a pending request",
+		"revoke":  "Revoke a pending or approved request",
+		"cancel":  "Cancel your own pending request",
+	} {
+		var reason string
 		cmd := &cobra.Command{
 			Use:   verb + " <id>",
-			Short: "Record a human approval decision",
+			Short: short,
 			Args:  cobra.ExactArgs(1),
 			RunE: func(cmd *cobra.Command, args []string) error {
 				rc, closeFn, err := e.rawClient()
@@ -688,19 +693,28 @@ func (e *env) newApprovalCmd() *cobra.Command {
 					return err
 				}
 				defer closeFn()
+				method := "approval." + verb
+				params := map[string]any{"id": args[0]}
+				if verb != "cancel" {
+					params["reason"] = reason
+				}
+				if verb == "approve" || verb == "deny" {
+					method = "approval.decide"
+					params["approve"] = verb == "approve"
+				}
 				var out wire.ApprovalInfo
-				if err := rc.Call(cmd.Context(), "approval.decide", map[string]any{"id": args[0], "approve": approve, "reason": reason}, &out); err != nil {
+				if err := rc.Call(cmd.Context(), method, params, &out); err != nil {
 					return err
 				}
 				return e.render(&out, "id", "status", "approver", "decision_reason")
 			},
 		}
-		cmd.Flags().StringVar(&reason, "reason", "", "decision reason")
-		cmd.Flags().StringVar(&reason, "note", "", "decision reason")
-		return cmd
+		if verb != "cancel" {
+			cmd.Flags().StringVar(&reason, "reason", "", "decision reason")
+			cmd.Flags().StringVar(&reason, "note", "", "decision reason")
+		}
+		c.AddCommand(cmd)
 	}
-	c.AddCommand(decide(true, "approve"))
-	c.AddCommand(decide(false, "deny"))
 	return c
 }
 

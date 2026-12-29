@@ -232,8 +232,9 @@ func TestCovApp2ContainersImagesAndCompose(t *testing.T) {
 	if err != nil || !strings.Contains(loaded, "Loaded image") {
 		t.Fatalf("load = %q, %v", loaded, err)
 	}
+	missingArchive := filepath.Join(t.TempDir(), "missing.tar")
 	err = covApp2Approve(t, a, func(id string) error {
-		_, lerr := c.ImageLoad(ctx, agent, "local", "", filepath.Join(t.TempDir(), "missing.tar"), id)
+		_, lerr := c.ImageLoad(ctx, agent, "local", "", missingArchive, id)
 		return lerr
 	})
 	if errcode.Code(err) != errcode.CodeNotFound {

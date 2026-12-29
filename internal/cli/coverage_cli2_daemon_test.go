@@ -48,7 +48,7 @@ func covCli2StartDaemon(t *testing.T) string {
 		t.Fatalf("open app: %v", err)
 	}
 	t.Cleanup(func() { _ = a.Close() })
-	d, err := daemon.New(daemon.Options{
+	d, err := daemon.New(daemon.Options{VerifyHuman: func(context.Context, string, bool) bool { return true },
 		DataDir:   dataDir,
 		Version:   "test",
 		Clients:   daemon.NewMemoryClientStore(),

@@ -135,7 +135,7 @@ login_profiles:
 	// Humans confirm their own ASK decisions interactively (Q124).
 	a.SetConfirmHuman(func(_ context.Context, c policy.ClientInfo, _ app.Subject) (bool, error) { return c.Human, nil })
 
-	d, err := daemon.New(daemon.Options{
+	d, err := daemon.New(daemon.Options{VerifyHuman: func(context.Context, string, bool) bool { return true },
 		DataDir:   dataDir,
 		Version:   "test",
 		Clients:   daemon.NewMemoryClientStore(),
@@ -435,8 +435,13 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 		t.Fatalf("agent output = %q", view.Bytes)
 	}
 
+	wantCode(t, call(t, h.mcp, ctx, "handover.request", wire.HandoverRequest{SessionID: sess.ID, Mode: "force"}, &req), errcode.CodePermissionDenied)
+	mustCall(t, h.cli, ctx, "handover.request", wire.HandoverRequest{SessionID: sess.ID, Mode: "queue"}, &req)
+	if req.Status != "pending" {
+		t.Fatalf("queue preempted holder: %+v", req)
+	}
 	// A human may force the agent out (Q30).
-	mustCall(t, h.cli, ctx, "handover.request", wire.HandoverRequest{SessionID: sess.ID, Reason: "take back"}, &req)
+	mustCall(t, h.cli, ctx, "handover.request", wire.HandoverRequest{SessionID: sess.ID, Mode: "force", Reason: "take back"}, &req)
 	if req.Status != "granted" || req.Mode != "force" || req.Requester != "tester" {
 		t.Fatalf("forced request = %+v", req)
 	}

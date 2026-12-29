@@ -640,6 +640,13 @@ func (a *App) ApplyHostChange(ctx context.Context, client policy.ClientInfo, req
 		a.auditHostChange(ctx, client, "host.apply", req.Kind, "ask", "denied", map[string]string{"reason": "approval does not match current content"}, item.ID)
 		return conflictWith("host change approval does not match the current configuration", "approval content mismatch", "conflict")
 	}
+	if err := a.checkAuditHealth(ctx, audit.Record{
+		Time: a.now(), Class: audit.ClassSecurity, Actor: actorOf(client),
+		Action: "host.apply", Target: req.Kind, Decision: "allow", Result: "checking",
+		ApprovalID: item.ID, Detail: map[string]string{"revision": p.Revision, "hash": p.Hash},
+	}); err != nil {
+		return p, err
+	}
 	if _, err := a.Approvals().Consume(ctx, item.ID, p.Hash); err != nil {
 		if errors.Is(err, approval.ErrAlreadyUsed) {
 			return conflictWith("host change approval has already been used", "approval already used", "conflict")

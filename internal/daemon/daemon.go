@@ -154,6 +154,9 @@ type Options struct {
 	Version    string
 	Logger     *slog.Logger
 	Clients    ClientStore
+	// VerifyHuman is a trusted, daemon-side proof for this request only.
+	// A nil hook grants no human authority, including to legacy tokens.
+	VerifyHuman func(context.Context, string, bool) bool
 	// Approvals is optional; approval methods are refused when nil.
 	Approvals *approval.Service
 	Redact    func(string) string
@@ -437,14 +440,7 @@ func (a *authenticator) Authenticate(ctx context.Context, hello ipc.Hello, _ ipc
 		return ipc.Welcome{}, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "unknown client or invalid token"}
 	}
 	_ = d.opts.Clients.Touch(ctx, rec.ID, time.Now())
-	return ipc.Welcome{Protocol: ipc.ProtocolVersion, ServerVersion: d.opts.Version, Features: []string{"client", clientClass(rec)}}, nil
-}
-
-func clientClass(rec ClientRecord) string {
-	if rec.Human {
-		return "human"
-	}
-	return "automation"
+	return ipc.Welcome{Protocol: ipc.ProtocolVersion, ServerVersion: d.opts.Version, Features: []string{"client", "automation"}}, nil
 }
 
 // SessionInfo describes the authenticated peer of a request.
@@ -465,6 +461,7 @@ func (d *Daemon) sessionInfo(req *ipc.Request) SessionInfo {
 	if err != nil {
 		return SessionInfo{}
 	}
+	rec.Human = false
 	return SessionInfo{Client: rec}
 }
 
@@ -478,6 +475,47 @@ func (d *Daemon) Client(req *ipc.Request) (ClientRecord, bool) {
 	return info.Client, true
 }
 
+func forceRequest(req *ipc.Request) bool {
+	if req.Method != "handover.request" {
+		return false
+	}
+	var p struct{ Mode string }
+	return json.Unmarshal(req.Params, &p) == nil && p.Mode == "force"
+}
+
+func operatorLabel(req *ipc.Request) string {
+	var p struct {
+		ID        string
+		Approve   bool
+		SessionID string `json:"session_id"`
+	}
+	if json.Unmarshal(req.Params, &p) != nil {
+		return req.Method
+	}
+	switch req.Method {
+	case "approval.decide":
+		if p.Approve {
+			return "approval.approve " + p.ID
+		}
+		return "approval.deny " + p.ID
+	case "approval.revoke", "client.revoke", "client.pause", "client.resume":
+		return req.Method + " " + p.ID
+	case "handover.request":
+		return "handover.force " + p.SessionID
+	}
+	return req.Method
+}
+
+type humanProofKey struct{}
+
+// RequestClient binds a successful operator interaction only to the current request.
+func (d *Daemon) RequestClient(ctx context.Context, req *ipc.Request) (ClientRecord, bool) {
+	rec, ok := d.Client(req)
+	proof, _ := ctx.Value(humanProofKey{}).(*ipc.Request)
+	rec.Human = ok && proof == req
+	return rec, ok
+}
+
 func (d *Daemon) handle(ctx context.Context, req *ipc.Request) (any, error) {
 	r, ok := d.routes[req.Method]
 	if !ok {
@@ -489,11 +527,24 @@ func (d *Daemon) handle(ctx context.Context, req *ipc.Request) (any, error) {
 			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "registration required"}
 		}
 	} else {
+		if info.Client.ID == "" {
+			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "client is no longer active"}
+		}
 		if d.track(req.Session, info.Client.ID) {
 			if d.opts.OnClientConnected != nil {
 				d.opts.OnClientConnected(ctx, info.Client)
 			}
 			go d.watchSession(req.Session, info.Client.ID)
+		}
+		switch info.Client.Kind {
+		case "cli", "tui", "repl":
+			if d.opts.VerifyHuman != nil && d.opts.VerifyHuman(ctx, operatorLabel(req), r.humanOnly || forceRequest(req)) && ctx.Err() == nil {
+				if current, ok := d.Client(req); !ok || current.ID != info.Client.ID {
+					return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "client revoked during verification"}
+				}
+				ctx = context.WithValue(ctx, humanProofKey{}, req)
+				info.Client.Human = true
+			}
 		}
 		if r.humanOnly && !info.Client.Human {
 			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "method requires a human client"}
@@ -677,7 +728,7 @@ func (d *Daemon) handleRegister(ctx context.Context, req *ipc.Request, raw json.
 	}
 	sum := sha256.Sum256([]byte(token))
 	rec, err := d.opts.Clients.Create(ctx, ClientRecord{
-		ID: newID(), Name: p.Name, Kind: p.Kind, Human: p.Human && p.Kind != "mcp",
+		ID: newID(), Name: p.Name, Kind: p.Kind, Human: false,
 		TokenHash: hex.EncodeToString(sum[:]), CreatedAt: time.Now(), LastSeenAt: time.Now(),
 	})
 	if err != nil {
@@ -855,8 +906,18 @@ func (d *Daemon) handleApprovalDecide(ctx context.Context, req *ipc.Request, raw
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
 	}
-	info := d.sessionInfo(req)
-	it, err := svc.Decide(ctx, p.ID, approval.Approver{ID: info.Client.ID, Human: info.Client.Human}, p.Approve, p.Reason)
+	client, ok := d.RequestClient(ctx, req)
+	if !ok || !client.Human {
+		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "operator verification required"}
+	}
+	item, err := svc.Get(ctx, p.ID)
+	if err != nil {
+		return nil, notFoundOrInternal(err)
+	}
+	if item.Requester == client.Name {
+		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "cannot decide own approval"}
+	}
+	it, err := svc.Decide(ctx, p.ID, approval.Approver{ID: client.ID, Human: client.Human}, p.Approve, p.Reason)
 	if err != nil {
 		return nil, notFoundOrInternal(err)
 	}
@@ -875,8 +936,8 @@ func (d *Daemon) handleApprovalRevoke(ctx context.Context, req *ipc.Request, raw
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
 	}
-	info := d.sessionInfo(req)
-	it, err := svc.Revoke(ctx, p.ID, approval.Approver{ID: info.Client.ID, Human: info.Client.Human}, p.Reason)
+	client, _ := d.RequestClient(ctx, req)
+	it, err := svc.Revoke(ctx, p.ID, approval.Approver{ID: client.ID, Human: client.Human}, p.Reason)
 	if err != nil {
 		return nil, notFoundOrInternal(err)
 	}

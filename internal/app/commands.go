@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"mssh/internal/approval"
+	"mssh/internal/audit"
 	"mssh/internal/config"
 	"mssh/internal/connect"
 	"mssh/internal/errcode"
@@ -233,12 +234,18 @@ func (a *App) authorizeConfirmed(ctx context.Context, client policy.ClientInfo, 
 	}
 	approvals := a.Approvals()
 	if approvalID != "" {
-		it, err := approvals.Consume(ctx, approvalID, "")
-		if err != nil {
-			return classifyApprovalErr(err)
+		if err := checkApprovalMatch(ctx, approvals, approvalID, "", req.Action, client.Name, subject); err != nil {
+			return err
 		}
-		if it.Action != req.Action || it.Requester != client.Name {
-			return errcode.New(errcode.CodePermissionDenied, "approval does not match this request")
+		if err := a.checkAuditHealth(ctx, audit.Record{
+			Time: a.now(), Class: audit.ClassSecurity, Actor: actorOf(client),
+			Action: req.Action, Target: subject.Target, RemoteUser: req.Identity,
+			Decision: string(dec.Effect), Reason: dec.Reason, Result: "checking",
+		}); err != nil {
+			return err
+		}
+		if _, err := approvals.Consume(ctx, approvalID, ""); err != nil {
+			return classifyApprovalErr(err)
 		}
 		return nil
 	}
