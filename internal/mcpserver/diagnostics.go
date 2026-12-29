@@ -99,6 +99,9 @@ func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (
 	if err := parse(args, &a); err != nil {
 		return nil, nil, err
 	}
+	if !actionAllowed(ToolLog, a.Action) {
+		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown log action "+a.Action)
+	}
 	if a.Action == "query" {
 		res, err := s.backend.LogQuery(ctx, wire.LogQueryRequest{
 			Host:      a.Host,
@@ -163,6 +166,9 @@ func (s *Server) toolCapture(ctx context.Context, args map[string]json.RawMessag
 	var a captureToolArgs
 	if err := parse(args, &a); err != nil {
 		return nil, nil, err
+	}
+	if !actionAllowed(ToolCapture, a.Action) {
+		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown capture action "+a.Action)
 	}
 	req := wire.CaptureRequest{
 		Action:       a.Action,

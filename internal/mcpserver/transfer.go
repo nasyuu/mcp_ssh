@@ -65,7 +65,7 @@ func transferCatalog(c map[string]toolDef) {
 		Require("action").Build()
 	props := schema["properties"].(map[string]any)
 	delete(props, "plan")
-	props["plan"] = map[string]any{"description": "sync_execute: plan object returned by sync_preview"}
+	props["plan"] = map[string]any{"type": "object", "description": "sync_execute: plan object returned by sync_preview"}
 	props["source_targets"] = map[string]any{"type": "array", "description": "copy_batch: source target objects", "items": map[string]any{"type": "object"}}
 	props["destinations"] = map[string]any{"type": "array", "description": "copy_batch: destination target objects", "items": map[string]any{"type": "object"}}
 	c[ToolTransfer] = toolDef{
