@@ -221,6 +221,17 @@ func setGeneric(v any, segs []segment, value any) (any, error) {
 	}
 	seg := segs[0]
 	if seg.hasIndex {
+		// A path such as items[0] addresses the array stored under the mapping
+		// key "items"; a bare array value (for example the recursive element)
+		// is indexed directly.
+		if m, ok := v.(map[string]any); ok && seg.key != "" {
+			child, err := setGeneric(m[seg.key], segs, value)
+			if err != nil {
+				return nil, err
+			}
+			m[seg.key] = child
+			return m, nil
+		}
 		arr, ok := v.([]any)
 		if !ok || arr == nil {
 			arr = []any{}
@@ -256,6 +267,20 @@ func deleteGeneric(v any, segs []segment) (any, error) {
 		return nil, validationErr("cannot delete the document root")
 	}
 	seg := segs[0]
+	if seg.hasIndex {
+		if m, ok := v.(map[string]any); ok && seg.key != "" {
+			child, exists := m[seg.key]
+			if !exists {
+				return nil, validationErr("path not found: %s", seg.key)
+			}
+			next, err := deleteGeneric(child, segs)
+			if err != nil {
+				return nil, err
+			}
+			m[seg.key] = next
+			return m, nil
+		}
+	}
 	if len(segs) == 1 {
 		if seg.hasIndex {
 			arr, ok := v.([]any)
@@ -361,6 +386,24 @@ func yamlSet(node *yaml.Node, segs []segment, value any) (*yaml.Node, error) {
 	}
 	seg := segs[0]
 	if seg.hasIndex {
+		if node.Kind == yaml.MappingNode && seg.key != "" {
+			for i := 0; i+1 < len(node.Content); i += 2 {
+				if node.Content[i].Value == seg.key {
+					child, err := yamlSet(node.Content[i+1], segs, value)
+					if err != nil {
+						return nil, err
+					}
+					node.Content[i+1] = child
+					return node, nil
+				}
+			}
+			child, err := yamlSet(nil, segs, value)
+			if err != nil {
+				return nil, err
+			}
+			node.Content = append(node.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: seg.key}, child)
+			return node, nil
+		}
 		if node.Kind != yaml.SequenceNode {
 			node = &yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}
 		}
@@ -403,6 +446,19 @@ func yamlDelete(node *yaml.Node, segs []segment) (*yaml.Node, error) {
 		return nil, validationErr("path not found")
 	}
 	seg := segs[0]
+	if seg.hasIndex && node.Kind == yaml.MappingNode && seg.key != "" {
+		for i := 0; i+1 < len(node.Content); i += 2 {
+			if node.Content[i].Value == seg.key {
+				child, err := yamlDelete(node.Content[i+1], segs)
+				if err != nil {
+					return nil, err
+				}
+				node.Content[i+1] = child
+				return node, nil
+			}
+		}
+		return nil, validationErr("path not found: %s", seg.key)
+	}
 	if len(segs) == 1 {
 		if seg.hasIndex {
 			if node.Kind != yaml.SequenceNode || seg.index >= len(node.Content) {
