@@ -1,0 +1,7 @@
+=== RUN   TestCopyRejectsTruncatedSource
+--- PASS: TestCopyRejectsTruncatedSource (0.01s)
+=== RUN   TestResumeCompletePartChecksEOF
+--- PASS: TestResumeCompletePartChecksEOF (0.00s)
+PASS
+ok  	mssh/internal/transfer	0.124s
+EXIT=0

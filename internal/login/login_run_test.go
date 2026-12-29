@@ -20,6 +20,7 @@ type fakeShell struct {
 	sequence map[string][]string // command -> answers for successive calls (before outputs)
 	codes    map[string]int      // command -> exit status (default 0)
 	ran      []string            // commands executed through Run
+	opts     []termx.RunOptions  // options passed to Run, parallel to ran
 	sent     []byte
 	recent   []byte
 	done     chan struct{}
@@ -34,13 +35,14 @@ func newFakeShell() *fakeShell {
 	}
 }
 
-func (f *fakeShell) Run(_ context.Context, cmd string, _ termx.RunOptions) (termx.RunResult, error) {
+func (f *fakeShell) Run(_ context.Context, cmd string, opt termx.RunOptions) (termx.RunResult, error) {
 	code := f.codes[cmd]
 	out := f.outputs[cmd]
 	if queue := f.sequence[cmd]; len(queue) > 0 {
 		out, f.sequence[cmd] = queue[0], queue[1:]
 	}
 	f.ran = append(f.ran, cmd)
+	f.opts = append(f.opts, opt)
 	f.recent = append(f.recent, cmd+"\n"+out+"\n"...)
 	return termx.RunResult{Output: out, ExitCode: &code}, nil
 }
@@ -153,6 +155,27 @@ func TestVerifyProbeFailures(t *testing.T) {
 			t.Errorf("hostname ran %d times; want the failed capture retried exactly once", n)
 		}
 	})
+}
+
+func TestVerifyLayerStripsLeadingProbeNoise(t *testing.T) {
+	ctx := context.Background()
+	sh := newFakeShell()
+	// The identity probes are strict parsers: they must opt into the same
+	// leading job-control diagnostic stripping as the file probes.
+	if _, err := verifyLayer(ctx, sh, "ops", "node-a"); err != nil {
+		t.Fatal(err)
+	}
+	if len(sh.opts) != 3 {
+		t.Fatalf("identity probes = %d; want whoami, hostname and pwd", len(sh.opts))
+	}
+	for i, opt := range sh.opts {
+		if !opt.StripProbeNoise {
+			t.Errorf("probe %d (%s) did not request probe noise stripping", i, sh.ran[i])
+		}
+		if opt.Timeout != probeTimeout {
+			t.Errorf("probe %d (%s) timeout = %v; want %v", i, sh.ran[i], opt.Timeout, probeTimeout)
+		}
+	}
 }
 
 func TestRunTimeoutPoliciesWithFakeShell(t *testing.T) {

@@ -1,0 +1,13 @@
+=== RUN   TestHostChangeApprovalBindingAndRevisionConflict
+2026/12/29 22:15:56 INFO configuration reloaded revision=fd1c1e4cd762b29c
+2026/12/29 22:15:56 INFO configuration reloaded revision=ed943100a2b17bff
+2026/12/29 22:15:56 INFO configuration reloaded revision=facc677ec29ada7b
+--- PASS: TestHostChangeApprovalBindingAndRevisionConflict (0.04s)
+=== RUN   TestHostChangeDeniedPolicyAndInvalidRequests
+--- PASS: TestHostChangeDeniedPolicyAndInvalidRequests (0.01s)
+=== RUN   TestHostChangeApprovalExpiresAndConcursOnce
+2026/12/29 22:15:56 INFO configuration reloaded revision=1aa6a20deee37303
+--- PASS: TestHostChangeApprovalExpiresAndConcursOnce (0.02s)
+PASS
+ok  	mssh/internal/app	0.246s
+EXIT=0

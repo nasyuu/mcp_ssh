@@ -1,4 +1,5 @@
 # 开发交接单
+2026-12-29 22:37 主控 lead：main 已合并 feature/coverage-v1（17 提交，全仓覆盖率 73.0%→78.5%，修复 files key[index] 数组路径与 app Files.Move 两缺陷）、session-files 最终 991f661（termx 在任意位置过滤 bash setpgid 噪声，回退 job control 夹具改动）、transfer-protocols 65eb539（12 直传）。独立验收固定候选 cbcddb8 报告已入库。在途：defect-fixes（D4 upload 清理、D5 event 测试、D2/D3 负载复核）、cov-app/cov-cli/cov-files/cov-vault-session/cov-lowpkgs（Q201 剩余包覆盖率）。共享表下次由主控汇总。
 2026-12-29 主控 lead 接手：已完成并集成剩余计划 08.3e、08.3f、09、10、11、13、14、15、16、17、18、19、20、21、22、23、24（合并提交见 main 历史，逐项证据见 [剩余计划](../plans/remaining-v1.md#开发复测)）。12（另授权远端直传）与 08 收尾、Q201 覆盖率补强在途；独立验收 Agent 对固定候选复验并输出独立验收报告。主控统一维护 progress/remaining/traceability/current-status/handover/CHANGELOG；下一项接手请先核对远端 main 最新提交与独立验收缺陷清单，不要重复领取已合并任务。
 
 新会话可直接复制 [Agent 接手提示词](agent-prompts.md)。先核对最新进度，再按单 Agent、主控、专项开发或独立验收的职责接手。

@@ -1,0 +1,6 @@
+=== RUN   TestPlanRevisionChangeConflictsBeforeExecution
+2026/12/29 22:15:57 INFO configuration reloaded revision=cbc147ec6eb94e05
+--- PASS: TestPlanRevisionChangeConflictsBeforeExecution (0.01s)
+PASS
+ok  	mssh/internal/app	0.185s
+EXIT=0

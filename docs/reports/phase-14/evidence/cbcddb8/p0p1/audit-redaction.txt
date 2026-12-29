@@ -1,0 +1,17 @@
+=== RUN   TestQueryAuditScopingAndFilters
+--- PASS: TestQueryAuditScopingAndFilters (0.01s)
+PASS
+ok  	mssh/internal/app	0.185s
+=== RUN   TestQueryReappliesRedactionAndHidesChainFields
+--- PASS: TestQueryReappliesRedactionAndHidesChainFields (0.00s)
+PASS
+ok  	mssh/internal/audit	0.091s
+=== RUN   TestAuditToolPresetsAndScope
+--- PASS: TestAuditToolPresetsAndScope (0.01s)
+=== RUN   TestAuditToolFiltersPaginationAndRedaction
+--- PASS: TestAuditToolFiltersPaginationAndRedaction (0.00s)
+=== RUN   TestAuditToolRejectsExportAndInvalidArguments
+--- PASS: TestAuditToolRejectsExportAndInvalidArguments (0.00s)
+PASS
+ok  	mssh/internal/mcpserver	0.357s
+EXIT=0

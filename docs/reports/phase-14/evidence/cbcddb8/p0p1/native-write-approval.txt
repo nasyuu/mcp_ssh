@@ -1,0 +1,14 @@
+=== RUN   TestNativeWriteRequiresIndependentAuthorization
+--- PASS: TestNativeWriteRequiresIndependentAuthorization (0.14s)
+=== RUN   TestNativeWriteRejectsSensitiveMountAndPrivilege
+--- PASS: TestNativeWriteRejectsSensitiveMountAndPrivilege (0.09s)
+=== RUN   TestNativeWriteLocalOnly
+--- PASS: TestNativeWriteLocalOnly (0.04s)
+=== RUN   TestNativeWriteApprovalAndAudit
+--- PASS: TestNativeWriteApprovalAndAudit (0.05s)
+=== RUN   TestNativeWriteErrorsAndCancellation
+2026/12/29 22:15:58 WARN app: audit write failed action=container_native.write err="audit: log container_native.write cancelled: context canceled"
+--- PASS: TestNativeWriteErrorsAndCancellation (0.05s)
+PASS
+ok  	mssh/internal/app	0.543s
+EXIT=0

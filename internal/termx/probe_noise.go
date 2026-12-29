@@ -46,3 +46,23 @@ func stripChildSetpgidNoise(out string) string {
 	}
 	return b.String()
 }
+
+// stripChildSetpgidNoiseLines removes every complete setpgid diagnostic line
+// from a strictly parsed probe response. A compound identity probe runs more
+// than one child command, so the diagnostic can appear between real output
+// lines as well as in front of them.
+func stripChildSetpgidNoiseLines(out string) string {
+	var b strings.Builder
+	for {
+		line, rest, ok := strings.Cut(out, "\n")
+		if !ok {
+			b.WriteString(out)
+			return b.String()
+		}
+		if !childSetpgidNoise.MatchString(strings.TrimSuffix(line, "\r")) {
+			b.WriteString(line)
+			b.WriteByte('\n')
+		}
+		out = rest
+	}
+}

@@ -46,11 +46,56 @@ func TestRunFileProbeIgnoresLeadingChildSetpgidNoise(t *testing.T) {
 	if res.Output != "first\nlast\n" {
 		t.Fatalf("probe output %q, want the embedded setpgid diagnostic removed", res.Output)
 	}
-	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second})
+	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if res.Output != "ops\nnode\n/home/ops\n" {
 		t.Fatalf("run output %q, want the trailing setpgid diagnostic removed", res.Output)
+	}
+}
+
+func TestRunStripsLeadingSetpgidNoiseForStrictProbes(t *testing.T) {
+	env := sshtest.NewEnv(t)
+	srv := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
+	sh, conn := openShell(t, env, srv, "ops", "ops-pass", 24, 80)
+	t.Cleanup(func() { _ = conn.Close() })
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	noisy := "printf 'sh: child setpgid (11 to 12): Operation not permitted\\n'; printf 'ops\\nnode-a\\n/home/ops\\n'"
+	// An identity probe opts in: the diagnostic is removed before parsing.
+	res, err := sh.Run(ctx, noisy, termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Output != "ops\nnode-a\n/home/ops\n" {
+		t.Fatalf("strict probe output %q, want the leading setpgid diagnostic removed", res.Output)
+	}
+	// Ordinary commands keep their output verbatim.
+	res, err = sh.Run(ctx, noisy, termx.RunOptions{Timeout: 10 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(res.Output, "sh: child setpgid (11 to 12)") {
+		t.Fatalf("ordinary command output was rewritten: %q", res.Output)
+	}
+	// A compound strict probe runs several children, so the diagnostic can
+	// land between two real output lines; it is removed there as well.
+	late := "printf 'ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'; printf 'node-a\\n'"
+	res, err = sh.Run(ctx, late, termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Output != "ops\nnode-a\n" {
+		t.Fatalf("interleaved diagnostic line was not removed: %q", res.Output)
+	}
+	// Ordinary commands still keep every line verbatim.
+	res, err = sh.Run(ctx, late, termx.RunOptions{Timeout: 10 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Output != "ops\nsh: child setpgid (11 to 12): Operation not permitted\nnode-a\n" {
+		t.Fatalf("ordinary command output was rewritten: %q", res.Output)
 	}
 }

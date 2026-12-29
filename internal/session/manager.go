@@ -559,7 +559,7 @@ func (s *Session) verify(ctx context.Context, sh *termx.Shell, expectedUser stri
 	if sh == nil {
 		return Layer{}, ErrNotReady
 	}
-	res, err := sh.Run(ctx, "whoami; hostname; pwd", termx.RunOptions{Timeout: 10 * time.Second})
+	res, err := sh.Run(ctx, "whoami; hostname; pwd", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
 	if err != nil {
 		return Layer{}, errcode.Wrap(errcode.CodeConnectionFailed, "identity probe failed", err)
 	}

@@ -1,0 +1,6 @@
+--- FAIL: TestRunSwitchesUserWithPasswordAndMFA (0.67s)
+    login_test.go:220: Run: login: identity verification failed: step 0 (su): the identity is unknown after the step
+FAIL
+FAIL	mssh/internal/login	15.366s
+FAIL
+EXIT=1
