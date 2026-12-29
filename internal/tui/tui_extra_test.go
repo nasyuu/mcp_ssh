@@ -200,10 +200,14 @@ func TestRefreshAndHandleKeyErrors(t *testing.T) {
 	}
 	// Empty lists: actions are no-ops and enter on every tab is harmless.
 	empty := New(&fakeBackend{}, nil, 80, 24)
-	for _, key := range []string{"enter", "h", "H", "x", "a", "d", "e", "up", "k", "j"} {
+	for _, key := range []string{"enter", "h", "H", "x", "a", "d", "up", "k", "j"} {
 		if _, err := empty.HandleKey(ctx, key); err != nil {
 			t.Fatalf("empty key %s: %v", key, err)
 		}
+	}
+	// The global stop must not report success when only the vault locked.
+	if _, err := empty.HandleKey(ctx, "e"); err == nil || !strings.Contains(empty.Render(), "emergency stop failed") || !strings.Contains(empty.Render(), "vault locked") {
+		t.Fatalf("missing daemon err=%v render=%q", err, empty.Render())
 	}
 	// Non-approval tabs ignore a/d.
 	nonApproval := New(&fakeBackend{hosts: []wire.HostInfo{{Name: "h"}}}, nil, 80, 24)

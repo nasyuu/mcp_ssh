@@ -20,7 +20,7 @@ import (
 )
 
 // Caller is the raw daemon call surface used for methods outside
-// wire.Backend (approval decisions).
+// wire.Backend (approval decisions and emergency stop).
 type Caller interface {
 	Call(ctx context.Context, method string, params, out any) error
 }
@@ -58,12 +58,13 @@ type Model struct {
 	Cursor  int
 	Message string
 
-	hosts     []wire.HostInfo
-	sessions  []wire.SessionInfo
-	tasks     []wire.TaskInfo
-	approvals []wire.ApprovalInfo
-	events    []wire.EventInfo
-	eventCur  string
+	hosts           []wire.HostInfo
+	sessions        []wire.SessionInfo
+	tasks           []wire.TaskInfo
+	approvals       []wire.ApprovalInfo
+	events          []wire.EventInfo
+	eventCur        string
+	emergencyReport string
 }
 
 // New builds a model.
@@ -141,6 +142,7 @@ func (m *Model) count() int {
 
 // HandleKey processes one key and reports whether the UI should exit.
 func (m *Model) HandleKey(ctx context.Context, key string) (bool, error) {
+	m.emergencyReport = ""
 	switch key {
 	case "q", "ctrl+c":
 		return true, nil
@@ -279,12 +281,33 @@ func (m *Model) decide(ctx context.Context, approve bool) error {
 }
 
 func (m *Model) emergency(ctx context.Context) error {
-	if err := m.Backend.Lock(ctx, "emergency stop from tui"); err != nil {
-		m.Message = err.Error()
-		return err
+	const reason = "emergency stop from tui"
+	var result struct {
+		Affected    []wire.TaskInfo `json:"affected_tasks"`
+		Unconfirmed []wire.TaskInfo `json:"unconfirmed_tasks"`
 	}
-	m.Message = "emergency stop: vault locked and new operations require re-authentication"
-	return nil
+	var stopErr error
+	if m.Raw == nil {
+		stopErr = errors.New("daemon unavailable")
+	} else {
+		stopErr = m.Raw.Call(ctx, "daemon.emergency_stop", map[string]any{"reason": reason}, &result)
+	}
+	// Sealing the vault is independent of stopping tasks. Attempt both
+	// even when the daemon only completes one of the operations.
+	lockErr := m.Backend.Lock(ctx, reason)
+	if stopErr != nil {
+		m.emergencyReport = "emergency stop failed: " + stopErr.Error()
+	} else {
+		m.emergencyReport = fmt.Sprintf("emergency stop, affected: %d", len(result.Affected))
+		for _, task := range result.Unconfirmed {
+			m.emergencyReport += "\nunconfirmed: " + task.ID
+		}
+	}
+	m.Message = "vault locked"
+	if lockErr != nil {
+		m.Message = "vault lock failed: " + lockErr.Error()
+	}
+	return errors.Join(stopErr, lockErr)
 }
 
 // Render draws the current view.
@@ -364,6 +387,9 @@ func (m *Model) Render() string {
 	b.WriteString(strings.Repeat("─", m.Width))
 	b.WriteString("\n")
 	b.WriteString("1-5/tab switch  j/k select  r refresh  enter act  a/d approve/deny  H queue  h force takeover  x close  e emergency  q quit\n")
+	if m.emergencyReport != "" {
+		b.WriteString(m.emergencyReport + "\n")
+	}
 	if m.Message != "" {
 		b.WriteString(truncate(m.Message, m.Width))
 		b.WriteString("\n")

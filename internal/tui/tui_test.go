@@ -2,6 +2,7 @@ package tui
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
@@ -52,7 +53,11 @@ func (f *fakeBackend) Lock(_ context.Context, reason string) error {
 
 type fakeRaw struct{ calls []string }
 
-func (f *fakeRaw) Call(_ context.Context, method string, params, _ any) error {
+func (f *fakeRaw) Call(_ context.Context, method string, params, out any) error {
+	if method == "daemon.emergency_stop" {
+		f.calls = append(f.calls, method)
+		return json.Unmarshal([]byte(`{"affected_tasks":[{"id":"t1"},{"id":"t2"}],"unconfirmed_tasks":[{"id":"t2"}]}`), out)
+	}
 	p, _ := params.(map[string]any)
 	f.calls = append(f.calls, method+"|"+p["id"].(string))
 	return nil
@@ -134,6 +139,9 @@ func TestModelViewsAndKeys(t *testing.T) {
 	}
 	if _, err := m.HandleKey(ctx, "e"); err != nil {
 		t.Fatal(err)
+	}
+	if len(raw.calls) != 3 || raw.calls[2] != "daemon.emergency_stop" || !strings.Contains(m.Render(), "unconfirmed: t2") || !strings.Contains(m.Render(), "affected: 2") {
+		t.Fatalf("emergency calls=%v render=%q", raw.calls, m.Render())
 	}
 	if len(backend.locked) != 1 || !strings.Contains(backend.locked[0], "emergency") {
 		t.Fatalf("locked = %v", backend.locked)
