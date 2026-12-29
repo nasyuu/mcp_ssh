@@ -1,0 +1,133 @@
+# MSSH 当前使用指南
+
+适用于 2026-12-29 开发版 `0.1.0-dev`，代码基线 `5d4b190`。MSSH 由本地 Daemon 管理会话、任务和审批。命令行与 MCP 客户端连接同一个 Daemon。只想在本机试用时，完成第一节即可，无需 SSH 服务器。
+
+## 1. 从源码启动
+
+以下命令适用于 macOS 或 Linux 的 Bash、Zsh。准备 Git 和 Go 1.27.5，首次构建需要能取得 Go 依赖。已有源码时直接在项目根目录执行构建命令。
+
+```sh
+git clone --branch main https://github.com/nasyuu/mcp_ssh.git
+cd mcp_ssh
+go build -o ./bin/mssh ./cmd/mssh
+export PATH="$PWD/bin:$PATH"
+mssh version
+```
+
+每个新终端都要在项目根目录重新执行上面的 `export PATH`，或直接使用 `./bin/mssh`。以下示例使用默认数据目录 `~/.mssh`。已有配置时跳过初始化。若要隔离试用，给每条命令加同一个 `--data-dir /绝对路径`，包括 MCP 启动参数。
+
+**终端 A** 首次初始化后，在前台保持 Daemon 运行。
+
+```sh
+mssh init --non-interactive
+mssh config validate
+mssh daemon run
+```
+
+**终端 B** 用同一系统用户检查服务。
+
+```sh
+mssh daemon status
+mssh host list --output json
+mssh session list
+mssh task list
+mssh approval list
+```
+
+看到 `daemon: running` 表示本地通信正常。新配置默认是 `readonly`，凭据库可能显示 `locked`，未添加主机时列表为空。可运行 `mssh doctor` 诊断本机环境。只有明确获准探测已登记主机时才使用 `--remote-probe`。
+
+## 2. 添加第一台 SSH 主机
+
+先执行 `mssh daemon stop`，再编辑 `~/.mssh/config.yaml`。把顶层的 `hosts: []` 替换为以下内容。已有主机时只追加列表项，保留其他配置。
+
+```yaml
+hosts:
+  - name: lab
+    address: 192.0.2.10
+    port: 22
+    user: tester
+    credentials:
+      agent: default
+```
+
+- `192.0.2.10` 是文档示例地址。请替换为获授权的测试主机和登录名。后续命令用登记名 `lab`。
+- 示例使用启动 Daemon 的终端环境中的 `SSH_AUTH_SOCK`。在终端 A 用 `ssh-add -l` 确认本地 SSH Agent 已加载匹配身份。无需开启 Agent 转发。不要把密码或私钥内容写入 YAML。
+- 通过可信渠道核对主机公钥和指纹，将已核实的 OpenSSH 格式条目放在 `~/.mssh/known_hosts`。非默认端口使用 `[主机]:端口`。跳板机也需要分别核对。遇到指纹变化先停止连接并核实。
+- 文件操作前检查配置里的 `files.local_roots` 与 `files.remote_roots`，将默认的宽泛范围缩小到实际需要的目录。配置和数据目录不要提交到代码仓库。
+
+在终端 A 执行 `mssh config validate`，成功后重新执行 `mssh daemon run`。在终端 B 执行以下命令。
+
+```sh
+mssh host list
+mssh daemon status
+mssh daemon unlock
+mssh exec lab 'whoami'
+mssh exec lab 'pwd'
+```
+
+按提示输入本地凭据库主口令。若使用文件后端，首次解锁时设置非空主口令，后续使用同一口令。不要将口令放在命令行参数中。主机登记成功仅表示配置可读，实际执行还受凭据、主机信任和策略约束。确认返回身份符合预期再继续。
+
+## 3. 会话、任务与审批
+
+单次执行用 `mssh exec`。需要保留工作目录或交互上下文时，使用 `mssh connect lab`。交互 Shell 需要相应权限。可先用 `mssh connect lab --non-interactive` 创建会话，再按 ID 查看。下面的大写 ID 均需替换成实际返回值。
+
+|目的|命令|
+|---|---|
+|列出会话、检查身份和状态|`mssh session list`、`mssh session show SESSION_ID`|
+|观察终端、交还写控制权|`mssh session watch SESSION_ID`、`mssh session release SESSION_ID`|
+|查看交接操作、关闭会话|`mssh session handover --help`、`mssh session close SESSION_ID`|
+|异步运行并获取任务 ID|`mssh exec lab --mode async 'uname -s'`|
+|查看任务与输出|`mssh task show TASK_ID`、`mssh task output TASK_ID`|
+|请求中断并核对结果|`mssh task cancel TASK_ID --mode interrupt`，随后再次查看任务状态|
+|进入交互界面|`mssh tui` 或 `mssh repl`|
+
+遇到审批请求时，用 `mssh approval list` 和 `mssh approval show APPROVAL_ID` 核对请求者、目标和具体动作。人工决定后使用 `mssh approval approve APPROVAL_ID` 或 `mssh approval deny APPROVAL_ID`。若原命令要求携带批准记录重试，保持请求内容不变并附加 `--approval APPROVAL_ID`。策略明确拒绝时先核对权限。连接中断且执行结果未知时，先核对远端状态，避免重复变更。
+
+## 4. 文件与日志
+
+远端路径使用 `主机名:/绝对路径`。示例要求目录存在且在授权范围内，本地目录需可写。上传会写入远端，默认只读模式可能拒绝。
+
+```sh
+mssh file list lab:/srv/demo
+mssh file read lab:/srv/demo/README.txt
+mssh log query --host lab /srv/demo/app.log --grep ERROR --last 20
+mssh download lab:/srv/demo/README.txt "$PWD/lab-readme.txt"
+mssh upload "$PWD/example.txt" lab:/srv/demo/example.txt --async
+mssh transfer jobs
+mssh transfer show JOB_ID
+```
+
+需要暂停或恢复时先检查任务是否支持续传，再使用 `mssh transfer pause JOB_ID` 或 `mssh transfer resume JOB_ID`。大日志优先使用已轮转的小文件。当前 Watch 仍会整源读取，避免直接监听单个超大文件。
+
+## 5. 接入 Codex 和其他 MCP 客户端
+
+先启动 Daemon，确认客户端与 Daemon 使用同一系统用户和数据目录。在项目根目录生成 Codex 配置片段。
+
+```sh
+mssh mcp config --client codex --command "$PWD/bin/mssh" --preset minimal
+```
+
+将输出合并到 Codex 的 TOML 配置中。已有同名段时更新原段，避免重复。实际路径以本机生成结果为准。
+
+```toml
+[mcp_servers.mssh]
+command = "/absolute/path/to/mcp_ssh/bin/mssh"
+args = ["mcp", "serve", "--preset", "minimal"]
+```
+
+使用自定义数据目录时，在 `args` 末尾追加 `"--data-dir", "/绝对路径"`。重新加载客户端，让客户端通过 stdio 启动 `mssh mcp serve`。首次可要求 Agent “只列出 MSSH 已登记的主机，不连接、不执行命令”，与 `mssh host list` 对照。预设决定工具展示范围，授权仍由 Daemon 策略决定。
+
+`--client` 也支持 `claude-code`、`claude-desktop`、`cursor`、`vscode`、`internal`、`generic`。生成配置不会自动安装或启动客户端。用 `mssh mcp serve --help` 查看预设。
+
+## 6. 排错与退出
+
+|现象|处理|
+|---|---|
+|`daemon connection failed`|检查终端 A 是否仍运行，核对系统用户、数据目录和二进制版本。|
+|找不到主机|运行 `mssh config sources`、`mssh config validate` 和 `mssh host list`，检查顶层 hosts 和当前配置来源。|
+|认证失败或凭据锁定|检查 `mssh daemon status`、`mssh credential list` 和启动 Daemon 的终端中的 SSH Agent。必要时交互解锁。|
+|需要容器、集群、批量任务或备份|分别查看 `mssh container --help`、`mssh k8s --help`、`mssh batch --help`、`mssh backup --help`。|
+
+退出前检查任务和传输状态，关闭不再使用的会话。用 `mssh daemon lock` 锁定凭据库，或用 `mssh daemon stop` 停止服务。紧急情况下 `mssh daemon emergency-stop` 会冻结调度、撤销租约并尝试停止任务，仍需核对远端结果。
+
+**验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启停、列表查询及 Codex 配置生成。未连接真实主机或执行远端写入，未验证真实客户端接入。开发版尚未完成独立验收，详见[交付报告](reports/phase-14/README.md)和[规模复测](reports/phase-14/scale.md)。
