@@ -49,6 +49,8 @@ func TestCoverageDirectSignerCredentialHandling(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	//lint:ignore SA1019 intentionally exercises legacy encrypted PEM handling
+	//nolint:staticcheck // deliberately tests legacy encrypted PEM handling
 	encBlock, err := x509.EncryptPEMBlock(rand.Reader, "EC PRIVATE KEY", ecDER, []byte("key-pass"), x509.PEMCipherAES256)
 	if err != nil {
 		t.Fatal(err)

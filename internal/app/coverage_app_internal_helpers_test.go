@@ -125,7 +125,8 @@ func TestCoverageLayerPlanFilesystem(t *testing.T) {
 	}
 	// Plan binding hashes are stable and change with the bound content.
 	b := layerPlanBinding{Session: "s", Host: "h", User: "u", Layer: "su", Op: "edit", Path: "/p", Before: "a", After: "b", Mode: 0o644, Create: true}
-	if b.hash() == "" || b.hash() != b.hash() {
+	h := b.hash()
+	if h == "" || h != b.hash() {
 		t.Fatal("binding hash must be stable")
 	}
 	b.After = "c"
