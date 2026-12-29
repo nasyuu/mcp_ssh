@@ -48,6 +48,9 @@ var (
 	// ErrHalted reports that an emergency stop froze new submissions and
 	// dispatch until Resume is called (Q133).
 	ErrHalted = errors.New("task: engine is halted")
+	// ErrClientPaused reports that the client is paused and may not submit
+	// work or send input until it is resumed (Q133).
+	ErrClientPaused = errors.New("task: client is paused")
 )
 
 // errcodeOf maps each sentinel onto its stable protocol code.
@@ -64,6 +67,7 @@ var errcodeOf = map[error]string{
 	ErrInvalidOptions:      errcode.CodeInternal,
 	ErrClosed:              errcode.CodeUnavailable,
 	ErrHalted:              errcode.CodeUnavailable,
+	ErrClientPaused:        errcode.CodeUnavailable,
 }
 
 // coded wraps a sentinel with its stable code and a message.

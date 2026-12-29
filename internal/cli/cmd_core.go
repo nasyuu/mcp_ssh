@@ -736,6 +736,43 @@ func (e *env) newClientCmd() *cobra.Command {
 			return e.render(map[string]string{"revoked": args[0]}, "revoked")
 		},
 	})
+	var pauseReason string
+	pauseCmd := &cobra.Command{
+		Use:   "pause <client>",
+		Short: "Pause a client's queued tasks and reject new work and input (human only)",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rc, closeFn, err := e.rawClient()
+			if err != nil {
+				return err
+			}
+			defer closeFn()
+			var out map[string]any
+			if err := rc.Call(cmd.Context(), "client.pause", map[string]any{"client": args[0], "reason": pauseReason}, &out); err != nil {
+				return err
+			}
+			return e.render(out, "client", "paused", "changed", "reason")
+		},
+	}
+	pauseCmd.Flags().StringVar(&pauseReason, "reason", "", "reason shown on paused tasks")
+	c.AddCommand(pauseCmd)
+	c.AddCommand(&cobra.Command{
+		Use:   "resume <client>",
+		Short: "Resume a paused client and requeue its paused tasks (human only)",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			rc, closeFn, err := e.rawClient()
+			if err != nil {
+				return err
+			}
+			defer closeFn()
+			var out map[string]any
+			if err := rc.Call(cmd.Context(), "client.resume", map[string]any{"client": args[0]}, &out); err != nil {
+				return err
+			}
+			return e.render(out, "client", "resumed", "paused", "changed")
+		},
+	})
 	return c
 }
 

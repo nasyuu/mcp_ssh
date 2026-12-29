@@ -28,7 +28,8 @@ type Engine struct {
 
 	mu      sync.Mutex
 	closed  bool
-	halted  bool // emergency stop froze submission and dispatch (Q133)
+	halted  bool                  // emergency stop froze submission and dispatch (Q133)
+	paused  map[string]pauseState // client name → pause state (Q133)
 	tasks   map[ID]*record
 	order   []ID // creation order, for List
 	queue   []ID // admitted tasks waiting for capacity, FIFO
@@ -101,6 +102,7 @@ func New(opts Options) (*Engine, error) {
 		now:    opts.Now,
 		events: opts.Events,
 		log:    opts.Logger,
+		paused: make(map[string]pauseState),
 		tasks:  make(map[ID]*record),
 		index:  make(map[string]ID),
 		counts: counters{
@@ -179,6 +181,11 @@ func (e *Engine) submitLocked(req Request) (Task, error) {
 	}
 	if e.halted {
 		return Task{}, coded(ErrHalted, "task: engine is halted by an emergency stop")
+	}
+	if req.Client != "" {
+		if _, paused := e.paused[req.Client]; paused {
+			return Task{}, coded(ErrClientPaused, "task: client %q is paused", req.Client)
+		}
 	}
 	spec := req.Spec.Normalized()
 	if err := spec.Validate(); err != nil {
@@ -385,8 +392,19 @@ func (e *Engine) enqueueLocked(rec *record) {
 // allow. A task blocked by its own host, client or backend limit is
 // skipped rather than blocking the queue.
 func (e *Engine) dispatchLocked() {
+	if e.halted {
+		return
+	}
 	for i := 0; i < len(e.queue); {
 		rec := e.tasks[e.queue[i]]
+		if rec == nil || rec.t.Status != StatusQueued {
+			i++
+			continue
+		}
+		if _, paused := e.paused[rec.t.Client]; paused {
+			i++
+			continue
+		}
 		if !e.counts.fits(rec, e.limits) {
 			i++
 			continue
@@ -434,6 +452,8 @@ func eventKind(status Status) string {
 		return EventStarted
 	case StatusWaitingInput:
 		return EventWaitingInput
+	case StatusPaused:
+		return EventPaused
 	case StatusSucceeded:
 		return EventCompleted
 	case StatusFailed, StatusTimedOut, StatusDenied:

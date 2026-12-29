@@ -163,6 +163,14 @@ type Options struct {
 	// sessions are closed. Its returned fields are merged into the
 	// client.revoke response (Q133).
 	OnClientRevoked func(ctx context.Context, rec ClientRecord) map[string]any
+	// OnClientDisconnected is called when the last live IPC session of an
+	// active client ends without the client being revoked or the daemon
+	// stopping (Q133).
+	OnClientDisconnected func(ctx context.Context, rec ClientRecord)
+	// OnClientConnected is called when a new live IPC session is first
+	// tracked for an authenticated client (Q133). It runs before that
+	// session's request is dispatched.
+	OnClientConnected func(ctx context.Context, rec ClientRecord)
 	// StopGrace bounds how long shutdown waits for in-flight handlers.
 	StopGrace time.Duration
 }
@@ -173,6 +181,10 @@ type Router interface {
 	Handle(method string, humanOnly bool, fn func(ctx context.Context, req *ipc.Request, params json.RawMessage) (any, error))
 	// OnClientRevoked installs the post-revocation hook (Q133).
 	OnClientRevoked(fn func(ctx context.Context, rec ClientRecord) map[string]any)
+	// OnClientDisconnected installs the last-session-closed hook (Q133).
+	OnClientDisconnected(fn func(ctx context.Context, rec ClientRecord))
+	// OnClientConnected installs the new-session hook (Q133).
+	OnClientConnected(fn func(ctx context.Context, rec ClientRecord))
 }
 
 type route struct {
@@ -235,6 +247,16 @@ func New(opts Options) (*Daemon, error) {
 // OnClientRevoked implements Router.
 func (d *Daemon) OnClientRevoked(fn func(ctx context.Context, rec ClientRecord) map[string]any) {
 	d.opts.OnClientRevoked = fn
+}
+
+// OnClientDisconnected implements Router.
+func (d *Daemon) OnClientDisconnected(fn func(ctx context.Context, rec ClientRecord)) {
+	d.opts.OnClientDisconnected = fn
+}
+
+// OnClientConnected implements Router.
+func (d *Daemon) OnClientConnected(fn func(ctx context.Context, rec ClientRecord)) {
+	d.opts.OnClientConnected = fn
 }
 
 // Handle implements Router.
@@ -467,7 +489,12 @@ func (d *Daemon) handle(ctx context.Context, req *ipc.Request) (any, error) {
 			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "registration required"}
 		}
 	} else {
-		d.track(req.Session, info.Client.ID)
+		if d.track(req.Session, info.Client.ID) {
+			if d.opts.OnClientConnected != nil {
+				d.opts.OnClientConnected(ctx, info.Client)
+			}
+			go d.watchSession(req.Session, info.Client.ID)
+		}
 		if r.humanOnly && !info.Client.Human {
 			return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "method requires a human client"}
 		}
@@ -475,21 +502,89 @@ func (d *Daemon) handle(ctx context.Context, req *ipc.Request) (any, error) {
 	return r.fn(ctx, req, req.Params)
 }
 
-func (d *Daemon) track(s *ipc.Session, clientID string) {
+func (d *Daemon) track(s *ipc.Session, clientID string) bool {
 	if clientID == "" {
-		return
+		return false
 	}
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	if d.closing {
-		return
+		return false
 	}
 	for _, x := range d.sessions[clientID] {
 		if x == s {
-			return
+			return false
 		}
 	}
 	d.sessions[clientID] = append(d.sessions[clientID], s)
+	return true
+}
+
+// watchSession waits for one tracked IPC session to end. When it was the
+// client's last live session, and the client was neither revoked nor the
+// daemon stopped, it invokes OnClientDisconnected.
+func (d *Daemon) watchSession(s *ipc.Session, clientID string) {
+	<-s.Done()
+	d.mu.Lock()
+	closing := d.closing
+	list := d.sessions[clientID]
+	remaining := make([]*ipc.Session, 0, len(list))
+	found := false
+	for _, x := range list {
+		if x == s {
+			found = true
+			continue
+		}
+		remaining = append(remaining, x)
+	}
+	if found {
+		if len(remaining) == 0 {
+			delete(d.sessions, clientID)
+		} else {
+			d.sessions[clientID] = remaining
+		}
+	}
+	d.mu.Unlock()
+	if !found || closing {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	rec, err := d.clientByID(ctx, clientID)
+	if err != nil || !rec.Active() {
+		return
+	}
+	if d.opts.OnClientDisconnected != nil {
+		d.opts.OnClientDisconnected(ctx, rec)
+	}
+	// A new session may have started between removing the old session and
+	// running the disconnect hook. Its own connect hook could have run before
+	// the automatic pause landed, so re-check and clear an automatic pause
+	// if the client is live again.
+	if d.hasLiveSession(clientID) && d.opts.OnClientConnected != nil {
+		d.opts.OnClientConnected(ctx, rec)
+	}
+}
+
+// hasLiveSession reports whether any tracked IPC session remains for id.
+func (d *Daemon) hasLiveSession(clientID string) bool {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return len(d.sessions[clientID]) > 0
+}
+
+// clientByID resolves a client record through the store's List method.
+func (d *Daemon) clientByID(ctx context.Context, id string) (ClientRecord, error) {
+	list, err := d.opts.Clients.List(ctx)
+	if err != nil {
+		return ClientRecord{}, err
+	}
+	for _, rec := range list {
+		if rec.ID == id {
+			return rec, nil
+		}
+	}
+	return ClientRecord{}, errcode.New(errcode.CodeNotFound, fmt.Sprintf("client %q not found", id))
 }
 
 func (d *Daemon) closeSessions(clientID string) {

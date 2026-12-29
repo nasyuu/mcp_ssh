@@ -70,6 +70,8 @@ func Register(d *daemon.Daemon, a *app.App) *API {
 	}
 	s.routes()
 	d.OnClientRevoked(s.handleClientRevoked)
+	d.OnClientDisconnected(s.handleClientDisconnected)
+	d.OnClientConnected(s.handleClientConnected)
 	return s
 }
 
@@ -320,6 +322,47 @@ func (s *API) routes() {
 	})
 	s.route("daemon.resume", true, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return map[string]any{"resumed": s.a.ResumeTasks()}, nil
+	})
+	s.route("client.pause", true, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[struct {
+			Client string `json:"client"`
+			Reason string `json:"reason"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		name, err := s.clientName(ctx, p.Client)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.a.PauseClient(name, p.Reason)
+		if err != nil {
+			return nil, err
+		}
+		fields := map[string]any{
+			"client": res.Client, "paused": res.Paused, "changed": res.Changed, "reason": res.Reason,
+		}
+		return mergeTaskFields(fields, res.Tasks), nil
+	})
+	s.route("client.resume", true, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+		p, err := decode[struct {
+			Client string `json:"client"`
+		}](raw)
+		if err != nil {
+			return nil, err
+		}
+		name, err := s.clientName(ctx, p.Client)
+		if err != nil {
+			return nil, err
+		}
+		res, err := s.a.ResumeClient(name)
+		if err != nil {
+			return nil, err
+		}
+		fields := map[string]any{
+			"client": res.Client, "paused": res.Paused, "resumed": res.Changed, "changed": res.Changed,
+		}
+		return mergeTaskFields(fields, res.Tasks), nil
 	})
 	s.route("host.list", false, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.hostList(), nil

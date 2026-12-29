@@ -3,7 +3,10 @@ package api
 import (
 	"context"
 
+	"fmt"
+
 	"mssh/internal/daemon"
+	"mssh/internal/errcode"
 	"mssh/internal/task"
 	"mssh/internal/wire"
 )
@@ -22,6 +25,51 @@ func (s *API) handleClientRevoked(ctx context.Context, rec daemon.ClientRecord) 
 	}
 	fields := map[string]any{"revoked_leases": res.RevokedLeases}
 	return mergeTaskFields(fields, res.Tasks)
+}
+
+// handleClientDisconnected pauses tasks owned by a client whose last IPC
+// session ended without revocation (Q133).
+func (s *API) handleClientDisconnected(_ context.Context, rec daemon.ClientRecord) {
+	name := rec.Name
+	if name == "" {
+		name = rec.ID
+	}
+	_, _ = s.a.PauseClientOnDisconnect(name, "client disconnected")
+}
+
+// handleClientConnected clears an automatic disconnect pause when the client
+// reconnects; an explicit pause stays in force (Q133).
+func (s *API) handleClientConnected(_ context.Context, rec daemon.ClientRecord) {
+	name := rec.Name
+	if name == "" {
+		name = rec.ID
+	}
+	_, _ = s.a.ResumeClientAuto(name)
+}
+
+// clientName resolves a task-owning client name from an id or a name.
+func (s *API) clientName(ctx context.Context, ref string) (string, error) {
+	if ref == "" {
+		return "", errcode.New(errcode.CodeInvalidArgument, "client is required")
+	}
+	list, err := s.d.Clients().List(ctx)
+	if err != nil {
+		return "", err
+	}
+	for _, rec := range list {
+		if rec.ID == ref {
+			if rec.Name != "" {
+				return rec.Name, nil
+			}
+			return rec.ID, nil
+		}
+	}
+	for _, rec := range list {
+		if rec.Name == ref {
+			return rec.Name, nil
+		}
+	}
+	return "", errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("unknown client %q", ref))
 }
 
 // mergeTaskFields adds the affected and still-unconfirmed tasks to fields.

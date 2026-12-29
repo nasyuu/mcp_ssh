@@ -45,6 +45,10 @@ func (e *Engine) stopTasks(ctx context.Context, reason, client string, freeze bo
 	}
 	if freeze {
 		e.halted = true
+	} else if client != "" {
+		// Revoking a client also clears its pause marker; a future client
+		// with the same name must not inherit it.
+		delete(e.paused, client)
 	}
 	var affected []ID
 	var running []runningRef

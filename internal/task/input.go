@@ -36,6 +36,10 @@ func (e *Engine) Input(ctx context.Context, id ID, data string, secret bool) err
 		e.mu.Unlock()
 		return coded(ErrNotFound, "task %s not found", id)
 	}
+	if _, paused := e.paused[rec.t.Client]; paused {
+		e.mu.Unlock()
+		return coded(ErrClientPaused, "client %q is paused", rec.t.Client)
+	}
 	if rec.t.Status != StatusRunning && rec.t.Status != StatusWaitingInput {
 		e.mu.Unlock()
 		return coded(ErrInvalidState, "task %s is %s, not accepting input", id, rec.t.Status)

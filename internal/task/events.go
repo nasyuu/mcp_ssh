@@ -24,6 +24,9 @@ const (
 	EventWaitingInput = "task.waiting_input"
 	// EventInputReceived is published when waiting input was supplied.
 	EventInputReceived = "task.input_received"
+	// EventPaused is published when a queued task is paused because its
+	// owning client was paused or disconnected (Q133).
+	EventPaused = "task.paused"
 )
 
 // Event field keys.
