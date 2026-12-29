@@ -86,3 +86,23 @@ total:                          (statements)            78.0%
   - `commands.go` 30（76.7%）
 - 说明：`containers/forward/services/workflows/diagnostics/batch/shell/commands/log_query/tasks` 等模块由并行子 Agent 覆盖，本分支只负责上述 app 侧范围；`cluster.go`、`hostchange.go`、`transfer_direct.go` 的剩余部分多为需要真实通道/权限故障注入的防御分支或不可达校验，继续提升需要更大范围的集成夹具或生产重构。
 - 本任务未修改 `progress`、`remaining`、`traceability`、`current-status`、`handover` 等共享表，交集由主控合并处理。
+
+## 合并后补充收尾（Q201 最终达标）
+
+合并 `cov-app2` 后 `internal/app` 实测为 5138/6055 = 84.855%，距 85.0% 仅差 9 条语句。本分支快进到合并后的 `main`（`d3d251d`）后，仅新增一个隔离测试文件 [coverage_app_final_branches_test.go](../../../internal/app/coverage_app_final_branches_test.go)，未改动其他 Agent 的既有测试或生产代码：
+
+- `TestAnalyzeSpecPrivilegeWrappersAndTruncate`：`sudo -u root`、`su root`、`su -`、`su <user>` 的权限识别，直接构造非 root/非 login `su` 触发 `escalation` 的 `su` 分支，以及 `truncateRunes` 超长截断。
+- `TestApprovalAndClientAdaptersFailOnClosedStore`：关闭临时 `storage.Store` 后 `approvalStore.Pending/List/MarkUsed` 与 `ClientStore.List` 的错误返回，以及撤销不存在的审批时的存储查询错误。
+- `TestUnavailableAppAndPrivilegeChecks`：未装配服务时 `NewSession` 与 `QueryAudit` 的 `UNAVAILABLE` 分支、`privilegeApprover` 对 `sudo/root/su` 在无策略引擎时的拒绝分支，以及 `authorizeProfile` 跳过非特权步骤与 `sudo root` 分支。
+
+最终验证：
+
+```text
+go test -count=1 -coverprofile=/tmp/app_final.cov ./internal/app
+ok   mssh/internal/app   138.946s   coverage: 85.2% of statements
+
+go tool cover -func=/tmp/app_final.cov | tail -1
+total:                          (statements)            85.2%
+```
+
+profile 精确值为 **5161/6055 = 85.235%**，较合并后的 5138 条新增覆盖 23 条语句，达到 Q201 的 85% 目标。`gofmt -l` 无输出，`go vet ./internal/app` 通过。
