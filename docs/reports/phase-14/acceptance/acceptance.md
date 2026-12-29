@@ -1,7 +1,7 @@
 # Phase 14 验收执行报告（开发自测）
 
-- 生成时间：2026-12-30T00:18:28+08:00
-- 提交：`39d0ec2ffc82f04a620b51e27d4a6e2e99a1ddf3`（分支 `main`，工作树干净）
+- 生成时间：2026-12-30T02:18:52+08:00
+- 提交：`01a11d3814a467e527abcc301bb0ac59862d82e1`（分支 `main`，工作树干净）
 - 环境：darwin/arm64，go1.27.5
 - 命令：`mssh-acceptance -suite all`
 
@@ -9,28 +9,28 @@
 
 | 套件 | 状态 | 通过 | 失败 | 跳过 | 耗时(s) | 说明 |
 |---|---|---|---|---|---|---|
-| ssh | PASS | 235 | 0 | 0 | 11.05 |  |
-| session | PASS | 742 | 0 | 0 | 38.16 |  |
-| transfer | PASS | 672 | 0 | 3 | 143.04 |  |
-| log | PASS | 581 | 0 | 5 | 137.60 |  |
-| container | PASS | 839 | 0 | 3 | 139.94 |  |
-| k8s | PASS | 863 | 0 | 3 | 142.40 |  |
-| mcp | PASS | 224 | 0 | 2 | 5.61 |  |
-| security | PASS | 861 | 0 | 3 | 5.91 |  |
-| performance | PASS | 0 | 0 | 0 | 4.83 |  |
+| ssh | PASS | 238 | 0 | 0 | 12.41 |  |
+| session | PASS | 750 | 0 | 0 | 39.99 |  |
+| transfer | PASS | 677 | 0 | 3 | 141.88 |  |
+| log | PASS | 587 | 0 | 5 | 140.92 |  |
+| container | PASS | 850 | 0 | 3 | 144.19 |  |
+| k8s | PASS | 874 | 0 | 3 | 137.29 |  |
+| mcp | PASS | 224 | 0 | 2 | 5.75 |  |
+| security | PASS | 876 | 0 | 3 | 6.14 |  |
+| performance | PASS | 0 | 0 | 0 | 5.17 |  |
 
 - 套件：9，通过 9，失败 0，跳过 0
-- 用例：5036（通过 5017，失败 0，跳过 19）
+- 用例：5095（通过 5076，失败 0，跳过 19）
 - 环境限制未验证项：11（不计入通过）
 
 ## performance 基准输出
 
 ```
-BenchmarkRedactText-10            	     100	     52350 ns/op	    1001 B/op	      12 allocs/op
-BenchmarkLogsourceParseText-10    	     100	   2814729 ns/op	  24.51 MB/s	 3541593 B/op	   64031 allocs/op
-BenchmarkTaskRingAppend-10        	     100	        45.00 ns/op	22755.56 MB/s	     655 B/op	       0 allocs/op
-BenchmarkQueryCompressedWindows-10    	     100	  11859262 ns/op	26872952 B/op	  115073 allocs/op
-BenchmarkQueryLinePages-10            	     100	  13251279 ns/op	29889015 B/op	  155852 allocs/op
+BenchmarkRedactText-10            	     100	     52730 ns/op	    1001 B/op	      12 allocs/op
+BenchmarkLogsourceParseText-10    	     100	   2925644 ns/op	  23.58 MB/s	 3545737 B/op	   64032 allocs/op
+BenchmarkTaskRingAppend-10        	     100	        58.75 ns/op	17429.79 MB/s	     655 B/op	       0 allocs/op
+BenchmarkQueryCompressedWindows-10    	     100	  12327872 ns/op	26880823 B/op	  115074 allocs/op
+BenchmarkQueryLinePages-10            	     100	  13743879 ns/op	29885730 B/op	  155851 allocs/op
 ```
 
 ## 环境限制未验证项（UNVERIFIED）
