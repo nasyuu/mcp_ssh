@@ -1,0 +1,5 @@
+ok  	mssh/internal/app	179.787s
+real 180.23
+user 100.13
+sys 23.21
+APP_RACE_EXIT=0

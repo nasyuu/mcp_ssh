@@ -1,0 +1,5 @@
+ok  	mssh/internal/session	1.853s
+real 2.05
+user 0.49
+sys 0.35
+EXIT=0

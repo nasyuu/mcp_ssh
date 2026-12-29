@@ -1,0 +1,18 @@
+== app ==
+ok  	mssh/internal/app	6.331s
+EXIT=0
+== transfer ==
+ok  	mssh/internal/transfer	0.160s
+EXIT=0
+== host ==
+ok  	mssh/internal/host	0.112s
+EXIT=0
+== cred ==
+ok  	mssh/internal/cred	0.161s
+EXIT=0
+== mcpserver ==
+ok  	mssh/internal/mcpserver	0.219s
+EXIT=0
+== session identity gate ==
+ok  	mssh/internal/session	0.516s
+EXIT=0

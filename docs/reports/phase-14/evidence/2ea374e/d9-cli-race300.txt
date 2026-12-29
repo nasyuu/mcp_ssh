@@ -1,0 +1,5 @@
+ok  	mssh/internal/cli	11.179s
+real 11.75
+user 7.69
+sys 1.73
+EXIT=0

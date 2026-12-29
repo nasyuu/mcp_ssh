@@ -1,0 +1,5 @@
+ok  	mssh/internal/app	11.449s
+real 11.84
+user 5.47
+sys 1.25
+EXIT=0

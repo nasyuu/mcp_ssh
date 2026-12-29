@@ -1,0 +1,106 @@
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:08:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+5o6yDTFpGvZBH/UEZFQg7pzyIm3tRGUH1MOsR2+8oo
+2026/12/30 02:08:36 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:08:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6bRJdaCUesP4abg0Hq/hSdelOCDsPbenaEimGgTKVTc
+2026/12/30 02:08:51 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.15s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.17s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.98s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:08:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Rx7r5/KFXixua8PlFRAeVwl7NNXMSmGCiQNhmhJSk18
+2026/12/30 02:08:58 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:09:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:AjvIpbh721sb3/0zJtLM+KD1C5QdcKCAaZtmUK74Gkc
+2026/12/30 02:09:13 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.58s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.16s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (7.42s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:09:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kfCNYkSzo3l6LZeu/WCvcDssXmPayGDI+OvlSW/BflI
+2026/12/30 02:09:20 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:09:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Lr5YzwfkMGINSCvucLZ6lra93gWEPQtT4kMLKELiXoI
+2026/12/30 02:09:35 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (21.84s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.84s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.99s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:09:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lqg1qML/YVp31AboeaDJP9OSLy3EXkCBUUdZj+FMYMc
+2026/12/30 02:09:42 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:09:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3Evr8UWVmNhRTlb9Eqc+kNfM8ZkRcmm8E4tGD+4Gkgw
+2026/12/30 02:09:57 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.40s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.18s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (7.23s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:10:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uZIrkYuwbUDvDNPcNJFDQII9OY4dFWVfRLPB2RGI+KM
+2026/12/30 02:10:05 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:10:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/jWO6Poxn36cRtSc2CaMUcUsqP1BqqCuoyFfbDpPPg4
+2026/12/30 02:10:20 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.18s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.18s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (7.00s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:10:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:vQIzGKPp2AOuKuThT6Q/wXfcmrQlRdYWHsXrqB5t1Cs
+2026/12/30 02:10:27 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:10:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:IzXdWRKT4AZF/ScKVBksvKEjA+aw1SnXWNtgk7leiCo
+2026/12/30 02:10:42 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.15s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.17s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.99s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:10:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/4AvKcQU4sKr4ilC8akN3FK64hoiAxom1JCr0NUZcYM
+2026/12/30 02:10:49 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:11:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+6tRSY3R1Ls2+LELMgMOg7aY9Q5AgaKKbjGgO+MWUC4
+2026/12/30 02:11:04 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.17s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.20s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.97s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:11:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6CYpyO9MvktcgpKW0Cwe3dB7lVjDWFiBTybwdjT19Sk
+2026/12/30 02:11:11 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:11:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EHVKBw6UHFLmYBUZavT5t13CgQy4P5OfzZWxgCWBYcs
+2026/12/30 02:11:26 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.17s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.19s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.98s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:11:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2iv/dmF/tn7/Obu6aYyX7Gp679FTcFOZG+IqH64yZmk
+2026/12/30 02:11:33 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:11:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:S2gaIEakuHNSICPF6zqNAv0vOBqeJ508et5z/xYGxvs
+2026/12/30 02:11:48 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (22.14s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (15.16s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.97s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 02:11:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HZPVDwDy78PpEw61DWzzX80hCvJKEkD5sJkWqnwB0QI
+2026/12/30 02:11:55 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 02:12:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8zkPy1s5I+ZmVmDSHeMeSftLaHNVKc6XmlRSQ4dWwBc
+2026/12/30 02:12:09 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.45s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (13.79s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.67s)
+PASS
+ok  	mssh/internal/app	221.524s
+real 221.93
+user 41.91
+sys 24.54
+D10_RACE10_EXIT=0
