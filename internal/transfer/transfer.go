@@ -45,7 +45,14 @@ type Options struct {
 	Resume bool
 	// Retry is the number of additional attempts after a transient failure
 	// (0 = no retry). With Resume the partial file is reused between attempts.
-	Retry int
+	Retry      int
+	partSuffix string
+}
+
+// IsolateResume creates a private partial-file name reused only by this job.
+func (o *Options) IsolateResume() {
+	o.Resume = true
+	o.partSuffix = "-" + randomSuffix()
 }
 
 // Result describes a completed copy.
@@ -136,7 +143,7 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 			}
 		}
 	}
-	tmpPath := partialPath(dstPath, opt.Resume)
+	tmpPath := partialPath(dstPath, opt.Resume) + opt.partSuffix
 	h := sha256.New()
 	src, err := srcFS.OpenRead(ctx, srcPath)
 	if err != nil {

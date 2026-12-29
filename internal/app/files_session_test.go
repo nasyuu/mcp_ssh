@@ -1,10 +1,12 @@
 package app_test
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/pkg/sftp"
 
@@ -14,6 +16,7 @@ import (
 	"mssh/internal/host"
 	"mssh/internal/policy"
 	"mssh/internal/session"
+	"mssh/internal/transfer"
 )
 
 func TestFileSessionCannotFallBack(t *testing.T) {
@@ -219,5 +222,79 @@ func TestSessionTransferBothDirections(t *testing.T) {
 	download.Overwrite = true
 	if _, err := a.Files().TransferCopy(ctx, f.human, download); errcode.Code(err) != errcode.CodePermissionDenied {
 		t.Fatalf("revoked source: %v", err)
+	}
+}
+
+func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) {
+	f := newFixtureWithSFTP(t, "", "operations", false)
+	a := openApp(t, f)
+	ctx := t.Context()
+	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
+		t.Fatal(err)
+	}
+	s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+		t.Fatal(err)
+	}
+	payload := bytes.Repeat([]byte("fixture\x00"), 16384)
+	if err := os.WriteFile(filepath.Join(f.env.Root(), "home", "ops", "download"), payload, 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, revoke := range []bool{false, true} {
+		dst := filepath.Join(t.TempDir(), "out")
+		r, err := a.Files().TransferCopy(ctx, f.human, app.TransferCopyRequest{Source: app.Target{Host: "node", Session: string(s.ID), Path: "/download"}, Destination: app.Target{Path: dst}, Async: true, RateLimit: 131072})
+		if err != nil || r.Job == nil {
+			t.Fatalf("submit: %v", err)
+		}
+		id := r.Job.ID
+		wait := func(running bool) transfer.Job {
+			t.Helper()
+			for end := time.Now().Add(8 * time.Second); time.Now().Before(end); {
+				j, e := a.TransferJob(id)
+				if e != nil {
+					t.Fatal(e)
+				}
+				if running && j.Bytes >= 65536 || j.Status == transfer.StatusCompleted || j.Status == transfer.StatusFailed {
+					return j
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			t.Fatal("timeout")
+			return transfer.Job{}
+		}
+		wait(true)
+		if j, err := a.PauseTransferJob(id); err != nil || j.Status != transfer.StatusPaused {
+			t.Fatalf("pause: %v %v", j, err)
+		}
+		parts, err := filepath.Glob(dst + ".mssh-part-*")
+		if err != nil || len(parts) != 1 {
+			t.Fatalf("missing isolated partial: %v %v", parts, err)
+		}
+		if !revoke {
+			if err := os.WriteFile(parts[0], []byte("invalid-prefix"), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if revoke {
+			a.Sessions().RevokeAllLeases("test")
+			if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if _, err := a.ResumeTransferJob(id); err != nil {
+			t.Fatal(err)
+		}
+		j := wait(false)
+		got, err := os.ReadFile(dst)
+		if revoke {
+			if j.Status != transfer.StatusFailed || !os.IsNotExist(err) {
+				t.Fatalf("stale job: %v %v", j, err)
+			}
+		} else if j.Status != transfer.StatusCompleted || !bytes.Equal(got, payload) {
+			t.Fatalf("resume: %v %v", j, err)
+		}
 	}
 }

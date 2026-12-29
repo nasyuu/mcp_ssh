@@ -11,6 +11,7 @@ import (
 	"mssh/internal/files"
 	"mssh/internal/mirror"
 	"mssh/internal/policy"
+	"mssh/internal/session"
 	"mssh/internal/transfer"
 )
 
@@ -223,13 +224,70 @@ func (f *Files) TransferCopy(ctx context.Context, client policy.ClientInfo, req 
 	return TransferResult{Result: res}, nil
 }
 
+// pinTransferLease prevents a resumed job borrowing a newly acquired lease.
+func (f *Files) pinTransferLease(t Target, client policy.ClientInfo) (func() error, error) {
+	if err := t.checkSession(true); err != nil {
+		return nil, err
+	}
+	s, err := f.a.Sessions().Get(session.ID(t.Session))
+	if err != nil {
+		return nil, err
+	}
+	l, ok := s.Lease()
+	if !ok || l.Holder != client.Name || l.Released {
+		return nil, errcode.ErrPermissionDenied
+	}
+	return func() error {
+		cur, ok := s.Lease()
+		if !ok || cur.Released || cur.Holder != client.Name || cur.Epoch != l.Epoch || !f.a.Sessions().Now().Before(cur.ExpiresAt) {
+			return errcode.ErrPermissionDenied
+		}
+		return nil
+	}, nil
+}
+
 func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {
 	opt := f.transferOpts(req)
-	// Authorise both targets before the job is accepted.
-	if err := f.open(ctx, client, req.Source, policy.ActionFileTransfer, "transfer-copy", req.ApprovalID, func(files.FS, string) error { return nil }); err != nil {
+	sessionDownload := req.Source.Session != "" && req.Destination.Session == "" && req.Destination.local() && req.Destination.Container == "" && req.Destination.Pod == ""
+	var pinned func() error
+	if sessionDownload {
+		var err error
+		pinned, err = f.pinTransferLease(req.Source, client)
+		if err != nil {
+			return TransferResult{}, err
+		}
+		opt.IsolateResume()
+		if !req.PreserveMode {
+			opt.Mode = 0600
+		}
+	}
+	// Revalidate session endpoints and local policy at every start or resume.
+	open := func(c context.Context, t Target, source, submit bool, fn func(files.FS, string) error) error {
+		if !sessionDownload {
+			if !submit {
+				return f.openNoAuth(c, t, fn)
+			}
+			return f.open(c, client, t, policy.ActionFileTransfer, "transfer-copy", req.ApprovalID, fn)
+		}
+		if err := pinned(); err != nil {
+			return err
+		}
+		op := "transfer-destination"
+		if source {
+			op = "transfer-source"
+		}
+		return f.open(c, client, t, policy.ActionFileTransfer, op, req.ApprovalID, func(fs files.FS, name string) error {
+			if err := pinned(); err != nil {
+				return err
+			}
+			return fn(fs, name)
+		})
+	}
+	noop := func(files.FS, string) error { return nil }
+	if err := open(ctx, req.Source, true, true, noop); err != nil {
 		return TransferResult{}, classifyFileError(err)
 	}
-	if err := f.open(ctx, client, req.Destination, policy.ActionFileTransfer, "transfer-copy", req.ApprovalID, func(files.FS, string) error { return nil }); err != nil {
+	if err := open(ctx, req.Destination, false, true, noop); err != nil {
 		return TransferResult{}, classifyFileError(err)
 	}
 	job, err := f.a.jobs.Submit(transfer.JobSpec{
@@ -242,12 +300,15 @@ func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo,
 			var res transfer.Result
 			jopt := opt
 			jopt.Progress = func(copied int64) { progress(copied, 0) }
-			err := f.openNoAuth(jctx, req.Source, func(src files.FS, _ string) error {
+			err := open(jctx, req.Source, true, false, func(src files.FS, _ string) error {
 				if entry, serr := src.Stat(jctx, req.Source.Path, true); serr == nil {
 					progress(0, entry.Size)
 					jopt.Progress = func(copied int64) { progress(copied, entry.Size) }
 				}
-				return f.openNoAuth(jctx, req.Destination, func(dst files.FS, _ string) error {
+				return open(jctx, req.Destination, false, false, func(dst files.FS, _ string) error {
+					if source, ok := src.(sessionSource); ok {
+						dst = checkedDestination{FS: dst, check: source.check}
+					}
 					r, cerr := transfer.Copy(jctx, src, req.Source.Path, dst, req.Destination.Path, jopt)
 					if cerr != nil {
 						return cerr
