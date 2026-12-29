@@ -164,6 +164,8 @@ func (e *env) newContainerCmd() *cobra.Command {
 
 	var user, workdir string
 	var envVars []string
+	var execInputText, execInputBase64 string
+	var execInputStdin bool
 	exec := add(&cobra.Command{Use: "exec <id> -- <command...>", Args: cobra.MinimumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		envMap := map[string]string{}
 		for _, kv := range envVars {
@@ -172,6 +174,22 @@ func (e *env) newContainerCmd() *cobra.Command {
 			}
 		}
 		opt := &container.ExecOptions{User: user, WorkDir: workdir, Env: envMap}
+		switch {
+		case execInputBase64 != "":
+			data, derr := base64.StdEncoding.DecodeString(execInputBase64)
+			if derr != nil {
+				return errcode.Wrap(errcode.CodeInvalidArgument, "base64 input is invalid", derr)
+			}
+			opt.Input = data
+		case execInputStdin:
+			data, rerr := io.ReadAll(cmd.InOrStdin())
+			if rerr != nil {
+				return errcode.Wrap(errcode.CodeInvalidArgument, "read standard input", rerr)
+			}
+			opt.Input = data
+		case execInputText != "":
+			opt.Input = []byte(execInputText)
+		}
 		res, err := run(cmd, "container.exec", func(r *wire.ContainerRequest) {
 			r.ID, r.Command, r.Exec = args[0], args[1:], opt
 		})
@@ -188,6 +206,9 @@ func (e *env) newContainerCmd() *cobra.Command {
 		c.Flags().StringVar(&user, "user", "", "exec user")
 		c.Flags().StringVar(&workdir, "workdir", "", "working directory")
 		c.Flags().StringSliceVar(&envVars, "env", nil, "KEY=VALUE")
+		c.Flags().StringVar(&execInputText, "text", "", "literal input sent to the command standard input")
+		c.Flags().StringVar(&execInputBase64, "base64", "", "base64-encoded input sent to the command standard input")
+		c.Flags().BoolVar(&execInputStdin, "stdin", false, "read command standard input from this client's standard input")
 	})
 	_ = exec
 
