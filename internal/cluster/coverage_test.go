@@ -8,7 +8,6 @@ import (
 	"testing"
 	"time"
 
-	"mssh/internal/container"
 	"mssh/internal/errcode"
 )
 
@@ -507,7 +506,7 @@ func TestCoverageTraceIngressChain(t *testing.T) {
 			t.Errorf("Get argv missing %q: %q", want, got)
 		}
 	}
-	var _ container.Runner = c.Runner
+	_ = c.Runner
 }
 
 func issueCodesText(findings []Finding) string {

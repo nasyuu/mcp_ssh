@@ -218,7 +218,8 @@ func TestCoverageFilterWindowCompileAndMatch(t *testing.T) {
 		if _, ok := tc.in.(*int); ok {
 			continue
 		}
-		if got != tc.want && !(tc.want == "{\"A\":1}" && strings.Contains(got, "A")) {
+		wantOK := tc.want == "{\"A\":1}" && strings.Contains(got, "A")
+		if got != tc.want && !wantOK {
 			t.Errorf("stringify(%#v) = %q, want %q", tc.in, got, tc.want)
 		}
 	}

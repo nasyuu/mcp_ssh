@@ -228,13 +228,19 @@ func TestCoverageExtractLimitsAndErrors(t *testing.T) {
 		t.Fatalf("missing source = %v", err)
 	}
 	// Truncated/unsupported entries and corrupt containers.
-	for name, data := range map[string][]byte{
-		"bad-gzip.tgz":    []byte{0x1f, 0x8b, 0x00, 0x01},
-		"bad-bz2.tar.bz2": []byte("BZh9corrupt"),
-		"bad-xz.tar.xz":   append([]byte{0xfd, '7', 'z', 'X', 'Z', 0x00}, []byte("corrupt")...),
-		"bad-zip.zip":     []byte("PK\x03\x04corrupt"),
-		"empty-tar.tar":   nil,
-	} {
+	xzCorrupt := append([]byte{0xfd, '7', 'z', 'X', 'Z', 0x00}, []byte("corrupt")...)
+	corruptArchives := []struct {
+		name string
+		data []byte
+	}{
+		{"bad-gzip.tgz", []byte{0x1f, 0x8b, 0x00, 0x01}},
+		{"bad-bz2.tar.bz2", []byte("BZh9corrupt")},
+		{"bad-xz.tar.xz", xzCorrupt},
+		{"bad-zip.zip", []byte("PK\x03\x04corrupt")},
+		{"empty-tar.tar", nil},
+	}
+	for _, entry := range corruptArchives {
+		name, data := entry.name, entry.data
 		p := filepath.Join(root, name)
 		if err := os.WriteFile(p, data, 0o600); err != nil {
 			t.Fatal(err)

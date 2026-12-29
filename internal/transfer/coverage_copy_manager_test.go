@@ -38,7 +38,7 @@ type cancelOnOpenFS struct {
 	calls  int
 }
 
-func (f *cancelOnOpenFS) OpenRead(ctx context.Context, p string) (io.ReadCloser, error) {
+func (f *cancelOnOpenFS) OpenRead(_ context.Context, _ string) (io.ReadCloser, error) {
 	f.calls++
 	f.cancel()
 	return nil, errors.New("transient failure")
@@ -56,7 +56,7 @@ func (g growFS) Stat(ctx context.Context, p string, follow bool) (files.Entry, e
 	return e, err
 }
 
-func (g growFS) OpenRead(ctx context.Context, p string) (io.ReadCloser, error) {
+func (g growFS) OpenRead(_ context.Context, _ string) (io.ReadCloser, error) {
 	return io.NopCloser(strings.NewReader("abcdef")), nil
 }
 
@@ -74,7 +74,7 @@ type failWriteFS struct {
 	err error
 }
 
-func (f failWriteFS) Write(ctx context.Context, p string, r io.Reader, opt files.WriteOptions) (int64, error) {
+func (f failWriteFS) Write(_ context.Context, _ string, _ io.Reader, _ files.WriteOptions) (int64, error) {
 	return 0, f.err
 }
 
@@ -85,7 +85,7 @@ type prepareFS struct {
 	calls  int
 }
 
-func (p *prepareFS) PrepareResume(ctx context.Context, path string, offset int64) error {
+func (p *prepareFS) PrepareResume(_ context.Context, _ string, offset int64) error {
 	p.calls++
 	p.offset = offset
 	return p.err
@@ -487,7 +487,7 @@ func TestCoverageManagerCleanupAndResume(t *testing.T) {
 	j4, err := m.Submit(JobSpec{
 		Kind:    "copy",
 		Cleanup: func() error { return errors.New("cleanup bad") },
-		Run: func(ctx context.Context, progress func(int64, int64)) (Result, error) {
+		Run: func(_ context.Context, _ func(int64, int64)) (Result, error) {
 			fails++
 			if fails == 1 {
 				return Result{}, errors.New("first failure")
@@ -527,7 +527,7 @@ func TestCoverageManagerCleanupAndResume(t *testing.T) {
 	// Wait returns the context error while the job is still running, then the
 	// completed snapshot after release.
 	release := make(chan struct{})
-	j6, err := m.Submit(JobSpec{Kind: "copy", Run: func(ctx context.Context, progress func(int64, int64)) (Result, error) {
+	j6, err := m.Submit(JobSpec{Kind: "copy", Run: func(_ context.Context, progress func(int64, int64)) (Result, error) {
 		progress(2, 10)
 		<-release
 		return Result{Bytes: 5}, nil
@@ -545,7 +545,7 @@ func TestCoverageManagerCleanupAndResume(t *testing.T) {
 		t.Fatalf("wait after release = %+v, %v", job, err)
 	}
 	// Progress over a measurable interval updates speed and ETA.
-	j7, err := m.Submit(JobSpec{Kind: "copy", Run: func(ctx context.Context, progress func(int64, int64)) (Result, error) {
+	j7, err := m.Submit(JobSpec{Kind: "copy", Run: func(_ context.Context, progress func(int64, int64)) (Result, error) {
 		progress(10, 100)
 		time.Sleep(60 * time.Millisecond)
 		progress(20, 100)
