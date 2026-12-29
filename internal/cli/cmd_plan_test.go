@@ -105,3 +105,15 @@ func TestPlanCLIRejectsMissingArguments(t *testing.T) {
 		t.Fatalf("backend called on invalid CLI input: %v", be.calls)
 	}
 }
+
+func TestPlanCreatePreservesRemoteTargets(t *testing.T) {
+	be := &planCLIBackend{}
+	_, err := runPlanCLI(t, be, "create", "--source", "lab:/opt/src", "--to", "sink:/opt/dst")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := be.create.Sync
+	if s == nil || s.Source.Host != "lab" || s.Source.Path != "/opt/src" || s.Destination.Host != "sink" || s.Destination.Path != "/opt/dst" {
+		t.Fatalf("plan lost target identity: %+v", s)
+	}
+}

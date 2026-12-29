@@ -36,8 +36,8 @@ func (e *env) newPlanCmd() *cobra.Command {
 			req := wire.PlanCreateRequest{
 				Kind: "sync",
 				Sync: &wire.SyncRequest{
-					Source:      wire.FileTarget{Path: source},
-					Destination: wire.FileTarget{Path: dest},
+					Source:      splitFileTarget(source, "", 0),
+					Destination: splitFileTarget(dest, "", 0),
 					Include:     include, Exclude: exclude, Recursive: recursive, Delete: del,
 					PreserveMode: preserveMode, PreserveTime: preserveTime, MaxBytes: maxBytes, Symlinks: symlinks,
 				},
@@ -54,8 +54,8 @@ func (e *env) newPlanCmd() *cobra.Command {
 		},
 	}
 	create.Flags().StringVar(&kind, "kind", "sync", "plan kind (sync)")
-	create.Flags().StringVar(&source, "source", "", "source path")
-	create.Flags().StringVar(&dest, "to", "", "destination path")
+	create.Flags().StringVar(&source, "source", "", "source path or host:path")
+	create.Flags().StringVar(&dest, "to", "", "destination path or host:path")
 	create.Flags().StringArrayVar(&include, "include", nil, "path globs to include")
 	create.Flags().StringArrayVar(&exclude, "exclude", nil, "path globs to exclude")
 	create.Flags().BoolVar(&recursive, "recursive", false, "descend into subdirectories")
