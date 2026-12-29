@@ -108,3 +108,10 @@ go test ./internal/app -run 'TestSwitchedSessionCloseout' -count=1 -v           
 go test ./internal/cli -run 'TestSessionLayerTransferCommands' -count=1 -v       # PASS
 go test ./internal/mcpserver -run 'TestMCPSessionLayerTransferTargets' -count=1 -v  # PASS
 ```
+
+## 夹具 job control 噪声 flake 修复（Q90、Q96）
+
+- 症状：整包并行负载下 `TestSessionEditRequiresLoginLease`（`LayerFileMeta` 校验）与 `TestSwitchedSessionTransferAsyncPauseResume` 偶发失败，失败探针输出中夹带 `sh: child setpgid (...): Operation not permitted`（首次捕获于 `/tmp/mssh-sessionfiles/load2/run3.log`，仅本地临时证据）。
+- 根因：`internal/sshtest` 的交互 shell 非登录、不读 `~/.profile`；改由交互式 POSIX sh 的 `$ENV` 加载 rc 后，macOS bash 3.2 在 startup files 结束后执行 `set_job_control(old_job_control)`，把 ENV 中的 `set +m` 还原（`$-` 不含 `m`，但子进程仍被 setpgid）。高负载下 setpgid 竞争诊断写入终端，污染有界前台探测输出，被 `LayerFileMeta`/`LayerFS` 解析为异常响应。
+- 修复：`4970451` 在夹具 ENV rc 中 `set +m`；`4a98012` 增加 `PROMPT_COMMAND='set +m'`，在首个提示符前再次关闭 job control；`internal/sshtest/sshtest_test.go` 回归测试由检查 `$-` 改为检查子 shell 与交互 shell 处于同一进程组（旧检查在 bug 仍存在时也会通过）。
+- 验证：4 并发 × `-count=3` 的 `TestSwitchedSessionTransferAsyncPauseResume` 全部通过；`go test ./internal/sshtest -count=1`、`go test -race ./internal/sshtest -count=1`、`go vet ./internal/sshtest/...`、`staticcheck ./internal/sshtest/...`、`golangci-lint run ./internal/sshtest/...` 均通过。
