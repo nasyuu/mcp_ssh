@@ -186,6 +186,12 @@ func (a *App) executeKubernetesService(ctx context.Context, client policy.Client
 		replicas := cr.Replicas
 		req.Replicas = &replicas
 	}
+	// Rollout status and restart address the workload itself; the cluster
+	// module reads the resource from Kind/Name rather than workload_*.
+	if cr.Action == "restart" || cr.Action == "rollout.status" {
+		req.Kind = cr.WorkloadKind
+		req.Name = cr.WorkloadName
+	}
 	res, err := a.Cluster().Execute(ctx, client, req)
 	if err != nil {
 		return nil, err
