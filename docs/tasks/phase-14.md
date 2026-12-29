@@ -5,7 +5,7 @@
 <a id="t14a"></a>
 ## 14a 功能与安全回归
 
-依赖 13b。状态：待验收（部分，Q201 覆盖率 71.0% 未达 85%；policy/config/TUI 分模块目标已达成）；证据见 [Phase 14 报告](../../reports/phase-14/README.md)。
+依赖 13b。状态：待验收（部分，Q201 覆盖率 71.2% 未达 85%；policy/config/TUI 分模块目标已达成）；证据见 [Phase 14 报告](../../reports/phase-14/README.md)。
 
 **验证**　执行 SSH 矩阵、部署、恢复、隔离及覆盖率检查。
 
