@@ -66,7 +66,7 @@ func Generate(client string, opts Options) (string, error) {
 		case ClientCodex:
 			return fmt.Sprintf("[mcp_servers.%s]\nurl = %q\n", ServerName, opts.URL), nil
 		case ClientClaudeCode:
-			return fmt.Sprintf("claude mcp add --transport http %s %s\n", ServerName, opts.URL), nil
+			return fmt.Sprintf("claude mcp add --transport http %s %s\n", ServerName, shellQuote(opts.URL)), nil
 		}
 		return "", fmt.Errorf("mcpconfig: unknown client %q", client)
 	}
@@ -89,7 +89,7 @@ func Generate(client string, opts Options) (string, error) {
 		return sb.String(), nil
 	case ClientClaudeCode:
 		var sb strings.Builder
-		fmt.Fprintf(&sb, "claude mcp add %s -- %s", ServerName, opts.Command)
+		fmt.Fprintf(&sb, "claude mcp add %s -- %s", ServerName, shellQuote(opts.Command))
 		for _, a := range opts.Args {
 			sb.WriteString(" ")
 			sb.WriteString(shellQuote(a))
@@ -115,7 +115,7 @@ func Hint(client string) string {
 	case ClientCursor:
 		return "Cursor: .cursor/mcp.json in the project or ~/.cursor/mcp.json"
 	case ClientVSCode:
-		return "VS Code: .vscode/mcp.json in the workspace"
+		return "VS Code Copilot: workspace-root .mcp.json or user mcp-config.json (portable mcpServers)"
 	case ClientCodex:
 		return "Codex: ~/.codex/config.toml"
 	case ClientClaudeCode:
@@ -142,7 +142,10 @@ func quoteList(items []string) string {
 }
 
 func shellQuote(s string) string {
-	if s != "" && !strings.ContainsAny(s, " '=\"\t") {
+	if s != "" && strings.IndexFunc(s, func(r rune) bool {
+		allowed := r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z' || r >= '0' && r <= '9' || strings.ContainsRune("_@%+=:,./-", r)
+		return !allowed
+	}) == -1 {
 		return s
 	}
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"

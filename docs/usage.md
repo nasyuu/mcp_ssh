@@ -1,22 +1,80 @@
-# MSSH 当前使用指南
+# MSSH 人工使用手册：构建、安装、注册 MCP 和日常操作
 
-适用于 2026-12-29 开发版 `0.1.0-dev`，包含本地提交 `8d24c05` 和 `4e67404` 的 Watch 更新。MSSH 由本地 Daemon 管理会话、任务和审批。命令行与 MCP 客户端连接同一个 Daemon。只想在本机试用时，完成第一节即可，无需 SSH 服务器。
+本手册面向测试、开发和运维人员；Agent 应加载内置 `mssh` Skill。MSSH 是本地运行的 SSH/MCP 工具，支持企业内网离线使用。CLI 和 MCP 通过同一个本地 Daemon 管理连接、任务和审批。无需部署独立的远端 MCP 服务。
+
+**当前是 V1.0 候选开发版本，不代表已通过全部正式发行门禁。** 以下示例均使用合成主机，不包含真实账号或凭据。
 
 ## 1. 从源码启动
 
-以下命令适用于 macOS 或 Linux 的 Bash、Zsh。准备 Git 和 Go 1.27.5，首次构建需要能取得 Go 依赖。已有源码时直接在项目根目录执行构建命令。
+### 选择安装方式
+
+|方式|适用条件|
+|---|---|
+|使用预构建发行包|离线电脑无需 Go，选对应系统及 CPU 架构，核验 SHA256SUMS 后解压|
+|从源码构建|已有本仓库及 Go 1.27.5（见 go.mod），首次构建须准备依赖|
+|构建六平台发行包|在 macOS/Linux 安装 Go、Bash、tar、zip，运行发行脚本|
+
+发行包中 `mssh`（Windows: `mssh.exe`）是主要程序，`mcp-ssh` 是可选别名。同一个程序既提供人工 CLI，也可被客户端启动为 MCP stdio Server。将可执行文件置于固定目录，注册 MCP 时使用绝对路径，避免依赖 GUI 的 PATH。程序和运行数据应分开保存。
+
+### macOS / Linux
+
+在仓库根目录执行：
 
 ```sh
-git clone --branch main https://github.com/nasyuu/mcp_ssh.git
-cd mcp_ssh
-go build -o ./bin/mssh ./cmd/mssh
+go version
+go build -trimpath -o ./bin/mssh ./cmd/mssh
 export PATH="$PWD/bin:$PATH"
 mssh version
 ```
 
-每个新终端都要在项目根目录重新执行上面的 `export PATH`，或直接使用 `./bin/mssh`。以下示例使用默认数据目录 `~/.mssh`。已有配置时跳过初始化。若要隔离试用，给每条命令加同一个 `--data-dir /绝对路径`，包括 MCP 启动参数。
+### Windows PowerShell
 
-**终端 A** 首次初始化后，在前台保持 Daemon 运行。
+在仓库根目录执行：
+
+```powershell
+go version
+go build -trimpath -o .\bin\mssh.exe ./cmd/mssh
+$env:Path = "$(Resolve-Path .\bin);$env:Path"
+mssh version
+```
+
+以上 PATH 修改仅在当前终端有效。也可以直接使用二进制绝对路径。每个新终端应重新设置 PATH。
+
+### 内网离线构建与交付
+
+优先在获授权的构建机下载依赖，再将源码和 `vendor/` 一起复制到离线构建机（只传通用代码、依赖，不带个人配置、私钥或运行日志）。
+
+```sh
+# 有依赖访问权限的准备机
+go mod vendor
+# 离线机，从包含 vendor/ 的仓库构建
+GOPROXY=off GOTOOLCHAIN=local go build -mod=vendor -trimpath -o ./bin/mssh ./cmd/mssh
+```
+
+Windows 离线机对应命令：
+
+```powershell
+$env:GOPROXY = 'off'
+$env:GOTOOLCHAIN = 'local'
+go build -mod=vendor -trimpath -o .\bin\mssh.exe ./cmd/mssh
+```
+
+也可从已有依赖缓存构建，但缺失依赖必须先在受控环境补齐，不应通过临时放开内网限制解决。日常运行不依赖 Go。SSH 只连接已授权的内网目标；远端命令、SFTP、kubectl 等按实际能力要求准备。
+
+构建发行包（macOS/Linux）：
+
+```sh
+VERSION=1.0.0-rc.1 DIST=dist/local-rc bash scripts/release.sh
+(cd dist/local-rc && shasum -a 256 -c SHA256SUMS)
+```
+
+发行脚本会重建指定 DIST，选择专用生成目录，不要指向任何含个人文件的目录。示例版本属于本地候选，不是正式发布；正式发行需另行完成验收、签名及授权。归档文件提供六种平台组合；校验参见[升级与发行说明](release/upgrade.md)。
+
+### 初始化并启动 Daemon
+
+默认数据目录是 `~/.mssh`（Windows：当前用户主目录下的 `.mssh`）。它保存配置、凭据、主机信任、任务和审计数据，不应提交到 Git。已有配置请勿重复初始化。
+
+**终端 A**（保持前台运行，Windows 与 macOS/Linux 命令一致）：
 
 ```sh
 mssh init --non-interactive
@@ -24,9 +82,10 @@ mssh config validate
 mssh daemon run
 ```
 
-**终端 B** 用同一系统用户检查服务。
+**终端 B**（同一系统用户）：
 
 ```sh
+mssh version
 mssh daemon status
 mssh host list --output json
 mssh session list
@@ -34,7 +93,16 @@ mssh task list
 mssh approval list
 ```
 
-看到 `daemon: running` 表示本地通信正常。新配置默认是 `readonly`，凭据库可能显示 `locked`，未添加主机时列表为空。可运行 `mssh doctor` 诊断本机环境。只有明确获准探测已登记主机时才使用 `--remote-probe`。
+看到 `daemon: running` 表示本地通信正常。新配置默认 readonly，凭据库可能 locked，无主机时列表为空。无需连接任何 SSH 主机即可完成本地检查。可用 `mssh doctor` 诊断；只有明确获准探测已登记主机才加 `--remote-probe`。
+
+隔离试用时可在所有命令中传入同一个绝对数据目录，例如：
+
+```sh
+mssh --data-dir /absolute/path/to/mssh-lab init --non-interactive
+mssh --data-dir /absolute/path/to/mssh-lab daemon run
+```
+
+MCP 配置也必须传该目录。便携式布局可用 `mssh init --portable /absolute/path/to/mssh-lab --non-interactive`，该模式使用文件凭据后端；使用实际输出的数据目录。后台用户级服务不是首次使用的必需项，按需查看 `mssh daemon service --help`。
 
 ## 2. 添加第一台 SSH 主机
 
@@ -128,15 +196,24 @@ mssh log watch stop WATCH_ID
 
 ## 5. 接入 Codex 和其他 MCP 客户端
 
-省略 `--preset` 时使用 `debug` 的 12 个工具，`mssh_discover` 的 overview 返回实际预设。之前依赖默认全量工具的客户端应显式传入 `--preset full`。下例主动选择 `minimal`。
+省略 `--preset` 时使用 `debug` 的 12 个工具，`mssh_discover` 的 overview 返回实际预设。之前依赖默认全量工具的客户端应显式传入 `--preset full`。日常诊断可用 `debug`，首次只读发现可用 `minimal`（不含 connect/exec）。
 
-先启动 Daemon，确认客户端与 Daemon 使用同一系统用户和数据目录。在项目根目录生成 Codex 配置片段。
+### Codex 注册（推荐）
+
+先启动 Daemon，确认客户端与 Daemon 使用同一系统用户和数据目录。在项目根目录生成 Codex 配置片段（macOS/Linux）。
 
 ```sh
 mssh mcp config --client codex --command "$PWD/bin/mssh" --preset minimal
 ```
 
-将输出合并到 Codex 的 TOML 配置中。已有同名段时更新原段，避免重复。实际路径以本机生成结果为准。
+Windows PowerShell：
+
+```powershell
+$Mssh = (Resolve-Path .\bin\mssh.exe).Path
+mssh mcp config --client codex --command $Mssh --preset minimal
+```
+
+将输出合并到 Codex 用户配置 `~/.codex/config.toml`（Windows 可用 `$HOME\.codex\config.toml`；若设置了 CODEX_HOME，则使用该目录）。也可以在客户端的 MCP 设置中添加 stdio Server。名称为 mssh，Command 为二进制绝对路径，Arguments 为独立的参数。已有同名段时更新原段，避免重复。实际路径以本机生成结果为准。
 
 ```toml
 [mcp_servers.mssh]
@@ -144,9 +221,44 @@ command = "/absolute/path/to/mcp_ssh/bin/mssh"
 args = ["mcp", "serve", "--preset", "minimal"]
 ```
 
-使用自定义数据目录时，在 `args` 末尾追加 `"--data-dir", "/绝对路径"`。重新加载客户端，让客户端通过 stdio 启动 `mssh mcp serve`。首次可要求 Agent “只列出 MSSH 已登记的主机，不连接、不执行命令”，与 `mssh host list` 对照。预设决定工具展示范围，授权仍由 Daemon 策略决定。
+使用自定义数据目录时，生成命令同时传入 `--data-dir /绝对路径`，它会自动加入 args；手动配置也可以在 args 末尾追加 `"--data-dir", "/绝对路径"`。重新加载客户端，让客户端通过 stdio 启动 `mssh mcp serve`。首次可要求 Agent “只列出 MSSH 已登记的主机，不连接、不执行命令”，与 `mssh host list` 对照。预设决定工具展示范围，授权仍由 Daemon 策略决定。
 
-`--client` 也支持 `claude-code`、`claude-desktop`、`cursor`、`vscode`、`internal`、`generic`。生成配置不会自动安装或启动客户端。用 `mssh mcp serve --help` 查看预设。
+### 其他 MCP 客户端注册
+
+CLI 支持生成以下配置；替换 TARGET 为表中的标识。生成只打印内容，不会修改客户端配置。
+
+```sh
+mssh mcp config --client TARGET --command /absolute/path/to/mssh --preset debug
+```
+
+|客户端标识|如何使用输出|
+|---|---|
+|codex|合并 TOML 到 Codex 配置|
+|claude-code|在 Bash/Zsh 中核对并执行输出的 claude mcp add 命令；Windows 可在客户端配置界面手工填写命令及参数|
+|claude-desktop|合并 JSON 的 mcpServers 项；macOS 通常为 ~/Library/Application Support/Claude/claude_desktop_config.json，Windows 为 %APPDATA%/Claude/claude_desktop_config.json|
+|cursor|合并 JSON 的 mcpServers 项到 .cursor/mcp.json（工作区）或 ~/.cursor/mcp.json（用户）|
+|vscode|当前 Copilot 使用便携 mcpServers 格式，合并到工作区根 .mcp.json 或 Copilot 用户 mcp-config.json；也可通过 Agent Customizations 添加 Command (stdio)|
+|generic、internal|把 mcpServers.mssh 的 command 和 args 填入实际客户端的 stdio 配置|
+
+VS Code 旧版 Local 的 .vscode/mcp.json 使用顶层 servers（不是 mcpServers）；不要直接混用。参见 [VS Code MCP 配置参考](https://code.visualstudio.com/docs/agents/reference/mcp-configuration)。客户端版本、执行主机和配置目录有差异，以实际客户端设置为准。
+
+首次注册成功后，在客户端确认 mssh Server 已连接、能列出工具。正常使用由客户端启动 `mssh mcp serve`，不需要另外手工启动此命令；但本地 Daemon 必须运行。若客户端在容器、远程开发机等其他环境执行，二进制路径和 Daemon 必须在对应执行环境可达。
+
+预设：minimal 适合只读发现；debug 是默认 12 工具；full 暴露全部 24 个工具。可以重新生成配置并重启客户端更换预设。**工具可见不等于拥有操作权限。** 用 `mssh mcp serve --help` 查看选择项，完整工具和参数以 [MCP 接口](protocol/mcp-tools.md) 与内置 Skill 为准。
+
+### 安装 Agent 使用 Skill
+
+请使用包含当前 Skill 的新构建版本，不要从旧二进制提取旧文档。MCP 配置和 Skill 是两个独立步骤：工具由 `mcp serve` 发布，Skill 教 Agent 如何调用，并不会授予额外权限。
+
+```sh
+mssh mcp skills list
+mssh mcp skills show mssh
+mssh mcp skills install --dir /absolute/path/to/client/skills
+```
+
+省略 `--dir` 时安装到 `<data-dir>/skills`（默认 `~/.mssh/skills`），**不保证客户端自动发现这个目录**。显式 `--dir` 使用实际 Agent 客户端的 Skills 目录（例如 Codex 的用户 Skills 目录；具体路径以客户端配置为准），已有定制 Skill 请先备份，因为不同内容的同名内置文件会被更新。安装会写入六套 Skills，无须 Daemon 或远端连接。Windows PowerShell 使用该客户端实际的绝对路径。也可只将 [主 Skill](../internal/skills/mssh/SKILL.md) 放入客户端的 `mssh/SKILL.md`。
+
+主 Skill 是自包含的，包含 24 个 MCP 注册工具的选择表、实参示例、身份/租约/审批、日志和传输、计划/集群/编排、错误恢复及验收回执；其余五个为场景辅助。首次加载后让 Agent 只执行 `mssh_discover overview`，判断实际预设与可见资源，避免直接连接或执行命令。
 
 ## 6. 排错与退出
 
@@ -159,7 +271,7 @@ args = ["mcp", "serve", "--preset", "minimal"]
 
 退出前检查任务和传输状态，关闭不再使用的会话。用 `mssh daemon lock` 锁定凭据库，或用 `mssh daemon stop` 停止服务。紧急情况下 `mssh daemon emergency-stop` 会冻结调度、撤销租约并尝试停止任务，仍需核对远端结果。
 
-**验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启停、列表查询及 Codex 配置生成。未连接真实主机或执行远端写入，未验证真实客户端接入。开发版尚未完成独立验收，详见[交付报告](reports/phase-14/README.md)和[规模复测](reports/phase-14/scale.md)。
+**验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启停、列表查询及 Codex 配置生成。未连接真实主机或执行远端写入，未验证真实客户端接入。隔离测试候选曾通过独立验收；当前工作树及真实客户端、真实 Windows/Linux 等环境仍须复验。源码仓库中的验收报告位于 docs/reports/phase-14/。
 
 ### 自定义 MCP 工具集合
 
@@ -194,7 +306,7 @@ mssh credential add lab-login --target lab --user tester
 mssh credential list
 ```
 
-文件库后端按隐藏提示依次输入库主口令和新秘密。系统钥匙串后端无需库主口令，但每次新增、轮换、删除都要通过操作系统弹窗由操作者确认：macOS 请求管理员授权，Linux 请求 polkit 授权；拒绝、取消、无法验证或验证失败都会拒绝操作，不写入也不删除。系统钥匙串后端提交非空库主口令会返回 `INVALID_ARGUMENT`，不会把口令当作身份证明，也不会静默忽略。Windows Credential Manager 的写入验证尚未实现，当前一律拒绝，不能视为已验证支持。
+文件库后端按隐藏提示依次输入库主口令和新秘密。系统钥匙串后端无需库主口令，但每次新增、轮换、删除都要通过操作系统弹窗由操作者确认：macOS 请求管理员授权，Linux 请求 polkit 授权；拒绝、取消、无法验证或验证失败都会拒绝操作，不写入也不删除。系统钥匙串后端提交非空库主口令会返回 `INVALID_ARGUMENT`，不会把口令当作身份证明，也不会静默忽略。Windows Credential Manager 使用系统凭据提示验证同一账户，当前已有实现但尚无真实 Windows 原生验收记录；不能将交叉构建等同于原生通过。
 
 禁止通过命令行或管道传入秘密，命令要求交互式终端。默认阶段为 ssh，指定其他阶段可用 `--stage su` 或 `--stage sudo`。默认类型为 password，其他类型见 `mssh credential add --help`。private_key 按提示逐行输入 PEM，包含结束行，最多 64 KiB。相同名称和类型不能重复新增。新增不会自动修改主机的凭据引用。
 

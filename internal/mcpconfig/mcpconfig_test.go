@@ -80,3 +80,23 @@ func TestHTTPTransportAndUnknownClients(t *testing.T) {
 		t.Fatal("client list")
 	}
 }
+
+func TestClaudeCodeQuotesExecutableAndShellMetacharacters(t *testing.T) {
+	out, err := mcpconfig.Generate(mcpconfig.ClientClaudeCode, mcpconfig.Options{
+		Command: "/opt/MSSH tools/mssh",
+		Args:    []string{"mcp", "serve", "--data-dir", "/tmp/$HOME;test"},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := "claude mcp add mssh -- '/opt/MSSH tools/mssh' mcp serve --data-dir '/tmp/$HOME;test'\n"; out != want {
+		t.Fatalf("command = %q, want %q", out, want)
+	}
+}
+
+func TestVSCodeHintMatchesPortableConfiguration(t *testing.T) {
+	hint := mcpconfig.Hint(mcpconfig.ClientVSCode)
+	if !strings.Contains(hint, "mcp-config.json") || !strings.Contains(hint, ".mcp.json") {
+		t.Fatalf("portable mcpServers config is not a legacy editor mcp.json: %s", hint)
+	}
+}

@@ -1,0 +1,48 @@
+baseline: 10a97db3196efcafd2ae0ba5e6cd89fbf8714563
+product diff against 3497bad (lines):        0
+go version go1.27.5 darwin/arm64
+
+Baseline test summary (sandbox)
+test exit=1
+ok packages=53
+fail packages=20
+race exit=1
+ok packages=53
+fail packages=20
+
+Representative sandbox errors:
+    app_accessors_test.go:37: sshtest: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+    app_test.go:138: sshtest: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+    coverage_app2_services_test.go:117: status absent response = &{Service:worker Environment:absent Operation:status Kind:process Output:sysmon request failed with error: sysmond service not found
+
+Acceptance output:
+go run ./cmd/mssh-acceptance -suite all -out /tmp/mssh-final-10a97db/acceptance
+== acceptance suite ssh ==
+   FAIL: passed=140 failed=80 skipped=0 (10.35s) 80 failing test(s)
+== acceptance suite session ==
+   FAIL: passed=511 failed=77 skipped=0 (2.83s) 77 failing test(s)
+== acceptance suite transfer ==
+   FAIL: passed=314 failed=214 skipped=3 (14.64s) 214 failing test(s)
+== acceptance suite log ==
+   FAIL: passed=339 failed=149 skipped=5 (10.26s) 149 failing test(s)
+== acceptance suite container ==
+   FAIL: passed=274 failed=237 skipped=1 (9.47s) 237 failing test(s)
+== acceptance suite k8s ==
+   FAIL: passed=308 failed=228 skipped=1 (9.45s) 228 failing test(s)
+== acceptance suite mcp ==
+   FAIL: passed=89 failed=60 skipped=0 (2.07s) 60 failing test(s)
+== acceptance suite security ==
+   FAIL: passed=580 failed=55 skipped=1 (3.15s) 55 failing test(s)
+== acceptance suite performance ==
+   PASS: passed=0 failed=0 skipped=0 (4.07s) 
+evidence written to /tmp/mssh-final-10a97db/acceptance (acceptance.md, acceptance.json, acceptance.xml)
+exit status 1
+make: *** [acceptance] Error 1
+make exit=2
+
+Static retry with temporary caches:
+vet exit=0
+build exit=0
+0 issues.
+lint exit=0
+staticcheck exit=0

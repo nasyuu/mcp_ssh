@@ -297,9 +297,15 @@ func runSuite(goBin string, s Suite, verbose bool) SuiteResult {
 		}
 	case res.ExitCode == -1:
 		res.Status = "FAIL"
-	case res.Passed == 0 && res.Skipped == 0 && len(res.Benchmarks) == 0:
+	case s.Bench && len(res.Benchmarks) == 0:
+		res.Status = "SKIP"
+		res.Reason = "no benchmark measurements produced"
+	case res.Passed == 0 && len(res.Benchmarks) == 0:
 		res.Status = "SKIP"
 		res.Reason = "no tests or benchmarks executed"
+		if res.Skipped > 0 {
+			res.Reason = "all tests skipped"
+		}
 	default:
 		res.Status = "PASS"
 	}

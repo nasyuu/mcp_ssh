@@ -1,20 +1,19 @@
-# CLI V1 命令草案
+# CLI V1 参考与设计范围
 
-以下为目标语法，Phase 0 不提供可执行文件。内置命令同名时使用 mssh connect 显式选主机。安装时检测名称冲突，允许 mcp-ssh 别名。
+当前实际使用步骤见[人工使用手册](../usage.md)。所有命令以当前二进制的 `mssh --help` 及子命令 `--help` 为准；下表保留 V1 冻结设计范围，不能作为所有语法已实现的证明。
 
 ```sh
+mssh version
 mssh init --non-interactive
-mssh config import ./team-example
-mssh credential add test-common
-mssh mcp config --client codex
-mssh mcp doctor
-mssh connect node-a --profile test-login
-mssh session watch s1
-mssh session takeover s1
-mssh session release s1 --note "人工认证完成"
-mssh exec node-a "pwd" --output json --non-interactive
-mssh log node-a backend --since 10m
-mssh capture export cap1 --output diagnosis.zip
+mssh config validate
+mssh mcp config --client codex --preset minimal
+mssh doctor
+mssh daemon run
+# 以下在另一个终端运行
+mssh daemon status
+mssh host list --output json
+mssh session list
+mssh task list
 ```
 
 |命令族|应覆盖的动作|

@@ -25,15 +25,17 @@ for platform in $PLATFORMS; do
   os="${platform%/*}"
   arch="${platform#*/}"
   stage="$DIST/.stage/${os}_${arch}"
-  mkdir -p "$stage/examples/mcp" "$stage/docs/release" "$stage/docs/protocol"
+  mkdir -p "$stage/examples/mcp" "$stage/docs/release" "$stage/docs/protocol" "$stage/internal/skills/mssh"
   ext=""
   if [ "$os" = "windows" ]; then ext=".exe"; fi
   echo "building ${os}/${arch}"
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS" -o "$stage/mssh${ext}" ./cmd/mssh
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS" -o "$stage/mcp-ssh${ext}" ./cmd/mcp-ssh
   cp README.md CHANGELOG.md "$stage/"
+  cp docs/usage.md "$stage/docs/"
+  cp internal/skills/mssh/SKILL.md "$stage/internal/skills/mssh/"
   cp docs/release/upgrade.md "$stage/docs/release/"
-  cp docs/protocol/mcp-tools.md "$stage/docs/protocol/"
+  cp docs/protocol/{mcp-tools,events,error-codes}.md "$stage/docs/protocol/"
   cp examples/mcp/* "$stage/examples/mcp/"
   name="mssh_${VERSION}_${os}_${arch}"
   if [ "$os" = "windows" ]; then

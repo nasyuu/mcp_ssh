@@ -3,6 +3,9 @@
 遵循 Keep a Changelog 与 SemVer；条目引用任务与 Q 编号。
 
 ## [Unreleased]
+- 06b/13a Q168、Q171：人工使用手册覆盖三系统构建、内网离线部署和 MCP 注册；发行包补入手册及主 Skill；修正 Claude Code shell 路径引用和 VS Code Copilot 配置位置说明。
+- 12b/06a Q160、Q153：扩充内置 mssh Agent 使用指南及专题 Skills，加入 24 个工具/24 条示例的契约检验；修正日志、Capture、诊断对象数组 Schema，保持原后端权限和工具集合。
+- 14d Q223 D16：验收全跳过或性能套件没有实际基准测量时返回 SKIP，避免误报 PASS；补充红绿回归。
 - 14a Q201 覆盖率补强：全仓 Go 语句覆盖率 89.7%（36965/41229）、估算行 90.4%（40130/44407），各模块目标达标；修复 files `key[index]` 数组路径、Files.Move、helm.install、mkdir 模式、诊断递归脱敏、Kubernetes workload kind/name、shellparse 3 项风险判定缺陷。
 - 14a D2–D5 稳定性修复：termx 探针输出过滤 bash setpgid 噪声（普通命令输出保持原样，strict probes 显式启用）、event 并发测试记账、app 上传取消清理测试竞态。
 - 06b Q150 文档校正：MCP 最终注册 24 个工具（23 个目录独立名 + mssh_command），full 预设 24、deployment 21。

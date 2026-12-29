@@ -1,0 +1,9 @@
+SBOM written: dist/rc-10a97db/sbom.cdx.json (115 modules)
+building darwin/amd64
+building darwin/arm64
+building linux/amd64
+building linux/arm64
+building windows/amd64
+building windows/arm64
+manifest written: 6 packages, version 1.0.0
+release artifacts written to dist/rc-10a97db

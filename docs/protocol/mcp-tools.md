@@ -1,5 +1,7 @@
 # MCP V1 工具契约草案
 
+实际使用以运行时 `mssh_discover describe` 返回的 Schema 为准；Agent 的完整操作流程、聚合工具映射和校验过的示例见 [内置 mssh Skill](../../internal/skills/mssh/SKILL.md)。本页目录包含设计阶段的聚合能力名称，并非全部独立注册名。当前 `full` 为 24 个工具。`mssh_log` 的 `sources`、`triggers` 与 `mssh_capture`/`mssh_diagnose` 的 `sources` 为对象数组，不是字符串数组。
+
 默认启动 mssh mcp serve --preset debug。stdio 只写协议。协商客户端支持的协议和扩展，不支持 Tasks 时仍能按 task_id 轮询。Streamable HTTP 默认关闭，启用默认回环，网络启用前独立认证、加密与访问范围。管理操作不在远程接口暴露。
 
 ## 工具目录
@@ -44,16 +46,16 @@
 - 示例为业务载荷，省略协议外壳。等待结束时仍在执行的请求返回已受理状态。ok 表示本次调用是否受理或查询成功，任务结论看 status 与 remote_state。
 
 ```json
-{"name":"mssh_exec","arguments":{"session_id":"s1","command":"pwd","mode":"auto","timeout":30}}
+{"name":"mssh_exec","arguments":{"session_id":"s1","command":"pwd","mode":"auto","timeout_seconds":30}}
 ```
 ```json
-{"ok":true,"task_id":"t1","status":"running","remote_state":"running","meta":{"truncated":false}}
+{"ok":true,"data":{"id":"t1","status":"running","remote_state":"running"},"meta":{"task_id":"t1","status":"running","remote_state":"running"}}
 ```
 ```json
-{"name":"mssh_task","arguments":{"action":"output","task_id":"t1","cursor":"c1"}}
+{"name":"mssh_task","arguments":{"action":"output","task_id":"t1","cursor":128}}
 ```
 ```json
-{"ok":false,"status":"denied","error":{"code":"PERMISSION_DENIED","retryable":false,"approval_available":false}}
+{"ok":false,"error":{"code":"PERMISSION_DENIED","retryable":false,"approval_available":false}}
 ```
 
 支持 mssh://hosts、mssh://sessions/s1、mssh://tasks/t1/output、mssh://captures/c1/summary、mssh://plans/p1/diff、mssh://services/backend。每读重新授权并提供等价 Tool。事件断开后按[游标续读](events.md)。错误映射见[错误码](error-codes.md)。

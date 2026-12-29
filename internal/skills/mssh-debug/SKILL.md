@@ -5,18 +5,18 @@ description: 故障排查：组合会话、命令执行和人工接管定位服�
 
 # 故障排查流程
 
-目标：在最小权限下定位问题，不改变线上状态，必要时交给人工。
+目标：在最小权限下定位问题，不改变线上状态，必要时交给人工。遵循同目录下的 `mssh` 主 Skill（`../mssh/SKILL.md`）中的目标绑定、审批与结果核验规则，以实际工具 Schema 为准。
 
 ## 步骤
 
 1. `mssh_discover` 确认模式（readonly/debug/operations）和可用主机。
 2. `mssh_connect` 打开目标主机会话，purpose 写明排查原因。
-3. 优先只读命令：`systemctl status`、`journalctl -n 200`、`ss -lntp`、`df -h`、`ps aux`。
-4. 需要重启或修改时：operations 模式下可能自动放行；debug 模式会返回 APPROVAL_REQUIRED，交由人工审批，不要重复提交。
-5. 需要人工输入（交互式命令、二次验证）时用 `mssh_handover`（action=request，写明 reason）。
+3. 优先结构化日志、诊断及服务状态工具；仅在许可 Shell 时执行有界只读命令：`systemctl status`、`journalctl -n 200`、`ss -lntp`、`df -h`、`ps aux`。
+4. 需要重启或修改时，先确认用户授权范围及变更计划；实际策略决定许可、人工审批或拒绝。收到 APPROVAL_REQUIRED 等待人工批准，保持原请求；拒绝时停止。
+5. 需要人工认证时，停止输入，把实际 session ID 和步骤告知操作者，由其接管同一会话；按需释放自己的控制权。交还后 `mssh_handover` 的 request 用于请求自己的控制权，随后核实身份和新租约。
 6. 结论中列出：现象、证据（命令与输出片段）、影响范围、建议动作。
 
 ## 禁止
 
 - 不要在排查中使用 `rm`、`kill -9`、修改配置文件等破坏性操作，除非任务明确要求且已获审批。
-- 不要将输出中的敏感信息（密钥、令牌）复制到结论中；MSSH 已自动脱敏。
+- 不要将输出中的敏感信息（密钥、令牌）复制到结论中；即使 MSSH 已脱敏也应复核。

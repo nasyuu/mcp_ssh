@@ -1,0 +1,7 @@
+--- FAIL: TestRunSuiteDoesNotPassWhenAllTestsSkipped (0.26s)
+    coverage_main_test.go:354: all-skipped suite must not pass: {Name:security Packages:[] Status:PASS Reason: Duration:0.261569666 ExitCode:0 Passed:0 Failed:0 Skipped:1 Benchmarks:[] Tests:[{Package:p Name:TestUnavailable Action:skip Elapsed:0 Output:}]}
+--- FAIL: TestRunSuiteRequiresActualBenchmarkForPerformance (0.28s)
+    coverage_main_test.go:362: performance suite without measurements must not pass: {Name:performance Packages:[] Status:PASS Reason: Duration:0.274744416 ExitCode:0 Passed:1 Failed:0 Skipped:0 Benchmarks:[] Tests:[{Package:p Name:TestUnrelated Action:pass Elapsed:0 Output:}]}
+FAIL
+FAIL	mssh/cmd/mssh-acceptance	0.821s
+FAIL

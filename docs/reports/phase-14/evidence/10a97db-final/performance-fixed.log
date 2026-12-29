@@ -1,0 +1,4 @@
+go run ./cmd/mssh-acceptance -suite performance -out /tmp/mssh-final-10a97db/performance-fixed/performance
+== acceptance suite performance ==
+   PASS: passed=0 failed=0 skipped=0 (4.14s) 
+evidence written to /tmp/mssh-final-10a97db/performance-fixed/performance (acceptance.md, acceptance.json, acceptance.xml)

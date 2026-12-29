@@ -345,3 +345,20 @@ func TestCoverageIOWriter(t *testing.T) {
 		t.Fatalf("file content = %q, %v", data, err)
 	}
 }
+
+func TestRunSuiteDoesNotPassWhenAllTestsSkipped(t *testing.T) {
+	lines := `{"Action":"skip","Package":"p","Test":"TestUnavailable"}` + "\n" +
+		`{"Action":"pass","Package":"p"}` + "\n"
+	res := runSuite(fakeGo(t, 0, lines), Suite{Name: "security"}, false)
+	if res.Status != "SKIP" || res.Passed != 0 || res.Skipped != 1 {
+		t.Fatalf("all-skipped suite must not pass: %+v", res)
+	}
+}
+
+func TestRunSuiteRequiresActualBenchmarkForPerformance(t *testing.T) {
+	lines := `{"Action":"pass","Package":"p","Test":"TestUnrelated"}` + "\n"
+	res := runSuite(fakeGo(t, 0, lines), Suite{Name: "performance", Bench: true}, false)
+	if res.Status != "SKIP" || len(res.Benchmarks) != 0 {
+		t.Fatalf("performance suite without measurements must not pass: %+v", res)
+	}
+}

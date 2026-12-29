@@ -1,0 +1,7 @@
+ok  	mssh/cmd/mssh-acceptance	0.876s
+test exit=0
+ok  	mssh/cmd/mssh-acceptance	1.878s
+race exit=0
+vet exit=0
+format exit=0
+diff exit=0

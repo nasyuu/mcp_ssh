@@ -83,6 +83,17 @@ func diagnosticCatalog(c map[string]toolDef) {
 			Require("host").Build(),
 		handler: (*Server).toolDiagnose,
 	}
+	// SchemaBuilder defaults arrays to strings. These fields decode into
+	// slices of structs, so advertise object items to MCP clients.
+	for tool, fields := range map[string][]string{
+		ToolLog: {"sources", "triggers"}, ToolCapture: {"sources"}, ToolDiagnose: {"sources"},
+	} {
+		props := c[tool].schema["properties"].(map[string]any)
+		for _, field := range fields {
+			prop := props[field].(map[string]any)
+			prop["items"] = map[string]any{"type": "object"}
+		}
+	}
 }
 
 type logToolArgs struct {
