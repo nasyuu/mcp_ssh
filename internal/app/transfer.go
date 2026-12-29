@@ -24,7 +24,8 @@ type TransferCopyRequest struct {
 	PreserveMode bool   `json:"preserve_mode,omitempty"`
 	PreserveTime bool   `json:"preserve_time,omitempty"`
 	// Protocol selects the file data channel: "" or "auto" keeps SFTP with
-	// the exec-stream fallback (Q85), "scp" uses legacy SCP sessions (Q85).
+	// the exec-stream fallback (Q85), "scp" uses legacy SCP sessions (Q85),
+	// "direct" copies between two remote hosts without the daemon relay (Q89).
 	Protocol   string `json:"protocol,omitempty"`
 	MaxBytes   int64  `json:"max_bytes,omitempty"`
 	RateLimit  int64  `json:"rate_limit,omitempty"`
@@ -233,6 +234,13 @@ func (f *Files) TransferCopy(ctx context.Context, client policy.ClientInfo, req 
 	}
 	if req.Protocol == TransferChannelSCP {
 		return f.transferSCP(ctx, client, req)
+	}
+	if req.Protocol == TransferChannelDirect {
+		res, err := f.transferDirect(ctx, client, req)
+		if err != nil {
+			return TransferResult{}, classifyFileError(err)
+		}
+		return res, nil
 	}
 	if req.Async {
 		return f.transferCopyAsync(ctx, client, req)

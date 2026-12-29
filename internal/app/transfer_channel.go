@@ -43,6 +43,31 @@ func validateTransferProtocol(req TransferCopyRequest) error {
 	switch strings.ToLower(strings.TrimSpace(req.Protocol)) {
 	case "", "auto":
 		return nil
+	case TransferChannelDirect:
+		if req.Resume {
+			return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not support resume")
+		}
+		if req.Retry != 0 {
+			return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not retry or replay a failed or disconnected transfer")
+		}
+		if req.Async {
+			return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not support asynchronous jobs")
+		}
+		if req.MaxBytes > 0 {
+			return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not support partial transfers")
+		}
+		for _, t := range []Target{req.Source, req.Destination} {
+			if t.local() {
+				return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer requires two remote hosts")
+			}
+			if t.Session != "" {
+				return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not support session-scoped targets")
+			}
+			if t.Container != "" || t.Pod != "" {
+				return errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer does not support container or pod targets")
+			}
+		}
+		return nil
 	case TransferChannelSCP:
 		if req.Resume {
 			return errcode.New(errcode.CodeCapabilityUnavailable, "scp does not support resume")

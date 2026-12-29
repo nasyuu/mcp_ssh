@@ -47,18 +47,22 @@ const (
 
 // Action vocabulary: domain.verb. Each action has a baseline per mode.
 const (
-	ActionHostRead            = "host.read"
-	ActionHostWrite           = "host.write"
-	ActionHostDelete          = "host.delete"
-	ActionSessionOpen         = "session.open"
-	ActionSessionObserve      = "session.observe"
-	ActionSessionWrite        = "session.write"
-	ActionSessionTakeover     = "session.takeover"
-	ActionTaskExec            = "task.exec"
-	ActionFileRead            = "file.read"
-	ActionFileWrite           = "file.write"
-	ActionFileDelete          = "file.delete"
-	ActionFileTransfer        = "file.transfer"
+	ActionHostRead        = "host.read"
+	ActionHostWrite       = "host.write"
+	ActionHostDelete      = "host.delete"
+	ActionSessionOpen     = "session.open"
+	ActionSessionObserve  = "session.observe"
+	ActionSessionWrite    = "session.write"
+	ActionSessionTakeover = "session.takeover"
+	ActionTaskExec        = "task.exec"
+	ActionFileRead        = "file.read"
+	ActionFileWrite       = "file.write"
+	ActionFileDelete      = "file.delete"
+	ActionFileTransfer    = "file.transfer"
+	// ActionDirectTransfer authorises a host-to-host copy that bypasses the
+	// daemon relay (Q89). It is separate from file.transfer so the baseline can
+	// require an independent approval for each endpoint.
+	ActionDirectTransfer      = "file.direct_transfer"
 	ActionServiceRead         = "service.read"
 	ActionServiceRestart      = "service.restart"
 	ActionDeploy              = "deploy.run"
@@ -97,7 +101,7 @@ const (
 var Actions = []string{
 	ActionHostRead, ActionHostWrite, ActionHostDelete,
 	ActionSessionOpen, ActionSessionObserve, ActionSessionWrite, ActionSessionTakeover,
-	ActionTaskExec, ActionFileRead, ActionFileWrite, ActionFileDelete, ActionFileTransfer,
+	ActionTaskExec, ActionFileRead, ActionFileWrite, ActionFileDelete, ActionFileTransfer, ActionDirectTransfer,
 	ActionServiceRead, ActionServiceRestart, ActionDeploy, ActionSystemChange,
 	ActionLogRead, ActionCaptureExport, ActionContainerExec,
 	ActionContainerRead, ActionContainerWrite, ActionContainerPrivileged,
@@ -144,6 +148,7 @@ var baselines = map[string]baseline{
 	ActionSessionOpen:      allAllow(),
 	ActionTaskExec:         allAllow(), // structured level-1 execution; L2/L3 handled separately
 	ActionFileTransfer:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionDirectTransfer:   asksFor(),
 	ActionSessionWrite:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
 	ActionFileWrite:        modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
 	ActionServiceRestart:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),

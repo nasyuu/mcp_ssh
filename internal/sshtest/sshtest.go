@@ -5,6 +5,7 @@ package sshtest
 import (
 	"crypto/ed25519"
 	"crypto/rand"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -412,7 +413,7 @@ func (s *Server) handleConn(conn net.Conn) {
 			if err != nil {
 				continue
 			}
-			go s.handleSession(sconn.User(), ch, creqs)
+			go s.handleSession(sconn, sconn.User(), ch, creqs)
 		case "direct-tcpip":
 			go s.handleTCPIP(nch)
 		default:
@@ -476,9 +477,12 @@ type ptyInfo struct {
 type session struct {
 	server *Server
 	user   string
-	mu     sync.Mutex
-	proc   *os.Process
-	master *os.File
+	conn   ssh.Conn
+	// agentForward records an accepted auth-agent-req@openssh.com request.
+	agentForward bool
+	mu           sync.Mutex
+	proc         *os.Process
+	master       *os.File
 	// execPid is the process group leader of a running exec command
 	// (zero for shells); "signal" requests are forwarded to it.
 	execPid int
@@ -521,9 +525,9 @@ func (sess *session) forwardSignal(name string) error {
 	return syscall.Kill(-pid, sig)
 }
 
-func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Request) {
+func (s *Server) handleSession(conn ssh.Conn, user string, ch ssh.Channel, reqs <-chan *ssh.Request) {
 	defer func() { _ = ch.Close() }()
-	sess := &session{server: s, user: user}
+	sess := &session{server: s, user: user, conn: conn}
 	var ptyReq *ptyInfo
 	var envs []string
 	started := false
@@ -599,6 +603,17 @@ func (s *Server) handleSession(user string, ch ssh.Channel, reqs <-chan *ssh.Req
 				err = sess.forwardSignal(p.Signal)
 			}
 			_ = req.Reply(err == nil, nil)
+		case "auth-agent-req@openssh.com":
+			// The client asks the server to open auth-agent@openssh.com
+			// channels back to it whenever a process inside this session
+			// wants to authenticate onward. Only accept before the session
+			// starts, like sshd.
+			if started || sess.conn == nil {
+				_ = req.Reply(false, nil)
+				continue
+			}
+			sess.agentForward = true
+			_ = req.Reply(true, nil)
 		case "xon-xoff", "break":
 			_ = req.Reply(true, nil)
 		default:
@@ -612,6 +627,64 @@ func (sess *session) home() string {
 		return u.Home
 	}
 	return sess.server.env.root
+}
+
+// startAgentForward listens on a private unix socket for the duration of one
+// session and relays each connection to an agent channel back to the client.
+func (sess *session) startAgentForward() (string, func(), error) {
+	dir, err := os.MkdirTemp(sess.server.env.root, "mssh-agent-")
+	if err != nil {
+		return "", nil, err
+	}
+	// sockaddr_un paths are limited to roughly 104 bytes on BSD/macOS, while
+	// a test environment root can already be close to that. Bind through a
+	// short symlink in the system temp directory and keep the observable
+	// directory under the fixture root so cleanup stays visible to tests.
+	var rb [8]byte
+	_, _ = rand.Read(rb[:])
+	link := filepath.Join(os.TempDir(), "mssh-a-"+hex.EncodeToString(rb[:]))
+	if err := os.Symlink(dir, link); err != nil {
+		_ = os.RemoveAll(dir)
+		return "", nil, err
+	}
+	sock := filepath.Join(link, "agent.sock")
+	ln, err := net.Listen("unix", sock)
+	if err != nil {
+		_ = os.Remove(link)
+		_ = os.RemoveAll(dir)
+		return "", nil, err
+	}
+	var once sync.Once
+	cleanup := func() {
+		once.Do(func() {
+			_ = ln.Close()
+			_ = os.Remove(link)
+			_ = os.RemoveAll(dir)
+		})
+	}
+	go func() {
+		for {
+			local, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			go func() {
+				defer func() { _ = local.Close() }()
+				remote, reqs, err := sess.conn.OpenChannel("auth-agent@openssh.com", nil)
+				if err != nil {
+					return
+				}
+				defer func() { _ = remote.Close() }()
+				go ssh.DiscardRequests(reqs)
+				go func() {
+					_, _ = io.Copy(remote, local)
+					_ = remote.CloseWrite()
+				}()
+				_, _ = io.Copy(local, remote)
+			}()
+		}
+	}()
+	return sock, cleanup, nil
 }
 
 func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, envs []string, command string) {
@@ -646,6 +719,22 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 		"MSSHTEST_ROOT=" + sess.server.env.root,
 	}
 	env = append(env, envs...)
+
+	// Emulated agent forwarding: when the client requested it, expose a
+	// private unix socket in SSH_AUTH_SOCK and bridge every connection on it
+	// to an auth-agent@openssh.com channel opened back to the SSH client.
+	cleanupAgent := func() {}
+	if sess.agentForward {
+		sock, cleanup, err := sess.startAgentForward()
+		if err != nil {
+			_ = start.Reply(false, nil)
+			_ = ch.Close()
+			return
+		}
+		cleanupAgent = cleanup
+		defer cleanupAgent()
+		env = append(env, "SSH_AUTH_SOCK="+sock)
+	}
 
 	var cmd *exec.Cmd
 	if command == "" {
@@ -720,6 +809,7 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 		sess.mu.Lock()
 		sess.execPid = 0
 		sess.mu.Unlock()
+		cleanupAgent()
 		writeExitStatus(ch, err)
 		_ = ch.CloseWrite()
 		_ = ch.Close()

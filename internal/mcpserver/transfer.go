@@ -45,7 +45,7 @@ func transferCatalog(c map[string]toolDef) {
 		Prop("overwrite", "boolean", "replace existing destinations").
 		Prop("preserve_mode", "boolean", "copy the source permission bits").
 		Prop("preserve_time", "boolean", "copy the source modification time").
-		Prop("protocol", "string", "copy: auto (default, SFTP then exec stream) or scp; sync: auto/native (built-in mirror) or rsync (same-host incremental)").
+		Prop("protocol", "string", "copy: auto (default, SFTP then exec stream), scp, or direct (separately approved host-to-host copy without the daemon relay); sync: auto/native (built-in mirror) or rsync (same-host incremental)").
 		Prop("resume", "boolean", "copy: continue from a verified partial file").
 		Prop("retry", "integer", "copy: additional attempts after transient failures").
 		Prop("rate_limit", "integer", "copy: bytes per second limit (0 = unlimited)").
