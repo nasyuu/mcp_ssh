@@ -1,6 +1,7 @@
 package container
 
 import (
+	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
@@ -77,6 +78,12 @@ func (n *NativeClient) now() time.Time {
 
 // get performs a GET against the engine API and returns the response body.
 func (n *NativeClient) get(ctx context.Context, path string, query url.Values) ([]byte, string, error) {
+	return n.do(ctx, http.MethodGet, path, query, nil)
+}
+
+// do performs one request against the configured engine socket and returns
+// the response body and content type. It never tries another socket.
+func (n *NativeClient) do(ctx context.Context, method, path string, query url.Values, payload []byte) ([]byte, string, error) {
 	if strings.TrimSpace(n.Socket) == "" {
 		return nil, "", errcode.New(errcode.CodeCapabilityUnavailable, "container native API socket is not configured")
 	}
@@ -87,24 +94,31 @@ func (n *NativeClient) get(ctx context.Context, path string, query url.Values) (
 	if len(query) > 0 {
 		u += "?" + query.Encode()
 	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, nil)
+	var requestBody io.Reader
+	if payload != nil {
+		requestBody = bytes.NewReader(payload)
+	}
+	req, err := http.NewRequestWithContext(ctx, method, u, requestBody)
 	if err != nil {
 		return nil, "", errcode.Wrap(errcode.CodeInvalidArgument, "build container native API request", err)
+	}
+	if payload != nil {
+		req.Header.Set("Content-Type", "application/json")
 	}
 	resp, err := n.http.Do(req)
 	if err != nil {
 		return nil, "", nativeTransportError(ctx, err)
 	}
 	defer func() { _ = resp.Body.Close() }()
-	body, err := io.ReadAll(resp.Body)
+	responseBody, err := io.ReadAll(resp.Body)
 	if err != nil {
 		return nil, "", nativeTransportError(ctx, err)
 	}
 	contentType := resp.Header.Get("Content-Type")
 	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
-		return nil, contentType, nativeStatusError(resp.StatusCode, body)
+		return nil, contentType, nativeStatusError(resp.StatusCode, responseBody)
 	}
-	return body, contentType, nil
+	return responseBody, contentType, nil
 }
 
 // nativeTransportError classifies dial, DNS-less Unix socket and context

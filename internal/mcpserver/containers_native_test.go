@@ -27,3 +27,26 @@ func TestContainerToolTransportArgument(t *testing.T) {
 		t.Fatalf("default request = %+v", f.containerReq)
 	}
 }
+
+// TestContainerToolTransportArgumentWrites proves the MCP container tool
+// forwards an explicit native transport for change operations too, so the
+// native adapter is reachable from MCP with per-action authorisation (Q100, Q140).
+func TestContainerToolTransportArgumentWrites(t *testing.T) {
+	f := newFeatureBackend()
+	h := startContainerFeature(t, f)
+
+	res, _ := h.callTool(t, "mssh_container", map[string]any{"action": "container.run", "image": "nginx:1.25", "name": "web", "transport": "native"})
+	if !res.OK {
+		t.Fatalf("native run failed: %+v", res)
+	}
+	if f.containerReq.Action != "container.run" || f.containerReq.Transport != "native" || f.containerReq.Run == nil || f.containerReq.Run.Image != "nginx:1.25" {
+		t.Fatalf("native run request = %+v", f.containerReq)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.stop", "id": "web", "args": map[string]any{"timeout": 5}, "transport": "native"})
+	if !res.OK {
+		t.Fatalf("native stop failed: %+v", res)
+	}
+	if f.containerReq.Action != "container.stop" || f.containerReq.Transport != "native" || f.containerReq.ID != "web" {
+		t.Fatalf("native stop request = %+v", f.containerReq)
+	}
+}

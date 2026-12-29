@@ -64,3 +64,28 @@ func TestContainerNativeActionsKnown(t *testing.T) {
 		t.Fatalf("engine with native rule: %v", err)
 	}
 }
+
+// TestContainerPrivilegedNeedsExplicitGrant verifies that privileged
+// containers, sensitive mounts and secret-like environment variables are
+// denied by default but can be granted with an explicit container.privileged
+// rule (Q140).
+func TestContainerPrivilegedNeedsExplicitGrant(t *testing.T) {
+	for _, mode := range []config.Mode{config.ModeReadonly, config.ModeOperations, config.ModeAutomation, config.ModeDebug} {
+		e := engine(t, mode)
+		if dec := e.Decide(agentRequest(policy.ActionContainerPrivileged)); dec.Effect != policy.Deny {
+			t.Fatalf("mode %s: privileged should be denied by default, got %+v", mode, dec)
+		}
+	}
+	e := engine(t, config.ModeOperations, config.Policy{
+		Name: "privileged", Effect: "allow",
+		Match: config.Match{Actions: []string{policy.ActionContainerPrivileged}},
+	})
+	dec := e.Decide(agentRequest(policy.ActionContainerPrivileged))
+	if dec.Effect != policy.Allow || dec.Policy != "privileged" {
+		t.Fatalf("explicit privileged rule = %+v", dec)
+	}
+	// The privileged grant alone must not allow writing containers.
+	if dec := e.Decide(agentRequest(policy.ActionContainerNativeWrite)); dec.Effect != policy.Deny {
+		t.Fatalf("privileged grant leaked to native write: %+v", dec)
+	}
+}
