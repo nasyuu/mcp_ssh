@@ -839,3 +839,32 @@ func (d *Diagnostics) Diagnose(ctx context.Context, client policy.ClientInfo, re
 	}
 	return result, nil
 }
+
+// ReadRange uses fixed-size blocks so POSIX dd can seek directly on large
+// regular files without GNU-specific byte flags. Discard alignment padding.
+func (o remoteOpener) ReadRange(ctx context.Context, src logsource.Source, off int64, size int) ([]byte, error) {
+	if off < 0 || size <= 0 || size > 4<<20 || src.Compressed || !isWatchFile(src.Kind) {
+		return nil, errcode.New(errcode.CodeInvalidArgument, "invalid log file range")
+	}
+	if _, err := logsource.CommandFor(src); err != nil {
+		return nil, err
+	}
+	block := int64(min(size, 64<<10))
+	skip := off / block
+	padding := int(off % block)
+	blocks := (int64(padding+size) + block - 1) / block
+	cmd := fmt.Sprintf("dd bs=%d skip=%d count=%d < %s", block, skip, blocks, logsource.ShellQuote(src.Path))
+	result, err := o.runner.run(ctx, cmd)
+	if err != nil {
+		return nil, err
+	}
+	if result.ExitCode == nil || *result.ExitCode != 0 || result.StdoutTruncated {
+		return nil, errcode.New(errcode.CodeConnectionFailed, "bounded log read failed; check dd and file access")
+	}
+	if len(result.Stdout) < padding+size {
+		return nil, io.ErrUnexpectedEOF
+	}
+	return []byte(result.Stdout[padding : padding+size]), nil
+}
+
+func isWatchFile(kind string) bool { return kind == "" || kind == "file" || kind == "rotated" }

@@ -44,18 +44,23 @@ type Gap struct {
 
 // Position is the persisted read position of one source (Q66).
 type Position struct {
-	Source      string    `json:"source"`
-	Dev         uint64    `json:"dev,omitempty"`
-	Ino         uint64    `json:"ino,omitempty"`
-	Offset      int64     `json:"offset"`
-	Lines       int       `json:"lines"`
-	Events      uint64    `json:"events"`
-	LastEventID string    `json:"last_event_id,omitempty"`
-	LastTime    time.Time `json:"last_time,omitempty"`
-	Fingerprint string    `json:"fingerprint,omitempty"`
-	HeadHash    string    `json:"head_hash,omitempty"`
-	Tail        string    `json:"tail,omitempty"`
-	UpdatedAt   time.Time `json:"updated_at"`
+	// The previous event can receive continuation lines after a live append.
+	// Store only its extent, never the raw log content.
+	OverlapBytes int              `json:"overlap_bytes,omitempty"`
+	OverlapLines int              `json:"overlap_lines,omitempty"`
+	Format       logsource.Format `json:"format,omitempty"`
+	Source       string           `json:"source"`
+	Dev          uint64           `json:"dev,omitempty"`
+	Ino          uint64           `json:"ino,omitempty"`
+	Offset       int64            `json:"offset"`
+	Lines        int              `json:"lines"`
+	Events       uint64           `json:"events"`
+	LastEventID  string           `json:"last_event_id,omitempty"`
+	LastTime     time.Time        `json:"last_time,omitempty"`
+	Fingerprint  string           `json:"fingerprint,omitempty"`
+	HeadHash     string           `json:"head_hash,omitempty"`
+	Tail         string           `json:"tail,omitempty"`
+	UpdatedAt    time.Time        `json:"updated_at"`
 }
 
 // Checkpoint is a named or temporary saved set of positions (Q66).
@@ -319,15 +324,24 @@ func (w *Watcher) Start(ctx context.Context) error {
 	w.mu.Unlock()
 	go func() {
 		defer close(done)
-		_ = w.PollOnce(runCtx)
+		drainReady := make(chan struct{})
+		close(drainReady)
+		pending, _ := w.poll(runCtx, nil)
 		ticker := time.NewTicker(interval)
 		defer ticker.Stop()
 		for {
+			// Drain backlogged files without re-running unrelated command sources.
+			var ready <-chan struct{}
+			if len(pending) > 0 {
+				ready = drainReady
+			}
 			select {
 			case <-runCtx.Done():
 				return
 			case <-ticker.C:
-				_ = w.PollOnce(runCtx)
+				pending, _ = w.poll(runCtx, nil)
+			case <-ready:
+				pending, _ = w.poll(runCtx, pending)
 			}
 		}
 	}()
@@ -385,23 +399,32 @@ func (w *Watcher) SetFilter(f logsource.Filter) error {
 
 // PollOnce reads every source once and evaluates silence triggers.
 func (w *Watcher) PollOnce(ctx context.Context) error {
+	_, err := w.poll(ctx, nil)
+	return err
+}
+
+func (w *Watcher) poll(ctx context.Context, only map[string]bool) (map[string]bool, error) {
 	if ctx == nil {
 		ctx = context.Background()
 	}
 	w.mu.Lock()
 	if w.paused {
 		w.mu.Unlock()
-		return nil
+		return nil, nil
 	}
 	now := w.nowTime()
 	sources := append([]logsource.Source(nil), w.cfg.Sources...)
+	pending := make(map[string]bool)
 	var errs []string
 	for _, src := range sources {
+		if only != nil && !only[sourceKey(src)] {
+			continue
+		}
 		if err := ctx.Err(); err != nil {
 			errs = append(errs, err.Error())
 			break
 		}
-		if err := w.pollSourceLocked(ctx, src, now); err != nil {
+		if err := w.pollSourceLocked(ctx, src, now, pending); err != nil {
 			errs = append(errs, fmt.Sprintf("%s: %v", sourceKey(src), err))
 		}
 	}
@@ -420,9 +443,9 @@ func (w *Watcher) PollOnce(ctx context.Context) error {
 		cb()
 	}
 	if len(errs) > 0 {
-		return errors.New("logwatch: poll: " + strings.Join(errs, "; "))
+		return pending, errors.New("logwatch: poll: " + strings.Join(errs, "; "))
 	}
-	return nil
+	return pending, nil
 }
 
 func (w *Watcher) sourceFailedLocked(key string, _ logsource.Source, now time.Time, err error) {
@@ -448,7 +471,7 @@ func (w *Watcher) addGapLocked(g Gap) {
 	}
 }
 
-func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, now time.Time) error {
+func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, now time.Time, pending map[string]bool) error {
 	if w.cfg.Opener == nil {
 		err := errors.New("no opener configured")
 		w.sourceFailedLocked(sourceKey(src), src, now, err)
@@ -483,6 +506,13 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 			pos = nil
 		}
 	}
+	if r, ok := w.cfg.Opener.(rangeSource); ok && file && !src.Compressed && !strings.HasSuffix(strings.ToLower(src.Path), ".gz") {
+		err := w.pollWindowLocked(ctx, r, src, st, pos, now, pending)
+		if err != nil {
+			w.sourceFailedLocked(key, src, now, err)
+		}
+		return err
+	}
 	rc, err := w.cfg.Opener.Open(ctx, src)
 	if err != nil {
 		w.sourceFailedLocked(key, src, now, err)
@@ -494,10 +524,7 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 		w.sourceFailedLocked(key, src, now, rerr)
 		return rerr
 	}
-	if w.disconnected[key] {
-		delete(w.disconnected, key)
-		w.addGapLocked(Gap{Source: key, Kind: GapReconnected, Detail: "source readable again; resuming from the last checkpoint", At: now, FromSeq: w.seq + 1})
-	}
+	w.reconnectedLocked(key, now)
 	opts := src.ParseOptions()
 	if file {
 		complete := bytes.LastIndexByte(data, '\n') + 1
@@ -841,4 +868,11 @@ func (w *Watcher) ResetTrigger(id string) error {
 	t.message = ""
 	t.done = make(chan struct{})
 	return nil
+}
+
+func (w *Watcher) reconnectedLocked(key string, now time.Time) {
+	if w.disconnected[key] {
+		delete(w.disconnected, key)
+		w.addGapLocked(Gap{Source: key, Kind: GapReconnected, Detail: "source readable again; resuming from the last checkpoint", At: now, FromSeq: w.seq + 1})
+	}
 }

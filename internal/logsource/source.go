@@ -673,3 +673,25 @@ func ResolveSourcePath(dir, p string) string {
 // itoa is shared with parse.go; keep strconv imported for command building
 // helpers that format ports or pids.
 var _ = strconv.Itoa
+
+// ReadRange reads a byte range from an uncompressed file inside Root.
+func (o FileOpener) ReadRange(ctx context.Context, src Source, off int64, size int) ([]byte, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+	if off < 0 || size < 0 || size > 4<<20 || src.Compressed || strings.HasSuffix(strings.ToLower(src.Path), ".gz") {
+		return nil, fmt.Errorf("logsource: invalid file range")
+	}
+	rootPath := o.Root
+	if rootPath == "" {
+		rootPath = "."
+	}
+	f, err := os.OpenInRoot(rootPath, filepath.FromSlash(src.Path))
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = f.Close() }()
+	data := make([]byte, size)
+	_, err = f.ReadAt(data, off)
+	return data, err
+}
