@@ -374,7 +374,14 @@ func (s *Shell) RunFileProbe(ctx context.Context, command string, limit int) (Ru
 	if err := ctx.Err(); err != nil {
 		return RunResult{}, err
 	}
-	return s.Run(ctx, command, RunOptions{fileProbe: true, Timeout: 15 * time.Second, MaxOutputBytes: limit})
+	res, err := s.Run(ctx, command, RunOptions{fileProbe: true, Timeout: 15 * time.Second, MaxOutputBytes: limit})
+	if err == nil {
+		// bash (notably 3.2 on macOS) can print a cosmetic setpgid diagnostic
+		// before the command execs; keep it out of the strictly parsed probe
+		// response. Only leading, exact diagnostic lines are dropped.
+		res.Output = stripChildSetpgidNoise(res.Output)
+	}
+	return res, err
 }
 
 // Run executes cmd in the persistent shell and returns its outcome. Only one

@@ -98,16 +98,6 @@ func NewEnv(t testing.TB) *Env {
 	if err := e.writeShims(); err != nil {
 		t.Fatalf("sshtest: write shims: %v", err)
 	}
-	// The interactive fixture shells are not login shells, so they never read
-	// ~/.profile. POSIX sh reads $ENV for interactive shells instead. bash 3.2
-	// (macOS /bin/sh) re-enables job control after it finishes the startup
-	// files, so `set +m` alone is undone; running it from PROMPT_COMMAND
-	// applies it again before the first prompt is printed. With job control
-	// on, bash 3.2 occasionally prints a setpgid race into the terminal
-	// under load, which corrupted bounded probe output.
-	if err := os.WriteFile(filepath.Join(root, "shellrc"), []byte("set +m\nPROMPT_COMMAND='set +m'\n"), 0o644); err != nil {
-		t.Fatalf("sshtest: shell rc: %v", err)
-	}
 	t.Cleanup(e.killTMUX)
 	t.Cleanup(e.Close)
 	return e
@@ -727,13 +717,6 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 		// never kill it when a non-PTY exec optimises into the shim itself.
 		"MSSHTEST_SERVER_PID=" + strconv.Itoa(os.Getpid()),
 		"MSSHTEST_ROOT=" + sess.server.env.root,
-		// The login and su shells are interactive non-login POSIX shells:
-		// they source $ENV, not ~/.profile. Without this the fixture's
-		// "set +m" never took effect and bash 3.2 on macOS occasionally
-		// printed a setpgid race into the terminal under load, which
-		// corrupted probe output. The su shim re-execs $SHELL and inherits
-		// ENV, so the switched layer is covered as well.
-		"ENV=" + filepath.Join(sess.server.env.root, "shellrc"),
 	}
 	env = append(env, envs...)
 
