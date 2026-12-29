@@ -255,7 +255,7 @@ func TestExecuteRollbackReverseOrder(t *testing.T) {
 
 	// All rollbacks succeeding yields rolled_back.
 	order = nil
-	res, err = workflow.Execute(context.Background(), def, nil, workflow.Options{}, func(_ context.Context, a workflow.Action, rb bool) workflow.Result {
+	res, err = workflow.Execute(context.Background(), def, nil, workflow.Options{}, func(_ context.Context, a workflow.Action, _ bool) workflow.Result {
 		order = append(order, a.Command)
 		if a.Command == "create c" {
 			return workflow.Result{Status: "failed", Error: "c broke"}

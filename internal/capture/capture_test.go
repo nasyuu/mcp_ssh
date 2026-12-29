@@ -269,7 +269,7 @@ func readZip(t *testing.T, data []byte) map[string][]byte {
 			t.Fatal(err)
 		}
 		b, _ := io.ReadAll(rc)
-		rc.Close()
+		_ = rc.Close()
 		out[f.Name] = b
 	}
 	return out

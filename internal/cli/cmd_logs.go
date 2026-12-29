@@ -398,7 +398,7 @@ func (e *env) newAuditCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		defer lg.Close()
+		defer func() { _ = lg.Close() }()
 		return lg.Export(cmd.Context(), e.stdout, af, flt)
 	}}
 	export.Flags().StringVar(&class, "class", "", "class: ops or security")
@@ -413,7 +413,7 @@ func (e *env) newAuditCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		defer lg.Close()
+		defer func() { _ = lg.Close() }()
 		classes := []audit.Class{audit.ClassOps, audit.ClassSecurity}
 		if class != "" {
 			classes = []audit.Class{audit.Class(class)}

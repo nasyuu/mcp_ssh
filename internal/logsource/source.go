@@ -301,6 +301,7 @@ type FileOpener struct {
 	Root string
 }
 
+// Open opens the log source file inside Root.
 func (o FileOpener) Open(_ context.Context, src Source) (io.ReadCloser, error) {
 	rootPath := o.Root
 	if rootPath == "" {
@@ -312,20 +313,18 @@ func (o FileOpener) Open(_ context.Context, src Source) (io.ReadCloser, error) {
 	}
 	f, err := root.Open(filepath.FromSlash(src.Path))
 	if err != nil {
-		root.Close()
+		_ = root.Close()
 		return nil, err
 	}
-	rc := io.ReadCloser(f)
 	low := strings.ToLower(src.Path)
 	if src.Compressed || strings.HasSuffix(low, ".gz") {
 		gz, gerr := gzip.NewReader(f)
 		if gerr != nil {
-			f.Close()
-			root.Close()
+			_ = f.Close()
+			_ = root.Close()
 			return nil, fmt.Errorf("logsource: gzip %s: %w", src.Path, gerr)
 		}
-		rc = &compoundCloser{Reader: gz, closers: []io.Closer{gz, f, root}}
-		return rc, nil
+		return &compoundCloser{Reader: gz, closers: []io.Closer{gz, f, root}}, nil
 	}
 	return &compoundCloser{Reader: f, closers: []io.Closer{f, root}}, nil
 }
@@ -368,7 +367,7 @@ func (o FileOpener) Stat(_ context.Context, src Source) (FileStat, error) {
 	if err != nil {
 		return FileStat{}, err
 	}
-	defer root.Close()
+	defer func() { _ = root.Close() }()
 	fi, err := root.Stat(filepath.FromSlash(src.Path))
 	if err != nil {
 		return FileStat{}, err
@@ -388,6 +387,7 @@ type CommandOpener struct {
 	Runner Runner
 }
 
+// Open runs the source command through Runner.
 func (o CommandOpener) Open(ctx context.Context, src Source) (io.ReadCloser, error) {
 	if o.Runner == nil {
 		return nil, fmt.Errorf("logsource: command source requires a runner")
@@ -497,7 +497,7 @@ func CommandFor(src Source) (string, error) {
 	}
 }
 
-// Pass formats/opts from a Source.
+// ParseOptions derives parser options from a source definition.
 func (s Source) ParseOptions() ParseOptions {
 	opts := ParseOptions{Source: s.Name, Format: s.Format}
 	if s.Timezone != "" {

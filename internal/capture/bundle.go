@@ -124,7 +124,6 @@ func (m *Manager) Export(_ context.Context, id string, opts ExportOptions) (*Exp
 	var payload []byte
 	switch format {
 	case "json":
-		payload = files["manifest.json"]
 		// JSON bundles are the full structured document.
 		payload, err = json.MarshalIndent(buildJSONBundle(redacted, analysis, summaryMD, manifest), "", "  ")
 		if err != nil {
@@ -429,7 +428,7 @@ func renderMarkdown(c *Capture, a *Analysis) string {
 	return b.String()
 }
 
-func renderBundleMarkdown(c *Capture, a *Analysis, summaryMD string, manifest Manifest) string {
+func renderBundleMarkdown(_ *Capture, a *Analysis, summaryMD string, manifest Manifest) string {
 	var b strings.Builder
 	b.WriteString(summaryMD)
 	b.WriteString("\n\n## Manifest\n\n")

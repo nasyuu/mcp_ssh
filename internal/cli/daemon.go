@@ -60,7 +60,7 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			st, err := cl.Status(cmd.Context())
 			if err != nil {
 				return err
@@ -90,7 +90,7 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			if err := cl.Unlock(cmd.Context(), wire.UnlockRequest{Passphrase: pass}); err != nil {
 				return err
 			}
@@ -107,7 +107,7 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			if err := cl.Lock(cmd.Context(), "manual"); err != nil {
 				return err
 			}
@@ -124,7 +124,7 @@ func newDaemonCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			var out struct{}
 			if err := cl.Call(cmd.Context(), "daemon.stop", nil, &out); err != nil {
 				return err
@@ -163,14 +163,14 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 				if err != nil {
 					return errcode.Wrap(errcode.CodeUnavailable, "cannot open log file", err)
 				}
-				defer lf.Close()
+				defer func() { _ = lf.Close() }()
 				logger = slog.New(slog.NewTextHandler(lf, &slog.HandlerOptions{Level: slog.LevelInfo}))
 			}
 			a, err := app.Open(ctx, app.Options{DataDir: dataDir, Config: cfg, Version: Version, Logger: logger})
 			if err != nil {
 				return err
 			}
-			defer a.Close()
+			defer func() { _ = a.Close() }()
 			d, err := daemon.New(daemon.Options{
 				DataDir:   dataDir,
 				Version:   Version,
@@ -299,7 +299,7 @@ func newDaemonServiceCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 		Use:   "logs",
 		Short: "Show the tail of the daemon service log",
 		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(_ *cobra.Command, _ []string) error {
 			m, err := manager()
 			if err != nil {
 				return err

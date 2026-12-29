@@ -66,7 +66,7 @@ func ReadFile(ctx context.Context, fsys FS, p string, max int64) ([]byte, error)
 	if err != nil {
 		return nil, err
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 	data, err := ReadAllLimit(rc, max)
 	if err != nil {
 		return nil, err
@@ -305,7 +305,7 @@ func previewLarge(ctx context.Context, fsys FS, p string, opt PreviewOptions) (P
 	if err != nil {
 		return Preview{}, err
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 	maxBytes := clampMaxBytes(opt.MaxBytes)
 	buf := make([]byte, maxBytes)
 	read, rerr := io.ReadFull(rc, buf)

@@ -20,7 +20,7 @@ import (
 	"strings"
 	"time"
 
-	_ "modernc.org/sqlite"
+	_ "modernc.org/sqlite" // registers the pure-Go sqlite database/sql driver
 
 	"mssh/internal/errcode"
 )
@@ -107,9 +107,7 @@ func scopeFor(kind Kind) scope {
 	credentials := []string{"vault.enc", "clients"}
 	var s scope
 	add := func(paths []string) {
-		for _, p := range paths {
-			s.files = append(s.files, p)
-		}
+		s.files = append(s.files, paths...)
 	}
 	switch kind {
 	case KindConfig:
@@ -162,7 +160,7 @@ func Create(ctx context.Context, opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	defer os.RemoveAll(tmpDir)
+	defer func() { _ = os.RemoveAll(tmpDir) }()
 
 	entries, err := collect(ctx, dataDir, scopeFor(kind), tmpDir)
 	if err != nil {
@@ -303,7 +301,7 @@ func snapshotDB(ctx context.Context, src, dst string) error {
 	if err != nil {
 		return errcode.Wrap(errcode.CodeUnavailable, "cannot open database for snapshot", err)
 	}
-	defer db.Close()
+	defer func() { _ = db.Close() }()
 	if _, err := db.ExecContext(ctx, "VACUUM INTO '"+quoted+"'"); err != nil {
 		return errcode.Wrap(errcode.CodeUnavailable, "cannot snapshot database", err)
 	}
@@ -315,7 +313,7 @@ func copyFileHash(ctx context.Context, src, dst string, mode os.FileMode) (strin
 	if err != nil {
 		return "", 0, err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, mode&0o700|0o600)
 	if err != nil {
 		return "", 0, err
@@ -348,7 +346,7 @@ func hashFile(path string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	h := sha256.New()
 	if _, err := io.Copy(h, f); err != nil {
 		return "", err
@@ -439,12 +437,12 @@ func Verify(ctx context.Context, path string) (*Manifest, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		return nil, errcode.Wrap(errcode.CodeInvalidArgument, "not a gzip archive", err)
 	}
-	defer gz.Close()
+	defer func() { _ = gz.Close() }()
 	tr := tar.NewReader(gz)
 	var m *Manifest
 	type seenFile struct {
@@ -587,7 +585,7 @@ func Restore(ctx context.Context, opts RestoreOptions) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	defer os.RemoveAll(staging)
+	defer func() { _ = os.RemoveAll(staging) }()
 	if err := extract(ctx, opts.Archive, staging); err != nil {
 		return Result{}, err
 	}
@@ -620,7 +618,7 @@ func Restore(ctx context.Context, opts RestoreOptions) (Result, error) {
 			return Result{Snapshot: snap.Path}, err
 		}
 	}
-	if _, ok := findEntry(m, "state.db"); ok {
+	if findEntry(m, "state.db") {
 		for _, suffix := range []string{"-wal", "-shm"} {
 			_ = os.Remove(filepath.Join(opts.DataDir, "state.db"+suffix))
 		}
@@ -632,13 +630,13 @@ func Restore(ctx context.Context, opts RestoreOptions) (Result, error) {
 	return Result{Path: opts.Archive, Kind: m.Kind, CreatedAt: opts.Now().UTC(), Files: len(m.Files), Bytes: total, Snapshot: snap.Path}, nil
 }
 
-func findEntry(m *Manifest, path string) (FileEntry, bool) {
+func findEntry(m *Manifest, path string) bool {
 	for _, e := range m.Files {
 		if e.Path == path {
-			return e, true
+			return true
 		}
 	}
-	return FileEntry{}, false
+	return false
 }
 
 func extract(ctx context.Context, path, staging string) error {
@@ -646,12 +644,12 @@ func extract(ctx context.Context, path, staging string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		return err
 	}
-	defer gz.Close()
+	defer func() { _ = gz.Close() }()
 	tr := tar.NewReader(gz)
 	for {
 		if err := ctx.Err(); err != nil {
@@ -694,7 +692,7 @@ func atomicCopy(src, dst string, mode os.FileMode) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	tmp := dst + ".restore.tmp"
 	out, err := os.OpenFile(tmp, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, mode&0o700|0o600)
 	if err != nil {

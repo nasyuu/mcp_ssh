@@ -153,14 +153,13 @@ type Options struct {
 
 // Product is a materialized scenario under a directory.
 type Product struct {
-	dir       string
-	sc        Scenario
-	mu        sync.Mutex
-	now       func() time.Time
-	seq       int
-	requests  []Response
-	state     map[string]any
-	installed bool
+	dir      string
+	sc       Scenario
+	mu       sync.Mutex
+	now      func() time.Time
+	seq      int
+	requests []Response
+	state    map[string]any
 }
 
 // Materialize writes the scenario's configuration and log files under dir.
@@ -292,7 +291,7 @@ func (p *Product) Request(ctx context.Context, req Request) ([]Response, error) 
 	return out, nil
 }
 
-func (p *Product) oneRequest(ctx context.Context, req Request) (Response, error) {
+func (p *Product) oneRequest(_ context.Context, req Request) (Response, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	p.seq++
@@ -544,7 +543,7 @@ func appendSafe(root, rel string, data []byte) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	_, err = f.Write(data)
 	return err
 }

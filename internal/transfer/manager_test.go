@@ -18,7 +18,7 @@ func TestManagerCompletesAndTracksDigest(t *testing.T) {
 		Source:      "/a",
 		Destination: "/b",
 		Resumable:   true,
-		Run: func(ctx context.Context, progress func(int64, int64)) (Result, error) {
+		Run: func(_ context.Context, progress func(int64, int64)) (Result, error) {
 			progress(5, 10)
 			progress(10, 10)
 			return Result{Bytes: 10, SHA256: "deadbeef"}, nil
@@ -96,7 +96,7 @@ func TestManagerPauseResumeCancel(t *testing.T) {
 
 func TestManagerFailureRecordsError(t *testing.T) {
 	m := NewManager()
-	job, _ := m.Submit(JobSpec{Kind: "copy", Run: func(ctx context.Context, progress func(int64, int64)) (Result, error) {
+	job, _ := m.Submit(JobSpec{Kind: "copy", Run: func(_ context.Context, _ func(int64, int64)) (Result, error) {
 		return Result{}, errors.New("disk full")
 	}})
 	final, err := m.Wait(context.Background(), job.ID)

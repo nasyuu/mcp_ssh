@@ -344,7 +344,7 @@ func (s *Store) PendingMigrations(ctx context.Context) ([]int, error) {
 		if err != nil {
 			return nil, err
 		}
-		defer rows.Close()
+		defer func() { _ = rows.Close() }()
 		for rows.Next() {
 			var v int
 			if err := rows.Scan(&v); err != nil {

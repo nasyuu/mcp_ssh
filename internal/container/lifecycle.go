@@ -343,7 +343,7 @@ func (c *Client) Remove(ctx context.Context, id string, force, removeVolumes boo
 }
 
 func (c *Client) simple(ctx context.Context, args ...string) error {
-	_, err := c.run(ctx, nil, args...)
+	_, err := c.run(ctx, args...)
 	return err
 }
 

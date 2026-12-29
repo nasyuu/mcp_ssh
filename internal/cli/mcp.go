@@ -55,7 +55,7 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			srv, err := mcpserver.New(mcpserver.Options{Backend: cl, Preset: preset, Version: Version})
 			if err != nil {
 				return err
@@ -71,7 +71,7 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 						return err
 					}
 					httpToken = hex.EncodeToString(buf[:])
-					fmt.Fprintf(cmd.ErrOrStderr(), "mssh: MCP HTTP bearer token: %s\n", httpToken)
+					_, _ = fmt.Fprintf(cmd.ErrOrStderr(), "mssh: MCP HTTP bearer token: %s\n", httpToken)
 				}
 				httpErr := make(chan error, 1)
 				httpOpts := mcpserver.HTTPOptions{

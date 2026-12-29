@@ -86,13 +86,14 @@ func NewManager() *Manager {
 	return &Manager{sessions: map[string]*session{}}
 }
 
+// DefaultTTL is the default lifetime of an opened tunnel.
 const (
 	DefaultTTL = 5 * time.Minute
 	MaxTTL     = time.Hour
 )
 
 // Open starts a tunnel and returns its info.
-func (m *Manager) Open(ctx context.Context, dialer Dialer, remote RemoteListener, req Request) (Info, error) {
+func (m *Manager) Open(_ context.Context, dialer Dialer, remote RemoteListener, req Request) (Info, error) {
 	mode := strings.ToLower(strings.TrimSpace(req.Mode))
 	if mode == "" {
 		mode = "local"
@@ -339,7 +340,7 @@ func (m *Manager) acceptLoop(ctx context.Context, sess *session, ln net.Listener
 		sess.conns++
 		sess.mu.Unlock()
 		go func() {
-			defer c.Close()
+			defer func() { _ = c.Close() }()
 			handle(c)
 		}()
 		select {
@@ -351,8 +352,8 @@ func (m *Manager) acceptLoop(ctx context.Context, sess *session, ln net.Listener
 }
 
 func (m *Manager) pipe(sess *session, a, b net.Conn) {
-	defer a.Close()
-	defer b.Close()
+	defer func() { _ = a.Close() }()
+	defer func() { _ = b.Close() }()
 	done := make(chan struct{}, 2)
 	go func() {
 		n, _ := io.Copy(b, a)

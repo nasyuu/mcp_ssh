@@ -170,7 +170,7 @@ func TestInstallRejectsTamperingAndBadSignature(t *testing.T) {
 		t.Fatalf("signed install failed: %v", err)
 	}
 	// Bad signature rejected.
-	os.WriteFile(filepath.Join(dir2, release.SignatureName), []byte("not-a-signature"), 0o644)
+	_ = os.WriteFile(filepath.Join(dir2, release.SignatureName), []byte("not-a-signature"), 0o644)
 	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive2, PublicKey: pub, CurrentVersion: "0.1.0-dev"}); err == nil {
 		t.Fatal("bad signature accepted")
 	}
@@ -180,7 +180,7 @@ func TestInstallRestoresOnHealthFailure(t *testing.T) {
 	ctx := context.Background()
 	installDir, dataDir, archive := seedInstall(t)
 	calls := 0
-	hc := func(ctx context.Context, binary, version string) error {
+	hc := func(_ context.Context, _, _ string) error {
 		calls++
 		if calls >= 2 {
 			return errors.New("boom")

@@ -15,15 +15,15 @@ import (
 	"mssh/internal/workflow"
 )
 
-func (a *App) workflowDef(name string) (*config.Workflow, *config.Config, error) {
+func (a *App) workflowDef(name string) (*config.Workflow, error) {
 	cfg := a.Config()
 	for i := range cfg.Workflows {
 		if cfg.Workflows[i].Name == name {
 			v := cfg.Workflows[i]
-			return &v, &cfg, nil
+			return &v, nil
 		}
 	}
-	return nil, nil, errcode.New(errcode.CodeNotFound, "workflow "+name+" not found")
+	return nil, errcode.New(errcode.CodeNotFound, "workflow "+name+" not found")
 }
 
 func workflowParams(params []config.CommandParam) []wire.CommandParameter {
@@ -90,7 +90,7 @@ func (a *App) resolveWorkflowValues(def *config.Workflow, values map[string]stri
 // WorkflowPlan validates parameters and returns the workflow preview and the
 // digest that binds an approval to the definition and parameter values.
 func (a *App) WorkflowPlan(_ context.Context, _ policy.ClientInfo, req wire.WorkflowPlanRequest) (*wire.WorkflowPlan, error) {
-	def, _, err := a.workflowDef(req.Workflow)
+	def, err := a.workflowDef(req.Workflow)
 	if err != nil {
 		return nil, err
 	}
@@ -109,7 +109,7 @@ func (a *App) WorkflowPlan(_ context.Context, _ policy.ClientInfo, req wire.Work
 // workflow is approved once (Q131); steps run under the plan grant so DENY
 // decisions still block while approvable ASK decisions proceed.
 func (a *App) WorkflowRun(ctx context.Context, client policy.ClientInfo, req wire.WorkflowRequest) (*wire.WorkflowResult, error) {
-	def, _, err := a.workflowDef(req.Workflow)
+	def, err := a.workflowDef(req.Workflow)
 	if err != nil {
 		return nil, err
 	}

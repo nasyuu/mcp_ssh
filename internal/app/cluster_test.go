@@ -203,12 +203,10 @@ func TestClusterFacadeConfigMapEditHistoryRollback(t *testing.T) {
 			t.Fatalf("history leaked secret: %+v", h)
 		}
 	}
-	res, err = cl.Execute(ctx, human, wire.ClusterRequest{Action: "configmap.rollback", Namespace: "prod", Name: "cm"})
-	if err != nil {
+	if _, err = cl.Execute(ctx, human, wire.ClusterRequest{Action: "configmap.rollback", Namespace: "prod", Name: "cm"}); err != nil {
 		t.Fatalf("configmap.rollback = %v", err)
 	}
-	res, err = cl.Execute(ctx, agent, wire.ClusterRequest{Action: "configmap.compare", Namespace: "prod", Name: "cm", CompareTo: "other"})
-	if err != nil {
+	if _, err = cl.Execute(ctx, agent, wire.ClusterRequest{Action: "configmap.compare", Namespace: "prod", Name: "cm", CompareTo: "other"}); err != nil {
 		t.Fatalf("configmap.compare = %v", err)
 	}
 }
@@ -232,8 +230,7 @@ func TestClusterFacadeHelmAndKustomize(t *testing.T) {
 		t.Fatalf("helm.history = %+v, %v", res, err)
 	}
 	human := policy.ClientInfo{Kind: "cli", Name: "tester", Human: true}
-	res, err = cl.Execute(ctx, human, wire.ClusterRequest{Action: "helm.install", Release: "web", Chart: "./chart", Namespace: "prod", CreateNamespace: true, Wait: true})
-	if err != nil {
+	if _, err = cl.Execute(ctx, human, wire.ClusterRequest{Action: "helm.install", Release: "web", Chart: "./chart", Namespace: "prod", CreateNamespace: true, Wait: true}); err != nil {
 		t.Fatalf("helm.install = %v", err)
 	}
 	dir := t.TempDir()
@@ -253,7 +250,7 @@ func TestForwardLocalTunnelLifecycle(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
+	defer func() { _ = ln.Close() }()
 	go func() {
 		for {
 			c, err := ln.Accept()

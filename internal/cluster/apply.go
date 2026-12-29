@@ -111,13 +111,6 @@ func (c *Client) Patch(ctx context.Context, t Target, namespace, kind, name, pat
 	return string(stdout), nil
 }
 
-func workloadArgs(verb, kind, name, namespace string) (Target, []string, error) {
-	if kind == "" || name == "" {
-		return Target{}, nil, newErr(errcode.CodeInvalidArgument, "kind and name are required")
-	}
-	return Target{Namespace: namespace}, []string{verb, kind, name}, nil
-}
-
 func (c *Client) workloadRun(ctx context.Context, t Target, namespace, kind, name string, extra ...string) (string, error) {
 	if kind == "" || name == "" {
 		return "", newErr(errcode.CodeInvalidArgument, "kind and name are required")

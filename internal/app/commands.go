@@ -179,7 +179,7 @@ func (c *Commands) Run(ctx context.Context, client policy.ClientInfo, req wire.C
 // authorize applies the quick-command policy for one resolved invocation.
 // Confirm commands always need an explicit approval even when the policy
 // would allow them outright.
-func (c *Commands) authorize(ctx context.Context, client policy.ClientInfo, cmd config.QuickCommand, target *host.Target, identity, rendered string, an *commandAnalysis, approvalID string) error {
+func (c *Commands) authorize(ctx context.Context, client policy.ClientInfo, cmd config.QuickCommand, target *host.Target, identity, _ string, an *commandAnalysis, approvalID string) error {
 	detail := map[string]string{"host": target.Name, "command": cmd.Name}
 	req := policy.Request{
 		Action:   policy.ActionCommandRun,

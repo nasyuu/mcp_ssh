@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"io"
 	"os"
-	"reflect"
 	"strconv"
 	"strings"
 	"time"
@@ -30,15 +29,6 @@ type env struct {
 
 func newEnv(g *globalFlags, stdin io.Reader, stdout, stderr io.Writer, backend wire.Backend) *env {
 	return &env{g: g, stdin: stdin, stdout: stdout, stderr: stderr, lang: i18n.Detect(os.Getenv), backend: backend}
-}
-
-func (e *env) tr(key string, args ...any) string { return i18n.T(e.lang, key, args...) }
-
-func (e *env) notice(key string, args ...any) {
-	if e.g.output == "quiet" {
-		return
-	}
-	_, _ = fmt.Fprintln(e.stderr, e.tr(key, args...))
 }
 
 // backendFor returns the daemon backend (or the injected test double) and a
@@ -149,20 +139,6 @@ func parseJSONArg(s string, out any) error {
 	return nil
 }
 
-func parseStringSlice(s string) []string {
-	if strings.TrimSpace(s) == "" {
-		return nil
-	}
-	parts := strings.Split(s, ",")
-	out := make([]string, 0, len(parts))
-	for _, p := range parts {
-		if p = strings.TrimSpace(p); p != "" {
-			out = append(out, p)
-		}
-	}
-	return out
-}
-
 func parseKeyValues(items []string) ([]string, error) {
 	out := make([]string, 0, len(items))
 	for _, it := range items {
@@ -197,31 +173,6 @@ func splitTarget(arg, user string, port int) wire.FileTarget {
 
 func isWindowsDrive(s string) bool {
 	return len(s) == 1 && ((s[0] >= 'a' && s[0] <= 'z') || (s[0] >= 'A' && s[0] <= 'Z'))
-}
-
-// structColumns returns the JSON field names of a struct type in order; it is
-// used to choose default table columns for output.
-func structColumns(v any) []string {
-	t := reflect.TypeOf(v)
-	for t != nil && t.Kind() == reflect.Pointer {
-		t = t.Elem()
-	}
-	if t == nil || t.Kind() != reflect.Struct {
-		return nil
-	}
-	var cols []string
-	for i := 0; i < t.NumField(); i++ {
-		f := t.Field(i)
-		name := f.Tag.Get("json")
-		if name == "" || name == "-" {
-			continue
-		}
-		name = strings.Split(name, ",")[0]
-		if name != "" {
-			cols = append(cols, name)
-		}
-	}
-	return cols
 }
 
 var _ = daemonclient.ConvertError

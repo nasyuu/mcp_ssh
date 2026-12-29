@@ -54,7 +54,7 @@ func (c *Client) composePrefix(cf ComposeFile) []string {
 
 // ComposeList discovers Compose projects known to the runtime.
 func (c *Client) ComposeList(ctx context.Context) ([]ComposeProject, error) {
-	out, err := c.run(ctx, nil, "compose", "ls", "--all", "--format", "json")
+	out, err := c.run(ctx, "compose", "ls", "--all", "--format", "json")
 	if err != nil {
 		return nil, err
 	}
@@ -97,7 +97,7 @@ func (c *Client) ComposeValidate(ctx context.Context, cf ComposeFile) error {
 // dependencies.
 func (c *Client) ComposeConfig(ctx context.Context, cf ComposeFile) (ComposeConfig, error) {
 	args := append(c.composePrefix(cf), "config", "--format", "json")
-	out, err := c.run(ctx, nil, args...)
+	out, err := c.run(ctx, args...)
 	if err != nil {
 		return ComposeConfig{}, err
 	}
@@ -234,7 +234,7 @@ func (c *Client) ComposeLogs(ctx context.Context, cf ComposeFile, services []str
 		args = append(args, "--timestamps")
 	}
 	args = append(args, services...)
-	out, err := c.run(ctx, nil, args...)
+	out, err := c.run(ctx, args...)
 	if err != nil {
 		return "", err
 	}

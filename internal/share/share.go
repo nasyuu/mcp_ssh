@@ -34,7 +34,8 @@ const (
 	FormatVersion = "mssh-share/v1"
 	// ManifestFile and ConfigFile are the two files every bundle carries.
 	ManifestFile = "manifest.json"
-	ConfigFile   = "config.yaml"
+	// ConfigFile is the name of the configuration file inside a bundle.
+	ConfigFile = "config.yaml"
 
 	defaultDirPerm  = 0o700
 	defaultFilePerm = 0o600
@@ -390,7 +391,7 @@ func readBundle(p string) (map[string][]byte, string, error) {
 	if err != nil {
 		return nil, "", fmt.Errorf("share: bundle must be a directory or zip archive: %w", err)
 	}
-	defer zr.Close()
+	defer func() { _ = zr.Close() }()
 	files := map[string][]byte{}
 	for _, f := range zr.File {
 		name := path.Clean(strings.TrimPrefix(f.Name, "./"))
@@ -418,15 +419,12 @@ func (p *Preview) Diff(cfgPath string) error {
 	if err != nil {
 		return err
 	}
-	var existingHosts, existingGroups, existingProfiles map[string]string
+	var existingHosts, existingGroups map[string]string
 	if existing != nil {
 		existingHosts = hostFingerprints(existing.Hosts)
 		existingGroups = groupFingerprints(existing.Groups)
-		existingProfiles = loginFingerprints(existing.LoginProfiles)
 	}
 	importedHosts := hostFingerprints(p.Config.Hosts)
-	importedGroups := groupFingerprints(p.Config.Groups)
-	importedProfiles := loginFingerprints(p.Config.LoginProfiles)
 	p.NewHosts, p.ChangedHosts, p.SameHosts = nil, nil, nil
 	p.NewGroups = nil
 	for _, h := range p.Config.Hosts {
@@ -446,9 +444,6 @@ func (p *Preview) Diff(cfgPath string) error {
 			p.NewGroups = append(p.NewGroups, g.Name)
 		}
 	}
-	_ = importedGroups
-	_ = importedProfiles
-	_ = existingProfiles
 	sort.Strings(p.NewHosts)
 	sort.Strings(p.ChangedHosts)
 	sort.Strings(p.SameHosts)
@@ -470,15 +465,6 @@ func groupFingerprints(groups []config.Group) map[string]string {
 	for _, g := range groups {
 		b, _ := yaml.Marshal(g)
 		out[g.Name] = string(b)
-	}
-	return out
-}
-
-func loginFingerprints(profiles []config.LoginProfile) map[string]string {
-	out := map[string]string{}
-	for _, p := range profiles {
-		b, _ := yaml.Marshal(p)
-		out[p.Name] = string(b)
 	}
 	return out
 }

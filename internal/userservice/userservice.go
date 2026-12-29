@@ -19,6 +19,7 @@ import (
 	"mssh/internal/errcode"
 )
 
+// Service and task names registered with the operating system service manager.
 const (
 	ServiceName  = "com.mssh.daemon"
 	WindowsTask  = "MSSH Daemon"
@@ -304,7 +305,7 @@ func (m *Manager) Logs(lines int) ([]string, error) {
 		}
 		return nil, errcode.Wrap(errcode.CodeUnavailable, "cannot open daemon log", err)
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	var all []string
 	sc := bufio.NewScanner(f)
 	sc.Buffer(make([]byte, 64*1024), 1024*1024)

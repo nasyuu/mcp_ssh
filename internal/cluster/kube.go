@@ -80,22 +80,6 @@ func (c *Client) run(ctx context.Context, t Target, stdin []byte, args ...string
 	return c.Runner.Run(ctx, argv, stdin)
 }
 
-func (c *Client) runJSON(ctx context.Context, t Target, out any, args ...string) error {
-	stdout, stderr, exit, err := c.run(ctx, t, nil, args...)
-	if err != nil {
-		return errcode.Wrap(errcode.CodeUnavailable, "kubectl unavailable", err)
-	}
-	if exit != 0 {
-		return kubectlError(args, exit, stderr)
-	}
-	if out != nil {
-		if err := json.Unmarshal(bytes.TrimSpace(stdout), out); err != nil {
-			return errcode.Wrap(errcode.CodeInternal, "decode kubectl output", err)
-		}
-	}
-	return nil
-}
-
 func kubectlError(args []string, exit int, stderr []byte) error {
 	msg := strings.TrimSpace(string(stderr))
 	if msg == "" {
@@ -179,7 +163,7 @@ func (c *Client) Probe(ctx context.Context, t Target) Probe {
 }
 
 // runnerFor is used for probing helm through the same runner.
-func (c *Client) runnerFor(ctx context.Context, t Target, binary string, args ...string) ([]byte, []byte, int, error) {
+func (c *Client) runnerFor(ctx context.Context, _ Target, binary string, args ...string) ([]byte, []byte, int, error) {
 	argv := append([]string{binary}, args...)
 	return c.Runner.Run(ctx, argv, nil)
 }
@@ -707,12 +691,7 @@ func (c *Client) Exec(ctx context.Context, t Target, namespace, pod string, cmd 
 		args = append(args, "-t")
 	}
 	args = append(args, "--")
-	if opts.NoShell {
-		args = append(args, cmd...)
-	} else {
-		// Without shell, fall back to direct argv. With shell requested run via sh -c.
-		args = append(args, cmd...)
-	}
+	args = append(args, cmd...)
 	stdout, stderr, exit, err := c.run(ctx, t, opts.Stdin, args...)
 	if err != nil {
 		return ExecResult{}, errcode.Wrap(errcode.CodeUnavailable, "kubectl unavailable", err)

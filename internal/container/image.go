@@ -26,7 +26,7 @@ func (c *Client) Images(ctx context.Context, all bool) ([]Image, error) {
 	if all {
 		args = append(args, "-a")
 	}
-	out, err := c.run(ctx, nil, args...)
+	out, err := c.run(ctx, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -63,7 +63,7 @@ type ImageInspect struct {
 
 // InspectImage returns image metadata for ref.
 func (c *Client) InspectImage(ctx context.Context, ref string) (ImageInspect, error) {
-	out, err := c.run(ctx, nil, "image", "inspect", ref)
+	out, err := c.run(ctx, "image", "inspect", ref)
 	if err != nil {
 		return ImageInspect{}, err
 	}
@@ -109,7 +109,7 @@ type ImageHistoryEntry struct {
 
 // ImageHistory returns build history for ref.
 func (c *Client) ImageHistory(ctx context.Context, ref string) ([]ImageHistoryEntry, error) {
-	out, err := c.run(ctx, nil, "image", "history", "--no-trunc", "--format", "{{json .}}", ref)
+	out, err := c.run(ctx, "image", "history", "--no-trunc", "--format", "{{json .}}", ref)
 	if err != nil {
 		return nil, err
 	}
@@ -166,7 +166,7 @@ func (c *Client) SaveImage(ctx context.Context, ref string) ([]byte, error) {
 	if strings.TrimSpace(ref) == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "save requires an image reference")
 	}
-	return c.run(ctx, nil, "image", "save", ref)
+	return c.run(ctx, "image", "save", ref)
 }
 
 // SaveImages exports several images.
@@ -175,7 +175,7 @@ func (c *Client) SaveImages(ctx context.Context, refs []string) ([]byte, error) 
 		return nil, errcode.New(errcode.CodeInvalidArgument, "save requires at least one image")
 	}
 	args := append([]string{"image", "save"}, refs...)
-	return c.run(ctx, nil, args...)
+	return c.run(ctx, args...)
 }
 
 // LoadImageData imports an image tar from data via stdin.
@@ -198,7 +198,7 @@ func (c *Client) LoadImageFile(ctx context.Context, path string) (string, error)
 	if strings.TrimSpace(path) == "" {
 		return "", errcode.New(errcode.CodeInvalidArgument, "load requires an archive path")
 	}
-	out, err := c.run(ctx, nil, "image", "load", "-i", path)
+	out, err := c.run(ctx, "image", "load", "-i", path)
 	if err != nil {
 		return "", err
 	}

@@ -202,7 +202,7 @@ func Execute(ctx context.Context, def config.Workflow, values map[string]string,
 	if err != nil {
 		return RunResult{}, err
 	}
-	conds := make(map[string]expr, len(def.Steps))
+	conds := make(map[string]Expr, len(def.Steps))
 	for _, st := range def.Steps {
 		e, err := ParseCondition(st.When)
 		if err != nil {

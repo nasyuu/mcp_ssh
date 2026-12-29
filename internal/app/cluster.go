@@ -107,8 +107,6 @@ func runRemoteCommand(ctx context.Context, conn *connect.Connection, cmd string)
 	return []byte(res.Stdout), []byte(res.Stderr), exit, nil
 }
 
-var errClusterLocal = errors.New("local")
-
 // openCluster authorises the action and returns a client with the runner and
 // release function for the resolved target.
 func (c *Cluster) openCluster(ctx context.Context, client policy.ClientInfo, req wire.ClusterRequest, action, resource, reason string) (*cluster.Client, cluster.Target, func(), error) {

@@ -60,7 +60,7 @@ func (e *env) newBackupCmd() *cobra.Command {
 		Use:   "list",
 		Short: "List verified backups",
 		Args:  cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, _ []string) error {
+		RunE: func(_ *cobra.Command, _ []string) error {
 			dir := listDir
 			if dir == "" {
 				dir = backup.DefaultDir(config.DataDir(e.g.dataDir))
@@ -210,7 +210,7 @@ func (e *env) newUpdateCmd() *cobra.Command {
 				if err != nil {
 					return err
 				}
-				defer os.RemoveAll(tmp)
+				defer func() { _ = os.RemoveAll(tmp) }()
 				if err := fetchRelease(cmd.Context(), baseURL, tmp, allowInsecure); err != nil {
 					return err
 				}
@@ -281,7 +281,7 @@ func fetchRelease(ctx context.Context, base, dir string, allowInsecure bool) err
 		if err != nil {
 			return errcode.Wrap(errcode.CodeUnavailable, "download "+name+" failed", err)
 		}
-		defer resp.Body.Close()
+		defer func() { _ = resp.Body.Close() }()
 		if resp.StatusCode != http.StatusOK {
 			if optional && resp.StatusCode == http.StatusNotFound {
 				return nil

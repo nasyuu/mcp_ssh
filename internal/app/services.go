@@ -151,7 +151,7 @@ func (a *App) executeContainerService(ctx context.Context, client policy.ClientI
 	case service.OpLogs:
 		tail := 100
 		if v, ok := plan.Detail["tail"]; ok {
-			fmt.Sscanf(v, "%d", &tail)
+			_, _ = fmt.Sscanf(v, "%d", &tail)
 		}
 		if tail <= 0 {
 			tail = 100
@@ -222,7 +222,7 @@ func (a *App) runServiceCommand(ctx context.Context, client policy.ClientInfo, h
 	if err != nil {
 		return "", 0, err
 	}
-	defer conn.Release()
+	defer func() { _ = conn.Release() }()
 	res, err := conn.Exec(ctx, command, nil)
 	if err != nil {
 		return "", 0, err

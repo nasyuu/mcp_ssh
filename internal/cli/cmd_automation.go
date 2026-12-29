@@ -107,7 +107,7 @@ func (e *env) newServiceCmd() *cobra.Command {
 	return c
 }
 
-func (e *env) batchRequest(cmd *cobra.Command, args []string, f *batchFlags) (wire.BatchRequest, error) {
+func (e *env) batchRequest(_ *cobra.Command, args []string, f *batchFlags) (wire.BatchRequest, error) {
 	tags, err := kvParams(f.tags)
 	if err != nil {
 		return wire.BatchRequest{}, err

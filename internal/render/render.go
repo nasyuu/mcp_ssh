@@ -74,10 +74,7 @@ func Encode(v any, opts Options) ([]byte, error) {
 		}
 		return yaml.Marshal(generic)
 	}
-	cols, rows, err := tabular(v, opts.Columns)
-	if err != nil {
-		return nil, err
-	}
+	cols, rows := tabular(v, opts.Columns)
 	var b bytes.Buffer
 	switch format {
 	case "csv":
@@ -124,14 +121,14 @@ func toGeneric(v any) (any, error) {
 
 // tabular converts records (structs or maps, single or slice) into ordered
 // columns and string rows. Struct field order and json tags are honored.
-func tabular(v any, wanted []string) ([]string, [][]string, error) {
+func tabular(v any, wanted []string) ([]string, [][]string) {
 	if v == nil {
-		return wanted, nil, nil
+		return wanted, nil
 	}
 	rv := reflect.ValueOf(v)
 	for rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Interface {
 		if rv.IsNil() {
-			return wanted, nil, nil
+			return wanted, nil
 		}
 		rv = rv.Elem()
 	}
@@ -147,7 +144,7 @@ func tabular(v any, wanted []string) ([]string, [][]string, error) {
 		elems = []reflect.Value{reflect.ValueOf(fmt.Sprint(v))}
 	}
 	if len(elems) == 0 {
-		return wanted, nil, nil
+		return wanted, nil
 	}
 	// Determine columns from the first structured element.
 	var natural []string
@@ -171,7 +168,7 @@ func tabular(v any, wanted []string) ([]string, [][]string, error) {
 		}
 		rows = append(rows, row)
 	}
-	return natural, rows, nil
+	return natural, rows
 }
 
 func rowKeys(v reflect.Value) []string {

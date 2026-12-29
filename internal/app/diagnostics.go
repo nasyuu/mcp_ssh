@@ -344,7 +344,7 @@ func logProfileToLogsource(p config.LogProfile) logsource.Profile {
 	}
 }
 
-func (d *Diagnostics) querySources(ctx context.Context, runner *execRunner, node string, sources []logsource.Source, filter logsource.Filter, maxEvents int) ([]logsource.Event, []string, bool, error) {
+func (d *Diagnostics) querySources(ctx context.Context, runner *execRunner, _ string, sources []logsource.Source, filter logsource.Filter, maxEvents int) ([]logsource.Event, []string, bool, error) {
 	opener := logsource.CommandOpener{Runner: runner}
 	var all []logsource.Event
 	names := make([]string, 0, len(sources))
@@ -501,7 +501,7 @@ func (d *Diagnostics) watchStart(ctx context.Context, client policy.ClientInfo, 
 	return &wire.LogWatchResult{Watch: watchInfo(entry)}, nil
 }
 
-func (d *Diagnostics) lookupWatch(client policy.ClientInfo, id string) (*watchEntry, error) {
+func (d *Diagnostics) lookupWatch(_ policy.ClientInfo, id string) (*watchEntry, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "watch is required")
 	}
@@ -580,7 +580,7 @@ func (d *Diagnostics) watchStats(client policy.ClientInfo, req wire.LogWatchRequ
 	return &wire.LogWatchResult{Watch: watchInfo(e)}, nil
 }
 
-func (d *Diagnostics) watchList(client policy.ClientInfo) (*wire.LogWatchResult, error) {
+func (d *Diagnostics) watchList(_ policy.ClientInfo) (*wire.LogWatchResult, error) {
 	d.mu.Lock()
 	entries := make([]*watchEntry, 0, len(d.watches))
 	for _, e := range d.watches {

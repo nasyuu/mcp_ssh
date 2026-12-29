@@ -332,16 +332,17 @@ func writeArchiveEntries(ctx context.Context, w io.Writer, format string, items 
 				writer io.Writer
 				err    error
 			)
-			if it.entry.Kind == files.KindSymlink {
+			switch it.entry.Kind {
+			case files.KindSymlink:
 				hdr.SetMode(fs.ModeSymlink | 0o777)
 				writer, err = zw.CreateHeader(hdr)
 				if err == nil {
 					_, err = writer.Write([]byte(it.link))
 				}
-			} else if it.entry.Kind == files.KindDir {
+			case files.KindDir:
 				hdr.SetMode(fs.ModeDir | it.entry.ModeBits.Perm())
 				_, err = zw.CreateHeader(hdr)
-			} else {
+			default:
 				writer, err = zw.CreateHeader(hdr)
 				if err == nil {
 					err = streamFile(ctx, it, writer)
@@ -397,7 +398,7 @@ func streamFile(ctx context.Context, it archiveItem, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	defer r.Close()
+	defer func() { _ = r.Close() }()
 	_, err = io.Copy(w, r)
 	return err
 }
@@ -435,12 +436,12 @@ func Extract(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.FS
 	if err != nil {
 		return nil, err
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 	stream, format, err := openArchiveStream(rc, opt.MaxBytes)
 	if err != nil {
 		return nil, err
 	}
-	defer stream.Close()
+	defer func() { _ = stream.Close() }()
 	res := &ExtractResult{Format: format}
 	var total int64
 	if err := dstFS.Mkdir(ctx, dstRoot, true, 0o755); err != nil && !errors.Is(err, fs.ErrExist) {
@@ -679,7 +680,7 @@ func (s *tarStream) Next() (*extractedEntry, error) {
 				return nil, verr
 			}
 			return &extractedEntry{Name: name, Dir: true, Mode: fs.FileMode(hdr.Mode) & fs.ModePerm, ModTime: hdr.ModTime}, nil
-		case tar.TypeReg, tar.TypeRegA:
+		case tar.TypeReg:
 			name, verr := validateEntryName(hdr.Name)
 			if verr != nil {
 				return nil, verr

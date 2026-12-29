@@ -26,7 +26,7 @@ func startEcho(t *testing.T) (string, func()) {
 				return
 			}
 			go func(c net.Conn) {
-				defer c.Close()
+				defer func() { _ = c.Close() }()
 				_, _ = io.Copy(c, c)
 			}(c)
 		}
@@ -164,7 +164,7 @@ func TestRemoteForwardWithAllowedScope(t *testing.T) {
 	target, stop := startEcho(t)
 	defer stop()
 	// A fake remote listener on loopback standing in for ssh remote Listen.
-	remoteListener := func(ctx context.Context, addr string) (net.Listener, error) {
+	remoteListener := func(_ context.Context, _ string) (net.Listener, error) {
 		return net.Listen("tcp", "127.0.0.1:0")
 	}
 	m := forward.NewManager()

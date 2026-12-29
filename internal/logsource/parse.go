@@ -542,13 +542,11 @@ func (p *parser) parseJavaStart(l scanLine) (Entry, bool) {
 	var stamp, level, msg string
 	if m := springStartRe.FindStringSubmatch(l.text); m != nil {
 		stamp, level = m[1], m[2]
-		if len(m) >= 0 {
-			// Message is whatever follows the thread bracket.
-			if i := strings.Index(l.text, "] "); i >= 0 {
-				msg = strings.TrimSpace(l.text[i+2:])
-			} else {
-				msg = l.text
-			}
+		// Message is whatever follows the thread bracket.
+		if i := strings.Index(l.text, "] "); i >= 0 {
+			msg = strings.TrimSpace(l.text[i+2:])
+		} else {
+			msg = l.text
 		}
 	} else if m := javaStartRe.FindStringSubmatch(l.text); m != nil {
 		stamp = m[1]

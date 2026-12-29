@@ -190,7 +190,6 @@ type containerRunOptions struct {
 	memory                                                      int64
 	privileged, readOnlyRoot, tty, interactive, autoRemove      bool
 	detach                                                      bool
-	detachSet                                                   bool
 }
 
 func bindContainerRunFlags(cmd *cobra.Command, o *containerRunOptions) {

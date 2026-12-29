@@ -13,21 +13,6 @@ import (
 	"mssh/internal/wire"
 )
 
-// targetOpts are the connection overrides shared by connect, exec, shell and
-// file commands.
-type targetOpts struct {
-	user string
-	port int
-	jump []string
-}
-
-func (t *targetOpts) bind(cmd *cobra.Command) {
-	fs := cmd.Flags()
-	fs.StringVar(&t.user, "user", "", "remote user (overrides the configured user)")
-	fs.IntVar(&t.port, "port", 0, "SSH port (overrides the configured port)")
-	fs.StringSliceVar(&t.jump, "jump", nil, "jump host override (comma separated)")
-}
-
 func (e *env) withBackend(fn func(b wire.Backend) error) error {
 	b, closeFn, err := e.backendFor()
 	if err != nil {
@@ -67,7 +52,7 @@ func (e *env) newConnectCmd() *cobra.Command {
 		Use:   "connect <spec>",
 		Short: "Open a session to a host (explicit form; also `mssh <host>`)",
 		Args:  cobra.ExactArgs(1),
-		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		ValidArgsFunction: func(_ *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 			return e.completeHosts(args, toComplete)
 		},
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -115,7 +100,7 @@ func (e *env) newExecCmd() *cobra.Command {
 		Use:   "exec <target> [command...]",
 		Short: "Run a command on a host (exec channel) or in a session shell",
 		Args:  cobra.MinimumNArgs(1),
-		ValidArgsFunction: func(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+		ValidArgsFunction: func(_ *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 			if len(args) == 0 {
 				return e.completeHosts(args, toComplete)
 			}
@@ -380,7 +365,7 @@ func (e *env) newSessionCmd() *cobra.Command {
 	return c
 }
 
-func (e *env) newSessionLayerCmd(action string, exit bool) *cobra.Command {
+func (e *env) newSessionLayerCmd(_ string, exit bool) *cobra.Command {
 	var kind, user, credential string
 	use := "enter <id>"
 	short := "Enter a privileged login layer (su/sudo)"
@@ -605,10 +590,6 @@ func (e *env) newTaskCmd() *cobra.Command {
 	waitCmd.Flags().DurationVar(&wait, "timeout", 30*time.Second, "bounded wait")
 	c.AddCommand(waitCmd)
 	return c
-}
-
-var taskStatusTerminal = map[string]bool{
-	"succeeded": true, "failed": true, "cancelled": true, "timed_out": true, "denied": true, "unknown": true,
 }
 
 func (e *env) newApprovalCmd() *cobra.Command {

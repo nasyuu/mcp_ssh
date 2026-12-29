@@ -133,8 +133,6 @@ func ApplyEdits(content []byte, ops []EditOperation) ([]byte, error) {
 			}
 			if op.All {
 				work = strings.ReplaceAll(work, find, rep)
-			} else if count == 1 || op.ExpectedMatches == 1 {
-				work = strings.Replace(work, find, rep, 1)
 			} else {
 				work = strings.Replace(work, find, rep, 1)
 			}

@@ -71,7 +71,7 @@ func Preview(dataDir string) (Plan, error) {
 			}
 			return Plan{}, err
 		}
-		defer st.Close()
+		defer func() { _ = st.Close() }()
 		ctx := context.Background()
 		v, err := st.SchemaVersion(ctx)
 		if err != nil {

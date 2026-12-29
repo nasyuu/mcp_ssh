@@ -242,7 +242,7 @@ type terminalKeyParams struct {
 // acquire the writer lease gets it (renewing its own lease); a client that
 // is only allowed to observe gets a read-only view of the screen without a
 // lease. Observing other clients' sessions is refused by CheckAccess (Q34).
-func (s *API) terminalScreen(ctx context.Context, who policy.ClientInfo, req wire.TerminalRequest) (*wire.TerminalScreen, error) {
+func (s *API) terminalScreen(_ context.Context, who policy.ClientInfo, req wire.TerminalRequest) (*wire.TerminalScreen, error) {
 	sess, err := s.liveSession(req.SessionID)
 	if err != nil {
 		return nil, err
@@ -284,7 +284,7 @@ func (s *API) terminalScreen(ctx context.Context, who policy.ClientInfo, req wir
 	}, nil
 }
 
-func (s *API) terminalWrite(ctx context.Context, who policy.ClientInfo, req wire.TerminalRequest, write func(*session.Attachment) error) (*wire.TerminalScreen, error) {
+func (s *API) terminalWrite(_ context.Context, who policy.ClientInfo, req wire.TerminalRequest, write func(*session.Attachment) error) (*wire.TerminalScreen, error) {
 	if req.Lease == "" {
 		return nil, errcode.New(errcode.CodePermissionDenied, "a control lease is required to write to the terminal")
 	}
@@ -338,7 +338,7 @@ func (s *API) terminalResize(ctx context.Context, who policy.ClientInfo, req wir
 		if sh == nil {
 			return errcode.New(errcode.CodeSessionExpired, "terminal is not attached")
 		}
-		sh.Resize(uint16(req.Rows), uint16(req.Cols))
+		_ = sh.Resize(uint16(req.Rows), uint16(req.Cols))
 		return nil
 	})
 }

@@ -53,7 +53,6 @@ type Engine struct {
 	mu      sync.Mutex
 	state   State
 	history []string
-	hosts   []string
 }
 
 var builtins = []string{"use", "help", "history", "exit", "quit", "clear"}

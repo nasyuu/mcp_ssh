@@ -167,7 +167,7 @@ func register(ctx context.Context, opts Options, path string, dialOpts ipc.DialO
 	if err != nil {
 		return credential{}, transportError(err)
 	}
-	defer ctrl.Close()
+	defer func() { _ = ctrl.Close() }()
 	var resp struct {
 		ClientID string `json:"client_id"`
 		Token    string `json:"token"`
@@ -204,13 +204,13 @@ func saveCredential(path string, c credential) error {
 		return errcode.Wrap(errcode.CodeInternal, "writing client credential", err)
 	}
 	tmpName := tmp.Name()
-	defer os.Remove(tmpName)
+	defer func() { _ = os.Remove(tmpName) }()
 	if err := tmp.Chmod(0o600); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return errcode.Wrap(errcode.CodeInternal, "protecting client credential", err)
 	}
 	if _, err := tmp.Write(data); err != nil {
-		tmp.Close()
+		_ = tmp.Close()
 		return errcode.Wrap(errcode.CodeInternal, "writing client credential", err)
 	}
 	if err := tmp.Close(); err != nil {

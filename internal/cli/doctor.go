@@ -30,7 +30,7 @@ func newDoctorCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			defer cl.Close()
+			defer func() { _ = cl.Close() }()
 			report := doctor.Run(cmd.Context(), doctor.Options{
 				Backend:     cl,
 				Config:      snap.Config,

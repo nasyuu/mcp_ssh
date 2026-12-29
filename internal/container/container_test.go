@@ -28,9 +28,6 @@ func (f *fakeRunner) Run(_ context.Context, argv []string, stdin []byte) ([]byte
 }
 
 func TestQuoteAndDetectWithCache(t *testing.T) {
-	if got := Quote([]string{"docker", "exec", "c1", "echo", "it's"}); got != `'docker' 'exec' 'c1' 'echo' 'echo'` && got != `'docker' 'exec' 'c1' 'echo' 'it'\''s'` {
-		// explicit expected below
-	}
 	if got, want := Quote([]string{"a", "b c", "d'e"}), `'a' 'b c' 'd'\''e'`; got != want {
 		t.Fatalf("Quote = %s, want %s", got, want)
 	}
@@ -182,7 +179,7 @@ func TestListInspectStatsExec(t *testing.T) {
 }
 
 func TestStatsMissingFieldsAreReported(t *testing.T) {
-	r := &fakeRunner{handle: func(argv []string) (string, string, int) {
+	r := &fakeRunner{handle: func(_ []string) (string, string, int) {
 		return `{"CPUPerc":"","MemUsage":"-- / --","MemPerc":"--","NetIO":"","BlockIO":"--","PIDs":""}` + "\n", "", 0
 	}}
 	c := NewClient("docker", r)

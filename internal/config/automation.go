@@ -346,9 +346,8 @@ func (v *validator) workflows(cfg Config, services map[string]bool) {
 			}
 			v.validateWorkflowAction(sp+".action", st.Action, services)
 			v.validateWorkflowAction(sp+".rollback", st.Rollback, services)
-			if strings.HasPrefix(st.OnFailure, "goto:") && len(st.OnFailure) > len("goto:") {
-				// Target existence is checked in a second pass.
-			} else if st.OnFailure != "" && st.OnFailure != "stop" && st.OnFailure != "continue" && st.OnFailure != "rollback" {
+			gotoTarget := strings.HasPrefix(st.OnFailure, "goto:") && len(st.OnFailure) > len("goto:")
+			if !gotoTarget && st.OnFailure != "" && st.OnFailure != "stop" && st.OnFailure != "continue" && st.OnFailure != "rollback" {
 				v.addf(sp+".on_failure", "must be stop, continue, rollback or goto:<step-id>")
 			}
 		}

@@ -36,7 +36,7 @@ func newRoot(stdin io.Reader, stdout, stderr io.Writer, backend wire.Backend) *c
 		SilenceUsage:      true,
 		SilenceErrors:     true,
 		CompletionOptions: cobra.CompletionOptions{DisableDefaultCmd: true},
-		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+		PersistentPreRunE: func(_ *cobra.Command, _ []string) error {
 			if err := validateOutput(g.output); err != nil {
 				return err
 			}
@@ -360,7 +360,7 @@ func expandShortcut(args []string) ([]string, error) {
 	// A plain word that matches no configured host is treated as an unknown
 	// command rather than as a connection shortcut. Targets carrying user,
 	// address or path syntax are always shortcuts.
-	if (sc.Kind == alias.Connect || sc.Kind == alias.Exec) && strings.IndexAny(sc.Target, ".:/@") < 0 && !knownHostTarget(pre, sc.Target) {
+	if (sc.Kind == alias.Connect || sc.Kind == alias.Exec) && !strings.ContainsAny(sc.Target, ".:/@") && !knownHostTarget(pre, sc.Target) {
 		return args, nil
 	}
 	var out []string

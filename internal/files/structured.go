@@ -571,7 +571,6 @@ func editLines(format string, cur []byte, segs []segment, req StructuredEditRequ
 					break
 				}
 			}
-			sectionFound = true
 		} else {
 			for i, raw := range lines {
 				t := strings.TrimSpace(raw)
@@ -599,7 +598,6 @@ func editLines(format string, cur []byte, segs []segment, req StructuredEditRequ
 				lines = append(lines, "", "["+section+"]")
 				start = len(lines)
 				end = len(lines)
-				sectionFound = true
 			}
 		}
 	}

@@ -15,6 +15,7 @@ import (
 // JobStatus is the lifecycle state of an asynchronous transfer.
 type JobStatus string
 
+// Transfer job lifecycle statuses.
 const (
 	StatusPending   JobStatus = "pending"
 	StatusRunning   JobStatus = "running"

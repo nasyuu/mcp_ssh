@@ -171,7 +171,7 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	if err != nil {
 		return Result{}, err
 	}
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 	if offset > 0 {
 		if _, derr := io.Copy(h, io.LimitReader(src, offset)); derr != nil {
 			return Result{}, derr
@@ -221,12 +221,12 @@ func verifyPrefix(ctx context.Context, srcFS files.FS, srcPath string, dstFS fil
 	if err != nil {
 		return false, err
 	}
-	defer src.Close()
+	defer func() { _ = src.Close() }()
 	part, err := dstFS.OpenRead(ctx, partPath)
 	if err != nil {
 		return false, err
 	}
-	defer part.Close()
+	defer func() { _ = part.Close() }()
 	hs := sha256.New()
 	if _, err := io.CopyN(hs, src, n); err != nil {
 		return false, err
@@ -258,7 +258,6 @@ type cappedReader struct {
 	ctx      context.Context
 	r        io.Reader
 	limit    int64 // 0 = unlimited
-	hard     bool
 	rate     int64
 	start    time.Time
 	total    int64
@@ -350,7 +349,7 @@ func writeStreamFull(ctx context.Context, r io.Reader, dstFS files.FS, dstPath s
 		n, rerr := cr.Read(buf)
 		if n > 0 {
 			total += int64(n)
-			h.Write(buf[:n])
+			_, _ = h.Write(buf[:n])
 			if _, werr := pw.Write(buf[:n]); werr != nil {
 				copyErr = werr
 				break

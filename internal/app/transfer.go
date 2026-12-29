@@ -394,7 +394,7 @@ func (f *Files) TransferExtract(ctx context.Context, client policy.ClientInfo, r
 			Source:      describeTarget(req.Archive),
 			Destination: describeTarget(req.Destination),
 			Resumable:   false,
-			Run: func(jctx context.Context, progress func(copied, total int64)) (transfer.Result, error) {
+			Run: func(jctx context.Context, _ func(copied, total int64)) (transfer.Result, error) {
 				if err := extract(jctx); err != nil {
 					return transfer.Result{}, err
 				}

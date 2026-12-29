@@ -28,7 +28,7 @@ type Stats struct {
 // ContainerStats runs a one-shot stats sample for id. When the runtime does
 // not report a field it is recorded in Missing.
 func (c *Client) ContainerStats(ctx context.Context, id string) (Stats, error) {
-	out, err := c.run(ctx, nil, "stats", "--no-stream", "--format", "{{json .}}", id)
+	out, err := c.run(ctx, "stats", "--no-stream", "--format", "{{json .}}", id)
 	if err != nil {
 		return Stats{}, err
 	}

@@ -26,27 +26,17 @@ type clusterTarget struct {
 	host, kubeconfig, kctx, namespace, approval string
 }
 
-func (t *clusterTarget) bind(fs interface {
-	StringVar(p *string, name, value, usage string)
-}) {
-	fs.StringVar(&t.host, "host", "", "host running the tool")
-	fs.StringVar(&t.kubeconfig, "kubeconfig", "", "kubeconfig path on the host")
-	fs.StringVar(&t.kctx, "context", "", "context (per request; never changes shared defaults)")
-	fs.StringVar(&t.namespace, "namespace", "", "namespace")
-	fs.StringVar(&t.approval, "approval", "", "approval id")
-}
-
 func (t *clusterTarget) apply(req *wire.ClusterRequest) {
 	req.Host, req.Kubeconfig, req.Context, req.Namespace, req.ApprovalID = t.host, t.kubeconfig, t.kctx, t.namespace, t.approval
 }
 
-func (e *env) printCluster(cmd *cobra.Command, res *wire.ClusterResponse, textKey string) error {
+func (e *env) printCluster(_ *cobra.Command, res *wire.ClusterResponse) error {
 	if isTextOutput(e.g.output) {
 		switch {
 		case res.Text != "":
 			_, _ = fmt.Fprintln(e.stdout, strings.TrimRight(res.Text, "\n"))
 			return nil
-		case res.Logs != "" && textKey == "logs":
+		case res.Logs != "":
 			_, _ = fmt.Fprint(e.stdout, res.Logs)
 			return nil
 		}
@@ -113,7 +103,7 @@ func (e *env) newK8sCmd() *cobra.Command {
 		if isTextOutput(e.g.output) && res.List != nil {
 			return e.render(res.List.Items)
 		}
-		return e.printCluster(cmd, res, "text")
+		return e.printCluster(cmd, res)
 	}}
 	get.Flags().StringVar(&selector, "selector", "", "label selector")
 	get.Flags().StringVar(&fieldSelector, "field-selector", "", "field selector")
@@ -127,7 +117,7 @@ func (e *env) newK8sCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return e.printCluster(cmd, res, "text")
+		return e.printCluster(cmd, res)
 	}}
 	k.AddCommand(desc)
 
@@ -267,7 +257,7 @@ func (e *env) newK8sCmd() *cobra.Command {
 		if err != nil {
 			return err
 		}
-		return e.printCluster(cmd, res, "text")
+		return e.printCluster(cmd, res)
 	}}
 	rollout.Flags().Int64Var(&revision, "to-revision", 0, "revision to roll back to")
 	k.AddCommand(rollout)
@@ -408,7 +398,7 @@ func (e *env) newHelmCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			return e.printCluster(cmd, res, "text")
+			return e.printCluster(cmd, res)
 		}}
 		cmd.Flags().StringVar(&chartFlag, "chart", "", "chart reference or path")
 		cmd.Flags().StringVar(&release, "release", "", "release name")

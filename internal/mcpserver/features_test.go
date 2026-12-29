@@ -83,7 +83,7 @@ func (f *featureBackend) TaskList(_ context.Context, _ wire.TaskFilter) ([]wire.
 }
 
 func (f *featureBackend) TaskOutput(_ context.Context, _ string, _ wire.OutputSpec) (*wire.TaskOutput, error) {
-	o := f.fakeBackend.out
+	o := f.out
 	if o.NextCursor == 0 {
 		o.NextCursor = uint64(len(o.Bytes))
 	}
@@ -259,7 +259,7 @@ func TestResourceSubscriptionsPushUpdatesFromEvents(t *testing.T) {
 	f := newFeatureBackend()
 	var mu sync.Mutex
 	emitted := 0
-	f.events = func(cursor string) (*wire.EventPage, error) {
+	f.events = func(_ string) (*wire.EventPage, error) {
 		mu.Lock()
 		defer mu.Unlock()
 		if emitted == 0 {
@@ -507,7 +507,7 @@ func TestHTTPTransportIsOptInAndTokenProtected(t *testing.T) {
 	// Handler-level protection: unknown routes are 404, missing or wrong token 401.
 	ts := httptest.NewServer(srv.HTTPHandler("s3cret", nil))
 	defer ts.Close()
-	post := func(path, token string) *http.Response {
+	post := func(path, token string) int {
 		t.Helper()
 		req, err := http.NewRequest(http.MethodPost, ts.URL+path, strings.NewReader(`{}`))
 		if err != nil {
@@ -521,20 +521,20 @@ func TestHTTPTransportIsOptInAndTokenProtected(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		resp.Body.Close()
-		return resp
+		_ = resp.Body.Close()
+		return resp.StatusCode
 	}
-	if resp := post("/mcp", ""); resp.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("unauthenticated /mcp status = %d", resp.StatusCode)
+	if got := post("/mcp", ""); got != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated /mcp status = %d", got)
 	}
-	if resp := post("/mcp", "wrong"); resp.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("wrong token status = %d", resp.StatusCode)
+	if got := post("/mcp", "wrong"); got != http.StatusUnauthorized {
+		t.Fatalf("wrong token status = %d", got)
 	}
-	if resp := post("/daemon/status", "s3cret"); resp.StatusCode != http.StatusNotFound {
-		t.Fatalf("management route status = %d, want 404", resp.StatusCode)
+	if got := post("/daemon/status", "s3cret"); got != http.StatusNotFound {
+		t.Fatalf("management route status = %d, want 404", got)
 	}
-	if resp := post("/mcp", "s3cret"); resp.StatusCode == http.StatusUnauthorized {
-		t.Fatalf("valid token rejected: %d", resp.StatusCode)
+	if got := post("/mcp", "s3cret"); got == http.StatusUnauthorized {
+		t.Fatalf("valid token rejected: %d", got)
 	}
 
 	// A real MCP client over Streamable HTTP requires the token to connect.
@@ -554,7 +554,7 @@ func TestHTTPTransportIsOptInAndTokenProtected(t *testing.T) {
 	if err != nil {
 		t.Fatalf("authenticated MCP HTTP connect: %v", err)
 	}
-	defer cs.Close()
+	defer func() { _ = cs.Close() }()
 	tools, err := cs.ListTools(t.Context(), nil)
 	if err != nil {
 		t.Fatalf("HTTP list tools: %v", err)

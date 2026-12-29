@@ -28,6 +28,7 @@ type Caller interface {
 // Tab identifies a top-level view.
 type Tab int
 
+// TUI tab identifiers.
 const (
 	TabHosts Tab = iota
 	TabSessions
@@ -57,13 +58,12 @@ type Model struct {
 	Cursor  int
 	Message string
 
-	hosts      []wire.HostInfo
-	sessions   []wire.SessionInfo
-	tasks      []wire.TaskInfo
-	approvals  []wire.ApprovalInfo
-	events     []wire.EventInfo
-	eventCur   string
-	statusLine string
+	hosts     []wire.HostInfo
+	sessions  []wire.SessionInfo
+	tasks     []wire.TaskInfo
+	approvals []wire.ApprovalInfo
+	events    []wire.EventInfo
+	eventCur  string
 }
 
 // New builds a model.

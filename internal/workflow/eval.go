@@ -7,9 +7,9 @@ import (
 	"strings"
 )
 
-// expr is a compiled workflow condition (Q54): comparisons and boolean logic
+// Expr is a compiled workflow condition (Q54): comparisons and boolean logic
 // over parameter values and results of earlier steps.
-type expr interface {
+type Expr interface {
 	eval(ec *evalContext) (value, error)
 }
 
@@ -79,7 +79,7 @@ type refExpr struct{ path string }
 
 func (e refExpr) eval(ec *evalContext) (value, error) { return ec.lookup(e.path) }
 
-type notExpr struct{ x expr }
+type notExpr struct{ x Expr }
 
 func (e notExpr) eval(ec *evalContext) (value, error) {
 	v, err := e.x.eval(ec)
@@ -91,8 +91,8 @@ func (e notExpr) eval(ec *evalContext) (value, error) {
 
 type binExpr struct {
 	op string
-	l  expr
-	r  expr
+	l  Expr
+	r  Expr
 }
 
 func (e binExpr) eval(ec *evalContext) (value, error) {
@@ -259,13 +259,12 @@ func (p *parser) peek() (token, bool) {
 	return p.toks[p.pos], true
 }
 
-func (p *parser) next() token {
-	t := p.toks[p.pos]
+func (p *parser) next() {
 	p.pos++
-	return t
 }
 
-func ParseCondition(src string) (expr, error) {
+// ParseCondition compiles a workflow condition expression.
+func ParseCondition(src string) (Expr, error) {
 	src = strings.TrimSpace(src)
 	if src == "" {
 		return nil, nil
@@ -285,7 +284,7 @@ func ParseCondition(src string) (expr, error) {
 	return e, nil
 }
 
-func (p *parser) parseOr() (expr, error) {
+func (p *parser) parseOr() (Expr, error) {
 	l, err := p.parseAnd()
 	if err != nil {
 		return nil, err
@@ -304,7 +303,7 @@ func (p *parser) parseOr() (expr, error) {
 	}
 }
 
-func (p *parser) parseAnd() (expr, error) {
+func (p *parser) parseAnd() (Expr, error) {
 	l, err := p.parseNot()
 	if err != nil {
 		return nil, err
@@ -323,7 +322,7 @@ func (p *parser) parseAnd() (expr, error) {
 	}
 }
 
-func (p *parser) parseNot() (expr, error) {
+func (p *parser) parseNot() (Expr, error) {
 	t, ok := p.peek()
 	if ok && t.kind == "op" && t.text == "!" {
 		p.next()
@@ -336,7 +335,7 @@ func (p *parser) parseNot() (expr, error) {
 	return p.parseCompare()
 }
 
-func (p *parser) parseCompare() (expr, error) {
+func (p *parser) parseCompare() (Expr, error) {
 	l, err := p.parsePrimary()
 	if err != nil {
 		return nil, err
@@ -357,7 +356,7 @@ func (p *parser) parseCompare() (expr, error) {
 	return l, nil
 }
 
-func (p *parser) parsePrimary() (expr, error) {
+func (p *parser) parsePrimary() (Expr, error) {
 	t, ok := p.peek()
 	if !ok {
 		return nil, fmt.Errorf("unexpected end of condition")
@@ -402,7 +401,7 @@ func (p *parser) parsePrimary() (expr, error) {
 }
 
 // EvaluateCondition evaluates a compiled condition against the context.
-func EvaluateCondition(e expr, params map[string]string, steps map[string]StepResult) (bool, error) {
+func EvaluateCondition(e Expr, params map[string]string, steps map[string]StepResult) (bool, error) {
 	if e == nil {
 		return true, nil
 	}

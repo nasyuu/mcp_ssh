@@ -60,7 +60,7 @@ func (s *API) transferRoutes() {
 		}
 		return jobs, nil
 	})
-	s.route("transfer.job.get", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("transfer.job.get", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			ID string `json:"id"`
 		}](raw)
@@ -69,7 +69,7 @@ func (s *API) transferRoutes() {
 		}
 		return s.a.TransferJob(p.ID)
 	})
-	s.route("transfer.job.pause", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("transfer.job.pause", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			ID string `json:"id"`
 		}](raw)
@@ -78,7 +78,7 @@ func (s *API) transferRoutes() {
 		}
 		return s.a.PauseTransferJob(p.ID)
 	})
-	s.route("transfer.job.resume", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("transfer.job.resume", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			ID string `json:"id"`
 		}](raw)
@@ -87,7 +87,7 @@ func (s *API) transferRoutes() {
 		}
 		return s.a.ResumeTransferJob(p.ID)
 	})
-	s.route("transfer.job.cancel", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("transfer.job.cancel", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			ID string `json:"id"`
 		}](raw)

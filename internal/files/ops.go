@@ -110,7 +110,7 @@ func CopyFile(ctx context.Context, from FS, fromPath string, to FS, toPath strin
 	if err != nil {
 		return 0, err
 	}
-	defer rc.Close()
+	defer func() { _ = rc.Close() }()
 	var r io.Reader = rc
 	if opt.MaxBytes > 0 {
 		r = io.LimitReader(rc, opt.MaxBytes+1)

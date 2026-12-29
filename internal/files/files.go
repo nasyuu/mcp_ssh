@@ -24,6 +24,7 @@ import (
 // EntryKind is the type of a directory entry.
 type EntryKind string
 
+// Entry kinds classify filesystem entries.
 const (
 	KindFile    EntryKind = "file"
 	KindDir     EntryKind = "dir"
@@ -130,29 +131,6 @@ func pathHasRoot(p, r string) bool {
 	return strings.HasPrefix(p, r+"/")
 }
 
-// splitRoot returns the root containing p and the path relative to it.
-// Roots are tried in order; the most specific (longest) match wins.
-func splitRoot(p string, roots []string) (string, string, bool) {
-	var best string
-	for _, r := range roots {
-		r = path.Clean(r)
-		if pathHasRoot(p, r) {
-			if len(r) > len(best) {
-				best = r
-			}
-		}
-	}
-	if best == "" {
-		return "", "", false
-	}
-	rel := strings.TrimPrefix(p, best)
-	rel = strings.TrimPrefix(rel, "/")
-	if rel == "" {
-		rel = "."
-	}
-	return best, rel, true
-}
-
 // ---- LocalFS ---------------------------------------------------------------
 
 // LocalFS is the daemon's local filesystem confined to authorised roots.
@@ -190,22 +168,6 @@ func NewLocal(roots []string, home string) (*LocalFS, error) {
 // Roots returns a copy of the authorised roots.
 func (l *LocalFS) Roots() []string { return append([]string(nil), l.roots...) }
 
-func (l *LocalFS) rootFor(p string) (string, *os.Root, error) {
-	clean, err := normalisePath(p)
-	if err != nil {
-		return "", nil, err
-	}
-	rootPath, rel, ok := splitRoot(clean, l.roots)
-	if !ok {
-		return "", nil, ErrNotAuthorized
-	}
-	root, err := os.OpenRoot(rootPath)
-	if err != nil {
-		return "", nil, mapOSError(err)
-	}
-	return rel, root, nil
-}
-
 // resolve follows symlinks for existing paths and checks containment.
 func (l *LocalFS) resolve(ctx context.Context, p string) (string, error) {
 	if err := ctx.Err(); err != nil {
@@ -228,7 +190,7 @@ func (l *LocalFS) resolve(ctx context.Context, p string) (string, error) {
 
 // resolveParent resolves the parent of a non-existing (or new) path and
 // checks that the resulting path stays inside the roots.
-func (l *LocalFS) resolveParent(ctx context.Context, p string) (string, error) {
+func (l *LocalFS) resolveParent(_ context.Context, p string) (string, error) {
 	clean, err := normalisePath(p)
 	if err != nil {
 		return "", err
@@ -506,7 +468,7 @@ func (l *LocalFS) RealPath(ctx context.Context, p string) (string, error) {
 }
 
 // Free reports free bytes on the filesystem holding p, or -1 if unknown.
-func (l *LocalFS) Free(ctx context.Context, p string) (int64, error) {
+func (l *LocalFS) Free(_ context.Context, p string) (int64, error) {
 	target := path.Clean(p)
 	if _, err := os.Stat(target); err != nil {
 		target = path.Dir(target)
@@ -779,9 +741,7 @@ func (s *SFTPFS) Mkdir(ctx context.Context, p string, all bool, mode fs.FileMode
 	if err != nil {
 		return err
 	}
-	if mode == 0 {
-		mode = 0o755
-	}
+	_ = mode
 	if all {
 		return mapSFTPError(s.client.MkdirAll(target))
 	}

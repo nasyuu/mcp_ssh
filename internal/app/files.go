@@ -173,7 +173,7 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		if err != nil {
 			return errcode.Wrap(errcode.CodeUnavailable, "open local filesystem", err)
 		}
-		defer local.Close()
+		defer func() { _ = local.Close() }()
 		return fn(local, "local")
 	}
 	hosts := f.a.Hosts()
@@ -195,7 +195,7 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 	if err != nil {
 		return err
 	}
-	defer conn.Release()
+	defer func() { _ = conn.Release() }()
 	sftp, err := filex.OpenSFTP(conn.Conn.Client())
 	if err != nil {
 		return errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote host does not offer the SFTP subsystem", err)
@@ -211,7 +211,7 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		_ = sftp.Close()
 		return classifyFileError(err)
 	}
-	defer sf.Close()
+	defer func() { _ = sf.Close() }()
 	return fn(sf, resolved.Name)
 }
 
@@ -255,6 +255,7 @@ func classifyFileError(err error) error {
 
 // --- request types -------------------------------------------------------
 
+// FileListRequest is a file-operation request handled by the file facade.
 type FileListRequest struct {
 	Target        Target
 	Recursive     bool
@@ -265,6 +266,7 @@ type FileListRequest struct {
 	ApprovalID    string
 }
 
+// FilePreviewRequest is a file-operation request handled by the file facade.
 type FilePreviewRequest struct {
 	Target   Target
 	Mode     string // auto|head|tail|lines|bytes
@@ -276,6 +278,7 @@ type FilePreviewRequest struct {
 	MaxBytes int
 }
 
+// FileEditRequest is a file-operation request handled by the file facade.
 type FileEditRequest struct {
 	Target         Target
 	Operations     []files.EditOperation
@@ -287,6 +290,7 @@ type FileEditRequest struct {
 	ApprovalID     string
 }
 
+// FileStructuredEditRequest is a file-operation request handled by the file facade.
 type FileStructuredEditRequest struct {
 	Target         Target
 	Value          any
@@ -298,12 +302,14 @@ type FileStructuredEditRequest struct {
 	ApprovalID     string
 }
 
+// FileDeleteRequest is a file-operation request handled by the file facade.
 type FileDeleteRequest struct {
 	Target     Target
 	Recursive  bool
 	ApprovalID string
 }
 
+// FileMkdirRequest is a file-operation request handled by the file facade.
 type FileMkdirRequest struct {
 	Target     Target
 	All        bool
@@ -311,6 +317,7 @@ type FileMkdirRequest struct {
 	ApprovalID string
 }
 
+// FileMoveRequest is a file-operation request handled by the file facade.
 type FileMoveRequest struct {
 	From       Target
 	To         Target
@@ -318,6 +325,7 @@ type FileMoveRequest struct {
 	ApprovalID string
 }
 
+// FileSearchRequest is a file-operation request handled by the file facade.
 type FileSearchRequest struct {
 	Target        Target
 	Pattern       string
@@ -331,11 +339,13 @@ type FileSearchRequest struct {
 	ApprovalID    string
 }
 
+// FileHistoryRequest is a file-operation request handled by the file facade.
 type FileHistoryRequest struct {
 	Target  Target
 	Version string
 }
 
+// FileRestoreRequest is a file-operation request handled by the file facade.
 type FileRestoreRequest struct {
 	Target     Target
 	Version    string

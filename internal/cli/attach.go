@@ -58,7 +58,6 @@ func (e *env) attach(ctx context.Context, sessionID string) error {
 	tick := time.NewTicker(60 * time.Millisecond)
 	defer tick.Stop()
 	lastStatus := time.Now()
-	status := "ready"
 
 	for {
 		select {
@@ -129,11 +128,8 @@ func (e *env) attach(ctx context.Context, sessionID string) error {
 					var err error
 					info, err = b.SessionGet(ctx, sessionID)
 					return err
-				}); serr == nil && info != nil {
-					status = info.Status
-					if status == "closed" {
-						return nil
-					}
+				}); serr == nil && info != nil && info.Status == "closed" {
+					return nil
 				}
 			}
 		}

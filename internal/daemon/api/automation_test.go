@@ -144,6 +144,7 @@ func approvalIDFrom(t *testing.T, err error) string {
 	return id
 }
 
+//nolint:revive // test helpers keep *testing.T first.
 func approve(t *testing.T, h *harness, ctx context.Context, id string) {
 	t.Helper()
 	var decided daemon.ApprovalItem

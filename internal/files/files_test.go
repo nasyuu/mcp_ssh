@@ -268,8 +268,8 @@ func TestStructuredFormats(t *testing.T) {
 
 	// XML text, attribute and delete.
 	xp := write("c.xml", `<?xml version="1.0"?><config><!-- keep --><server port="80"><host>localhost</host></server></config>`)
-	if _, err := StructuredEdit(ctx, fs, xp, StructuredEditRequest{Path: "server.port", Value: "443"}); err == nil {
-		// "port" is an attribute, not a child element; setting a child element is valid XML.
+	if _, err := StructuredEdit(ctx, fs, xp, StructuredEditRequest{Path: "server.port", Value: "443"}); err != nil {
+		t.Fatalf("xml element insert: %v", err)
 	}
 	if _, err := StructuredEdit(ctx, fs, xp, StructuredEditRequest{Path: "server.host", Value: "0.0.0.0"}); err != nil {
 		t.Fatal(err)

@@ -534,7 +534,7 @@ func (c *Client) TraceIngress(ctx context.Context, t Target, namespace, ingressN
 		return IngressTrace{}, errcode.New(errcode.CodeInvalidArgument, "ingress or service name is required")
 	}
 	tr := IngressTrace{Namespace: namespace}
-	type svcPort struct{ name, port string }
+	type svcPort struct{ name string }
 	services := map[string][]svcPort{}
 	if ingressName != "" {
 		tr.Ingress = ingressName

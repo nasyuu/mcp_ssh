@@ -249,8 +249,8 @@ func TestLoadScenarioRejectsInvalid(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if cam := p.Config; cam == nil {
-		t.Fatal("no config reader")
+	if _, err := p.Config("missing.conf"); err == nil {
+		t.Fatal("expected error reading missing config file")
 	}
 	if _, err := p.Install(context.Background(), nil, nil); err == nil {
 		t.Fatal("install on scenario without steps should fail")

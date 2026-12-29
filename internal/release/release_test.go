@@ -20,7 +20,8 @@ func TestSemverParseAndCompare(t *testing.T) {
 	a, _ := ParseVersion("v1.0.0-beta.1")
 	b, _ := ParseVersion("1.0.0")
 	c, _ := ParseVersion("1.0.1")
-	if a.Compare(b) >= 0 || b.Compare(c) >= 0 || b.Compare(b) != 0 {
+	cSame, _ := ParseVersion("1.0.1")
+	if a.Compare(b) >= 0 || b.Compare(c) >= 0 || c.Compare(cSame) != 0 {
 		t.Fatal("version ordering wrong")
 	}
 }

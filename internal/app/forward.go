@@ -69,7 +69,7 @@ func (f *Forward) CloseTunnels() {
 	f.closing.Do(func() { f.mgr.CloseAll() })
 }
 
-func (f *Forward) authorize(ctx context.Context, client policy.ClientInfo, action, hostName, resource string, detail map[string]string, approvalID string) (string, policy.HostInfo, bool, error) {
+func (f *Forward) authorize(ctx context.Context, client policy.ClientInfo, action, hostName, resource string, detail map[string]string, approvalID string) (string, bool, error) {
 	client = f.a.Containers().clientOf(ctx, client)
 	hostName = strings.TrimSpace(hostName)
 	isLocal := hostName == "" || hostName == "local" || hostName == "localhost"
@@ -78,14 +78,14 @@ func (f *Forward) authorize(ctx context.Context, client policy.ClientInfo, actio
 	if !isLocal {
 		hosts := f.a.Hosts()
 		if hosts == nil {
-			return "", hi, false, errcode.New(errcode.CodeUnavailable, "services not ready")
+			return "", false, errcode.New(errcode.CodeUnavailable, "services not ready")
 		}
 		res, err := hosts.Resolve(hostName, host.Call{})
 		if err != nil {
 			if errors.Is(err, host.ErrNotFound) {
-				return "", hi, false, errcode.Wrap(errcode.CodeHostNotFound, "host not found", err)
+				return "", false, errcode.Wrap(errcode.CodeHostNotFound, "host not found", err)
 			}
-			return "", hi, false, errcode.Wrap(errcode.CodePermissionDenied, "host is not accessible", err)
+			return "", false, errcode.Wrap(errcode.CodePermissionDenied, "host is not accessible", err)
 		}
 		resolved = res.Name
 		hi = policy.HostInfo{Name: res.Name, Groups: res.Groups, Address: res.Address}
@@ -98,9 +98,9 @@ func (f *Forward) authorize(ctx context.Context, client policy.ClientInfo, actio
 		Subject{Action: action, Target: resolved + ":" + resource, Detail: d},
 		AuthorizeOptions{ApprovalID: approvalID, Reason: "port forwarding " + resource})
 	if err != nil {
-		return "", hi, isLocal, err
+		return "", isLocal, err
 	}
-	return resolved, hi, isLocal, nil
+	return resolved, isLocal, nil
 }
 
 // Execute opens, lists or closes tunnels.
@@ -183,7 +183,7 @@ func (f *Forward) open(ctx context.Context, client policy.ClientInfo, req wire.F
 	default:
 		return nil, errcode.New(errcode.CodeInvalidArgument, "unknown forwarding mode "+mode)
 	}
-	resolved, _, isLocal, err := f.authorize(ctx, client, policyAction, req.Host, resource, detail, req.ApprovalID)
+	resolved, isLocal, err := f.authorize(ctx, client, policyAction, req.Host, resource, detail, req.ApprovalID)
 	if err != nil {
 		return nil, err
 	}
@@ -316,7 +316,7 @@ func (f *Forward) openKubernetes(ctx context.Context, client policy.ClientInfo, 
 		return nil, err
 	}
 	resource := "forward:" + namespace + "/pod/" + pod.Name + ":" + formatPort(req.Port)
-	hostName, _, isLocal, err := f.authorize(ctx, client, policy.ActionTunnelOpen, req.Host, resource, map[string]string{
+	hostName, isLocal, err := f.authorize(ctx, client, policy.ActionTunnelOpen, req.Host, resource, map[string]string{
 		"namespace": namespace, "pod": pod.Name, "port": formatPort(req.Port), "mode": "kubernetes",
 	}, req.ApprovalID)
 	if err != nil {

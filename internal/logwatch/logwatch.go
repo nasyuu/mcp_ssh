@@ -157,7 +157,6 @@ type Watcher struct {
 	now          func() time.Time
 	filter       *logsource.CompiledFilter
 	positions    map[string]*Position
-	order        []string
 	events       []Buffered
 	eventBytes   int
 	gaps         []Gap
@@ -426,7 +425,7 @@ func (w *Watcher) PollOnce(ctx context.Context) error {
 	return nil
 }
 
-func (w *Watcher) sourceFailedLocked(key string, src logsource.Source, now time.Time, err error) {
+func (w *Watcher) sourceFailedLocked(key string, _ logsource.Source, now time.Time, err error) {
 	if !w.disconnected[key] {
 		w.disconnected[key] = true
 		w.addGapLocked(Gap{Source: key, Kind: GapDisconnected, Detail: err.Error(), At: now, ToSeq: w.seq})

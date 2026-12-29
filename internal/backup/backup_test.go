@@ -51,8 +51,7 @@ func seedDataDir(t *testing.T) string {
 }
 
 func hasFile(m *Manifest, path string) bool {
-	_, ok := findEntry(m, path)
-	return ok
+	return findEntry(m, path)
 }
 
 func TestFullBackupExcludesCredentialsAndRestores(t *testing.T) {

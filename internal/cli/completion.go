@@ -20,7 +20,7 @@ func (e *env) newCompletionCmd(root *cobra.Command) *cobra.Command {
 		Short:     "Print a completion script for zsh, bash, fish or powershell",
 		ValidArgs: []string{"zsh", "bash", "fish", "powershell"},
 		Args:      cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(_ *cobra.Command, args []string) error {
 			switch args[0] {
 			case "zsh":
 				return root.GenZshCompletion(e.stdout)
@@ -89,7 +89,7 @@ func (e *env) configuredAliases() map[string][]string {
 
 // completeUsers offers the configured primary and allowed users of the target
 // host for the --user flag.
-func (e *env) completeUsers(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+func (e *env) completeUsers(_ *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	if len(args) == 0 {
 		return nil, cobra.ShellCompDirectiveNoFileComp
 	}
@@ -129,7 +129,7 @@ func (e *env) registerUserCompletion(cmd *cobra.Command) {
 	_ = cmd.RegisterFlagCompletionFunc("user", e.completeUsers)
 }
 
-func (e *env) completeSessionArg(cmd *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
+func (e *env) completeSessionArg(_ *cobra.Command, args []string, toComplete string) ([]string, cobra.ShellCompDirective) {
 	return e.completeSessions(args, toComplete)
 }
 

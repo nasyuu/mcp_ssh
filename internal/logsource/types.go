@@ -15,6 +15,7 @@ import (
 // Format identifies a supported log layout (Q64).
 type Format string
 
+// Log formats recognized by the log parsers.
 const (
 	FormatText   Format = "text"
 	FormatJSONL  Format = "jsonl"

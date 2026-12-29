@@ -285,7 +285,7 @@ func notFound(msg string) error { return errcode.New(errcode.CodeNotFound, msg) 
 
 func (s *API) routes() {
 	s.route("daemon.status", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
-		return s.status(ctx)
+		return s.status(ctx), nil
 	})
 	s.route("daemon.lock", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
@@ -345,7 +345,7 @@ func (s *API) routes() {
 
 // --- status, lock, hosts, credentials, approvals --------------------------
 
-func (s *API) status(ctx context.Context) (*wire.DaemonStatus, error) {
+func (s *API) status(ctx context.Context) *wire.DaemonStatus {
 	info := s.d.Info()
 	st := &wire.DaemonStatus{
 		PID:        info.PID,
@@ -376,7 +376,7 @@ func (s *API) status(ctx context.Context) (*wire.DaemonStatus, error) {
 			st.Approvals = len(pending)
 		}
 	}
-	return st, nil
+	return st
 }
 
 func (s *API) lock(reason string) error {
@@ -531,7 +531,7 @@ func (s *API) sessionRoutes() {
 		if err != nil {
 			return nil, err
 		}
-		return s.sessionList(ctx, who, p)
+		return s.sessionList(ctx, who, p), nil
 	})
 	s.route("session.get", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
@@ -576,7 +576,7 @@ func (s *API) sessionRoutes() {
 		}
 		return nil, s.sessionClose(ctx, who, p.SessionID)
 	})
-	s.route("handover.request", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("handover.request", false, func(_ context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.HandoverRequest](raw)
 		if err != nil {
 			return nil, err
@@ -661,7 +661,7 @@ func (s *API) connect(ctx context.Context, who policy.ClientInfo, req wire.Conne
 	return &info, nil
 }
 
-func (s *API) sessionList(ctx context.Context, who policy.ClientInfo, f wire.SessionFilter) ([]wire.SessionInfo, error) {
+func (s *API) sessionList(ctx context.Context, who policy.ClientInfo, f wire.SessionFilter) []wire.SessionInfo {
 	mgr := s.a.Sessions()
 	recs := mgr.List(session.Filter{Client: f.Client, Host: f.Host, Status: session.Status(f.Status)})
 	clients := s.clientIndex(ctx)
@@ -673,7 +673,7 @@ func (s *API) sessionList(ctx context.Context, who policy.ClientInfo, f wire.Ses
 		}
 		out = append(out, s.sessionInfo(sess, who, clients))
 	}
-	return out, nil
+	return out
 }
 
 func (s *API) sessionGet(ctx context.Context, who policy.ClientInfo, id string) (*wire.SessionInfo, error) {

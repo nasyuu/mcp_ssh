@@ -151,7 +151,7 @@ func Install(ctx context.Context, opts Options) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	defer os.RemoveAll(tempDir)
+	defer func() { _ = os.RemoveAll(tempDir) }()
 	extracted := filepath.Join(tempDir, binaryName())
 	if err := extractBinary(opts.Archive, extracted); err != nil {
 		return Result{}, errcode.Wrap(errcode.CodeInvalidArgument, "cannot extract binary from release archive", err)
@@ -265,7 +265,7 @@ func copyExecutable(src, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer in.Close()
+	defer func() { _ = in.Close() }()
 	out, err := os.OpenFile(dst, os.O_CREATE|os.O_TRUNC|os.O_WRONLY, 0o755)
 	if err != nil {
 		return err
@@ -288,7 +288,7 @@ func extractBinary(archive, dst string) error {
 		if err != nil {
 			return err
 		}
-		defer zr.Close()
+		defer func() { _ = zr.Close() }()
 		for _, f := range zr.File {
 			if filepath.Base(f.Name) != binaryName() || f.FileInfo().IsDir() {
 				continue
@@ -307,12 +307,12 @@ func extractBinary(archive, dst string) error {
 	if err != nil {
 		return err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	gz, err := gzip.NewReader(f)
 	if err != nil {
 		return err
 	}
-	defer gz.Close()
+	defer func() { _ = gz.Close() }()
 	tr := tar.NewReader(gz)
 	for {
 		hdr, err := tr.Next()

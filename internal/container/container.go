@@ -8,7 +8,6 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"io"
 	"sort"
 	"strconv"
 	"strings"
@@ -69,9 +68,9 @@ func NewClient(runtime string, runner Runner) *Client {
 	return &Client{Runtime: runtime, Runner: runner}
 }
 
-func (c *Client) run(ctx context.Context, stdin []byte, args ...string) ([]byte, error) {
+func (c *Client) run(ctx context.Context, args ...string) ([]byte, error) {
 	argv := append([]string{c.Runtime}, args...)
-	stdout, stderr, exit, err := c.Runner.Run(ctx, argv, stdin)
+	stdout, stderr, exit, err := c.Runner.Run(ctx, argv, nil)
 	if err != nil {
 		return nil, errcode.Wrap(errcode.CodeUnavailable, "container runtime unavailable", err)
 	}
@@ -93,8 +92,8 @@ type Probe struct {
 	DetectedAt string `json:"detected_at,omitempty"`
 }
 
-// Candidate runtimes probed in order. nerdctl exposes a Docker-compatible
-// CLI for containerd.
+// Candidates are the container runtimes probed in order. nerdctl exposes a
+// Docker-compatible CLI for containerd.
 var Candidates = []string{"docker", "podman", "nerdctl"}
 
 // Detector probes runtimes and caches results per host.
@@ -142,9 +141,9 @@ func (d *Detector) Invalidate(host string) {
 func (d *Detector) probe(ctx context.Context, name string, now time.Time) Probe {
 	p := Probe{Runtime: name, DetectedAt: now.UTC().Format(time.RFC3339)}
 	c := NewClient(name, d.Runner)
-	out, err := c.run(ctx, nil, "version", "--format", "{{.Client.Version}}")
+	out, err := c.run(ctx, "version", "--format", "{{.Client.Version}}")
 	if err != nil {
-		alt, err2 := c.run(ctx, nil, "--version")
+		alt, err2 := c.run(ctx, "--version")
 		if err2 != nil {
 			p.Error = err.Error()
 			if ce, ok := err.(*CommandError); ok {
@@ -157,10 +156,10 @@ func (d *Detector) probe(ctx context.Context, name string, now time.Time) Probe 
 		p.Version = strings.TrimSpace(string(out))
 	}
 	p.Available = true
-	if out, err := c.run(ctx, nil, "context", "show"); err == nil {
+	if out, err := c.run(ctx, "context", "show"); err == nil {
 		p.Context = strings.TrimSpace(string(out))
 	}
-	if out, err := c.run(ctx, nil, "info", "--format", "{{.Host.Security.Rootless}}"); err == nil {
+	if out, err := c.run(ctx, "info", "--format", "{{.Host.Security.Rootless}}"); err == nil {
 		v := strings.TrimSpace(string(out))
 		p.Rootless = v == "true"
 	}
@@ -172,7 +171,7 @@ func (d *Detector) probe(ctx context.Context, name string, now time.Time) Probe 
 
 func (d *Detector) composeAvailable(ctx context.Context, runtime string) bool {
 	c := NewClient(runtime, d.Runner)
-	if _, err := c.run(ctx, nil, "compose", "version"); err == nil {
+	if _, err := c.run(ctx, "compose", "version"); err == nil {
 		return true
 	}
 	_, _, exit, err := d.Runner.Run(ctx, []string{"docker-compose", "version"}, nil)
@@ -215,7 +214,7 @@ func (c *Client) ListContainers(ctx context.Context, all bool) ([]Summary, error
 	if all {
 		args = append(args, "-a")
 	}
-	out, err := c.run(ctx, nil, args...)
+	out, err := c.run(ctx, args...)
 	if err != nil {
 		return nil, err
 	}
@@ -385,7 +384,7 @@ type rawNetworkSettings struct {
 
 // InspectContainer returns a parsed snapshot for id.
 func (c *Client) InspectContainer(ctx context.Context, id string) (Inspect, error) {
-	out, err := c.run(ctx, nil, "inspect", id)
+	out, err := c.run(ctx, "inspect", id)
 	if err != nil {
 		return Inspect{}, err
 	}
@@ -455,7 +454,7 @@ func (c *Client) Logs(ctx context.Context, id string, tail int, timestamps bool)
 		args = append(args, "--timestamps")
 	}
 	args = append(args, id)
-	out, err := c.run(ctx, nil, args...)
+	out, err := c.run(ctx, args...)
 	if err != nil {
 		// `docker logs` writes container stderr to the CLI's stderr; a
 		// non-zero exit is still a failure (e.g. container not found).
@@ -550,5 +549,3 @@ func SanitizedArgs(argv []string) []string {
 	copy(out, argv)
 	return out
 }
-
-func writeAll(w io.Writer, b []byte) { _, _ = w.Write(b) }

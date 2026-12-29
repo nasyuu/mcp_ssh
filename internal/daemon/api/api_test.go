@@ -179,11 +179,13 @@ func mustDial(t *testing.T, addr, id, token string) *ipc.Client {
 	return c
 }
 
+//nolint:revive // test helpers keep *testing.T first.
 func call(t *testing.T, c *ipc.Client, ctx context.Context, method string, params, result any) error {
 	t.Helper()
 	return c.Call(ctx, method, params, result)
 }
 
+//nolint:revive // test helpers keep *testing.T first.
 func mustCall(t *testing.T, c *ipc.Client, ctx context.Context, method string, params, result any) {
 	t.Helper()
 	if err := call(t, c, ctx, method, params, result); err != nil {
@@ -268,7 +270,6 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 	if !strings.Contains(string(screen.Bytes), "echo hi") {
 		t.Fatalf("terminal echo missing: %q", screen.Bytes)
 	}
-	cursor = screen.Cursor
 
 	// Input without the lease is refused, with a stale one is a takeover.
 	wantCode(t, call(t, h.cli, ctx, "terminal.input", map[string]any{"session_id": sess.ID, "data": "ls\n"}, &screen), errcode.CodePermissionDenied)
@@ -455,6 +456,8 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 }
 
 // pollScreen reads the terminal until want appears in the new output.
+//
+//nolint:revive // test helpers keep *testing.T first.
 func pollScreen(t *testing.T, c *ipc.Client, ctx context.Context, id string, since uint64, want string) wire.TerminalScreen {
 	t.Helper()
 	deadline := time.Now().Add(10 * time.Second)

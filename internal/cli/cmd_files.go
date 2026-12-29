@@ -160,13 +160,15 @@ func (e *env) newFileCmd() *cobra.Command {
 			}); err != nil {
 				return err
 			}
-			if e.g.output == "table" || e.g.output == "text" || e.g.output == "quiet" {
+			switch e.g.output {
+			case "table", "text", "quiet":
 				for _, m := range out.Matches {
-					if e.g.output == "quiet" {
+					switch e.g.output {
+					case "quiet":
 						_, _ = fmt.Fprintln(e.stdout, m.Path)
-					} else if e.g.output == "text" {
+					case "text":
 						_, _ = fmt.Fprintf(e.stdout, "%s:%d:%s\n", m.Path, m.Line, m.Text)
-					} else {
+					default:
 						_, _ = fmt.Fprintf(e.stdout, "%s\t%d\t%s\n", m.Path, m.Line, m.Text)
 					}
 				}
@@ -459,7 +461,7 @@ func (f *transferFlags) copyRequest(src, dst string) wire.TransferCopyRequest {
 	}
 }
 
-func (e *env) renderTransfer(cmd *cobra.Command, do func(b wire.Backend) (*wire.TransferResult, error)) error {
+func (e *env) renderTransfer(_ *cobra.Command, do func(b wire.Backend) (*wire.TransferResult, error)) error {
 	var out *wire.TransferResult
 	if err := e.withBackend(func(b wire.Backend) error {
 		var err error
@@ -676,7 +678,7 @@ func (e *env) newArchiveCmd() *cobra.Command {
 func (e *env) newSyncCmd() *cobra.Command {
 	c := &cobra.Command{Use: "sync", Short: "Compare and synchronise directories (Q94, Q97)"}
 
-	makeReq := func(cmd *cobra.Command, src, dst string, f *syncFlags) wire.SyncRequest {
+	makeReq := func(_ *cobra.Command, src, dst string, f *syncFlags) wire.SyncRequest {
 		return wire.SyncRequest{
 			Source: splitFileTarget(src, f.user, f.port), Destination: splitFileTarget(dst, f.user, f.port),
 			Include: f.include, Exclude: f.exclude, Recursive: f.recursive, Delete: f.delete,
@@ -698,7 +700,7 @@ func (e *env) newSyncCmd() *cobra.Command {
 					return err
 				}
 				for _, ch := range changes {
-					out = append(out, mirrorChange{Path: ch.Path, Kind: string(ch.Kind), Reason: ch.Reason, Size: ch.Size})
+					out = append(out, mirrorChange{Path: ch.Path, Kind: ch.Kind, Reason: ch.Reason, Size: ch.Size})
 				}
 				return nil
 			}); err != nil {

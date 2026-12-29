@@ -384,6 +384,7 @@ func lookupField(e TimelineEvent, path string) (string, bool) {
 // EvidenceKind names why two spans are linked.
 type EvidenceKind string
 
+// Evidence kinds report how two spans or records are related.
 const (
 	EvidenceParentSpan EvidenceKind = "parent_span_id"
 	EvidenceTrace      EvidenceKind = "trace_id"
@@ -462,9 +463,6 @@ func Correlate(events []TimelineEvent, cfg TraceFields) *Correlation {
 				spans = map[string][]int{}
 				traceSpans[id.TraceID] = spans
 				traceOrder = append(traceOrder, id.TraceID)
-			}
-			if _, ok := spans[id.SpanID]; !ok {
-				// keep first-seen order via slice
 			}
 			spans[id.SpanID] = append(spans[id.SpanID], i)
 		}

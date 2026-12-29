@@ -293,8 +293,7 @@ func Execute(ctx context.Context, plan Plan, opts Options, runner Runner) Result
 			return false
 		}
 	}
-	runBatch := func(indexes []int, limit chan struct{}) bool {
-		launchedAny := false
+	runBatch := func(indexes []int, limit chan struct{}) {
 		for _, idx := range indexes {
 			if isHalted() {
 				break
@@ -302,10 +301,8 @@ func Execute(ctx context.Context, plan Plan, opts Options, runner Runner) Result
 			if !launch(idx, limit) {
 				break
 			}
-			launchedAny = true
 		}
 		wg.Wait()
-		return launchedAny
 	}
 	all := make([]int, n)
 	for i := range all {
