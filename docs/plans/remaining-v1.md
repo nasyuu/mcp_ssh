@@ -58,7 +58,7 @@
 
 |工作包|下一步|证据与门槛|
 |---|---|---|
-|14a Q201、219、221|补 CLI、文件、会话和审批拒绝用例，独立复核续传覆盖和 Watch 授权两个 P0|当前行估算 74.2%，总体目标 85%，模块目标另验。保留历史失败和复测结果|
+|14a Q201、219、221|补 CLI、文件、会话和审批拒绝用例，独立复核续传覆盖和 Watch 授权两个 P0|开发侧最终：main b9a963e 全仓语句 89.7%（36965/41229）、估算行 90.4%（40130/44407），模块目标达标，app 85.2%；见 `docs/reports/phase-14/remediation-2026-12-29.md`。历史 74.2% 失败记录保留待独立复验。|
 |14b Q214|按 1,000 主机、50 连接、100 Shell、30 命令、10 MCP 客户端、5 路传输、500 目标分批分别测试，再混合施压|20 路本地 Watch 已测。记录排队、限流、延迟、失败和清理，不能用本地短测替代真实环境|
 |14b Q212、213、215|固定候选构建测启动、RSS、CPU 和本地延迟，再连续运行 72 小时|保留时间序列、中断及恢复记录。已有 20 GB 文件与日志、万文件、百万条和短时输入[证据](../reports/phase-14/watch.md)|
 |14a、14c Q204–209、216–218、220|平台原生、容器及集群、客户端和模型评测|六架构、六客户端、至少 50 条自然语言场景，按[测试计划](../testing/test-plan.md)记录版本、失败分类及消耗|
@@ -146,3 +146,5 @@
 - 20（44f9650，并入 main cbcddb8）。远端容器 exec 标准输入：远端二进制输入、EOF、空输入、非零退出回执、脱敏、取消、超时与 6 路并发隔离；CLI `container exec` 新增 --text/--base64/--stdin；`internal/app/containers_remote_stdin_test.go`、`internal/cli/container_exec_stdin_test.go`、`internal/mcpserver/container_exec_input_test.go` 通过，报告 `docs/reports/phase-09/container-native-api.md`。
 
 - 13（87220be，并入 main c3676ce）。通用任务查询传输作业：统一进度、取消、失败与未知状态，防重复执行并保留原注册客户端控制；`internal/daemon/api/tasks_transfer.go`、`internal/daemon/api/tasks_transfer*_test.go`、`internal/mcpserver/task_transfer_meta_test.go` 验证，transfer/app/daemon/api/mcpserver/daemonclient/cli 测试通过。
+
+- 主控最终集成复测（2026-12-29，main b9a963e）：D1–D6 已修复并合并推送；全仓 `go test -count=1 -p 1 -coverprofile=... ./...` exit 0，语句 89.7%、估算行 90.4%，app 85.2%；gofmt/vet 0 输出、golangci-lint 0 issues；Q201 标待验收，14d 待独立验收 Agent 对最终候选复验。证据 `docs/reports/phase-14/remediation-2026-12-29.md`。

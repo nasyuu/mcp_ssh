@@ -8,6 +8,8 @@
 
 ## 1. 交付摘要
 
+> 2026-12-29 主控补强说明：独立验收报告见 [independent-acceptance-cbcddb8.md](independent-acceptance-cbcddb8.md)（历史 NOT READY）。D1–D6 修复与 Q201 最终覆盖率证据见 [remediation-2026-12-29.md](remediation-2026-12-29.md)：全仓语句覆盖率 89.7%、估算行 90.4%，全仓测试 exit 0，lint 0 issues；14d 仍待独立验收 Agent 对最终 main 复验签收。
+
 | 工作包 | 状态 | 说明 |
 |---|---|---|
 | 14a 功能与安全回归 | 待验收（部分） | 七套功能/安全验收套件全部执行通过；覆盖率 Q201 总体未达 85% 目标（估算行覆盖率 74.2%，policy/config/TUI 分模块目标已达成）；真实远端主机、原生 Windows/Linux 运行与真实集群未验证 |

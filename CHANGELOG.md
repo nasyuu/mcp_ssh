@@ -3,6 +3,9 @@
 遵循 Keep a Changelog 与 SemVer；条目引用任务与 Q 编号。
 
 ## [Unreleased]
+- 14a Q201 覆盖率补强：全仓 Go 语句覆盖率 89.7%（36965/41229）、估算行 90.4%（40130/44407），各模块目标达标；修复 files `key[index]` 数组路径、Files.Move、helm.install、mkdir 模式、诊断递归脱敏、Kubernetes workload kind/name、shellparse 3 项风险判定缺陷。
+- 14a D2–D5 稳定性修复：termx 探针输出过滤 bash setpgid 噪声（普通命令输出保持原样，strict probes 显式启用）、event 并发测试记账、app 上传取消清理测试竞态。
+- 06b Q150 文档校正：MCP 最终注册 24 个工具（23 个目录独立名 + mssh_command），full 预设 24、deployment 21。
 - 08b Q85、Q87、Q91、Q94、Q96 逐跳传输能力选择与授权（SFTP 优先、Exec 流兜底），新增双向 SCP 与 rsync 增量同步通道，失败不覆盖原目标。
 - 08b Q90、Q96 切层后支持有界编辑与流式传输，绑定已验证身份/租约、内容摘要与属主复核。
 - 09a Q100、Q140 本地容器原生 API 只读与变更适配：独立授权、默认拒绝、逐动作审批审计、拒绝敏感挂载与特权请求。

@@ -1,4 +1,5 @@
 # 开发交接单
+2026-12-29 23:25 主控 lead 收尾：已合并并推送 D1–D6 修复与全部覆盖率分支（cov-app/cov-app2/cov-cli/cov-cli2/cov-files/cov-vault-session/cov-lowpkgs/cov-mid1/cov-mid2），main b9a963e（+文档提交）。全仓测试 exit 0，语句覆盖 89.7%、估算行 90.4%，app 85.2%，模块目标达标；gofmt/vet 0 输出、golangci-lint 0 issues；Q201 待验收；14d 待独立验收 Agent 对最终 main 复验（含负载下 D2/D3、D4 清理、make acceptance 与 Q218 NOT VERIFIED 项），报告见 ../reports/phase-14/remediation-2026-12-29.md。下一项：独立验收复验并签收；未验证平台/集群/模型项保持 NOT VERIFIED。
 2026-12-29 22:37 主控 lead：main 已合并 feature/coverage-v1（17 提交，全仓覆盖率 73.0%→78.5%，修复 files key[index] 数组路径与 app Files.Move 两缺陷）、session-files 最终 991f661（termx 在任意位置过滤 bash setpgid 噪声，回退 job control 夹具改动）、transfer-protocols 65eb539（12 直传）。独立验收固定候选 cbcddb8 报告已入库。在途：defect-fixes（D4 upload 清理、D5 event 测试、D2/D3 负载复核）、cov-app/cov-cli/cov-files/cov-vault-session/cov-lowpkgs（Q201 剩余包覆盖率）。共享表下次由主控汇总。
 2026-12-29 主控 lead 接手：已完成并集成剩余计划 08.3e、08.3f、09、10、11、13、14、15、16、17、18、19、20、21、22、23、24（合并提交见 main 历史，逐项证据见 [剩余计划](../plans/remaining-v1.md#开发复测)）。12（另授权远端直传）与 08 收尾、Q201 覆盖率补强在途；独立验收 Agent 对固定候选复验并输出独立验收报告。主控统一维护 progress/remaining/traceability/current-status/handover/CHANGELOG；下一项接手请先核对远端 main 最新提交与独立验收缺陷清单，不要重复领取已合并任务。
 
