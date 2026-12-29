@@ -1,0 +1,7 @@
+$ go test -race -count=1 ./internal/repl ./internal/tui
+ok  	mssh/internal/repl	1.555s
+ok  	mssh/internal/tui	1.549s
+real 1.82
+user 0.41
+sys 0.44
+EXIT=0

@@ -1,0 +1,6 @@
+$ go test -race -count=500 -run ^TestCovCli2DaemonRunForegroundAndLogFile$|^TestCovCli2DaemonStatusAndLifecycle$ ./internal/cli
+ok  	mssh/internal/cli	44.997s
+real 49.13
+user 65.78
+sys 6.10
+EXIT=0

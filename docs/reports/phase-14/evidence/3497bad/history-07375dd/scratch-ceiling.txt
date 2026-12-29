@@ -1,0 +1,5 @@
+=== RUN   TestQAScratchAllowShellCeiling
+--- PASS: TestQAScratchAllowShellCeiling (0.00s)
+PASS
+ok  	mssh/internal/policy	0.333s
+SCRATCH_EXIT=0

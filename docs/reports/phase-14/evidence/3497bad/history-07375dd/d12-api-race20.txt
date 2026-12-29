@@ -1,0 +1,6 @@
+$ go test -race -count=20 -run ^TestBatchAndWorkflowAPIRoutes$ ./internal/daemon/api
+ok  	mssh/internal/daemon/api	8.076s
+real 8.46
+user 10.13
+sys 1.67
+EXIT=0

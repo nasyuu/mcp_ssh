@@ -1,0 +1,5 @@
+ok  	mssh/internal/sshx	9.848s	coverage: 87.8% of statements
+real 10.14
+user 0.87
+sys 0.67
+SSHX_COV_EXIT=0

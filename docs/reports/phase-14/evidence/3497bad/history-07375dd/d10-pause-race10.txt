@@ -1,0 +1,6 @@
+$ go test -race -count=10 -run ^TestSwitchedSessionTransferAsyncPauseResume$ ./internal/app
+ok  	mssh/internal/app	224.340s
+real 224.85
+user 43.69
+sys 25.77
+EXIT=0

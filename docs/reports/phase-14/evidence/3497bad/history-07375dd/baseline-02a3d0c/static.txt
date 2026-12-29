@@ -1,0 +1,45 @@
+== go version ==
+go version go1.27.5 darwin/arm64
+== gofmt -l . ==
+EXIT=0
+== gofmt -s -l . ==
+EXIT=0
+== go vet ./... ==
+EXIT=0
+== staticcheck ./... ==
+EXIT=0
+== golangci-lint run ./... ==
+internal/backup/modular_test.go:65:16: Error return value of `st.Close` is not checked (errcheck)
+	defer st.Close()
+	              ^
+internal/cli/cmd_logs.go:240:16: Error return value of `fmt.Fprintln` is not checked (errcheck)
+			fmt.Fprintln(e.stderr, "Log discovery truncated; narrow the search")
+			            ^
+internal/app/diagnostics_owner_test.go:3:1: File is not properly formatted (goimports)
+import (
+^
+internal/backup/modular_test.go:5:1: File is not properly formatted (goimports)
+	"mssh/internal/storage"
+^
+internal/cli/i18n.go:9:1: File is not properly formatted (goimports)
+	"github.com/spf13/cobra"
+^
+internal/repl/i18n_test.go:4:1: File is not properly formatted (goimports)
+	"mssh/internal/i18n"
+^
+internal/tui/i18n_test.go:4:1: File is not properly formatted (goimports)
+	"mssh/internal/i18n"
+^
+internal/capture/capture.go:207:10: QF1008: could remove embedded field "Capture" from selector (staticcheck)
+			saved.Capture.owner = saved.Owner
+			      ^
+internal/storage/approval.go:266:36: QF1001: could apply De Morgan's law (staticcheck)
+	if rec.Status != StatusPending && !(p.status == StatusRevoked && rec.Status == StatusApproved) {
+	                                  ^
+9 issues:
+* errcheck: 2
+* goimports: 5
+* staticcheck: 2
+EXIT=1
+== go build ./... ==
+EXIT=0

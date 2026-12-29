@@ -1,0 +1,5 @@
+ok  	mssh/internal/sshx	12.132s
+real 12.52
+user 2.95
+sys 0.71
+SSHX_RACE_EXIT=0

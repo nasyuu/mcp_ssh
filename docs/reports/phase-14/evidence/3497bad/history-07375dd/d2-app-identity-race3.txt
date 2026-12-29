@@ -1,0 +1,6 @@
+$ go test -race -count=3 -run ^TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise$ ./internal/app
+ok  	mssh/internal/app	4.075s
+real 4.48
+user 2.16
+sys 0.96
+EXIT=0
