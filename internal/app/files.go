@@ -872,7 +872,14 @@ func (f *Files) Move(ctx context.Context, client policy.ClientInfo, req FileMove
 		}
 		to, err := fsys.RealPath(ctx, req.To.Path)
 		if err != nil {
-			return err
+			// A move normally creates a new destination name. Resolve the
+			// parent directory instead so a non-existent target can still be
+			// validated under the same confinement rules as an existing one.
+			parent, perr := fsys.RealPath(ctx, path.Dir(req.To.Path))
+			if perr != nil {
+				return err
+			}
+			to = path.Join(parent, path.Base(req.To.Path))
 		}
 		if !req.Overwrite {
 			if _, serr := fsys.Stat(ctx, to, false); serr == nil {
