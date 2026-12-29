@@ -339,6 +339,9 @@ func editYAML(cur []byte, segs []segment, req StructuredEditRequest) ([]byte, er
 		doc = yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{{Kind: yaml.MappingNode}}}
 	}
 	if len(doc.Content) == 0 {
+		// Documents without content (for example a comment-only file) were
+		// decoded into the zero Node; mark them as documents before encoding.
+		doc.Kind = yaml.DocumentNode
 		doc.Content = []*yaml.Node{{Kind: yaml.MappingNode}}
 	}
 	root := doc.Content[0]
