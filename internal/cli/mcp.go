@@ -117,19 +117,21 @@ func newMCPConfigCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 		Short: "Print the MCP client configuration snippet",
 		Args:  cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
-			if command == "" {
-				command = "mssh"
+			launchCommand := command
+			if launchCommand == "" {
+				launchCommand = "mssh"
 			}
-			if len(args) == 0 {
-				args = []string{"mcp", "serve"}
+			launchArgs := append([]string(nil), args...)
+			if len(launchArgs) == 0 {
+				launchArgs = []string{"mcp", "serve"}
 				if g.dataDir != "" {
-					args = append(args, "--data-dir", g.dataDir)
+					launchArgs = append(launchArgs, "--data-dir", g.dataDir)
 				}
 				if preset != "" {
-					args = append(args, "--preset", preset)
+					launchArgs = append(launchArgs, "--preset", preset)
 				}
 			}
-			out, err := mcpconfig.Generate(client, mcpconfig.Options{Command: command, Args: args})
+			out, err := mcpconfig.Generate(client, mcpconfig.Options{Command: launchCommand, Args: launchArgs})
 			if err != nil {
 				return err
 			}
