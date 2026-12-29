@@ -165,6 +165,9 @@ func (r *execRunner) Exec(ctx context.Context, command string) ([]byte, error) {
 	if res.ExitCode != nil && *res.ExitCode != 0 {
 		return nil, errcode.New(errcode.CodeConnectionFailed, fmt.Sprintf("log command exited with code %d: %s", *res.ExitCode, strings.TrimSpace(res.Stderr)))
 	}
+	if res.StdoutTruncated {
+		return nil, errcode.New(errcode.CodeConnectionFailed, "log command output exceeded the transfer limit; retry with a narrower log range")
+	}
 	return []byte(res.Stdout), nil
 }
 
@@ -933,6 +936,16 @@ func (o remoteOpener) ReadRange(ctx context.Context, src logsource.Source, off i
 		return nil, io.ErrUnexpectedEOF
 	}
 	return []byte(result.Stdout[padding : padding+size]), nil
+}
+
+// ReadArchiveRange reads a bounded range of a compressed archive's
+// decompressed content through the remote command opener (Q58, Q75).
+func (o remoteOpener) ReadArchiveRange(ctx context.Context, src logsource.Source, off int64, size int) ([]byte, error) {
+	if off < 0 || size <= 0 || size > logsource.MaxRangeBytes || !isWatchFile(src.Kind) || !logsource.IsCompressedSource(src) {
+		return nil, errcode.New(errcode.CodeInvalidArgument, "invalid log archive range")
+	}
+	src.Compressed = true
+	return (logsource.CommandOpener{Runner: o.runner}).ReadArchiveRange(ctx, src, off, size)
 }
 
 func isWatchFile(kind string) bool { return kind == "" || kind == "file" || kind == "rotated" }
