@@ -242,17 +242,7 @@ func (f *Files) pinTransferLease(t Target, client policy.ClientInfo) (func() err
 	if err != nil {
 		return nil, err
 	}
-	l, ok := s.Lease()
-	if !ok || l.Holder != client.Name || l.Released {
-		return nil, errcode.ErrPermissionDenied
-	}
-	return func() error {
-		cur, ok := s.Lease()
-		if !ok || cur.Released || cur.Holder != client.Name || cur.Epoch != l.Epoch || !f.a.Sessions().Now().Before(cur.ExpiresAt) {
-			return errcode.ErrPermissionDenied
-		}
-		return nil
-	}, nil
+	return s.PinLoginLease(client)
 }
 
 func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {

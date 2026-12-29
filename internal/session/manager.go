@@ -241,6 +241,10 @@ type Session struct {
 	tmuxMode string
 	m        *Manager
 
+	// File jobs cannot outlive their original connection or login layer.
+	loginRevision uint64
+	changingLayer int
+
 	// Control handover bookkeeping (see handover.go).
 	requests []*ControlRequest
 	reports  []*HandoverReport
@@ -720,6 +724,7 @@ func (s *Session) EnterLayer(ctx context.Context, req EnterRequest) error {
 		return errcode.Wrap(errcode.CodeCredentialLocked, "credential could not be resolved", err)
 	}
 	defer wipe(secret)
+	defer s.beginLayerChange()()
 	if err := s.loginStep(ctx, h, req, secret); err != nil {
 		return err
 	}
@@ -807,6 +812,9 @@ func (s *Session) ReturnTo(ctx context.Context, index int) error {
 	}
 	if index < 0 || index >= len(layers) {
 		return errcode.Wrap(errcode.CodeInvalidArgument, "no such layer", nil)
+	}
+	if index < len(layers)-1 {
+		defer s.beginLayerChange()()
 	}
 	for i := len(layers) - 1; i > index; i-- {
 		if err := h.Shell().Send([]byte("exit\n")); err != nil {
@@ -1095,6 +1103,7 @@ func (m *Manager) Reconnect(ctx context.Context, id ID, prepare PrepareFunc) (Re
 		return ReconnectReport{}, err
 	}
 	s.mu.Lock()
+	s.loginRevision++
 	s.conn = conn
 	s.mu.Unlock()
 	holder, tmuxSession, err := s.openShell(ctx)

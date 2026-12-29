@@ -33,7 +33,7 @@ func (m *Manager) WithLoginFiles(ctx context.Context, id ID, who policy.ClientIn
 		return errcode.ErrPermissionDenied
 	}
 	s.mu.Lock()
-	conn, h := s.conn, s.holder
+	conn, h, revision := s.conn, s.holder, s.loginRevision
 	s.mu.Unlock()
 	check := func() error {
 		if err := ctx.Err(); err != nil {
@@ -54,7 +54,7 @@ func (m *Manager) WithLoginFiles(ctx context.Context, id ID, who policy.ClientIn
 		if target.Temporary || t.Name != target.Name || t.Address != target.Address || t.Params.Port != target.Params.Port || t.Params.User != target.Params.User {
 			return errcode.ErrPermissionDenied
 		}
-		if s.paused || s.active != 0 || len(s.layers) != 1 || s.layers[0].Kind != "ssh" || !s.layers[0].IdentityKnown || s.layers[0].User != target.Params.User {
+		if s.loginRevision != revision || s.changingLayer != 0 || s.paused || s.active != 0 || len(s.layers) != 1 || s.layers[0].Kind != "ssh" || !s.layers[0].IdentityKnown || s.layers[0].User != target.Params.User {
 			return errcode.New(errcode.CodeCapabilityUnavailable, "verified login layer required")
 		}
 		return nil
@@ -100,4 +100,46 @@ func (m *Manager) WithLoginFiles(ctx context.Context, id ID, who policy.ClientIn
 		return err
 	}
 	return readErr
+}
+
+// Mark both boundaries so a request started during a transition cannot
+// become valid merely because the session returns to the original user.
+func (s *Session) beginLayerChange() func() {
+	s.mu.Lock()
+	s.loginRevision++
+	s.changingLayer++
+	s.mu.Unlock()
+	return func() {
+		s.mu.Lock()
+		s.loginRevision++
+		s.changingLayer--
+		s.mu.Unlock()
+	}
+}
+
+// PinLoginLease returns a check for one uninterrupted login and lease.
+func (s *Session) PinLoginLease(who policy.ClientInfo) (func() error, error) {
+	s.mu.Lock()
+	l, ok := s.leases.Current(string(s.ID))
+	revision := s.loginRevision
+	s.mu.Unlock()
+	if !ok || l == nil || who.Name == "" || l.Holder != who.Name {
+		return nil, errcode.ErrPermissionDenied
+	}
+	epoch := l.Epoch
+	check := func() error {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		if s.status != StatusReady || s.loginRevision != revision || s.changingLayer != 0 || s.paused || (!s.rec.ExpiresAt.IsZero() && !s.m.Now().Before(s.rec.ExpiresAt)) {
+			return errcode.New(errcode.CodeSessionExpired, "session identity changed or expired")
+		}
+		if err := s.canAccessLocked(who); err != nil {
+			return err
+		}
+		if s.leases.Validate(string(s.ID), who.Name, epoch) != nil {
+			return errcode.ErrPermissionDenied
+		}
+		return nil
+	}
+	return check, check()
 }
