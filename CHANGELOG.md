@@ -4,7 +4,7 @@
 
 ## [Unreleased]
 
-- 2026-12-29 容器 Q104 补强：新增 `container.Processes`（docker/nerdctl `top -eo`、podman `top` 描述符，解析进程 PID/PPID/用户/状态/耗时/CPU/内存/命令，空结果标记 `Missing`）、`container.StatsSeries`（1–60 样本、可配置间隔、上下文取消、缺失字段汇总）；应用层对进程 Args 脱敏，新增 `container.processes`/`container.samples` 动作并接入 daemon API、MCP `mssh_container`（`count`/`interval_ms`）和 CLI `container processes`/`container stats --samples --interval-ms`。
+- 2026-12-29 容器 Q104 补强：新增 `container.Processes`（docker/nerdctl `top -eo`、podman `top` 描述符，解析进程 PID/PPID/用户/状态/耗时/CPU/内存/命令，空结果标记 `Missing`）、`container.StatsSeries`（1–60 样本、可配置间隔、上下文取消、缺失字段汇总）；应用层对进程 Args 脱敏，新增 `container.processes`/`container.samples` 动作并接入 daemon API、MCP `mssh_container`（`count`/`interval_ms`）和 CLI `container processes`/`container stats --samples --interval-ms`（提交 1fb4f16）。
 
 ### Phase 14（全量测试、缺陷修复及发布准备）
 
