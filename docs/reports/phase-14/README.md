@@ -4,13 +4,13 @@
 - 环境：macOS darwin/arm64，Go 1.27.5，隔离回环夹具（`internal/sshtest`、假 CLI Runner、httptest）
 - 原则：本报告只记录可复现的本机自测结果；开发者标记为“待验收”，最终结论由独立验收 Agent 复核后填写。
 - 生成时间：2026-12-29
-- Commit: d4eb21f 基线，后续补强（按时间）2c9ec3f、afb2ece、9eeec29、fb24cef、d8427c7、e6ecf82、b8e5982、d82bc7b、aba3da6、54b0c37、619647f、bc0e715、e20ee4f、243efb0、f766e70、fa0e023、9a4b547（本报告、验收与 coverage.txt 在补强后更新）
+- Commit: d4eb21f 基线，后续补强（按时间）2c9ec3f、afb2ece、9eeec29、fb24cef、d8427c7、e6ecf82、b8e5982、d82bc7b、aba3da6、54b0c37、619647f、bc0e715、e20ee4f、243efb0、f766e70、fa0e023、9a4b547、8d6d76f（本报告、验收与 coverage.txt 在补强后更新）
 
 ## 1. 交付摘要
 
 | 工作包 | 状态 | 说明 |
 |---|---|---|
-| 14a 功能与安全回归 | 待验收（部分） | 七套功能/安全验收套件全部执行通过；覆盖率 Q201 总体未达 85% 目标（69.4%，policy/config/TUI 分模块目标已达成）；真实远端主机、原生 Windows/Linux 运行与真实集群未验证 |
+| 14a 功能与安全回归 | 待验收（部分） | 七套功能/安全验收套件全部执行通过；覆盖率 Q201 总体未达 85% 目标（69.6%，policy/config/TUI 分模块目标已达成）；真实远端主机、原生 Windows/Linux 运行与真实集群未验证 |
 | 14b 故障与性能 | 待验收（部分） | 故障注入与不可误报由单元/集成/验收用例覆盖；性能基准仅 3 项有采样；72h 稳定性 Q212 与大数据 Q215 未执行 |
 | 14c 客户端与模型评测 | 待验收（部分） | 客户端兼容矩阵仅本机配置生成与 CLI 测试；≥50 条模型评测 Q217/Q218 未执行 |
 | 14d 独立验收 | 未开始 | 等待独立验收 Agent 逐项复核并签收 |
@@ -56,21 +56,21 @@ make acceptance                                 # 9 套件全部 PASS
 | container | PASS | 122 | 0 | 3 |
 | k8s | PASS | 130 | 0 | 3 |
 | mcp | PASS | 56 | 0 | 2 |
-| security | PASS | 417 | 0 | 3 |
+| security | PASS | 419 | 0 | 3 |
 | performance | PASS（基准采集，无断言用例） | 0 | 0 | 0 |
-| **合计** | **9/9 PASS** | **1623** | **0** | **13** |
+| **合计** | **9/9 PASS** | **1625** | **0** | **13** |
 
-- 用例总数 1636（通过 1623、失败 0、跳过 13）；环境限制未验证项 11 条，详见验收报告。
+- 用例总数 1638（通过 1625、失败 0、跳过 13）；环境限制未验证项 11 条，详见验收报告。
 - 跳过项均为平台/环境前提不满足（如 Windows 管道、非 Darwin 钥匙串、缺少原生 daemon），未标记 PASS。
 - 本轮修复并测试：`internal/cluster` 新增 1150 余行测试（Probe/Context/Namespace、Pod 解析、日志/Exec、Apply/Diff/Patch/Scale/Rollout/Delete/Wait、ConfigMap 编辑/冲突/比较、Secret 元数据、Helm、Kustomize、工作负载检查、失败采集、ConfigMap 引用、Pod 诊断）；伴随修复 Get 缺 metadata 时 panic、重复 `-n` 参数、CheckWorkloads 大小写资源类型、ConfigMap immutable 解析、诊断重复执行 `kubectl top`、Get 空 metadata；`internal/cluster` 覆盖率由 0.0% 提升到 67.7%（`go test -cover` 单包口径）。
 - 覆盖补强（e6ecf82、b8e5982）：`internal/policy` 增加规则匹配/时间窗/Shell 权限/策略编译与特权拒绝用例，覆盖率 83.6%→100.0%；`internal/config` 增加 loader/env/CLI 覆盖、YAML Duration 与校验分支用例，覆盖率 83.6%→91.0%，并修复 `Loader.ChangedSince` 对 builtin/env/CLI 合成层来源比较不一致导致每次都判定变化的问题；`internal/tui` 增加全部视图渲染、按键流、操作/审批错误与终端检查用例，覆盖率 48.6%→89.5%。本轮改动包 `-race` 与 `golangci-lint` 通过。
 - Q104 容器进程与采样补强（提交 1fb4f16）：`internal/container` 新增 `Processes`（docker/nerdctl `top -eo`、podman 描述符，空结果标记 `Missing`）与有界 `StatsSeries`（1–60 样本、间隔、上下文取消、缺失字段汇总）；应用层对进程 Args 脱敏并新增 `container.processes`/`container.samples`，接入 daemon API、MCP 与 CLI；`internal/container`、`internal/app`、`internal/daemon/api`、`internal/mcpserver`、`internal/cli` 测试与 `-race` 通过，daemon API 端到端断言进程脱敏与采样。
 - Q105 挂载与网络补强（提交 d8427c7）：`internal/container` 新增 `MountLookup`（按来源/卷名/目标匹配并汇总容器与挂载，缺失字段/参数校验）与 `Networks`（解析运行时网络列表，缺失 ID/Name/Driver/Scope 记入 `Missing`）；应用层 `ContainerMounts`/`Networks` 走 `container.read` 策略并脱敏，wire/daemon API/MCP/CLI 接入 `mounts.lookup`、`networks.list`、`container mounts/networks`；容器/应用/API/MCP 测试通过，`internal/container` 覆盖率 75.1%（后续 Q103 补强后 78.7%）。
-- Q103 容器持久 Shell 补强：`internal/container/shell.go`（PTY/管道、Shell/用户/目录/环境、有界屏幕、输入所有权、交接/强制接管、resize/release/close、退出状态与清理）、`internal/app/container_shells.go`/`container_shell_runner.go`（本地 PTY、远端 SSH 会话、策略/脱敏、应用清理）；wire/daemon API/MCP/CLI 全链路接入，新增 shell/PTY/假 runtime/API/MCP/CLI 测试；`internal/container` 覆盖率 78.7%，全量覆盖率 24827/35781=69.4%。真实 Docker/Podman/nerdctl 与远端 SSH 容器 Shell NOT VERIFIED。
+- Q103 容器持久 Shell 补强：`internal/container/shell.go`（PTY/管道、Shell/用户/目录/环境、有界屏幕、输入所有权、交接/强制接管、resize/release/close、退出状态与清理）、`internal/app/container_shells.go`/`container_shell_runner.go`（本地 PTY、远端 SSH 会话、策略/脱敏、应用清理）；wire/daemon API/MCP/CLI 全链路接入，新增 shell/PTY/假 runtime/API/MCP/CLI 测试；`internal/container` 覆盖率 78.7%，全量覆盖率 24897/35781=69.6%。真实 Docker/Podman/nerdctl 与远端 SSH 容器 Shell NOT VERIFIED。
 - Q38/Q98 补强（提交 2c9ec3f、afb2ece）：exec 支持 cwd/env/用户/Shell/PTY/stdin/编码/超时并同步 wire/API/MCP/CLI；集群探测识别 k3s/rke2/openshift/kubernetes（基于 API server gitVersion 与 OpenShift API 组），隔离测试通过，真实集群未验证。Q41/Q42 完成判定与交互输入已补强并待验收（提交 d82bc7b、aba3da6）：`task.Spec` 的 InputPattern/CompletePattern/Interactive、`Engine.Input`/`CompletedBy`、exec KeepStdin 与持久 shell 输入、`termx.SendSecret`/session 脱敏、daemon API `task.input`、MCP `mssh_task` action=`input` 与 CLI `task input`/`exec` 参数；隔离 SSH/API/MCP/CLI 测试与测试负载稳定性修复通过（`TestPTYResize`、`TestSessionTaskAndHandoverFlow` 超时加宽）。
 - Q92 容器/Pod 文件接口补强（提交 9eeec29、fb24cef）：新增共享 `ExecFS`，容器/Pod 文件经 `internal/app.Files` 统一走 `internal/files` 接口，根目录越界、只读根文件系统与只读卷/挂载、缺工具均显式报错；wire/API/MCP/CLI 接入并通过隔离假 runtime/假 kubectl 测试；真实容器与 K8s 集群未验证。
 - Q85/Q91 远程文件通道降级（本轮）：`internal/app/files.go` 的 `openNoAuth` 在 SFTP 子系统不可用时改走 SSH exec 流：通过 `conn.Exec` 的 `sshx.WithInput` 执行经 `container.Quote` 转义的 `sh -c` 文件脚本，复用 `files.NewExec`（同一根目录、只读/授权检查和错误分类），并对输出截断与缺失退出码显式报错；新增 `TestFilesRemoteExecStreamFallbackWhenSFTPUnavailable` 覆盖 SFTP 关闭时的读取、覆盖写入与远端落盘；保留 SFTP 首选；容器/Pod 通道复用 `ExecFS`，新增 `TestFilesContainerTransferCopyRelay` 验证本地→容器→本地中继复制与 SHA-256/字节数；SCP/rsync 与多跳逐跳仍待实现。
-- Q89 批量传输补强（提交 e20ee4f）：`internal/app/transfer_batch.go` 新增 `Files.TransferBatch`，支持单源多目标（fan-out，每个目标是完整目标文件路径）与多源单目录（fan-in，按源 basename 合并，拒绝重名），拒绝多对多；先校验全部解析目标并逐一按 `file.transfer` 授权后再串行经 daemon 中转复制，支持覆盖/保留模式与时间/限速/续传/重试/异步 `copy_batch` 作业与累计字节进度；wire `TransferBatchRequest/Result`、daemon API `transfer.copy_batch`、daemonclient、MCP `mssh_transfer` action=`copy_batch`（`source_targets`/`destinations` 数组）与 CLI `transfer batch --source --destination` 已接入；新增 `TestTransferBatchFanOutAndFanIn`、`TestTransferBatchValidationAndAsync`、`TestTransferBatchRoutes`、`TestMCPTransferCopyBatch` 并通过全量测试、改动包 race 与 lint（当时改动的包 `golangci-lint` 0 issues）；`make acceptance` 9/9 PASS（1636 用例），全量覆盖率 24827/35781=69.4%。仍缺 SCP/rsync/容器传输通道、直传另行授权与多跳逐跳能力。
+- Q89 批量传输补强（提交 e20ee4f）：`internal/app/transfer_batch.go` 新增 `Files.TransferBatch`，支持单源多目标（fan-out，每个目标是完整目标文件路径）与多源单目录（fan-in，按源 basename 合并，拒绝重名），拒绝多对多；先校验全部解析目标并逐一按 `file.transfer` 授权后再串行经 daemon 中转复制，支持覆盖/保留模式与时间/限速/续传/重试/异步 `copy_batch` 作业与累计字节进度；wire `TransferBatchRequest/Result`、daemon API `transfer.copy_batch`、daemonclient、MCP `mssh_transfer` action=`copy_batch`（`source_targets`/`destinations` 数组）与 CLI `transfer batch --source --destination` 已接入；新增 `TestTransferBatchFanOutAndFanIn`、`TestTransferBatchValidationAndAsync`、`TestTransferBatchRoutes`、`TestMCPTransferCopyBatch` 并通过全量测试、改动包 race 与 lint（当时改动的包 `golangci-lint` 0 issues）；`make acceptance` 9/9 PASS（1638 用例），全量覆盖率 24897/35781=69.6%。仍缺 SCP/rsync/容器传输通道、直传另行授权与多跳逐跳能力。
 - Q133 撤销与紧急停补强（提交 619647f）：`internal/task.EmergencyStop` 冻结新派发、中断运行中任务、取消排队/等待任务，未确认回执的任务标记 `unknown/unconfirmed`，`StopClient` 仅停止指定客户端任务，`Resume` 恢复派发；`lease.RevokeHolder/RevokeAll` 与 `session.RevokeClient/RevokeAllLeases` 立即撤销写租约；`client.revoke` 关闭 IPC 后停止该客户端任务并返回 `affected_tasks`/`unconfirmed_tasks`；新增人工专属 `daemon.emergency_stop`/`daemon.resume`、CLI `daemon emergency-stop/resume`；隔离 SSH 夹具端到端测试通过。Q133 客户端暂停/断连联动（提交 bc0e715）：人工专属 `client.pause`/`client.resume` API 与 CLI 命令，暂停客户端队列任务并拒绝新提交/输入（运行中任务无远程挂起原语故继续）；IPC 最后会话断开自动暂停并在重连时仅清除自动暂停，显式暂停保持；`internal/task`、`internal/daemon/api` 测试通过。
 - 工程工具链：`gofmt`、`go vet`、`golangci-lint` 0 issues；全量 `go test ./...` 通过；改动包 `-race` 通过。
 
@@ -82,7 +82,7 @@ make acceptance                                 # 9 套件全部 PASS
 ## 5. 覆盖率报告（Q201）
 
 - 证据：`docs/reports/phase-14/coverage.txt`；命令 `./scripts/coverage.sh`（`go test -count=1 -coverprofile -covermode=atomic ./...`，Go 语句覆盖率口径，不含生成代码/测试文件）。
-- 实测总计：**24827/35781 语句 = 69.4%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
+- 实测总计：**24897/35781 语句 = 69.6%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
 - 分模块达成情况：
 
 | 模块 | Q201 目标 | 实测 | 结论 |
@@ -92,7 +92,7 @@ make acceptance                                 # 9 套件全部 PASS
 | files / transfer / log / SSH / MCP | ≥85% | 59.5% / 69.5% / logsource 70.6%、logwatch 80.2% / sshx 81.0% / mcpserver 72.6% | 均未达 |
 | CLI / container / cluster | ≥80% | 44.0% / 78.7% / 67.7% | 均未达 |
 | TUI | ≥70% | 89.5% | 达标 |
-| 总体 | ≥85% | 69.4% | 未达 |
+| 总体 | ≥85% | 69.6% | 未达 |
 
 - 主要缺口：`internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session`、`internal/cluster`（已从 0 提升至 67.7%）；policy、config、TUI 本轮已补齐至目标以上。补齐路径：为 CLI 命令族与 app 门面补充表驱动测试、daemonclient 契约测试、REPL 按键流测试和文件/传输/会话边界测试。未达标的模块不得作为发布签收通过依据。
 
@@ -120,7 +120,7 @@ make acceptance                                 # 9 套件全部 PASS
 
 ## 9. 已知问题与未验证清单
 
-1. **Q201 覆盖率未达标**（69.4% < 85%），见第 5 节；这是发布签收的阻塞项之一（质量门槛，不降低目标）。
+1. **Q201 覆盖率未达标**（69.6% < 85%），见第 5 节；这是发布签收的阻塞项之一（质量门槛，不降低目标）。
 2. **Q212/Q213/Q214/Q215 稳定性与规模性能未验证**，见第 6 节；需专有运行环境/长时执行器。
 3. **Q216–Q218 Agent 模型与六客户端原生评测未验证**，见第 7 节。
 4. 真实 Linux/Windows 原生运行、多 Shell 矩阵、系统钥匙串、服务注册、正式签名私钥、在线发布服务器：NOT VERIFIED（macOS 本机隔离夹具无法覆盖）。
