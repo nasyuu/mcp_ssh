@@ -39,19 +39,19 @@
 |08|08b Q90、96|按 current_session 身份读写和传输|重验会话身份、租约、路径和两端权限。切用户、过期或错目标时拒绝，禁止退回 SSH 登录用户|
 |09 待验收|08b Q85、91|逐跳传输能力选择|逐跳探测可用与获准通道，保留 SFTP 优先和 Exec 流兜底，任意一跳无可用通道时停止|
 |10 待验收|08b Q85、87|SCP 传输|依赖 09。双向复制、文件名引用、取消清理与校验，失败不覆盖原目标|
-|11|08b Q85、87、94|rsync 增量传输|依赖 09。复验差异、包含排除、无变化、工具缺失、失败退出和路径限制|
+|11 待验收|08b Q85、87、94|rsync 增量传输|依赖 09。复验差异、包含排除、无变化、工具缺失、失败退出和路径限制|
 |12|08b Q89、91、96|另授权远端直传|依赖 09。默认仍中继，直传两端独立授权，不向远端复制凭据。拒绝与断线不重放|
 |13|08b、05a Q88|通用任务查询传输作业|现有异步 Job 已支持暂停恢复。核对 BackendTransfer 的调用契约，统一进度、取消、失败和未知状态，防止重复执行|
 |14 待验收|08c Q97、131|可取消的变更计划|保存冻结范围及版本，取消后禁止执行，执行与取消并发只允许一个终态，重验审批与权限|
 |15 待验收|06b Q97、150|mssh_plan|依赖 14。创建、查询、执行、取消均复用同一计划，越权、过期、重复请求可追溯|
 |16 待验收|06b Q144、145、150|mssh_audit|仅授权范围内按时间、目标和任务分页查询，敏感哨兵不可见，禁止借此导出原始审计库|
-|17|06b、03a Q7–9、150|主机导入与增删改|依赖 03。先展示配置差异，复用可信人工审批和版本复核，冲突不写入|
+|17 待验收|06b、03a Q7–9、150|主机导入与增删改|依赖 03。先展示配置差异，复用可信人工审批和版本复核，冲突不写入|
 |18 待验收|09a Q100、140|本地容器原生 API 只读适配|独立授权后探测并查询，模拟本地套接字验证不可用和拒绝，禁止自动扩大权限|
-|19|09a Q100、140|本地原生 API 变更操作|依赖 18。逐动作审批、审计及退出状态与 CLI 路径对照，拒绝敏感挂载|
-|20|09a Q102、103|远端容器命令标准输入|隔离 SSH 与假运行时验证二进制输入、EOF、取消和退出回执，保留既有持久 Shell|
+|19 待验收|09a Q100、140|本地原生 API 变更操作|依赖 18。逐动作审批、审计及退出状态与 CLI 路径对照，拒绝敏感挂载|
+|20 待验收|09a Q102、103|远端容器命令标准输入|隔离 SSH 与假运行时验证二进制输入、EOF、取消和退出回执，保留既有持久 Shell|
 |21 待验收|07a、07b Q58、75|压缩日志有界读取|限制解压后内存与单行大小，验证损坏归档、轮转和检查点，不重复已发送事件|
 |22 待验收|07a Q63、75|一次性大日志查询|按行或事件分段过滤，保留上下文和尾部限制，超限明确返回截断状态，不能静默丢尾|
-|23 待验收（17 集成后复测 host 写操作）|06b、14c Q148–152、218|逐工具对齐首版目录|依赖 03、04、15、16、17。对照 12 核心和 16 扩展逐项记录独立名称与聚合动作。文件、归档、同步、Compose、Helm 已有聚合入口，缺少的契约逐项补测，不靠重复注册凑数|
+|23 待验收|06b、14c Q148–152、218|逐工具对齐首版目录|依赖 03、04、15、16、17。对照 12 核心和 16 扩展逐项记录独立名称与聚合动作。文件、归档、同步、Compose、Helm 已有聚合入口，缺少的契约逐项补测，不靠重复注册凑数|
 |24 待验收|03b、12a Q134、143|系统钥匙串写入验证|依赖 05–07。使用系统交互验证操作者，取消或无法验证时拒绝写入，按平台隔离复验，不把非空输入当成验证成功|
 
 ## 独立验证队列
@@ -131,3 +131,11 @@
 - 主控集成复测备注：`internal/app` 整包并行负载下 `TestSessionAsyncRelay` 曾偶发失败（单独复跑 4 次通过）；`internal/login` 的 `TestRunSwitchesUserWithPasswordAndMFA` 亦有时序偶发（单独通过）。列入遗留 flaky 待独立验收复核。其余已合并提交的包测试通过；全量静态检查见交付前最终记录。
 
 - 08.3f（2ef04ea，并入 main a30a983）。切层后流式传输：`internal/session/layer_fs.go`、`internal/app/files_layer_session.go` 提供二进制分块、断开清理、两端校验与暂停恢复，通道不可用时拒绝；`internal/app/files_session_layer_transfer_test.go` 验证，`internal/app`（99s）、session、cli、mcpserver、daemon/api 测试通过。
+
+- 11（0c2ec66，并入 main ced228e）。rsync 增量同步通道：`internal/rsync`、`internal/app/transfer_rsync_test.go`，覆盖差异、包含排除、无变化、工具缺失、失败退出与路径限制；rsync/app/files/cli/daemon/api/mcpserver 测试通过。
+
+- 17（a942421，并入 main 7d0e8b1）。主机导入/增删改：预览→可信人工审批→配置版本复核→应用；`internal/app/hostchange.go`、`internal/mcpserver/hostchange.go`（mssh_host import/add/update/delete，未新增 MCP 工具）、CLI/API/daemonclient/wire；`host.write` 无默认基线授权，`host.delete` 沿用基线；合并后修复 strict catalog 对嵌套 host 对象 description 的要求。policy/cli/daemon/api/mcpserver/daemonclient/wire/app 测试通过；报告 `docs/reports/phase-14/change-plan-mcp.md`。
+
+- 19（465bf7c，并入 main 9545236）。本地容器原生 API 变更操作：逐动作审批、审计、无默认授权、拒绝敏感挂载；`internal/container/native.go`、app/cli/daemon API/MCP 测试通过；报告 `docs/reports/phase-09/container-native-api.md`。真实本地套接字与特权环境 NOT VERIFIED。
+
+- 20（44f9650，并入 main cbcddb8）。远端容器 exec 标准输入：远端二进制输入、EOF、空输入、非零退出回执、脱敏、取消、超时与 6 路并发隔离；CLI `container exec` 新增 --text/--base64/--stdin；`internal/app/containers_remote_stdin_test.go`、`internal/cli/container_exec_stdin_test.go`、`internal/mcpserver/container_exec_input_test.go` 通过，报告 `docs/reports/phase-09/container-native-api.md`。
