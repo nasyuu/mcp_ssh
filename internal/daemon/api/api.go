@@ -338,6 +338,7 @@ func (s *API) routes() {
 	s.diagnosticRoutes()
 	s.fileRoutes()
 	s.transferRoutes()
+	s.containerRoutes()
 }
 
 // --- status, lock, hosts, credentials, approvals --------------------------

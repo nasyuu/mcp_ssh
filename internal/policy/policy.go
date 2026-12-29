@@ -47,38 +47,45 @@ const (
 
 // Action vocabulary: domain.verb. Each action has a baseline per mode.
 const (
-	ActionHostRead        = "host.read"
-	ActionHostWrite       = "host.write"
-	ActionHostDelete      = "host.delete"
-	ActionSessionOpen     = "session.open"
-	ActionSessionObserve  = "session.observe"
-	ActionSessionWrite    = "session.write"
-	ActionSessionTakeover = "session.takeover"
-	ActionTaskExec        = "task.exec"
-	ActionFileRead        = "file.read"
-	ActionFileWrite       = "file.write"
-	ActionFileDelete      = "file.delete"
-	ActionFileTransfer    = "file.transfer"
-	ActionServiceRead     = "service.read"
-	ActionServiceRestart  = "service.restart"
-	ActionDeploy          = "deploy.run"
-	ActionSystemChange    = "system.change"
-	ActionLogRead         = "log.read"
-	ActionCaptureExport   = "capture.export"
-	ActionContainerExec   = "container.exec"
-	ActionK8sRead         = "k8s.read"
-	ActionK8sWrite        = "k8s.write"
-	ActionTunnelOpen      = "tunnel.open"
-	ActionPlanExecute     = "plan.execute"
-	ActionWorkflowRun     = "workflow.run"
-	ActionPrivilegeSu     = "privilege.su"
-	ActionPrivilegeSudo   = "privilege.sudo"
-	ActionPrivilegeRoot   = "privilege.root"
-	ActionApprovalDecide  = "approval.decide"
-	ActionTrustManage     = "trust.manage"
-	ActionClientManage    = "client.manage"
-	ActionPolicyManage    = "policy.manage"
-	ActionAuditExport     = "audit.export"
+	ActionHostRead            = "host.read"
+	ActionHostWrite           = "host.write"
+	ActionHostDelete          = "host.delete"
+	ActionSessionOpen         = "session.open"
+	ActionSessionObserve      = "session.observe"
+	ActionSessionWrite        = "session.write"
+	ActionSessionTakeover     = "session.takeover"
+	ActionTaskExec            = "task.exec"
+	ActionFileRead            = "file.read"
+	ActionFileWrite           = "file.write"
+	ActionFileDelete          = "file.delete"
+	ActionFileTransfer        = "file.transfer"
+	ActionServiceRead         = "service.read"
+	ActionServiceRestart      = "service.restart"
+	ActionDeploy              = "deploy.run"
+	ActionSystemChange        = "system.change"
+	ActionLogRead             = "log.read"
+	ActionCaptureExport       = "capture.export"
+	ActionContainerExec       = "container.exec"
+	ActionContainerRead       = "container.read"
+	ActionContainerWrite      = "container.write"
+	ActionContainerPrivileged = "container.privileged"
+	ActionImageRead           = "image.read"
+	ActionImageWrite          = "image.write"
+	ActionComposeRead         = "compose.read"
+	ActionComposeWrite        = "compose.write"
+	ActionK8sRead             = "k8s.read"
+	ActionK8sWrite            = "k8s.write"
+	ActionTunnelOpen          = "tunnel.open"
+	ActionPlanExecute         = "plan.execute"
+	ActionWorkflowRun         = "workflow.run"
+	ActionPrivilegeSu         = "privilege.su"
+	ActionPrivilegeSudo       = "privilege.sudo"
+	ActionPrivilegeRoot       = "privilege.root"
+	ActionApprovalDecide      = "approval.decide"
+	ActionTrustManage         = "trust.manage"
+	ActionClientManage        = "client.manage"
+	ActionPolicyManage        = "policy.manage"
+	ActionAuditExport         = "audit.export"
 )
 
 // Actions lists every known action.
@@ -87,7 +94,10 @@ var Actions = []string{
 	ActionSessionOpen, ActionSessionObserve, ActionSessionWrite, ActionSessionTakeover,
 	ActionTaskExec, ActionFileRead, ActionFileWrite, ActionFileDelete, ActionFileTransfer,
 	ActionServiceRead, ActionServiceRestart, ActionDeploy, ActionSystemChange,
-	ActionLogRead, ActionCaptureExport, ActionContainerExec, ActionK8sRead, ActionK8sWrite,
+	ActionLogRead, ActionCaptureExport, ActionContainerExec,
+	ActionContainerRead, ActionContainerWrite, ActionContainerPrivileged,
+	ActionImageRead, ActionImageWrite, ActionComposeRead, ActionComposeWrite,
+	ActionK8sRead, ActionK8sWrite,
 	ActionTunnelOpen, ActionPlanExecute, ActionWorkflowRun,
 	ActionPrivilegeSu, ActionPrivilegeSudo, ActionPrivilegeRoot,
 	ActionApprovalDecide, ActionTrustManage, ActionClientManage, ActionPolicyManage, ActionAuditExport,
@@ -111,11 +121,20 @@ func asksFor() baseline {
 
 var baselines = map[string]baseline{
 	// Structured queries are read-only in every mode (custom needs rules).
-	ActionHostRead:        allAllow(),
-	ActionFileRead:        allAllow(),
-	ActionLogRead:         allAllow(),
-	ActionServiceRead:     allAllow(),
-	ActionK8sRead:         allAllow(),
+	ActionHostRead:       allAllow(),
+	ActionFileRead:       allAllow(),
+	ActionLogRead:        allAllow(),
+	ActionServiceRead:    allAllow(),
+	ActionK8sRead:        allAllow(),
+	ActionContainerRead:  allAllow(),
+	ActionContainerWrite: modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionImageRead:      allAllow(),
+	ActionImageWrite:     asksFor(),
+	ActionComposeRead:    allAllow(),
+	ActionComposeWrite:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	// ActionContainerPrivileged has no baseline rule: privileged containers,
+	// sensitive host mounts and secret-like environment variables are denied
+	// unless an explicit policy grants container.privileged (Q140).
 	ActionSessionObserve:  allAllow(),
 	ActionSessionOpen:     allAllow(),
 	ActionTaskExec:        allAllow(), // structured level-1 execution; L2/L3 handled separately

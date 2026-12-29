@@ -1,0 +1,80 @@
+package mcpserver_test
+
+import (
+	"testing"
+
+	"github.com/modelcontextprotocol/go-sdk/mcp"
+
+	"mssh/internal/container"
+	"mssh/internal/errcode"
+	"mssh/internal/mcpserver"
+	"mssh/internal/wire"
+)
+
+func TestContainerToolFlattensRunAndDispatches(t *testing.T) {
+	f := newFeatureBackend()
+	f.containerResp = wire.ContainerResponse{
+		Containers: []container.Summary{{ID: "abc", Name: "web", State: "running", Host: "node"}},
+	}
+	h := startContainerFeature(t, f)
+
+	res, _ := h.callTool(t, "mssh_container", map[string]any{
+		"action": "container.run", "host": "node", "name": "web", "image": "nginx:1.25",
+		"command": []string{"nginx", "-g", "daemon off;"}, "env": []string{"A=1"},
+		"ports":       []map[string]any{{"host_port": 8080, "container_port": 80}},
+		"approval_id": "ap-1",
+	})
+	if !res.OK {
+		t.Fatalf("container.run failed: %+v", res)
+	}
+	if f.containerReq.Action != "container.run" || f.containerReq.Host != "node" || f.containerReq.ApprovalID != "ap-1" || f.containerReq.Run == nil {
+		t.Fatalf("request = %+v", f.containerReq)
+	}
+	if f.containerReq.Run.Image != "nginx:1.25" || f.containerReq.Run.Name != "web" || len(f.containerReq.Run.Ports) != 1 || f.containerReq.Run.Ports[0].HostPort != 8080 {
+		t.Fatalf("run spec = %+v", *f.containerReq.Run)
+	}
+
+	f.containerResp = wire.ContainerResponse{Images: []container.Image{{Repository: "nginx", Tag: "1.25"}}}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "images.list", "host": "node", "all": true})
+	if !res.OK {
+		t.Fatalf("images.list failed: %+v", res)
+	}
+	if f.containerReq.Action != "images.list" || !f.containerReq.All {
+		t.Fatalf("request = %+v", f.containerReq)
+	}
+
+	// Backend errors surface with their code and the tool never silently succeeds.
+	f.containerErr = errcode.New(errcode.CodePermissionDenied, "denied by policy")
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "compose.up", "compose": map[string]any{"project": "app", "file": "/srv/app/compose.yaml"}})
+	if res.OK || res.Error == nil || res.Error.Code != errcode.CodePermissionDenied {
+		t.Fatalf("expected permission error result, got %+v", res)
+	}
+	f.containerErr = nil
+	// container.rename maps the flat name field into args.
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.rename", "id": "abc", "name": "web2"})
+	if !res.OK || f.containerReq.Args["name"] != "web2" {
+		t.Fatalf("rename request = %+v, res %+v", f.containerReq, res)
+	}
+}
+
+func startContainerFeature(t *testing.T, f *featureBackend) *featureHarness {
+	t.Helper()
+	srv, err := mcpserver.New(mcpserver.Options{Backend: f, Preset: "container", Version: "test"})
+	if err != nil {
+		t.Fatalf("New: %v", err)
+	}
+	client := mcp.NewClient(&mcp.Implementation{Name: "container-client", Version: "1"}, nil)
+	ct, st := mcp.NewInMemoryTransports()
+	if _, err := srv.SDKServer().Connect(t.Context(), st, nil); err != nil {
+		t.Fatalf("server connect: %v", err)
+	}
+	cs, err := client.Connect(t.Context(), ct, nil)
+	if err != nil {
+		t.Fatalf("client connect: %v", err)
+	}
+	t.Cleanup(func() {
+		_ = cs.Close()
+		srv.Close()
+	})
+	return &featureHarness{f: f, cs: cs, srv: srv, cli: client}
+}

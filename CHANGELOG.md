@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Phase 09（Docker、Podman、containerd）
+
+- 新增 `internal/container`：Docker/Podman/nerdctl 兼容 CLI 适配（参数数组、无 shell 注入、敏感挂载/特权/Secret 环境识别、参数校验）、按需只读探测与缓存（版本/Context/Rootless/Compose）、容器列表/检查/统计/日志/执行/生命周期、镜像 list/inspect/history/tag/pull/push/remove/save/load/摘要比较、Compose 发现/校验/配置解析/依赖顺序/up/down/restart/stop/logs（down 永不删除卷）。
+- 新增 `internal/app.Containers` 门面：远端 SSH CLI（conn.Exec + 引号参数）与本地进程（无 shell）Runner、策略动作 `container.read/write/exec/privileged`、`image.read/write`、`compose.read/write`（特权/敏感挂载/Secret 环境默认需 `container.privileged`，否则 PERMISSION_DENIED）、审批、脱敏（环境变量/标签/输出）与错误映射。
+- `internal/wire` 新增 `ContainerRequest`/`ContainerResponse` 与 `Backend.ContainerExecute`；daemon API 新增 `container.execute` 路由；daemonclient 与 MCP 工具 `mssh_container`（container/deployment/full 预设）。
+- 测试：`internal/container`（6 项）、`internal/app.TestContainersFacadeLocalRuntime`、`internal/daemon/api.TestContainerRouteEndToEnd`、`internal/mcpserver.TestContainerToolFlattensRunAndDispatches` 通过；`go test ./...`、`go vet ./...` 通过。部分缺口见追踪表 Q98–Q107/Q140。
+
 ### Phase 08（文件管理、传输及配置编辑）
 
 - 新增 `internal/files`：LocalFS/SFTPFS、授权根与真实链接检查、目录与元数据、复制/移动/删除/创建、按目录/文件内容搜索（深度、分页、软链接与二进制过滤）、文件预览（头尾/行/字节段、编码与换行识别、二进制 base64）、编辑操作（精确/正则/插入/追加/删行/Patch/覆盖、意外匹配停止、并发修改冲突）、结构化编辑（JSON/YAML/TOML/INI/Properties/XML/env、保留注释与变化预览）、原子写入与临时文件改名、历史版本/对比/恢复、Diff 与敏感值掩码。

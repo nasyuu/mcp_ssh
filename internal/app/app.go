@@ -93,12 +93,13 @@ type App struct {
 	connect   *connect.Service
 	sessions  *session.Manager
 
-	taskExec *TaskExecutor
-	tasks    *task.Engine
-	history  *taskHistory
-	diag     *Diagnostics
-	files    *Files
-	jobs     *transfer.Manager
+	taskExec   *TaskExecutor
+	tasks      *task.Engine
+	history    *taskHistory
+	diag       *Diagnostics
+	files      *Files
+	containers *Containers
+	jobs       *transfer.Manager
 
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
@@ -190,6 +191,7 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 	}
 	a.diag = diag
 	a.files = newFiles(a, opts.DataDir)
+	a.containers = newContainers(a)
 	a.jobs = transfer.NewManager()
 
 	if err := a.rebind(snap); err != nil {

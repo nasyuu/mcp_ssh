@@ -1,0 +1,85 @@
+package api_test
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"mssh/internal/container"
+	"mssh/internal/ipc"
+	"mssh/internal/wire"
+)
+
+const apiFakeDocker = `#!/bin/sh
+echo "$@" >> "$FAKE_LOG"
+case "$1 $2" in
+  "version --format") echo "24.0.7" ;;
+  "version --") echo "Docker version 24.0.7, build fake" ;;
+  "context show") echo "default" ;;
+  "info --format") echo "false" ;;
+  "compose version") echo "v2.24.0" ;;
+  "ps --no-trunc") echo '{"ID":"abc","Names":"web","Image":"nginx:1.25","State":"running","Status":"Up"}' ;;
+  "inspect web") echo '[{"Id":"abc","Name":"/web","Config":{"Image":"nginx:1.25","Env":["TOKEN=secret","APP_ENV=prod"]},"State":{"Status":"running","Running":true}}]' ;;
+  *) echo "" ;;
+esac
+`
+
+func TestContainerRouteEndToEnd(t *testing.T) {
+	h := startHarness(t)
+	bin := t.TempDir()
+	logFile := filepath.Join(t.TempDir(), "calls.log")
+	if err := os.WriteFile(filepath.Join(bin, "docker"), []byte(apiFakeDocker), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin)
+	t.Setenv("FAKE_LOG", logFile)
+	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
+	defer cancel()
+
+	var probe wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "probe", Host: "local"}, &probe); err != nil {
+		t.Fatalf("probe: %v", err)
+	}
+	found := false
+	for _, p := range probe.Probe {
+		if p.Runtime == "docker" && p.Available && p.Version == "24.0.7" && p.Compose {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("probe = %+v", probe.Probe)
+	}
+
+	var list wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "containers.list", Host: "local"}, &list); err != nil {
+		t.Fatalf("containers.list: %v", err)
+	}
+	if len(list.Containers) != 1 || list.Containers[0].Name != "web" {
+		t.Fatalf("containers = %+v", list.Containers)
+	}
+
+	var insp wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.inspect", Host: "local", ID: "web"}, &insp); err != nil {
+		t.Fatalf("container.inspect: %v", err)
+	}
+	if insp.Inspect == nil || strings.Contains(strings.Join(insp.Inspect.Env, " "), "TOKEN=secret") {
+		t.Fatalf("inspect = %+v", insp.Inspect)
+	}
+
+	// Privileged container requests are denied unless explicitly granted.
+	err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.run", Host: "local", Run: &container.RunRequest{Name: "p", Image: "alpine", Privileged: true}}, &wire.ContainerResponse{})
+	if err == nil {
+		t.Fatalf("privileged run succeeded")
+	}
+	var ierr *ipc.Error
+	if !errors.As(err, &ierr) || ierr.Code != "PERMISSION_DENIED" {
+		t.Fatalf("privileged run err = %v", err)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.teleport"}, &wire.ContainerResponse{}); err == nil {
+		t.Fatalf("unknown action accepted")
+	}
+}

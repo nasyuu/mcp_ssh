@@ -21,7 +21,8 @@
 - Phase 06 完成：06c（72aff97）补充 MCP Tasks 扩展协商（`tasks/get`、`tasks/list`、`tasks/cancel`、`tasks/result` 自定义方法）、Resources（mssh://hosts、mssh://sessions/{id}、mssh://tasks/{id}/output，每读经 Backend 复核权限）、事件订阅推送 `notifications/resources/updated`、`notifications/progress` 进度通知、可选 Streamable HTTP（默认关闭；`--http-addr` 显式开启，Bearer 令牌，非回环地址需 TLS 证书/密钥，仅 `/mcp` 路由，无管理/凭据/审批入口）。06a/06b/06c 均为待验收。
 - Phase 07 完成：07a（346a469）`internal/logsource`；07b（85eaf79）`internal/logwatch`；07c `internal/inspect`/`diagnosis`/`capture`/`simulator` 与 `internal/app.Diagnostics`、`wire`/daemon API/daemonclient/MCP 工具（`mssh_log`、`mssh_capture`、`mssh_diagnose`）集成，配置 `log_profiles` 校验。07a/07b/07c 均为待验收。
 - Phase 08 完成（08a 文件编辑、08b 传输、08c 同步与计划）：`internal/files`、`internal/transfer`、`internal/mirror`、`internal/app.Files`、`wire`/daemon API/daemonclient/MCP `mssh_file`/`mssh_transfer`；08a/08b/08c 均为待验收。限制：SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力未实现。
-- 下一步：进入 Phase 09（Docker、Podman、containerd）。
+- Phase 09 完成（09a、09b，待验收/部分）：`internal/container`、`internal/app/containers.go`、`wire.ContainerRequest`、daemon API `container.execute`、daemonclient、MCP `mssh_container`（container/deployment/full 预设）；策略新增 `container.read/write/exec/privileged`、`image.read/write`、`compose.read/write`（特权/敏感挂载/Secret 环境默认拒绝）。缺口：Q103 持久容器 Shell/层级交接、Q104 进程与周期采样、Q105 挂载反查/网络列举、Q100 本地原生 API、Q98 K8s/K3s/RKE2/OpenShift 探测。
+- 下一步：进入 Phase 10（Kubernetes、Helm、Kustomize）。
 - 已知限制补充：（已由 06c 以 SDK 自定义方法实现 tasks/*，见上）；`executor` 的 exec 后端尚不支持 stdin/PTY（Q38/Q41）。
 
 01a 负责首链，01b 汇总十项验证与依赖选型。阶段 02 开始正式工程。按[路线](../plans/roadmap.md)拆分任务，跨模块先固定接口和夹具。共享表由合并者逐行合并，避免覆盖别人的结论。

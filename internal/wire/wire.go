@@ -12,6 +12,7 @@ import (
 	"context"
 	"time"
 
+	"mssh/internal/container"
 	"mssh/internal/files"
 	"mssh/internal/inspect"
 	"mssh/internal/mirror"
@@ -369,6 +370,8 @@ type Backend interface {
 	SyncApply(ctx context.Context, req SyncRequest) (*mirror.Summary, error)
 	SyncPreview(ctx context.Context, req SyncRequest) (*SyncPlan, error)
 	SyncExecute(ctx context.Context, plan SyncPlan) (*mirror.Summary, error)
+
+	ContainerExecute(ctx context.Context, req ContainerRequest) (*ContainerResponse, error)
 }
 
 // --- transfer and synchronisation (Phase 08b/08c) -------------------------
@@ -557,4 +560,45 @@ type FileRestoreRequest struct {
 	Target     FileTarget `json:"target"`
 	Version    string     `json:"version"`
 	ApprovalID string     `json:"approval_id,omitempty"`
+}
+
+// --- container runtimes and images (Phase 09, Q98–Q107) -------------------
+
+// ContainerRequest is the unified request for runtime probing, container
+// lifecycle/exec, images and Compose. Action selects the operation.
+type ContainerRequest struct {
+	Host       string                 `json:"host,omitempty"`
+	Runtime    string                 `json:"runtime,omitempty"`
+	Action     string                 `json:"action"`
+	All        bool                   `json:"all,omitempty"`
+	ID         string                 `json:"id,omitempty"`
+	Ref        string                 `json:"ref,omitempty"`
+	Path       string                 `json:"path,omitempty"`
+	Tail       int                    `json:"tail,omitempty"`
+	Timestamps bool                   `json:"timestamps,omitempty"`
+	Run        *container.RunRequest  `json:"run,omitempty"`
+	Args       map[string]any         `json:"args,omitempty"`
+	Command    []string               `json:"command,omitempty"`
+	Exec       *container.ExecOptions `json:"exec,omitempty"`
+	Compose    *container.ComposeFile `json:"compose,omitempty"`
+	Services   []string               `json:"services,omitempty"`
+	ApprovalID string                 `json:"approval_id,omitempty"`
+}
+
+// ContainerResponse carries the result of one ContainerRequest action.
+type ContainerResponse struct {
+	Probe      []container.Probe             `json:"probe,omitempty"`
+	Containers []container.Summary           `json:"containers,omitempty"`
+	Inspect    *container.Inspect            `json:"inspect,omitempty"`
+	Stats      *container.Stats              `json:"stats,omitempty"`
+	Logs       string                        `json:"logs,omitempty"`
+	ID         string                        `json:"id,omitempty"`
+	Exec       *container.ExecResult         `json:"exec,omitempty"`
+	Images     []container.Image             `json:"images,omitempty"`
+	Image      *container.ImageInspect       `json:"image,omitempty"`
+	History    []container.ImageHistoryEntry `json:"history,omitempty"`
+	Saved      []byte                        `json:"saved,omitempty"`
+	Loaded     string                        `json:"loaded,omitempty"`
+	Projects   []container.ComposeProject    `json:"projects,omitempty"`
+	Compose    *container.ComposeConfig      `json:"compose,omitempty"`
 }

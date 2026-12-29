@@ -28,6 +28,20 @@ type fakeBackend struct {
 	connectE error
 	execE    error
 	calls    []string
+
+	containerReq  wire.ContainerRequest
+	containerResp wire.ContainerResponse
+	containerErr  error
+}
+
+func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequest) (*wire.ContainerResponse, error) {
+	f.record("container.execute", nil)
+	f.containerReq = req
+	if f.containerErr != nil {
+		return nil, f.containerErr
+	}
+	out := f.containerResp
+	return &out, nil
 }
 
 func (f *fakeBackend) record(name string, _ any) { f.calls = append(f.calls, name) }

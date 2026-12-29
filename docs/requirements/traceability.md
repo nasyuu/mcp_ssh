@@ -101,16 +101,16 @@
 |[Q95](decisions.md#q95)|REQ-95|[08c](../tasks/phase-08.md#t08c)|AT-95|待验收|`internal/transfer` 归档与越界/链接检查（tar 系列、zip，7z 仅解包）；`TestExtractRejectsTraversalAndEscapingSymlink`、`TestExtractRejectsZipSlipAndCorrupt7z` 通过；POC-06 通过|
 |[Q96](decisions.md#q96)|REQ-96|[08a](../tasks/phase-08.md#t08a)|AT-96|待验收|`internal/files` 本地/远端根与真实链接检查、`FileSettings` 限额（读写/搜索/传输/并发）、策略 `file.*`；`TestLocalFSConfinementAndSymlinks`、`internal/config` 配置测试通过|
 |[Q97](decisions.md#q97)|REQ-97|[08c](../tasks/phase-08.md#t08c)|AT-97|待验收|`internal/app.SyncPreview/Execute` 生成计划、审批（策略/审批 ID）、执行前 `ErrStalePlan` 复核（转 `FILE_CONFLICT`）；`TestIncludeExcludeAndStalePlan`、`TestSyncPreviewApplyExecuteLocal`、daemon API `TestTransferAndSyncRoutes` 通过|
-|[Q98](decisions.md#q98)|REQ-98|[09a](../tasks/phase-09.md#t09a)|AT-98|未验证|—|
-|[Q99](decisions.md#q99)|REQ-99|[09a](../tasks/phase-09.md#t09a)|AT-99|未验证|—|
-|[Q100](decisions.md#q100)|REQ-100|[09a](../tasks/phase-09.md#t09a)|AT-100|未验证|—|
-|[Q101](decisions.md#q101)|REQ-101|[09a](../tasks/phase-09.md#t09a)|AT-101|未验证|—|
-|[Q102](decisions.md#q102)|REQ-102|[09a](../tasks/phase-09.md#t09a)|AT-102|未验证|—|
-|[Q103](decisions.md#q103)|REQ-103|[09a](../tasks/phase-09.md#t09a)|AT-103|未验证|—|
-|[Q104](decisions.md#q104)|REQ-104|[09a](../tasks/phase-09.md#t09a)|AT-104|未验证|—|
-|[Q105](decisions.md#q105)|REQ-105|[09a](../tasks/phase-09.md#t09a)|AT-105|未验证|—|
-|[Q106](decisions.md#q106)|REQ-106|[09b](../tasks/phase-09.md#t09b)|AT-106|未验证|—|
-|[Q107](decisions.md#q107)|REQ-107|[09b](../tasks/phase-09.md#t09b)|AT-107|未验证|—|
+|[Q98](decisions.md#q98)|REQ-98|[09a](../tasks/phase-09.md#t09a)|AT-98|待验收（部分）— `internal/container` docker/podman/nerdctl 兼容 + compose 探测；Docker CLI 路径经 `TestContainersFacadeLocalRuntime`/`TestContainerRouteEndToEnd` 隔离假 CLI 验证；Podman/nerdctl 兼容分支未在本机运行（无运行时）；K8s/K3s/RKE2/OpenShift 归 Phase 10|
+|[Q99](decisions.md#q99)|REQ-99|[09a](../tasks/phase-09.md#t09a)|AT-99|待验收（部分）— `internal/container.Detector` 按需只读探测 version/context/rootless/compose，结果缓存 TTL 并在 Invalidate/主机变更时重探；`TestQuoteAndDetectWithCache`、`TestContainersFacadeLocalRuntime` Probe 通过；真实 Docker/Podman 守护进程检测未在本机验证|
+|[Q100](decisions.md#q100)|REQ-100|[09a](../tasks/phase-09.md#t09a)|AT-100|待验收（部分）— 远端通过 `connect.Connection.Exec` 以参数数组引号执行 CLI（`internal/app/containers.go` sshRunner），不复制远端凭据；本地原生 API 独立授权未实现（统一走 CLI）|
+|[Q101](decisions.md#q101)|REQ-101|[09a](../tasks/phase-09.md#t09a)|AT-101|待验收（部分）— 主机 + 容器 ID/名称 + Compose 项目/服务统一寻址（`ContainerRequest.Host/ID/Ref/Compose`）；集群/Namespace/Pod 寻址归 Phase 10|
+|[Q102](decisions.md#q102)|REQ-102|[09a](../tasks/phase-09.md#t09a)|AT-102|待验收 — `ContainerList/Inspect/Stats/Logs/Run/Create/ContainerAction(start/stop/kill/pause/unpause/restart/rename/remove)` 全部经 `authorize` 策略与 `container.write`/`container.read` 门控（`TestContainersFacadeLocalRuntime`、`TestContainerRouteEndToEnd`）；策略动作 `container.*` 已加入 `internal/policy`|
+|[Q103](decisions.md#q103)|REQ-103|[09a](../tasks/phase-09.md#t09a)|AT-103|待验收（部分）— `ContainerExec` 支持 user/workdir/env/input（非交互）并经 `container.exec` 策略；持久容器 Shell、容器用户交接与退出层级未实现|
+|[Q104](decisions.md#q104)|REQ-104|[09a](../tasks/phase-09.md#t09a)|AT-104|待验收（部分）— `InspectContainer` 返回重启/退出码/OOM/健康/健康日志/进程 PID 快照，`ContainerStats` 返回 CPU/内存/网络/块 IO/PIDs 并标记 `Missing` 缺字段（`TestListInspectStatsExec`、`TestStatsMissingFieldsAreReported`）；进程列表与周期采样序列未实现|
+|[Q105](decisions.md#q105)|REQ-105|[09a](../tasks/phase-09.md#t09a)|AT-105|待验收（部分）— Inspect 返回挂载/网络/端口/镜像/启动参数/标签，Env 与 Labels 敏感键脱敏（`TestContainersFacadeLocalRuntime` 断言 TOKEN 掩码、APP_ENV 保留）；挂载路径反查与网络列举未实现|
+|[Q106](decisions.md#q106)|REQ-106|[09b](../tasks/phase-09.md#t09b)|AT-106|待验收 — `Images/ImageInspect/ImageHistory/ImageAction(pull/push/tag/remove)/ImageSave/ImageLoad`、`ImageInspect.DigestOf` 与 `CompareDigests`（`internal/container` `TestLifecycleImageAndComposeArgs`、`internal/app.TestContainersFacadeLocalRuntime`）；离线导入导出仅验证本地路径与远端路径加载，跨主机传输未端到端验证|
+|[Q107](decisions.md#q107)|REQ-107|[09b](../tasks/phase-09.md#t09b)|AT-107|待验收 — `ComposeList/ComposeValidate/ComposeConfig/DependencyOrder/ComposeUp/Down/Restart/Stop/Logs`（`TestLifecycleImageAndComposeArgs` 断言 down 不含 -v、依赖顺序 db→web；`TestContainersFacadeLocalRuntime` 覆盖 config/依赖/up；daemon API `TestContainerRouteEndToEnd` 经真实 app）；真实 compose CLI 未在本机运行（无 docker）|
 |[Q108](decisions.md#q108)|REQ-108|[10a](../tasks/phase-10.md#t10a)|AT-108|未验证|—|
 |[Q109](decisions.md#q109)|REQ-109|[10a](../tasks/phase-10.md#t10a)|AT-109|未验证|—|
 |[Q110](decisions.md#q110)|REQ-110|[10a](../tasks/phase-10.md#t10a)|AT-110|未验证|—|
@@ -143,7 +143,7 @@
 |[Q137](decisions.md#q137)|REQ-137|[03c](../tasks/phase-03.md#t03c)|AT-137|待验收|a33e7e0；密码/私钥/加密私钥/Agent/交互+MFA（sshx_test、connect_test）；证书仅 sshx 单元级，Agent 转发默认关于会话层落实|
 |[Q138](decisions.md#q138)|REQ-138|[02d](../tasks/phase-02.md#t02d)|AT-138|待验收|7617f5d；`internal/audit` 记录字段齐全（audit_test）|
 |[Q139](decisions.md#q139)|REQ-139|[02c](../tasks/phase-02.md#t02c)|AT-139|待验收|dc2c4b9；`internal/approval` 禁自批、作用域 once/task/session/time/plan/template、过期|
-|[Q140](decisions.md#q140)|REQ-140|[09a](../tasks/phase-09.md#t09a)|AT-140|未验证|—|
+|[Q140](decisions.md#q140)|REQ-140|[09a](../tasks/phase-09.md#t09a)|AT-140|待验收（部分）— `container.privileged` 无基线规则默认拒绝，`ContainerRun/Create` 对 Privileged、敏感宿主挂载、Secret 类环境变量先走 `container.privileged` 授权否则返回 PERMISSION_DENIED（`TestContainersFacadeLocalRuntime` 断言特权与 /etc 挂载被拒）；集群 RBAC 归 Phase 10|
 |[Q141](decisions.md#q141)|REQ-141|[02b](../tasks/phase-02.md#t02b)|AT-141|待验收|688c49e、dc2c4b9；`internal/peercred` + ipc 对端 uid 校验、fail-closed（ipc_test）|
 |[Q142](decisions.md#q142)|REQ-142|[02b](../tasks/phase-02.md#t02b)|AT-142|待验收|dc2c4b9；`client.register/list/revoke`（daemon_test 撤销后会话被关闭）|
 |[Q143](decisions.md#q143)|REQ-143|[02c](../tasks/phase-02.md#t02c)|AT-143|待验收|ca73731；`internal/cred` 绑定目标/用户/阶段（cred_test）|
