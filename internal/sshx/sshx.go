@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.org/x/crypto/ssh"
@@ -483,7 +484,12 @@ func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientCo
 	deadline := time.Now().Add(timeout)
 	_ = raw.SetDeadline(deadline) // fails only on tunnelled connections, which the watchdog covers
 	expired := make(chan struct{})
+	var timedOut atomic.Bool
 	watchdog := time.AfterFunc(time.Until(deadline), func() {
+		// Record the timeout before closing the connection: NewClientConn may
+		// return (with a "use of closed network connection" error) before this
+		// goroutine reaches the close(expired) below.
+		timedOut.Store(true)
 		_ = raw.Close()
 		close(expired)
 	})
@@ -507,6 +513,9 @@ func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientCo
 		if cerr := ctx.Err(); cerr != nil {
 			return nil, cerr
 		}
+		if timedOut.Load() {
+			return nil, fmt.Errorf("%w: %s: handshake did not complete within %s", ErrTimeout, addr, took)
+		}
 		select {
 		case <-expired:
 			return nil, fmt.Errorf("%w: %s: handshake did not complete within %s", ErrTimeout, addr, took)
@@ -516,6 +525,11 @@ func handshake(ctx context.Context, raw net.Conn, addr string, cfg *ssh.ClientCo
 	}
 	// The watchdog may have fired just as the handshake succeeded: the
 	// connection is already closed, so it must not be handed out as usable.
+	if timedOut.Load() {
+		_ = cc.Close()
+		_ = raw.Close()
+		return nil, fmt.Errorf("%w: %s: handshake did not complete within %s", ErrTimeout, addr, took)
+	}
 	select {
 	case <-expired:
 		_ = cc.Close()
