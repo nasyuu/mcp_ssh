@@ -379,7 +379,7 @@ func (s *Shell) RunFileProbe(ctx context.Context, command string, limit int) (Ru
 	if err := ctx.Err(); err != nil {
 		return RunResult{}, err
 	}
-	return s.Run(ctx, command, RunOptions{fileProbe: true, Timeout: 15 * time.Second, MaxOutputBytes: limit})
+	return s.Run(ctx, command, RunOptions{fileProbe: true, StripProbeNoise: true, Timeout: 15 * time.Second, MaxOutputBytes: limit})
 }
 
 // Run executes cmd in the persistent shell and returns its outcome. Only one
@@ -1138,11 +1138,6 @@ func (r *runState) feed(p []byte) {
 			} else {
 				res.Output = cleanOutput(output)
 			}
-			// bash (notably 3.2 on macOS) can print a cosmetic setpgid
-			// diagnostic whenever it forks a job child under job control.
-			// It is a shell artifact, not command output: drop exact lines
-			// so identity checks and bounded probes see the real response.
-			res.Output = stripChildSetpgidNoise(res.Output)
 			// Stream whatever the live tap has not seen yet (the last,
 			// possibly unterminated, line) before reporting completion.
 			r.emitLiveLocked(r.liveSent, len(output))

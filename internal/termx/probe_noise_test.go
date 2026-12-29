@@ -46,7 +46,7 @@ func TestRunFileProbeIgnoresLeadingChildSetpgidNoise(t *testing.T) {
 	if res.Output != "first\nlast\n" {
 		t.Fatalf("probe output %q, want the embedded setpgid diagnostic removed", res.Output)
 	}
-	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second})
+	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
 	if err != nil {
 		t.Fatal(err)
 	}
