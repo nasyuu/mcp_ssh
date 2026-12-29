@@ -128,6 +128,8 @@ make acceptance                                 # 9 套件全部 PASS
 6. 已知功能缺口（来自任务进度表）：Q100 容器本地原生 API 独立授权；SCP/rsync/容器传输通道与多跳逐跳能力；Q89 一对多/多对一已补强（提交 e20ee4f），直传另行授权路径仍未实现；真实远端服务操作。Q103 容器持久 Shell/交接层级已在提交后补强并标记待验收（`internal/container/shell.go`、`internal/app/container_shells.go`/`container_shell_runner.go`；TTY/管道、输入所有权、交接/人工强制接管、resize/release/close、退出状态与清理；wire/daemon API/MCP/CLI 同步；PTY/假 runtime/API/MCP/CLI 测试通过；真实 Docker/Podman/nerdctl 与远端 SSH 容器 Shell NOT VERIFIED）。Q38 exec stdin/PTY/编码、Q41/Q42 交互输入与完成判定、Q98 集群发行版探测、Q92 容器/Pod 文件接口已补强，提交 2c9ec3f、d82bc7b、aba3da6、afb2ece、9eeec29、fb24cef，真实集群/容器未验证。上述未实现或环境受限能力不能宣称已交付。
 7. 原型遗留：`sshtest` 在 Windows 为存根；macOS `security` stdin 交互模式需目标版本复核。
 
+7. **验收运行偶发波动（2026-12-29）**：`make acceptance` 一次运行中 `internal/session` 的 `TestKeepaliveLossMarksSessionReconnecting` 与 `internal/daemon/api` 的 `TestContainerRouteEndToEnd` 出现 package test binary failed，单独重跑与完整重跑均通过；未稳定复现，独立验收需关注并复跑。
+
 ## 10. 独立验收说明
 
 独立验收者请以本报告引用的提交/工作树为准，先读 `docs/requirements/acceptance-criteria.md` 与 `docs/tasks/phase-14.md`，再按以下顺序复核：
