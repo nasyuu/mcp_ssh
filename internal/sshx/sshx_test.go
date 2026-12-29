@@ -456,6 +456,30 @@ func TestDialContextCancellationAfterConnectKeepsConn(t *testing.T) {
 	}
 }
 
+// TestExecEnvNonZeroExitAndClosedConn covers environment forwarding, a
+// non-zero exit status receipt and StartExec on an already closed connection.
+func TestExecEnvNonZeroExitAndClosedConn(t *testing.T) {
+	_, _, conn := dialFixture(t)
+	res, err := conn.Exec(context.Background(), "echo $MSSH_COVER_ENV", map[string]string{"MSSH_COVER_ENV": "present"})
+	if err != nil || res.ExitCode == nil || *res.ExitCode != 0 || !strings.Contains(res.Stdout, "present") {
+		t.Fatalf("exec with env = %+v, %v", res, err)
+	}
+	res, err = conn.Exec(context.Background(), "exit 7", nil)
+	if err != nil || res.ExitCode == nil || *res.ExitCode != 7 {
+		t.Fatalf("exec exit 7 = %+v, %v", res, err)
+	}
+	if err := conn.Close(); err != nil {
+		t.Fatalf("close: %v", err)
+	}
+	p, err := conn.StartExec(context.Background(), "echo never", nil)
+	if err != nil {
+		t.Fatalf("StartExec after close: %v", err)
+	}
+	if _, err := p.Wait(); err == nil {
+		t.Fatal("Wait after close succeeded on a closed connection")
+	}
+}
+
 // dialFixture dials the default fixture server; the connection is closed when
 // the test ends.
 func dialFixture(t *testing.T) (*sshtest.Env, *sshtest.Server, *sshx.Conn) {
