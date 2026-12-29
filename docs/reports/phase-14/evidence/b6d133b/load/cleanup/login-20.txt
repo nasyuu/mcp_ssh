@@ -1,0 +1,2 @@
+ok  	mssh/internal/login	16.010s
+LOGIN_EXIT=0

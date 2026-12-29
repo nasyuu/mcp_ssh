@@ -1,0 +1,6 @@
+CMD: go test -count=10 -run ^TestNewSessionAppliesLoginProfile$ ./internal/app
+ok  	mssh/internal/app	8.180s
+real 8.51
+user 1.32
+sys 0.99
+EXIT=0

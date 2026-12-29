@@ -1,0 +1,143 @@
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:02:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mNq6qZhvlFWxCEDVQ0ZsSEuQNxv43nUF9ReNYA9LPbo
+2026/12/30 01:02:58 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:03:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:5XjmSzYsIdsQ11rf8GqIvKplmYI5mxcCtRfXZk6iL70
+2026/12/30 01:03:04 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:03:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:693QohvHSrzGFDrtR/jwvdJsnafjJfulU/0ULBrd0T4
+2026/12/30 01:03:19 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.46s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.33s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.26s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.87s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:03:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/pB0pFfJJbqIM3PRGr2MagC1koyOcZsj412ub3fAH+c
+2026/12/30 01:03:25 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:03:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:co2BheLQmpDfdxo6JleUjoN+lf7gMpD4j+duT9ZgCKU
+2026/12/30 01:03:32 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:03:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YvBpbX1FW7/odHoTIe0WHpj9wpzFwL6uHMqW5OjRhH4
+2026/12/30 01:03:48 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.27s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.61s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.70s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.96s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:03:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6euKPH90GK3+9cgaxBoCIS9ggxsXQCNyjnXzoZuDqAc
+2026/12/30 01:03:54 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:03:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QQJwzBKMts0H1dpZ7WtoROorDBtoLD9lCMqsfUlP9Qw
+2026/12/30 01:04:00 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:04:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:CVBaEkpj12qw0MTsDssyTbx8s3GOZbBIHp5+8BGdLm8
+2026/12/30 01:04:16 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.28s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.62s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.74s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.92s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:04:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rhD2v6K5A5+P7TuzdEEA+9vHqFKcX/vNkljXZuYzkdA
+2026/12/30 01:04:22 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:04:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RvxXccnWXnyocTtQFGqEMz7J9yBVnBTZqCFdwlUFlRU
+2026/12/30 01:04:28 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:04:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:H6etSSOQkH06UA+46gjYeKZbpLvDWQdhSKFpxMOse6g
+2026/12/30 01:04:44 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.38s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.57s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.88s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.93s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:04:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:asux3q22tVhBdMiR03jq9oY9TMAICmi1tZCd0yFwQ6U
+2026/12/30 01:04:50 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:04:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mGwMba7PHJ+s/fcEVQpYCjujonHvCpEpXVig30esVN0
+2026/12/30 01:04:57 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:05:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3QpVuwdj2xkPxRoA3/XzXU0jU7ZZmhjDNGe0AphUEEA
+2026/12/30 01:05:12 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.66s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.49s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.33s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.85s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:05:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sOI23UqcQiMEXYoG+96N49PA26HuWhEy4GTLQ3mqE0k
+2026/12/30 01:05:18 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:05:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PSSHKGZ96HiQ2EXjE3RFgbfLN00w9NQd6XZrU/UN6xQ
+2026/12/30 01:05:24 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:05:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Jj7BW/4Gq1l7IJPA//0Dk4j00Tjlklxr8x2MVOSR4BA
+2026/12/30 01:05:40 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.95s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.54s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.58s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.84s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:05:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:LQUK1ONo93qxtK2Dsy0mVmurt+WSKa1optxUHmSQLzw
+2026/12/30 01:05:46 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:05:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xG+6RGig6G7X5PgeHkym+tlWJM/CXTQyuRKTPIAqLuE
+2026/12/30 01:05:52 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:06:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MwkPFxDCtoZqjGd+O5f6Yerz1TCxQELNI4oU7RSqQSs
+2026/12/30 01:06:08 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.99s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.52s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.60s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.88s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:06:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gJH8kdPs+KHkD3POEx+s9Y09Yi9I2dJeXkpXe8QGV3E
+2026/12/30 01:06:14 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:06:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xOeo0qcSQ30gx27jwbFDURQsKh9CmmNMPwawrklbYtc
+2026/12/30 01:06:20 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:06:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FRqq4nPlEthiZC4F8e/XqxjepdFbXqRvi/xuJovYYTA
+2026/12/30 01:06:36 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.86s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.49s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.52s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.85s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:06:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:75gGoitrIZhkCi/1ZeQV0y2bpcdYxDoe+PS0WN+cu3s
+2026/12/30 01:06:42 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:06:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PvYYPUG3OU7KboL4FSVOjviI6wX8fkEgE8GqNLtJ69Y
+2026/12/30 01:06:48 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:07:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:eYnLGKIQC78y5wigJ+ujbusKRbgAxfI7ymAefronl8Y
+2026/12/30 01:07:04 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.77s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.51s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.40s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.86s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 01:07:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:1/QqYlrLdfkZNEOJAgoJbE3ywgMigGh/kfGcDA3AqTU
+2026/12/30 01:07:09 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 01:07:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BrOJ0ldiVprFkUUsSQM/3mSKP1cL+dBYMDoTw7oi4OI
+2026/12/30 01:07:16 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 01:07:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fJ2iU+xCarLs+EaqKqOKeRGTqy0RrSY0GbCZibyQUzg
+2026/12/30 01:07:32 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.94s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.62s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.73s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.58s)
+PASS
+ok  	mssh/internal/app	280.756s
+CLEANUP_EXIT=0

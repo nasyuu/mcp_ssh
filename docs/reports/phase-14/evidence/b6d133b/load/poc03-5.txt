@@ -1,0 +1,2 @@
+ok  	mssh/internal/termx	26.249s
+POC03_EXIT=0

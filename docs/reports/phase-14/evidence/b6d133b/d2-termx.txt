@@ -1,0 +1,27 @@
+CMD: go test -count=5 -run ^(TestRunFileProbeIgnoresLeadingChildSetpgidNoise|TestRunStripsLeadingSetpgidNoiseForStrictProbes)$ -v ./internal/termx
+=== RUN   TestRunFileProbeIgnoresLeadingChildSetpgidNoise
+--- PASS: TestRunFileProbeIgnoresLeadingChildSetpgidNoise (0.05s)
+=== RUN   TestRunStripsLeadingSetpgidNoiseForStrictProbes
+--- PASS: TestRunStripsLeadingSetpgidNoiseForStrictProbes (0.05s)
+=== RUN   TestRunFileProbeIgnoresLeadingChildSetpgidNoise
+--- PASS: TestRunFileProbeIgnoresLeadingChildSetpgidNoise (0.04s)
+=== RUN   TestRunStripsLeadingSetpgidNoiseForStrictProbes
+--- PASS: TestRunStripsLeadingSetpgidNoiseForStrictProbes (0.04s)
+=== RUN   TestRunFileProbeIgnoresLeadingChildSetpgidNoise
+--- PASS: TestRunFileProbeIgnoresLeadingChildSetpgidNoise (0.04s)
+=== RUN   TestRunStripsLeadingSetpgidNoiseForStrictProbes
+--- PASS: TestRunStripsLeadingSetpgidNoiseForStrictProbes (0.04s)
+=== RUN   TestRunFileProbeIgnoresLeadingChildSetpgidNoise
+--- PASS: TestRunFileProbeIgnoresLeadingChildSetpgidNoise (0.04s)
+=== RUN   TestRunStripsLeadingSetpgidNoiseForStrictProbes
+--- PASS: TestRunStripsLeadingSetpgidNoiseForStrictProbes (0.04s)
+=== RUN   TestRunFileProbeIgnoresLeadingChildSetpgidNoise
+--- PASS: TestRunFileProbeIgnoresLeadingChildSetpgidNoise (0.04s)
+=== RUN   TestRunStripsLeadingSetpgidNoiseForStrictProbes
+--- PASS: TestRunStripsLeadingSetpgidNoiseForStrictProbes (0.04s)
+PASS
+ok  	mssh/internal/termx	0.553s
+real 0.71
+user 0.28
+sys 0.43
+EXIT=0

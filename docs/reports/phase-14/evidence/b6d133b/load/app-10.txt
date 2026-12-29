@@ -1,0 +1,2122 @@
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:49:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:dvx8rzeeCTrPoi32GBRNioavD2fNhyT066gKBJ180Yc
+2026/12/30 00:49:55 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.78s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:49:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/8kOGe0+tfSKrE82laTmCaZPJHpIHfLFkihOW/6cX5E
+2026/12/30 00:49:56 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.43s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:50:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BBXkScD1i024E6isSMz1Cr6gaYn7j7hQ7TXL3kLI0z4
+2026/12/30 00:50:00 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.11s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:50:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0ybY9AXrl4qUvAQO9b58fmNxy1kKBgseZDmP4dhnauI
+2026/12/30 00:50:02 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.88s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:50:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SdmJDIKKqTmsBYqQ9LmR2pqNRAETa6/UgQEA84ZDyio
+2026/12/30 00:50:05 INFO login: finished steps=1 layers=2
+2026/12/30 00:50:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SdmJDIKKqTmsBYqQ9LmR2pqNRAETa6/UgQEA84ZDyio
+2026/12/30 00:50:08 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.20s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:50:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mXMI1Xy4I4VnBD3afBFQkyuS3xCJEtBgvS4nS9BVDzg
+2026/12/30 00:50:12 INFO login: finished steps=1 layers=2
+2026/12/30 00:50:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mXMI1Xy4I4VnBD3afBFQkyuS3xCJEtBgvS4nS9BVDzg
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.13s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:50:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:yCe0aR6u6tRYdJh3TbevO7HgAw0d1vI5YnOeJqVmbss
+2026/12/30 00:50:13 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:50:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:UGDKzr6BrMFoG4EWB/+1TR/sZbmkkIvntWRvY1ApJ5U
+2026/12/30 00:50:27 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.64s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.04s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.60s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:50:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/63yMEd5TKAiJPMLlKLhT2rRKAeaXzeDgXUI5GW72fE
+2026/12/30 00:50:33 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:50:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:CZwq6g27cHGZM5OmfPeJ1mpgh1Rjkt1T3iB2XfWqZWI
+2026/12/30 00:50:40 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:50:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Uce5xqs9Tg+0FopBYu3Rnc81yhlNw0EWyGAJ+9uwLOI
+2026/12/30 00:50:55 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (27.98s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.43s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.70s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.85s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:51:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fU2o3JvEKfdpCUUaqQnS3wn6ROwfBay6rCQaEjWObE0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:51:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xljGB7bl/JPQMYZtkm9YGzekEIZ3yiubn9XChNKecRw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:51:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/icLH15hSONaE08yuol7cKM8tS5P+HVnUNgBjpbcHvo
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:51:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lSpnFUPn4rcEd5Rx6ycecMNjQ62HICfenG5BxVs/vy8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:51:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:j89xVIjOj6mFo/MfEsikXdkLAY69NTeER8+Grmdi1O8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:51:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:z1O1fBCbipta3CEK8VpR58zsUop4PmUtt6IOmUaq5Tc
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.96s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.11s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.62s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.57s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:51:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Uad8iyxf6/J4oZCurJ4l4w6JfDhJnO7YB9PhmRuV+s8
+2026/12/30 00:51:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Uad8iyxf6/J4oZCurJ4l4w6JfDhJnO7YB9PhmRuV+s8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:51:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:cP9sZwvKH0+ceuaapdGjNdS+TfljkKCg5534DTfy9nE
+2026/12/30 00:51:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:cP9sZwvKH0+ceuaapdGjNdS+TfljkKCg5534DTfy9nE
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:51:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ftAmfgOOywwi1W2LgbK0+ktJ2h4KIkPJ3vRXsPkHFB0
+2026/12/30 00:51:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ftAmfgOOywwi1W2LgbK0+ktJ2h4KIkPJ3vRXsPkHFB0
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:51:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kQwIltVrlmzt9Q8gGIJavODThvSjY4XKH5rAY9Yo8C4
+2026/12/30 00:51:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kQwIltVrlmzt9Q8gGIJavODThvSjY4XKH5rAY9Yo8C4
+--- PASS: TestSessionAsyncRelay (3.09s)
+    --- PASS: TestSessionAsyncRelay/valid (1.18s)
+    --- PASS: TestSessionAsyncRelay/release (0.59s)
+    --- PASS: TestSessionAsyncRelay/switch (0.72s)
+    --- PASS: TestSessionAsyncRelay/closed (0.60s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:51:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3/R1noDcBEgFexkj18YBE9lnsWkjYmRCxtzVliI+9Us
+2026/12/30 00:51:09 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.19s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:51:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:C8mA+52/WH9Dtne3oofGCPp8f7bcjFE+maXmX0wAMS8
+2026/12/30 00:51:10 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.81s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:51:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:jpNJkgN1edzc7FO/A/AP0+iFImD2w4m/ydoVIWtJQ5s
+2026/12/30 00:51:11 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.86s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:51:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xwPB5Fe4nzLUETtaaJIU/VYpydRgavhki7RzzGmcOWg
+2026/12/30 00:51:16 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.17s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:51:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hrqIdZHYGKvv/lcFmIgabK7DUnMcmjYNUXYdbd5mvsQ
+2026/12/30 00:51:18 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.99s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:51:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Id5j68Mo9kZogdczaN4cb/IadGwK8CeERfkV2tpAtu0
+2026/12/30 00:51:21 INFO login: finished steps=1 layers=2
+2026/12/30 00:51:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Id5j68Mo9kZogdczaN4cb/IadGwK8CeERfkV2tpAtu0
+2026/12/30 00:51:25 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.84s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:51:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Lnj1kpvDoaDCgK3yTqPmB1YoEOx1h7qRa/us8rTsYuQ
+2026/12/30 00:51:28 INFO login: finished steps=1 layers=2
+2026/12/30 00:51:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Lnj1kpvDoaDCgK3yTqPmB1YoEOx1h7qRa/us8rTsYuQ
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.14s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:51:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:76SCabYpU7/TVvjYEeuOrY4kABWh2e1lHf2nEnzG9sk
+2026/12/30 00:51:29 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:51:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qD8k4Toqmxu68/zTho7d5g228RXoN/4jSg93rhy/ULU
+2026/12/30 00:51:44 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.90s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.27s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.63s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:51:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+HS17i7n+FVbv3K3HMm2W3fZJM2vIQkqyd/je5ujklA
+2026/12/30 00:51:50 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:51:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YGGk/lluQafuL4UN1swWEzqmuCiXgA+7Mb6EhefqhXY
+2026/12/30 00:51:57 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:52:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kPdrGhZOdGQ6zESeJ7gaoCvGLwgszWM3psusLvAPZL8
+2026/12/30 00:52:14 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (29.42s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.76s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.95s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.71s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:52:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uCCEuPnKU5KCePuVg+v3gsjuFh0R1+YAThF2hs1OYEM
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:52:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Pkg3Om9xMEF755/gViF3XRpX6AyrjsWQuhl2gCdC0Ho
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:52:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NiwRecCEtd1ElvdklDUH7trK5KN5ZYyqrbvgo2Jm6ME
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:52:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4lSS7NR0Ckh5XaX1QVHqv3Lfib3pdPOUUlgXPH2qtak
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:52:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rPOOyYqswiPlCb6a0qqUYr7YKYOuLb7/JInbIPZrQ1U
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:52:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:JQcsLpZlakdrGurMvGR/tX7zsW4SH7SYvzjAh55aG70
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.80s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.07s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.58s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:52:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sDzDBYSImiNypnebKMDP5abRLjTPGRZcVe2CzsfTUtU
+2026/12/30 00:52:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sDzDBYSImiNypnebKMDP5abRLjTPGRZcVe2CzsfTUtU
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:52:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:wmIU1W4JjRo94EfjNp2bcC8oZs7upLp6TJ2ueQJ/Fz0
+2026/12/30 00:52:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:wmIU1W4JjRo94EfjNp2bcC8oZs7upLp6TJ2ueQJ/Fz0
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:52:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6cWo71khpQBB3LCunTIRLHljkKda2IyyJYhelN+LvU4
+2026/12/30 00:52:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6cWo71khpQBB3LCunTIRLHljkKda2IyyJYhelN+LvU4
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:52:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3TodEWrH267Ie+oP7oCFLFDpAfDHgUJyY768xP6ApFo
+2026/12/30 00:52:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3TodEWrH267Ie+oP7oCFLFDpAfDHgUJyY768xP6ApFo
+--- PASS: TestSessionAsyncRelay (2.93s)
+    --- PASS: TestSessionAsyncRelay/valid (1.13s)
+    --- PASS: TestSessionAsyncRelay/release (0.56s)
+    --- PASS: TestSessionAsyncRelay/switch (0.69s)
+    --- PASS: TestSessionAsyncRelay/closed (0.55s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:52:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HMbZOA1yPkPXs+CpbptMbih9Vxnb9VIGBMVN4hFF1PE
+2026/12/30 00:52:27 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.18s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:52:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lXlLiXv4nA7GmKi6FlMJtFVJbyxcPl+J0ilgbIrRCGQ
+2026/12/30 00:52:29 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.80s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:52:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:I7eIlZ2SLVuNpNODEB2vFNuI/VP6isbjc/7gwrpHUj4
+2026/12/30 00:52:29 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.89s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:52:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:udpgMY5de0eyPZYCURv1BcgOnErB6M959ixLu/saxpA
+2026/12/30 00:52:34 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.24s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:52:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QE4yYpQu2yF3Aol2G7vZpGW+iEDY6xHrMZRAEyBgCIY
+2026/12/30 00:52:36 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.24s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:52:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RjV+aaoHXyi5si/0FFuuRohQwWRLWwolqGFTHaGnTWw
+2026/12/30 00:52:40 INFO login: finished steps=1 layers=2
+2026/12/30 00:52:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RjV+aaoHXyi5si/0FFuuRohQwWRLWwolqGFTHaGnTWw
+2026/12/30 00:52:43 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (7.01s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:52:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RlK+YMKMt/kxi9acWCVAdRUNJWf1Oxk40yIdgQrF0q4
+2026/12/30 00:52:47 INFO login: finished steps=1 layers=2
+2026/12/30 00:52:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RlK+YMKMt/kxi9acWCVAdRUNJWf1Oxk40yIdgQrF0q4
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.21s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:52:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:AykGA6hK12GXS/5DVKpHd0tqPjzwz62HOfZ9Fe+LEao
+2026/12/30 00:52:48 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:53:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SU+djAGydFP1LhX+4pkp8bOY9tbF6duQPIN/aMm+dQM
+2026/12/30 00:53:02 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (21.00s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.26s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.74s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:53:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:JAizDdXYxDdUdd0uS1+Ssc5oLeuIGrLySqUr1IT1xoU
+2026/12/30 00:53:09 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:53:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:cmYeJ+epzzx8XC4O6mWtwPkI2k/TJcgEjsvSf0R2jTY
+2026/12/30 00:53:16 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:53:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WyrZKSr0J04Q7UuFPZ+0VbhWCCoRMr5s20lNh4hAtVM
+2026/12/30 00:53:32 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.82s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.76s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (16.10s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (5.95s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:53:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:dVBSHSxIyTNbzQdLryrL3XOq6D08LMhv0in7Vxeum0E
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:53:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kZljmeMKM/+IcokksPDDpKgf3u4tZAXwzKof8jLzUzk
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:53:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Kvmgqa26NJAcQXSKhsQb+JryjKWXn0N1WlEO7ks3xmg
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:53:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:aULIlq7iPWcGAD3SED7JpW/EGuijuy+qYutsG04FyFE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:53:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ToLXZXFZzVhzYwrub1ezDYZTsEnt6/FeVJJLS/tHBUo
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:53:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zKD0MPc5zyu7zjDSRKxITEDnPTL6qbLHYV6v0/VzPcc
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.97s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.11s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.63s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.56s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:53:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:A2VsC8ymgas+S/hXtKeakRLGctwX3OTaFW9tJkFk1F8
+2026/12/30 00:53:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:A2VsC8ymgas+S/hXtKeakRLGctwX3OTaFW9tJkFk1F8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:53:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BlUbQvvVmuGm3XdlIMrlYAmrKAmoV/zyTV/1PTOIWW4
+2026/12/30 00:53:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BlUbQvvVmuGm3XdlIMrlYAmrKAmoV/zyTV/1PTOIWW4
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:53:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kcDDPmsMxrHMLk6RKyfjjZ9gSjBNHRc9P8+Ad3TgQ5E
+2026/12/30 00:53:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kcDDPmsMxrHMLk6RKyfjjZ9gSjBNHRc9P8+Ad3TgQ5E
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:53:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:v/kS5imzeu3MaWaXNNMJPP2KlI/cHCSfktDJY10KgH8
+2026/12/30 00:53:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:v/kS5imzeu3MaWaXNNMJPP2KlI/cHCSfktDJY10KgH8
+--- PASS: TestSessionAsyncRelay (3.08s)
+    --- PASS: TestSessionAsyncRelay/valid (1.16s)
+    --- PASS: TestSessionAsyncRelay/release (0.59s)
+    --- PASS: TestSessionAsyncRelay/switch (0.74s)
+    --- PASS: TestSessionAsyncRelay/closed (0.59s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:53:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WRp2LmWibRwFClMnNoga3X2/kZ1ZHpHZ1xGKh+ieZAc
+2026/12/30 00:53:46 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.20s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:53:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ls/OPbrzQ67SQy8CSqY6kNQXYUKHWWGU8l+lH3wXqPM
+2026/12/30 00:53:47 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.81s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:53:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:75xsLbCe08YA+dOOkwLnRrz98YvF8+Y1Smvg4rO2K+Q
+2026/12/30 00:53:48 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.77s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:53:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sZ16SYODxr/ZIHr4LnhdsJ08fqxGoVBxW/EjVaGo+mA
+2026/12/30 00:53:53 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.24s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:53:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FTqs+9LbEutrGJdbsXmF/ikfGDUzioMoaqnyRv7q7ME
+2026/12/30 00:53:55 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.04s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:53:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EstXkNFK5P8PKWjUNtg7ubaE+N14kSq4P/nkIf1das0
+2026/12/30 00:53:58 INFO login: finished steps=1 layers=2
+2026/12/30 00:54:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EstXkNFK5P8PKWjUNtg7ubaE+N14kSq4P/nkIf1das0
+2026/12/30 00:54:01 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.66s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:54:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EqtEhjYYlGUSCfn5LTbuWonjxcOW0O7lzLQn7b52gA8
+2026/12/30 00:54:05 INFO login: finished steps=1 layers=2
+2026/12/30 00:54:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EqtEhjYYlGUSCfn5LTbuWonjxcOW0O7lzLQn7b52gA8
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.12s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:54:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WuLZDlQsiA3otqHWUQ03/wvdxgoreKhhGUojqRRcLB8
+2026/12/30 00:54:06 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:54:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WpgAGddaxODMtYxbvKbSwBuJa/2sqAInXx4jifW8Eo0
+2026/12/30 00:54:20 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.49s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (13.96s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.54s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:54:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rFvCujgtZPxUTAEE6gzx34JdcAiZHkRJkJx9GTz10Hw
+2026/12/30 00:54:26 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:54:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Do5kM4MjDF5bmqWtiGxS8bTUGBK0AjlvZotAc50Fce4
+2026/12/30 00:54:33 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:54:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:wG3y7KqSzvB1U5Ag9TFPcgcz/t4G77vtoTCim2AZWzI
+2026/12/30 00:54:49 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.62s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.67s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.93s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.02s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:54:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:t3vKbVOwQ7p0TIn26V0UAqQMQi6/t+Y9dkgcQ0mXW28
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:54:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9sHmftjs+AEGGLDg/t5Th7EvA/pf7yElKY6yFQhnnXc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:54:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:CITzLYvP49as9G+XZ8bLOyVVAkldh6kCCQhSNZHjdCs
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:54:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:wCK1u2alxYqLtF4x7UserNFsw6pUhWzuPKB+KZqy3OY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:54:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:LXozlU5fJCVWh0pDMUaifNDFOWEMt9EoyV0kQ38jV0A
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:54:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:m5woHcYNv59zLoTXlECkAgzhD7qkizOkkRVPIQDH3gQ
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.92s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.09s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.59s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.58s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:54:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ttAgxDmplzgvPrmK6a/YLuwmWhcb8EtgPQcAPyoV80I
+2026/12/30 00:54:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ttAgxDmplzgvPrmK6a/YLuwmWhcb8EtgPQcAPyoV80I
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:55:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:973hW662YUnNMbvZz+PUaJdSrcixvZM1h+CAP3UBn5U
+2026/12/30 00:55:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:973hW662YUnNMbvZz+PUaJdSrcixvZM1h+CAP3UBn5U
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:55:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4uN8fEBvZJcxBiBcIEGKCxj8+rk1MXcNorCoiRuYUBQ
+2026/12/30 00:55:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4uN8fEBvZJcxBiBcIEGKCxj8+rk1MXcNorCoiRuYUBQ
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:55:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q+dDX+ApKCf/PDeJR6M65hlw+2JoLIOxuSY2LWY+n2s
+2026/12/30 00:55:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q+dDX+ApKCf/PDeJR6M65hlw+2JoLIOxuSY2LWY+n2s
+--- PASS: TestSessionAsyncRelay (3.07s)
+    --- PASS: TestSessionAsyncRelay/valid (1.18s)
+    --- PASS: TestSessionAsyncRelay/release (0.59s)
+    --- PASS: TestSessionAsyncRelay/switch (0.71s)
+    --- PASS: TestSessionAsyncRelay/closed (0.59s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:55:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ma2GoBba2wMoZSKKkJO+yq2LS6m+X9oQ/5cs9APhZfA
+2026/12/30 00:55:03 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.25s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:55:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:7LLro2zVcij0i3fqTIskGS88Z8ShBgCMTok40B0P7i4
+2026/12/30 00:55:04 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.89s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:55:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:cpa8wdnK5j5AdF8UkvFmaZYMgQrEWbBQTA9lDupbQ04
+2026/12/30 00:55:05 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.76s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:55:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8ZJmt/o2DOLOMrjccPG/jRd0Yl51swIV8dDEKT3uSWQ
+2026/12/30 00:55:10 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.20s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:55:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:F0+Ykhs6mm3nwX62l/P9EKmBT4KhZCAwwhF07H8PeGQ
+2026/12/30 00:55:12 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.02s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:55:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B1Z/qNIkcUFRpEenRiw+EirVAN7wdyKAqf6n2b5BuMQ
+2026/12/30 00:55:15 INFO login: finished steps=1 layers=2
+2026/12/30 00:55:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B1Z/qNIkcUFRpEenRiw+EirVAN7wdyKAqf6n2b5BuMQ
+2026/12/30 00:55:18 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.71s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:55:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/Hom4iJOFOANNqP5vlzovjijX66YQteRUgTteCD5k8Q
+2026/12/30 00:55:22 INFO login: finished steps=1 layers=2
+2026/12/30 00:55:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/Hom4iJOFOANNqP5vlzovjijX66YQteRUgTteCD5k8Q
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.14s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:55:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+NbxKZXA/GHhwn5VLFFP53M1n7YHDSSGOo/+M08nBEw
+2026/12/30 00:55:23 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:55:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HtixA+jJvmR1DnaxMlETKuS5sNdLOOqxfzySgqHcmDs
+2026/12/30 00:55:37 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.77s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.18s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.59s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:55:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zfHTQ2uv0Zyb3zao+rgQMiVts49p5Vtu5daFlULLPzU
+2026/12/30 00:55:44 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:55:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:VyLktYkCeAJBZx8iIVrIxQcjIakPTXHy8NgI3/n84aA
+2026/12/30 00:55:50 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:56:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:dRunp96QspzD6Xdj2WqQ9G4/QISLhcOPlMM6dIHRK2M
+2026/12/30 00:56:06 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.81s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.76s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.95s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.10s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:56:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2EbnVtU9a2IiNwIcMGNReHzQXn0Ud20yRtu+uHmcKQw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:56:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sje3eJFJb7KG/uZUFczbYpK4vXeWyLgRtOONeroEokw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:56:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9xuwRpLIA8PtayJZl2PKUr/fuQd4WG0xnO81bq4fWfI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:56:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RonZ6R0vRTcCJoJSWefqkKGqTRBKF/KljvSLTL6egiY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:56:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uOYzERUrx2rKUq6SCRufH7WLjtDhi1R2rhtOk0gmF8s
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:56:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:5zMrZB9/rCqGpcVjcKIghVXLqWwodwpTWMJ25jOQ0tw
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.89s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.10s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.61s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:56:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DKK6Ub7lK7L2Tnsep3zwte8v+2czlorpuo268gjAEfA
+2026/12/30 00:56:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DKK6Ub7lK7L2Tnsep3zwte8v+2czlorpuo268gjAEfA
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:56:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:91ri/S3J9LkrQv300jtkeeiBqbqY7dl02SmHauzRdJQ
+2026/12/30 00:56:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:91ri/S3J9LkrQv300jtkeeiBqbqY7dl02SmHauzRdJQ
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:56:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FcrLjuJRMdJ0ZJgu6JL+oGPGaXeBh4G79SROhyIAK3c
+2026/12/30 00:56:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FcrLjuJRMdJ0ZJgu6JL+oGPGaXeBh4G79SROhyIAK3c
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:56:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hdqRWtX/3y6aPIfp1DuH7Id0zUyJwjMjdFpvPx/E9fg
+2026/12/30 00:56:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hdqRWtX/3y6aPIfp1DuH7Id0zUyJwjMjdFpvPx/E9fg
+--- PASS: TestSessionAsyncRelay (3.05s)
+    --- PASS: TestSessionAsyncRelay/valid (1.16s)
+    --- PASS: TestSessionAsyncRelay/release (0.59s)
+    --- PASS: TestSessionAsyncRelay/switch (0.72s)
+    --- PASS: TestSessionAsyncRelay/closed (0.59s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:56:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZX+5+WljJgKH707n7YlX41tJRIHq9ZsR0Njt4P9+53s
+2026/12/30 00:56:20 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.18s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:56:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:UA1+dT+Ww7V0YhvuH++doR8lm82aL531mMu/Uher5yQ
+2026/12/30 00:56:21 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.88s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:56:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ebLQMsbH2XT0cC9Qu4b6O2X7oOllT91dPO24Fo+wrkQ
+2026/12/30 00:56:22 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.84s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:56:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:80KqtBeGhsoLlJe0nEWAZ1Yc4IweEwzHXofOsYqqfNo
+2026/12/30 00:56:27 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.27s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:56:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/LjNOJbjGz76kVQChVawCh4k6OzZjtB5kN077ZZEbXM
+2026/12/30 00:56:29 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.06s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:56:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GzePfBUzmtTiw0qerflAhiBvu/q7Yr+dB6lhlbYFoEA
+2026/12/30 00:56:32 INFO login: finished steps=1 layers=2
+2026/12/30 00:56:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GzePfBUzmtTiw0qerflAhiBvu/q7Yr+dB6lhlbYFoEA
+2026/12/30 00:56:36 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.60s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:56:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:o+ud/NfuiOiKz/F2Y2QLEyWu2bm4xv1hsJPIHVf9OBU
+2026/12/30 00:56:39 INFO login: finished steps=1 layers=2
+2026/12/30 00:56:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:o+ud/NfuiOiKz/F2Y2QLEyWu2bm4xv1hsJPIHVf9OBU
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.12s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:56:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oddfwLv1D94aVhM68GRU1H0Usz/6GVpt6dKcRrgafRk
+2026/12/30 00:56:40 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:56:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ze3T4rGzWvNJ2rVZCu0pgl92DhZJDu5hZeZab3qLZKg
+2026/12/30 00:56:54 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.86s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.25s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.61s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:57:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GxS36OWB4B14imSCIa7k3hL7sxixb6Til68fpJUFw0g
+2026/12/30 00:57:01 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:57:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gxVvvGjVXUeFSaxNSeJkC8LvsHBWDEDrkDFUXKJzRKQ
+2026/12/30 00:57:08 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:57:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+5yC0GmB/VA0DY8X04IP5I1a7kCS4AE3PHQga3gCsFY
+2026/12/30 00:57:24 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (29.33s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.69s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.97s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.68s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:57:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:smimyTubr/OIYS1vaUumZNL/gJOptHXaWoB50U3in44
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:57:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ieyDpsSUxYwdGd8J2n3nnrXpw8VdPoYVUIiA9Su99Jw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:57:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3eUTo/t7s+d1SIHLu3sl/2mcBFF54HnVlTxeCyVyhZM
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:57:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TjS6WECc8fpvCQ053Yf2xS64XItzvGKdbZz8AH9vN/I
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:57:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:1QjIjGiYVXppfCYIAsQA1QHRHL1lUGbleS69bVlQbEU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:57:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YZqFcgAwxvCPy0kvgE+ye7xBCZWWleTWRupNEl7pV7U
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.90s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.10s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.60s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.55s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:57:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:L7LvJ/pLvBh8oA/zIx7P0L3n1kEsWcPqLObkxfJw7mI
+2026/12/30 00:57:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:L7LvJ/pLvBh8oA/zIx7P0L3n1kEsWcPqLObkxfJw7mI
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:57:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gQ4W+LQgFCJ6kHIvcrIDSuLdqojBhXVmdYeYrSO0g4k
+2026/12/30 00:57:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gQ4W+LQgFCJ6kHIvcrIDSuLdqojBhXVmdYeYrSO0g4k
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:57:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:plk2Q1lOExy4+ao+onzqssmDgFNMHf2AirX9/GnHuOg
+2026/12/30 00:57:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:plk2Q1lOExy4+ao+onzqssmDgFNMHf2AirX9/GnHuOg
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:57:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0aRxPDoxTppp80h37ii5lwYWOcfCIwcYI0X9LttH6Vo
+2026/12/30 00:57:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0aRxPDoxTppp80h37ii5lwYWOcfCIwcYI0X9LttH6Vo
+--- PASS: TestSessionAsyncRelay (3.08s)
+    --- PASS: TestSessionAsyncRelay/valid (1.18s)
+    --- PASS: TestSessionAsyncRelay/release (0.59s)
+    --- PASS: TestSessionAsyncRelay/switch (0.72s)
+    --- PASS: TestSessionAsyncRelay/closed (0.59s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:57:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3CPtFYk1jLIe2i0ee+exHREhc9ArmE0ga0dkviXnpg0
+2026/12/30 00:57:38 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.21s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:57:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+0blcApaWhSjHMyl3JtXyzo4k+9oGbDIU4TGJF6bnZE
+2026/12/30 00:57:40 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.81s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:57:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:KiY6QDpu/8Sg14/yR8/iMBeBh+DX5/c86sTptX0mLnQ
+2026/12/30 00:57:40 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.82s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:57:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:VUp00DVbgN2draT2EsxjOEppVH7JvQid4tIFrYCO6L4
+2026/12/30 00:57:45 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.28s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:57:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qh5t5tLQ2v39lYJUIF8br9EYFvdRDnk2DLeW43cumyA
+2026/12/30 00:57:48 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.12s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:57:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:T8o31DFp1OYBnV6fHN/XtoPBQNdZfYIxO6JwCYvCMo4
+2026/12/30 00:57:51 INFO login: finished steps=1 layers=2
+2026/12/30 00:57:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:T8o31DFp1OYBnV6fHN/XtoPBQNdZfYIxO6JwCYvCMo4
+2026/12/30 00:57:54 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.72s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:57:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+EpCcoTLGbp70i9AADBnmRSnWMTi54NcJOHP5VqHLRM
+2026/12/30 00:57:57 INFO login: finished steps=1 layers=2
+2026/12/30 00:57:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+EpCcoTLGbp70i9AADBnmRSnWMTi54NcJOHP5VqHLRM
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.11s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:57:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HRwAk35xx/DhVLRAUCB4ozii22bS8b4GOKwS0xI8UuU
+2026/12/30 00:57:58 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:58:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0ykxGTAYmq1klFEGHjnY4wl1kjpAZYkyopwxRR3cWLk
+2026/12/30 00:58:13 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.90s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.22s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.67s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:58:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:g2YGQ+e4wgApk9f9q4SMUX1Xeu2u/Z1DoYI3kkd85/4
+2026/12/30 00:58:19 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:58:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gcrJMT9E/5tyG0L9FbMtjbStlbyLIf7+4RaIcfOCkKY
+2026/12/30 00:58:26 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/revoked
+2026/12/30 00:58:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9YauBMKGWlHYf8ngKR+SPEshvW09n2Xrmj17gY7cMIY
+2026/12/30 00:58:42 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncCleanup (28.72s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/cancel (6.76s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/corrupt (15.95s)
+    --- PASS: TestSwitchedSessionTransferAsyncCleanup/revoked (6.00s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/30 00:58:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9PIouMzlKNfLJJGHjyhBx32JErFN6hysH7SOc3DvyJc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/30 00:58:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WtrAaNCK6ywN9OonTlf4EdVfo0ua+D3usEbo3JCWWSY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/30 00:58:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FGWcsQsHxIDbQWElz2BD+3bmdHIvaiKNC8BKj3PAM1k
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/30 00:58:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zsO+j+52OHD+d2DxI6awuCqlcR16CW9subl9ABaL458
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/30 00:58:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sFxWDnxqAzcPJNWmOQOlYhK1JEQsitr9cxkdsz06DT0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/30 00:58:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rsyLVcZzdyU56la1ol3n1VkkxVj7XycqmM1GWt6418w
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.92s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.10s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.60s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.57s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/30 00:58:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9jLVQUN+n0fQQQkm4iXLfZ0QKTlGTRm8nSQmYt2cDiY
+2026/12/30 00:58:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9jLVQUN+n0fQQQkm4iXLfZ0QKTlGTRm8nSQmYt2cDiY
+=== RUN   TestSessionAsyncRelay/release
+2026/12/30 00:58:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DUcpmOvmQx0a1osRe+NNDPKZ78NytWBP73KLt5PS3Hc
+2026/12/30 00:58:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DUcpmOvmQx0a1osRe+NNDPKZ78NytWBP73KLt5PS3Hc
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/30 00:58:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:vE5P7hMdnC7nhqaC8vw3v2z/o0eRQtHXLZsUwhdwpUQ
+2026/12/30 00:58:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:vE5P7hMdnC7nhqaC8vw3v2z/o0eRQtHXLZsUwhdwpUQ
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/30 00:58:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9wxYSwhsJnJhsnCFBAeqi1zoYZxhW0/OSC6bNSg/gcU
+2026/12/30 00:58:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9wxYSwhsJnJhsnCFBAeqi1zoYZxhW0/OSC6bNSg/gcU
+--- PASS: TestSessionAsyncRelay (3.07s)
+    --- PASS: TestSessionAsyncRelay/valid (1.16s)
+    --- PASS: TestSessionAsyncRelay/release (0.61s)
+    --- PASS: TestSessionAsyncRelay/switch (0.70s)
+    --- PASS: TestSessionAsyncRelay/closed (0.60s)
+=== RUN   TestSwitchedSessionPreview
+2026/12/30 00:58:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PKtqfPM4RcSxLWQR54AqNsH1/QydM5AMkRGgqznz2hM
+2026/12/30 00:58:56 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionPreview (1.21s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 00:58:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:o0IZBYQaPmd6Qq7zN5t65I5rx8GVNuAzkcMPZwyVO58
+2026/12/30 00:58:57 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.81s)
+=== RUN   TestSwitchedSessionEdit
+2026/12/30 00:58:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:J94LDFOf/aT3gzeloLl7bsDfoNp2XiBxbDz3v7AXkH4
+2026/12/30 00:58:58 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEdit (4.85s)
+=== RUN   TestSwitchedSessionStructuredEdit
+2026/12/30 00:59:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tS7lNzoAmUjRh0La28h8G3rYQ41SsNjHfI3e0UK5TqI
+2026/12/30 00:59:03 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionStructuredEdit (2.26s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/30 00:59:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:yqxOf2tKcWsLCtKWQ8m9S9la7prRFL0SwHaYUYSGAcg
+2026/12/30 00:59:05 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (3.03s)
+=== RUN   TestSwitchedSessionTransferSync
+2026/12/30 00:59:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4MeMnQcs+Zp2fySAttg6CjNrvd4G13zlexJ76mYC88s
+2026/12/30 00:59:08 INFO login: finished steps=1 layers=2
+2026/12/30 00:59:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4MeMnQcs+Zp2fySAttg6CjNrvd4G13zlexJ76mYC88s
+2026/12/30 00:59:11 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferSync (6.62s)
+=== RUN   TestSwitchedSessionTransferRequiresVerifiedLayer
+2026/12/30 00:59:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xvH5e9c6R82X9NXFNR/0HUHvcsxnEBdWlTEXUPWUEBc
+2026/12/30 00:59:15 INFO login: finished steps=1 layers=2
+2026/12/30 00:59:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xvH5e9c6R82X9NXFNR/0HUHvcsxnEBdWlTEXUPWUEBc
+--- PASS: TestSwitchedSessionTransferRequiresVerifiedLayer (1.14s)
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/upload
+2026/12/30 00:59:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+FyZ8k0AmyTRLd3ujVIkZZlnAiCkJOEPx3rXLMg7A3Q
+2026/12/30 00:59:16 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncPauseResume/download
+2026/12/30 00:59:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:eGrA6Zk1PHTnPpn4EGJbAxys/3nimEhMC2iYOogeAVw
+2026/12/30 00:59:30 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionTransferAsyncPauseResume (20.80s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/upload (14.28s)
+    --- PASS: TestSwitchedSessionTransferAsyncPauseResume/download (6.52s)
+=== RUN   TestSwitchedSessionTransferAsyncCleanup
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/cancel
+2026/12/30 00:59:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NKzKL4ljT8Zph1kxM75C+uDgamcJvPX343LW10Um2hc
+2026/12/30 00:59:37 INFO login: finished steps=1 layers=2
+=== RUN   TestSwitchedSessionTransferAsyncCleanup/corrupt
+2026/12/30 00:59:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:t0juav6ppXfI7+Yp9GIg0IYXMlibs8Oo4+VxKfSlXRE
+2026/12/30 00:59:43 INFO login: finished steps=1 layers=2
+panic: test timed out after 10m0s
+	running tests:
+		TestSwitchedSessionTransferAsyncCleanup (18s)
+		TestSwitchedSessionTransferAsyncCleanup/corrupt (12s)
+
+goroutine 15042 [running]:
+testing.(*M).startAlarm.func1()
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2961 +0x2c4
+created by time.goFunc
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/time/sleep.go:182 +0x38
+
+goroutine 1 [chan receive]:
+testing.(*T).Run(0x67d5f3e55d48, {0x1034f07cd?, 0x67d5f8013a88?}, 0x103e29ca0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2268 +0x3cc
+testing.runTests.func1(0x67d5f3e55d48)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2744 +0x38
+testing.tRunner(0x67d5f3e55d48, 0x67d5f8013bb8)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0xc4
+testing.runTests({0x1034be3cc, 0x4}, {0x1034cb68e, 0x11}, 0x67d5f3cd65a0, {0x103f67070, 0xc9, 0xc9}, {0x67d5f3ed5c58?, 0x67d5f3ec33c0?, ...})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2742 +0x400
+testing.(*M).Run(0x67d5f3f28140)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2602 +0x578
+main.main()
+	_testmain.go:448 +0x80
+
+goroutine 53 [select, 10 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 106 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 134
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2695 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1ca00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2653
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6555 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480ca00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6532
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2479 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22c00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2361
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3239 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8a00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3249
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3018 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420a980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3027
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12288 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12284
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1331 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1197
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14142 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480d080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14158
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 199 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 150
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10689 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1600)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10650
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2145 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420a900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1100
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11135 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1700)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11211
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15021 [chan receive]:
+mssh/internal/sshtest.(*session).runShell.func5()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:850 +0x28
+created by mssh/internal/sshtest.(*session).runShell in goroutine 15019
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:849 +0xb90
+
+goroutine 10054 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1400)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10033
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4722 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1ce00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4637
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1229 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22a80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1221
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15027 [runnable]:
+sync.runtime_notifyListWait(0x67d5f40242d0, 0x857a)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sema.go:617 +0x194
+sync.(*Cond).Wait(0x67d5f40242c0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/sync/cond.go:71 +0xa4
+golang.org/x/crypto/ssh.(*buffer).Read(0x67d5f47c8140, {0x67d5f401c000, 0x8000, 0x8000})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/buffer.go:94 +0x1a8
+golang.org/x/crypto/ssh.(*channel).ReadExtended(0x67d5f497e0e0, {0x67d5f401c000?, 0x67d5f401c000?, 0x103d62710?}, 0xf435de01?)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:395 +0xc4
+golang.org/x/crypto/ssh.(*channel).Read(0x103f3b750?, {0x67d5f401c000?, 0x3?, 0x67d5f482824c?})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:610 +0x2c
+io.copyBuffer({0x103e211e0, 0x67d5f3daca60}, {0x1319ce620, 0x67d5f497e0e0}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:429 +0x18c
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+golang.org/x/crypto/ssh.(*Session).stdout.func1()
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:513 +0x54
+golang.org/x/crypto/ssh.(*Session).start.func1(0x0?)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:383 +0x2c
+created by golang.org/x/crypto/ssh.(*Session).start in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:382 +0xc8
+
+goroutine 15025 [select]:
+mssh/internal/sshx.Dial.func2()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:348 +0x64
+created by mssh/internal/sshx.Dial in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:347 +0x534
+
+goroutine 15016 [chan receive]:
+golang.org/x/crypto/ssh.(*handshakeTransport).readPacket(0x67d5f4948000)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:234 +0x30
+golang.org/x/crypto/ssh.(*mux).onePacket(0x67d5f3e1c700)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:257 +0x28
+golang.org/x/crypto/ssh.(*mux).loop(0x67d5f3e1c700)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:232 +0x2c
+created by golang.org/x/crypto/ssh.newMux in goroutine 15011
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:149 +0x174
+
+goroutine 90 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1c800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 187
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14974 [sync.Cond.Wait]:
+sync.runtime_notifyListWait(0x67d5f3f0ad90, 0x0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sema.go:617 +0x194
+sync.(*Cond).Wait(0x67d5f3f0ad80)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/sync/cond.go:71 +0xa4
+golang.org/x/crypto/ssh.(*mux).Wait(0x67d5f480c080)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:131 +0x78
+golang.org/x/crypto/ssh.NewClient.func1()
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:66 +0x2c
+created by golang.org/x/crypto/ssh.NewClient in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:65 +0x168
+
+goroutine 11745 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8e80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11700
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15011 [chan receive]:
+mssh/internal/sshtest.(*Server).handleConn(0x67d5f40286c0, {0x103e28938, 0x67d5f8082008})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:409 +0x294
+mssh/internal/sshtest.(*Server).accept.func1()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:355 +0x54
+created by mssh/internal/sshtest.(*Server).accept in goroutine 14970
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:349 +0x30
+
+goroutine 337 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 291
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8449 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8408
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1712 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0a00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1774
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13196 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480ce80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13139
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8473 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8e00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8456
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10903 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23180)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10871
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1489 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1ca80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1424
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10536 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1680)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10432
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9342 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cc800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9429
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10485 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23500)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10314
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14950 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f42ccc80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14832
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9201 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1d000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9174
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 392 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420a880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 363
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3307 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0c80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3323
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15032 [sleep]:
+time.Sleep(0x1e8480)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/time.go:368 +0x150
+mssh/internal/termx.(*stream).waitQuiesce(0x67d5f420a700, 0x1ed51, 0x3b9aca00, 0x3d0900, 0x1e8480)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:898 +0x74
+mssh/internal/termx.(*Shell).writePaced(0x67d5f420b180, {0x67d5f4e14000?, 0x5d2a?, 0x67d5f4af8000?})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:336 +0x120
+mssh/internal/termx.(*Shell).Run(0x67d5f420b180, {0x103e26de8, 0x67d5f3d16370}, {0x67d5f4af8000, 0x5ac3}, {0x1, 0x37e11d600, 0x0, 0x80000, 0x0, ...})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:415 +0x3b4
+mssh/internal/termx.(*Shell).RunFileProbe(0x67d5f420b180, {0x103e26de8, 0x67d5f3d16370}, {0x67d5f4af8000, 0x5ac3}, 0x80000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:384 +0x12c
+mssh/internal/session.(*LayerFS).probe(0x67d5f3ea8b40, {0x103e26de8, 0x67d5f3d16370}, {0x103513a2a, 0x462}, 0x1000, {0x67d5f4987e08, 0x8, 0x8})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/layer_fs.go:284 +0x464
+mssh/internal/session.(*LayerFS).Write.func2(...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/layer_fs.go:468
+mssh/internal/session.(*LayerFS).Write(0x67d5f3ea8b40, {0x103e26de8, 0x67d5f3d16370}, {0x67d5f41a00b0, 0xad}, {0x103e200c0, 0x67d5f40ac4e0}, {0x180, 0x0, 0x1, ...})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/layer_fs.go:491 +0x82c
+mssh/internal/transfer.writeStreamFull.func1()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/transfer.go:399 +0x80
+created by mssh/internal/transfer.writeStreamFull in goroutine 15031
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/transfer.go:398 +0x20c
+
+goroutine 13418 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cf00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13384
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 416 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 172
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14970 [IO wait]:
+internal/poll.runtime_pollWait(0x1314f9a00, 0x72)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/netpoll.go:351 +0xa0
+internal/poll.(*pollDesc).wait(0x67d5f3e1c780?, 0x100?, 0x0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:84 +0x28
+internal/poll.(*pollDesc).waitRead(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0x67d5f3e1c780)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_unix.go:618 +0x210
+net.(*netFD).accept(0x67d5f3e1c780)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/fd_unix.go:149 +0x28
+net.(*TCPListener).accept(0x67d5f4024680)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/tcpsock_posix.go:159 +0x24
+net.(*TCPListener).Accept(0x67d5f4024680)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/tcpsock.go:387 +0x2c
+mssh/internal/sshtest.(*Server).accept(0x67d5f40286c0)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:342 +0x44
+created by mssh/internal/sshtest.(*Env).Start in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:248 +0x140c
+
+goroutine 10452 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b280)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10293
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1642 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1632
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 499 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 459
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14558 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480d200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14571
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 568 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 547
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6279 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ab80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6266
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15020 [sync.Cond.Wait]:
+sync.runtime_notifyListWait(0x67d5f4024410, 0x398)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sema.go:617 +0x194
+sync.(*Cond).Wait(0x67d5f4024400)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/sync/cond.go:71 +0xa4
+golang.org/x/crypto/ssh.(*buffer).Read(0x67d5f47c81c0, {0x67d5f4002000, 0x8000, 0x8000})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/buffer.go:94 +0x1a8
+golang.org/x/crypto/ssh.(*channel).ReadExtended(0x67d5f497e1c0, {0x67d5f4002000?, 0x67d5f8082030?, 0x67d5f4002000?}, 0x194?)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:395 +0xc4
+golang.org/x/crypto/ssh.(*channel).Read(0x103f3b750?, {0x67d5f4002000?, 0x0?, 0x102bb2a84?})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:610 +0x2c
+io.copyBuffer({0x103e1fde0, 0x67d5f8082030}, {0x1319ce620, 0x67d5f497e1c0}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:429 +0x18c
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+os.genericReadFrom(0x67d5f40ae001?, {0x1319ce620?, 0x67d5f497e1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file.go:205 +0x44
+os.(*File).ReadFrom(0x103f3b750?, {0x1319ce620?, 0x67d5f497e1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file.go:181 +0x5c
+io.copyBuffer({0x103e1fe20, 0x67d5f8082030}, {0x1319ce620, 0x67d5f497e1c0}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:415 +0x14c
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+mssh/internal/sshtest.(*session).runShell.func4()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:846 +0x5c
+created by mssh/internal/sshtest.(*session).runShell in goroutine 15019
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:842 +0xb40
+
+goroutine 15014 [IO wait]:
+internal/poll.runtime_pollWait(0x1314f9600, 0x72)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/netpoll.go:351 +0xa0
+internal/poll.(*pollDesc).wait(0x67d5f420a080?, 0x67d5f474e000?, 0x0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:84 +0x28
+internal/poll.(*pollDesc).waitRead(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x67d5f420a080, {0x67d5f474e000, 0x1000, 0x1000})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_unix.go:170 +0x22c
+net.(*netFD).Read(0x67d5f420a080, {0x67d5f474e000?, 0x67d5f3f44d88?, 0x10308273c?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/fd_posix.go:68 +0x28
+net.(*conn).Read(0x67d5f482c080, {0x67d5f474e000?, 0x67d5f3f44d68?, 0x130?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/net.go:196 +0x34
+bufio.(*Reader).Read(0x67d5f45fc060, {0x67d5f41aa1f0, 0x4, 0x130?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/bufio/bufio.go:245 +0x188
+io.ReadAtLeast({0x103e20560, 0x67d5f45fc060}, {0x67d5f41aa1f0, 0x4, 0x4}, 0x4)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:335 +0x90
+io.ReadFull(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:354
+golang.org/x/crypto/ssh.(*gcmCipher).readCipherPacket(0x67d5f41aa1e0, 0xf4f610e0?, {0x103e20560, 0x67d5f45fc060})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/cipher.go:375 +0x50
+golang.org/x/crypto/ssh.(*connectionState).readPacket(0x67d5f4028240, 0x102bb1c68?, 0x1)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/transport.go:141 +0x44
+golang.org/x/crypto/ssh.(*transport).readPacket(0x67d5f4028240)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/transport.go:124 +0x30
+golang.org/x/crypto/ssh.(*handshakeTransport).readOnePacket(0x67d5f4948380, 0x0)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:428 +0x30
+golang.org/x/crypto/ssh.(*handshakeTransport).readLoop(0x67d5f4948380)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:244 +0x38
+created by golang.org/x/crypto/ssh.newClientTransport in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:176 +0x1b4
+
+goroutine 4315 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480c980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4280
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4006 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22e00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3973
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15017 [chan receive]:
+golang.org/x/crypto/ssh.DiscardRequests(...)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/connection.go:91
+created by mssh/internal/sshtest.(*Server).handleConn in goroutine 15011
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:408 +0x204
+
+goroutine 8802 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8d80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8326
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 621 [select, 9 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1c880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 534
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11339 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11238
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7102 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480c880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7137
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7711 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cb80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7734
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7219 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480ca80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7249
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 5192 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5203
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2099 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8a80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1990
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13307 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cca80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13207
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14789 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480d280)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14735
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 655 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1c980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 676
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3732 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0d80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3628
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14643 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cd80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14425
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2644 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420a800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2573
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11506 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b9000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11482
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14979 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1d200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1105 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22a00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1090
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 728 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 473
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4138 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1cc80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4047
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4676 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22e80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4644
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9017 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b100)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7152
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10733 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8f00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10583
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6661 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6657
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 816 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 821
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14669 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b9280)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14706
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 948 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 877
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8838 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8760
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12445 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480c780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11706
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2547 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22c80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2366
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6404 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ae80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6287
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14973 [chan receive]:
+golang.org/x/crypto/ssh.(*Client).handleChannelOpens(0x67d5f3d161e0, 0x67d5f3e967e0)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:191 +0x40
+created by golang.org/x/crypto/ssh.NewClient in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:64 +0x120
+
+goroutine 10565 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23680)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10579
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14044 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23b00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14075
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3499 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1cb80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3470
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2398 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480c800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1102
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12214 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23880)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12197
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10818 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23600)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10806
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13661 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ad80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13545
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4346 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420aa80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4301
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 5739 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480c900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5688
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12783 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1d080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12852
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7510 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0e80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7424
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15041 [chan receive]:
+mssh/internal/sshtest.(*Server).handleSession(0x67d5f40286c0, {0x103e28e80, 0x67d5f4648258}, {0x67d5f47c6220, 0x3}, {0x103e27e38, 0x67d5f497e1c0}, 0x67d5f4fd8b60)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:534 +0x114
+created by mssh/internal/sshtest.(*Server).handleConn in goroutine 15011
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:416 +0x3ac
+
+goroutine 2238 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22b80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2164
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12385 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cd00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12333
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15013 [select]:
+golang.org/x/crypto/ssh.(*handshakeTransport).kexLoop(0x67d5f4948000)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:319 +0x94
+created by golang.org/x/crypto/ssh.newServerTransport in goroutine 15011
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:186 +0x150
+
+goroutine 5882 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8d00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5805
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12632 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b9200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12626
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12696 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12678
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2241 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22b00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 590
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6300 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8c00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6337
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6841 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0f00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6812
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12982 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b9180)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12919
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14985 [select]:
+mssh/internal/session.(*Manager).loop(0x67d5f3e66a00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/manager.go:1274 +0xfc
+created by mssh/internal/session.NewManager in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/manager.go:276 +0x150
+
+goroutine 3994 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420aa00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4118
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8338 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cc80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8321
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12947 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12908
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11080 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11118
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 5571 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1cc00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5078
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6052 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8c80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5263
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4215 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ab00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4258
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 1945 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0b00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 1935
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8255 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8f80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8259
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4745 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4597
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14976 [sync.Cond.Wait]:
+sync.runtime_notifyListWait(0x67d5f3f0ad90, 0x1)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sema.go:617 +0x194
+sync.(*Cond).Wait(0x67d5f3f0ad80)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/sync/cond.go:71 +0xa4
+golang.org/x/crypto/ssh.(*mux).Wait(0x67d5f480c080)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:131 +0x78
+mssh/internal/sshx.Dial.func1()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:340 +0x30
+created by mssh/internal/sshx.Dial in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:339 +0x4e0
+
+goroutine 7003 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23300)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6997
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6213 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420af00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6415
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4447 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1cd80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4441
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14535 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480d180)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14519
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14814 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f42ccb00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14784
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13260 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13527
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10328 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1500)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10253
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8575 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23480)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8658
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3152 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0b80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2967
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14362 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f480d000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14240
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4836 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0d00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4818
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9784 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1380)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9823
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11834 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cc00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11907
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4556 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4595
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8119 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8113
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7548 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1c900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7542
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2188 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0a80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2182
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2532 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22d00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2414
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9316 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1280)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9282
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14461 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23b80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14481
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7396 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23380)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7379
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12759 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23a00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12715
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2385 [select, 8 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b8b00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2167
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15012 [IO wait]:
+internal/poll.runtime_pollWait(0x1314f9800, 0x72)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/netpoll.go:351 +0xa0
+internal/poll.(*pollDesc).wait(0x67d5f3e1c080?, 0x67d5f4744000?, 0x0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:84 +0x28
+internal/poll.(*pollDesc).waitRead(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x67d5f3e1c080, {0x67d5f4744000, 0x1000, 0x1000})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_unix.go:170 +0x22c
+net.(*netFD).Read(0x67d5f3e1c080, {0x67d5f4744000?, 0x67d5f3f42d88?, 0x10308273c?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/fd_posix.go:68 +0x28
+net.(*conn).Read(0x67d5f8082008, {0x67d5f4744000?, 0x103f99f60?, 0x1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/net/net.go:196 +0x34
+bufio.(*Reader).Read(0x67d5f45fc000, {0x67d5f41aa100, 0x4, 0x1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/bufio/bufio.go:245 +0x188
+io.ReadAtLeast({0x103e20560, 0x67d5f45fc000}, {0x67d5f41aa100, 0x4, 0x4}, 0x4)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:335 +0x90
+io.ReadFull(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:354
+golang.org/x/crypto/ssh.(*gcmCipher).readCipherPacket(0x67d5f41aa0f0, 0xf3fb34a0?, {0x103e20560, 0x67d5f45fc000})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/cipher.go:375 +0x50
+golang.org/x/crypto/ssh.(*connectionState).readPacket(0x67d5f4028000, 0x102bb1c68?, 0x1)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/transport.go:141 +0x44
+golang.org/x/crypto/ssh.(*transport).readPacket(0x67d5f4028000)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/transport.go:124 +0x30
+golang.org/x/crypto/ssh.(*handshakeTransport).readOnePacket(0x67d5f4948000, 0x0)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:428 +0x30
+golang.org/x/crypto/ssh.(*handshakeTransport).readLoop(0x67d5f4948000)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:244 +0x38
+created by golang.org/x/crypto/ssh.newServerTransport in goroutine 15011
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:185 +0x108
+
+goroutine 12826 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cc780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12804
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12418 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480ce00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12313
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2811 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0c00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2805
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15028 [sync.Cond.Wait]:
+sync.runtime_notifyListWait(0x67d5f4024310, 0x0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sema.go:617 +0x194
+sync.(*Cond).Wait(0x67d5f4024300)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/sync/cond.go:71 +0xa4
+golang.org/x/crypto/ssh.(*buffer).Read(0x67d5f47c8180, {0x67d5f3dfe000, 0x2000, 0x2000})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/buffer.go:94 +0x1a8
+golang.org/x/crypto/ssh.(*channel).ReadExtended(0x67d5f497e0e0, {0x67d5f3dfe000?, 0x67d5f3ce0638?, 0x0?}, 0x9?)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:393 +0x34
+golang.org/x/crypto/ssh.(*extChannel).Read(0x103f43100?, {0x67d5f3dfe000?, 0x67d5f3edb1f0?, 0x10606baf8?})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:560 +0x2c
+io.discard.ReadFrom({}, {0x131514e60, 0x67d5f3daca90})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:666 +0x70
+io.copyBuffer({0x103e20300, 0x103f970a0}, {0x131514e60, 0x67d5f3daca90}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:415 +0x14c
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+golang.org/x/crypto/ssh.(*Session).stderr.func1()
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:526 +0x7c
+golang.org/x/crypto/ssh.(*Session).start.func1(0x67d5f480c080?)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:383 +0x2c
+created by golang.org/x/crypto/ssh.(*Session).start in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:382 +0xc8
+
+goroutine 14972 [chan receive]:
+golang.org/x/crypto/ssh.(*Client).handleGlobalRequests(...)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:182
+created by golang.org/x/crypto/ssh.NewClient in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/client.go:63 +0xd0
+
+goroutine 12101 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cc980)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12050
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 3694 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22d80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 3831
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 2704 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1cb00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 2733
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10878 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10946
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8879 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23400)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8847
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14971 [runnable]:
+golang.org/x/crypto/ssh.(*channel).handlePacket(0x67d5f497e0e0?, {0x67d5f4d95cc0?, 0xa?, 0xa?})
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/channel.go:445 +0x6a0
+golang.org/x/crypto/ssh.(*mux).onePacket(0x67d5f480c080)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:294 +0xa0
+golang.org/x/crypto/ssh.(*mux).loop(0x67d5f480c080)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:232 +0x2c
+created by golang.org/x/crypto/ssh.newMux in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/mux.go:149 +0x174
+
+goroutine 10761 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10667
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 12566 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1800)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 12536
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8910 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cb00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8945
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6721 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ae00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6706
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13031 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cca00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13005
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 7915 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1000)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 7882
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 5109 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0e00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5048
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4421 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22f00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4415
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14975 [select]:
+mssh/internal/sshx.(*Conn).keepaliveLoop(0x67d5f44de0d0, 0x6fc23ac00, 0x3)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:1308 +0x138
+created by mssh/internal/sshx.Dial in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshx/sshx.go:335 +0x498
+
+goroutine 4536 [select, 7 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ac00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4489
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 5444 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420a780)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5400
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 4994 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f22f80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 4812
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10970 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23700)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10951
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6233 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ad00)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6028
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14906 [select]:
+mssh/internal/session.(*Manager).watch.func1()
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/manager.go:983 +0x9c
+created by mssh/internal/session.(*Manager).watch in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/session/manager.go:981 +0x94
+
+goroutine 15019 [runnable]:
+syscall.syscalln(0x102c3bad0, {0x67d5f3faa970, 0x3, 0x3})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/sys_darwin.go:27 +0x20
+syscall.syscall(0x67d5f3faa9c8?, 0x102c584c8?, 0x800000?, 0x7ffff800000?)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/syscall/syscall_darwin.go:384 +0x24
+syscall.read(0x67d5f45fc2a0?, {0x67d5f3fc6000?, 0x67d5f3faaa98?, 0x10308079c?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/syscall/zsyscall_darwin_arm64.go:1245 +0x48
+syscall.Read(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/syscall/syscall_unix.go:183
+internal/poll.ignoringEINTRIO(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_unix.go:743
+internal/poll.(*FD).Read(0x67d5f45fc2a0, {0x67d5f3fc6000, 0x8000, 0x8000})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/internal/poll/fd_unix.go:166 +0x198
+os.(*File).read(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file_posix.go:30
+os.(*File).Read(0x67d5f8082030, {0x67d5f3fc6000?, 0x67d500000000?, 0x67d5f44e7000?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file.go:144 +0x68
+io.copyBuffer({0x1319ce600, 0x67d5f497e1c0}, {0x103e1fdc0, 0x67d5f8082030}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:429 +0x18c
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+os.genericWriteTo(0x1f44e7000?, {0x1319ce600?, 0x67d5f497e1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file.go:295 +0x44
+os.(*File).WriteTo(0x67d5f3faac18?, {0x1319ce600?, 0x67d5f497e1c0?})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/os/file.go:273 +0x5c
+io.copyBuffer({0x1319ce600, 0x67d5f497e1c0}, {0x103e1fe80, 0x67d5f8082030}, {0x0, 0x0, 0x0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:411 +0x98
+io.Copy(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/io.go:388
+mssh/internal/sshtest.(*session).runShell(0x67d5f51a00f0, 0x67d5f4726680, {0x103e27e38, 0x67d5f497e1c0}, 0x67d5f40da450, {0x0, 0x0, 0x102c294f4?}, {0x0, 0x0})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:853 +0x144c
+created by mssh/internal/sshtest.(*Server).handleSession in goroutine 15041
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/sshtest/sshtest.go:558 +0x4f0
+
+goroutine 5305 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23100)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 5167
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6756 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23280)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6771
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 9535 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f42cc900)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9507
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15031 [select]:
+io.(*pipe).write(0x67d5f40ac4e0, {0x67d5f47b8000, 0x8000, 0x8000})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/pipe.go:86 +0x198
+io.(*PipeWriter).Write(...)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/io/pipe.go:161
+mssh/internal/transfer.writeStreamFull({0x103e26de8, 0x67d5f3d162d0}, {0x103e1fe80, 0x67d5f4188000}, {0x103e29270, 0x67d5f3ea8b40}, {0x67d5f41a00b0, 0xad}, 0x180, {0x0, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/transfer.go:426 +0x3fc
+mssh/internal/transfer.copyOnce({0x103e26de8, 0x67d5f3d162d0}, {0x103e28fc8, 0x67d5f421a450}, {0x67d5f4fdbc80, 0x75}, {0x103e29270, 0x67d5f3ea8b40}, {0x67d5f410c5a0, 0x96}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/transfer.go:225 +0x1244
+mssh/internal/transfer.Copy({0x103e26de8, 0x67d5f3d162d0}, {0x103e28fc8, 0x67d5f421a450}, {0x67d5f4fdbc80, 0x75}, {0x103e29270, 0x67d5f3ea8b40}, {0x67d5f410c5a0, 0x96}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/transfer.go:114 +0x184
+mssh/internal/app.(*Files).transferCopyAsync.func5.2.2({0x103e29270?, 0x67d5f3ea8b40?}, {0xa0?, 0x103df3dd8?})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:380 +0xdc
+mssh/internal/app.(*Files).transferCopyAsync.func2.1({0x103e29270, 0x67d5f3ea8b40}, {0x67d5f47c7874, 0x4})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:339 +0x64
+mssh/internal/app.(*Files).openLayerSession(0x67d5f3f2baa0, {0x103e26de8, 0x67d5f3d162d0}, {{0x1034bde74, 0x3}, {0x1034bf8d0, 0x6}, 0x1}, {{0x1034be4bc, 0x4}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files_layer_session.go:74 +0x988
+mssh/internal/app.(*Files).openSession(0x102bb9f01?, {0x103e26de8?, 0x67d5f3d162d0?}, {{0x1034bde74, 0x3}, {0x1034bf8d0, 0x6}, 0x1}, {{0x1034be4bc, 0x4}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files.go:186 +0x5d8
+mssh/internal/app.(*Files).open(0x67d5f3f2baa0, {0x103e26de8, 0x67d5f3d162d0}, {{0x1034bde74, 0x3}, {0x1034bf8d0, 0x6}, 0x1}, {{0x1034be4bc, 0x4}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files.go:225 +0x7ec
+mssh/internal/app.(*Files).transferCopyAsync.func2({0x103e26de8, 0x67d5f3d162d0}, {{0x1034be4bc, 0x4}, {0x1034c06d2, 0x7}, 0x0, {0x67d5f410c5a0, 0x96}, {0x67d5f42b4100, ...}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:335 +0x204
+mssh/internal/app.(*Files).transferCopyAsync.func5.2({0x103e28fc8, 0x67d5f421a450}, {0x67d5f3d110b8?, 0x103385564?})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:376 +0x220
+mssh/internal/app.(*Files).transferCopyAsync.func2.1({0x103e28fc8, 0x67d5f421a450}, {0x1034becd3, 0x5})
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:339 +0x64
+mssh/internal/app.(*Files).openNoAuth(0x67d5f3f2baa0, {0x103e26de8, 0x67d5f3d162d0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0, {0x67d5f4fdbc80, 0x75}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files.go:280 +0x288
+mssh/internal/app.(*Files).open(0x67d5f3f2baa0, {0x103e26de8, 0x67d5f3d162d0}, {{0x1034bde74, 0x3}, {0x1034bf8d0, 0x6}, 0x1}, {{0x0, 0x0}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files.go:253 +0x67c
+mssh/internal/app.(*Files).transferCopyAsync.func2({0x103e26de8, 0x67d5f3d162d0}, {{0x0, 0x0}, {0x0, 0x0}, 0x0, {0x67d5f4fdbc80, 0x75}, {0x0, ...}, ...}, ...)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:335 +0x204
+mssh/internal/app.(*Files).transferCopyAsync.func5({0x103e26de8, 0x67d5f3d162d0}, 0x67d5f47869a0)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/transfer.go:371 +0x140
+mssh/internal/transfer.(*Manager).execute(0x67d5f4025540, 0x67d5f3eaa3c0)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/manager.go:220 +0x2c8
+created by mssh/internal/transfer.(*Manager).Resume in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/transfer/manager.go:333 +0x44c
+
+goroutine 6198 [select, 6 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420ac80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6192
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15015 [select]:
+golang.org/x/crypto/ssh.(*handshakeTransport).kexLoop(0x67d5f4948380)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:319 +0x94
+created by golang.org/x/crypto/ssh.newClientTransport in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/handshake.go:177 +0x1fc
+
+goroutine 10361 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1580)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10335
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8729 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23580)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8665
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14969 [sleep]:
+time.Sleep(0x989680)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/time.go:368 +0x150
+mssh/internal/app_test.waitTransferJob(_, _, {_, _}, _, _)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files_session_layer_transfer_test.go:42 +0x88
+mssh/internal/app_test.TestSwitchedSessionTransferAsyncCleanup.func1(0x67d5f405a6c8)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files_session_layer_transfer_test.go:370 +0x83c
+testing.tRunner(0x67d5f405a6c8, 0x67d5f43684b0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 14831
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x3b8
+
+goroutine 15029 [chan receive]:
+golang.org/x/crypto/ssh.(*Session).Wait(0x67d5f3e523f0)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:403 +0x34
+mssh/internal/termx.(*Shell).readLoop(0x67d5f420b180)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:236 +0x24
+created by mssh/internal/termx.Open in goroutine 14969
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/termx/termx.go:202 +0x9dc
+
+goroutine 6893 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3f23200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6345
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14858 [select]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b400)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 14897
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 6597 [select, 5 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3e1ce80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 6581
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14980 [select]:
+database/sql.(*DB).connectionOpener(0x67d5f44dedd0, {0x103e26de8, 0x67d5f51a06e0})
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/database/sql/sql.go:1266 +0x84
+created by database/sql.OpenDB in goroutine 14969
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/database/sql/sql.go:846 +0x11c
+
+goroutine 13974 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420b300)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13868
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8448 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f420af80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8486
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 14831 [chan receive]:
+testing.(*T).Run(0x67d5f405a908, {0x1034c07c7?, 0x3d?}, 0x67d5f43684b0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2268 +0x3cc
+mssh/internal/app_test.TestSwitchedSessionTransferAsyncCleanup(0x67d5f405a908)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/app/files_session_layer_transfer_test.go:320 +0x68
+testing.tRunner(0x67d5f405a908, 0x103e29ca0)
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x3b8
+
+goroutine 9690 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1300)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 9638
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8390 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1180)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8373
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 10180 [select, 3 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea0f80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 10136
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 11609 [select, 2 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f40b9080)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 11366
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 13809 [select, 1 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f480cf80)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 13696
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 8625 [select, 4 minutes]:
+mssh/internal/config.(*Manager).loop(0x67d5f3ea1200)
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:167 +0xf0
+created by mssh/internal/config.NewManager in goroutine 8567
+	/Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/config/manager.go:62 +0x19c
+
+goroutine 15018 [chan receive]:
+golang.org/x/crypto/ssh.(*Session).wait(0x0?, 0x67d5f4fd89a0)
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:423 +0x54
+golang.org/x/crypto/ssh.newSession.func1()
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:595 +0x24
+created by golang.org/x/crypto/ssh.newSession in goroutine 14969
+	/Users/nasyuu/go/pkg/mod/golang.org/x/crypto@v0.62.0/ssh/session.go:594 +0xe8
+FAIL	mssh/internal/app	600.205s
+FAIL
+APP_EXIT=1

@@ -1,0 +1,11 @@
+CMD: go test -count=1 -run ^(TestV1CatalogEntriesMapToRegisteredTools|TestPresetsPublishExactBaseline)$ -v ./internal/mcpserver
+=== RUN   TestV1CatalogEntriesMapToRegisteredTools
+--- PASS: TestV1CatalogEntriesMapToRegisteredTools (0.00s)
+=== RUN   TestPresetsPublishExactBaseline
+--- PASS: TestPresetsPublishExactBaseline (0.01s)
+PASS
+ok  	mssh/internal/mcpserver	0.495s
+real 0.77
+user 0.34
+sys 0.42
+EXIT=0

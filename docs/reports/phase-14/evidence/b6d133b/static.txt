@@ -1,0 +1,17 @@
+== go version ==
+go version go1.27.5 darwin/arm64
+== gofmt -l . ==
+
+GOFMT_EXIT=0
+== gofmt -s -l . ==
+
+GOFMTS_EXIT=0
+== go vet ./... ==
+GOVET_EXIT=0
+== staticcheck ./... ==
+STATICCHECK_EXIT=0
+== golangci-lint run ./... ==
+0 issues.
+GOLANGCI_EXIT=0
+== go build ./... ==
+GOBUILD_EXIT=0

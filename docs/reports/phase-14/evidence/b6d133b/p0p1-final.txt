@@ -1,0 +1,26 @@
+== P0/P1 battery under load ==
+--- app ---
+ok  	mssh/internal/app	1.585s
+EXIT=0
+--- transfer ---
+ok  	mssh/internal/transfer	0.134s
+EXIT=0
+--- host ---
+ok  	mssh/internal/host	0.099s
+EXIT=0
+--- cred ---
+ok  	mssh/internal/cred	0.166s
+EXIT=0
+--- mcpserver ---
+ok  	mssh/internal/mcpserver	0.178s
+EXIT=0
+=== D7 CLI -count=300 under load ===
+ok  	mssh/internal/cli	1.949s
+EXIT=0
+=== daemon/api D7 symptom test ===
+=== RUN   TestTransferRemoteToLocalOverSFTP
+2026/12/30 00:50:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WnpDJ10c37vV34srCt8wcWNzVL9wljI8TvGOinKr35A
+--- PASS: TestTransferRemoteToLocalOverSFTP (0.10s)
+PASS
+ok  	mssh/internal/daemon/api	0.315s
+EXIT=0
