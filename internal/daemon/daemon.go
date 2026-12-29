@@ -686,8 +686,12 @@ func (d *Daemon) handleStatus(_ context.Context, _ *ipc.Request, _ json.RawMessa
 	}, nil
 }
 
-func (d *Daemon) handleStop(_ context.Context, _ *ipc.Request, _ json.RawMessage) (any, error) {
-	go d.shutdown(nil)
+func (d *Daemon) handleStop(_ context.Context, req *ipc.Request, _ json.RawMessage) (any, error) {
+	// Reply first, then tear down: shutdown closes every IPC session, so
+	// closing before the response frame is written would race the client's
+	// read of the daemon.stop reply. AfterResponse runs once the frame has
+	// been handed to the transport.
+	req.AfterResponse(func() { go d.shutdown(nil) })
 	return map[string]any{"stopping": true}, nil
 }
 

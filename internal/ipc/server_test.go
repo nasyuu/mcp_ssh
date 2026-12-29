@@ -578,3 +578,33 @@ func reapedChildPID(t *testing.T) int {
 	}
 	return cmd.Process.Pid
 }
+
+func TestAfterResponseRunsAfterReplyFrame(t *testing.T) {
+	for i := 0; i < 30; i++ {
+		var srv *ipc.Server
+		replied := make(chan struct{})
+		srv, path, _, token := newTestServer(t, func(o *ipc.ServerOptions) {
+			o.Handler = ipc.HandlerFunc(func(_ context.Context, req *ipc.Request) (any, error) {
+				req.AfterResponse(func() {
+					close(replied)
+					go func() { _ = srv.Close() }()
+				})
+				return map[string]bool{"stopping": true}, nil
+			})
+		})
+		c := mustDial(t, path, token)
+		var out map[string]bool
+		if err := c.Call(context.Background(), "stop", nil, &out); err != nil {
+			t.Fatalf("iteration %d: stop reply after server close hook: %v", i, err)
+		}
+		if !out["stopping"] {
+			t.Fatalf("iteration %d: stop reply = %v", i, out)
+		}
+		select {
+		case <-replied:
+		case <-time.After(2 * time.Second):
+			t.Fatalf("iteration %d: AfterResponse callback did not run", i)
+		}
+		_ = c.Close()
+	}
+}

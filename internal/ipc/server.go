@@ -101,6 +101,19 @@ type Request struct {
 	Method  string
 	Params  json.RawMessage
 	Session *Session
+
+	afterResponse []func()
+}
+
+// AfterResponse registers fn to run once the response frame has been written
+// (or after a notification has been handled). Handlers that must tear down
+// the server (for example daemon.stop) use this so their reply is not cut off
+// by Server.Close closing the session concurrently. fn runs on the handler
+// goroutine and must not call Server.Close synchronously.
+func (r *Request) AfterResponse(fn func()) {
+	if fn != nil {
+		r.afterResponse = append(r.afterResponse, fn)
+	}
 }
 
 // Session is an authenticated connection to one client. Its context is
@@ -519,6 +532,11 @@ func (s *Server) dispatch(sess *Session, frame Frame) bool {
 
 func (s *Server) handleRequest(sess *Session, frame Frame) {
 	req := &Request{Method: frame.Method, Params: frame.Params, Session: sess}
+	defer func() {
+		for _, fn := range req.afterResponse {
+			fn()
+		}
+	}()
 	var (
 		result any
 		err    error
