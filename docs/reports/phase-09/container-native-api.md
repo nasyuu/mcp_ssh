@@ -37,3 +37,45 @@
 - 应用层独立授权、不可用、权限不足、连接失败、远端拒绝、脱敏与不回落 CLI：`internal/app/containers_native_test.go`
 - daemon 路由（`transport`、拒绝、未知值、原生写动作暂不支持）：`internal/daemon/api/containers_native_test.go`
 - CLI 与 MCP 参数传递：`internal/cli/container_native_test.go`、`internal/mcpserver/containers_native_test.go`
+
+## 19 本地原生 API 变更操作（Q100、Q140）
+
+### 行为
+
+- 新增 `internal/container/native_write.go`：通过同一配置 Unix 套接字实现引擎 API 变更操作，始终以 `native` 传输、不读取 `DOCKER_HOST`、不回落 CLI。
+  - `Create`（`POST /containers/create`，对齐 CLI `create`：忽略 `--rm`/`detach`）、`Run`（create+start，仅支持分离模式；显式 `detach=false` 在任何请求前返回 `CAPABILITY_UNAVAILABLE`）。
+  - 生命周期：`Start`、`Stop`（`t` 仅 >0 时携带）、`Kill`（默认 `SIGKILL`）、`Pause`、`Unpause`、`Restart`、`Rename`、`Remove`（`force=1`、`v=1`）。
+  - 请求体与 CLI 对齐：`Cmd`/`Entrypoint`/`Env`/`Labels`/`User`/`WorkingDir`/`Hostname`/`Tty`/`OpenStdin`，`HostConfig.NetworkMode`/`RestartPolicy`/`Memory`/`NanoCpus`/`Privileged`/`ReadonlyRootfs`/`AutoRemove`/`Mounts`/`PortBindings`；挂载类型缺省规则（无 source→tmpfs、绝对 source→bind、否则 volume）与 CLI 一致；标签裸 KEY 值为空；端口键 `<port>/<proto>`；`Run` 保留 `AutoRemove`，`Create` 不设置。
+  - 校验与 CLI 共用 `validateRunRequest`；非法容器引用/名称/动作/挂载返回 `INVALID_ARGUMENT`；引擎 404→`NOT_FOUND`、401/403→`PERMISSION_DENIED`、4xx→`INVALID_ARGUMENT`、5xx→`UNAVAILABLE`；取消原样返回、超时→`COMMAND_TIMEOUT`；套接字不可用/权限/连接拒绝映射同任务 18。
+  - `internal/container/native.go` 抽出 `do(ctx, method, path, query, payload)`，`get` 委托之；非 GET 带 JSON 请求体的请求设置 `Content-Type: application/json`。
+- 新增 `internal/app/containers_native_write.go`：`NativeContainerRun`、`NativeContainerCreate`、`NativeContainerAction`。
+  - 写操作独立授权 `container_native.write`；普通 `container.write` 授权不授予原生写权限；远端主机（非 `local`/`localhost`/空）在授权和拨号前以 `INVALID_ARGUMENT` 拒绝。
+  - `privileged`、敏感挂载（`container.SensitiveMount`）与类密钥环境变量（`container.SensitiveEnv`）仍需独立 `container.privileged` 授权，语义与 CLI 路径一致（run/create 均先检查）；拒绝时不产生任何引擎请求，也不回落 CLI。
+  - 每个动作按资源单独授权：run/create 以 `name:image` 为资源、`operation` 分别为 `run`/`create` 并附 `transport=native`；生命周期以容器 id（rename 为 `id->新名`）及 `operation=<op>`；审计记录复用现有 authorize/审批链。
+  - ask 模式返回 `ApprovalRequiredError` 且零引擎请求；人工批准后携带同一 `approval_id` 重试执行成功并写入审计。
+- 策略基线：为 `container.privileged` 增加空基线（默认全部模式拒绝、仅显式 allow 规则可授予），与策略注释和 MCP 工具说明一致；此前该动作缺少基线条目导致显式规则也无法生效。
+- daemon `containerNativeExecute` 增加 `container.run`、`container.create`、`container.start/stop/kill/pause/unpause/restart/rename/remove` 路由，分别调用原生写方法；`req.Run` 缺失时返回 `INVALID_ARGUMENT`。CLI/MCP 写入命令已携带 `transport`，本次仅更新帮助文案为“local engine API（本机）”，默认路径仍为 CLI。
+- 退出状态对照：原生写错误与 CLI 路径在同等输入（缺少镜像、不支持的动作）下返回相同的错误码与 `errcode.ExitCode`（新增测试）。
+
+### 变更文件
+
+- 新增：`internal/container/native_write.go`、`internal/app/containers_native_write.go`
+- 新增测试：`internal/container/native_write_test.go`、`internal/app/containers_native_write_test.go`
+- 修改：`internal/container/native.go`（`do` 请求辅助）、`internal/policy/policy.go`（`ActionContainerPrivileged` 空基线）、`internal/policy/native_test.go`、`internal/app/containers_native_test.go`（假引擎支持写端点并记录方法）、`internal/daemon/api/containers_native.go`、`internal/daemon/api/containers_native_test.go`、`internal/cli/cmd_container.go`（帮助文案）、`internal/cli/container_native_test.go`、`internal/mcpserver/containers.go`（帮助文案）、`internal/mcpserver/containers_native_test.go`
+
+### 失败复现与复测
+
+- 失败复现：新增 `TestNativeWrite*` 后运行 `go test ./internal/app/ -run 'TestNativeWrite'` 编译失败（`*app.Containers` 无 `NativeContainerRun`/`NativeContainerCreate`/`NativeContainerAction`）；补齐 app 方法后，测试先报 `container.privileged` 为 `unknown action`（策略基线缺失，显式规则不生效），补 `ActionContainerPrivileged: {}` 后通过；审计断言由 `allow` 调整为实际的审批记录 `approved`。
+- 复测命令（在 Worktree 内）：
+  - `go test ./internal/container/ ./internal/app/ ./internal/policy/ ./internal/daemon/api/ ./internal/cli/ ./internal/mcpserver/ -count=1` —— 全部通过。
+  - `go test -race ./internal/container/ ./internal/policy/ ./internal/daemon/api/ ./internal/app/ ./internal/cli/ ./internal/mcpserver/ -count=1` —— 全部通过。
+  - `go vet ./internal/container/ ./internal/app/ ./internal/policy/ ./internal/daemon/api/ ./internal/cli/ ./internal/mcpserver/` —— 通过。
+  - `staticcheck` 同包集合 —— 通过；`golangci-lint run` 同包集合 —— `0 issues`（修复未使用参数与导出方法注释）。
+
+### 证据路径
+
+- 引擎请求构造/生命周期/校验/错误：`internal/container/native_write_test.go`
+- 应用层独立授权、敏感挂载/权限扩大拒绝、本地限定、逐动作审批与审计、取消与错误码、CLI 退出状态对照：`internal/app/containers_native_write_test.go`
+- 策略默认拒绝与显式授予：`internal/policy/native_test.go`（`TestContainerPrivilegedNeedsExplicitGrant`）
+- daemon 原生写路由与拒绝：`internal/daemon/api/containers_native_test.go`（`TestContainerNativeWriteRouting`）
+- CLI/MCP 写命令 `transport` 透传：`internal/cli/container_native_test.go`、`internal/mcpserver/containers_native_test.go`

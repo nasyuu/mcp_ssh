@@ -12,6 +12,7 @@ import (
 	"testing"
 	"time"
 
+	"mssh/internal/container"
 	"mssh/internal/wire"
 )
 
@@ -49,6 +50,23 @@ func (e *apiNativeEngine) serve(w http.ResponseWriter, r *http.Request) {
 	e.hits++
 	e.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodGet {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/containers/create":
+			_ = json.NewEncoder(w).Encode(map[string]any{"Id": "new123"})
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/containers/") &&
+			(strings.HasSuffix(r.URL.Path, "/start") || strings.HasSuffix(r.URL.Path, "/stop") || strings.HasSuffix(r.URL.Path, "/kill") ||
+				strings.HasSuffix(r.URL.Path, "/pause") || strings.HasSuffix(r.URL.Path, "/unpause") || strings.HasSuffix(r.URL.Path, "/restart") ||
+				strings.HasSuffix(r.URL.Path, "/rename")):
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/containers/"):
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"message": "page not found"})
+		}
+		return
+	}
 	switch r.URL.Path {
 	case "/version":
 		_ = json.NewEncoder(w).Encode(map[string]any{"Version": "27.1.0", "ApiVersion": "1.46"})
@@ -178,7 +196,7 @@ func TestContainerNativeTransportRouting(t *testing.T) {
 
 	// Unsupported transport and unsupported native actions are rejected.
 	wantCode(t, call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "probe", Host: "local", Transport: "ssh"}, &wire.ContainerResponse{}), "INVALID_ARGUMENT")
-	wantCode(t, call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.start", Host: "local", ID: "web", Transport: "native"}, &wire.ContainerResponse{}), "INVALID_ARGUMENT")
+	wantCode(t, call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.exec", Host: "local", ID: "web", Transport: "native"}, &wire.ContainerResponse{}), "INVALID_ARGUMENT")
 	// Native transport refuses a remote host without dialing it.
 	wantCode(t, call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "containers.list", Host: "node", Transport: "native"}, &wire.ContainerResponse{}), "INVALID_ARGUMENT")
 }
@@ -202,5 +220,67 @@ policies:
 	wantCode(t, call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "containers.list", Host: "local", Transport: "native"}, &resp), "PERMISSION_DENIED")
 	if eng.count() != 0 {
 		t.Fatalf("denied native request reached the engine: %d", eng.count())
+	}
+}
+
+// TestContainerNativeWriteRouting proves change operations route through the
+// native adapter on explicit transport with the independent write grant and
+// never touch the CLI (Q100, Q140).
+func TestContainerNativeWriteRouting(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+
+	eng := newAPINativeEngine(t)
+	h := startHarnessWithPolicy(t, "\ncontainer:\n  native_socket: "+eng.socket+"\n"+`
+policies:
+  - name: allow-native-write
+    effect: allow
+    match:
+      actions: [container_native.write]
+`)
+	_, logFile := installAPIFakeDocker(t)
+
+	var run wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{
+		Action: "container.run", Host: "local", Transport: "native",
+		Run: &container.RunRequest{Name: "web", Image: "nginx:1.25"},
+	}, &run); err != nil {
+		t.Fatalf("native run: %v", err)
+	}
+	if run.ID != "new123" {
+		t.Fatalf("native run id = %q", run.ID)
+	}
+	for _, action := range []string{"start", "stop", "kill", "pause", "unpause", "restart", "remove"} {
+		if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container." + action, Host: "local", ID: "web", Transport: "native"}, &wire.ContainerResponse{}); err != nil {
+			t.Fatalf("native %s: %v", action, err)
+		}
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.rename", Host: "local", ID: "web", Transport: "native", Args: map[string]any{"name": "web2"}}, &wire.ContainerResponse{}); err != nil {
+		t.Fatalf("native rename: %v", err)
+	}
+	if got := readAPILog(t, logFile); got != "" {
+		t.Fatalf("native writes invoked the CLI: %q", got)
+	}
+	if eng.count() < 9 {
+		t.Fatalf("native writes engine hits = %d, want >= 9", eng.count())
+	}
+
+	// Without the independent write grant the native write route is denied
+	// before reaching the engine; the ordinary container.write grant is not
+	// enough.
+	eng2 := newAPINativeEngine(t)
+	h2 := startHarnessWithPolicy(t, "\ncontainer:\n  native_socket: "+eng2.socket+"\n"+`
+policies:
+  - name: allow-cli-write
+    effect: allow
+    match:
+      actions: [container.write]
+`)
+	wantCode(t, call(t, h2.mcp, ctx, "container.execute", wire.ContainerRequest{
+		Action: "container.run", Host: "local", Transport: "native",
+		Run: &container.RunRequest{Name: "web", Image: "nginx:1.25"},
+	}, &wire.ContainerResponse{}), "PERMISSION_DENIED")
+	if eng2.count() != 0 {
+		t.Fatalf("denied native write reached the engine: %d", eng2.count())
 	}
 }

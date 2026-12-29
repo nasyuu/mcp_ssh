@@ -33,7 +33,7 @@ func (e *env) newContainerCmd() *cobra.Command {
 		fs := cmd.Flags()
 		fs.StringVar(&host, "host", "", "host (default local)")
 		fs.StringVar(&runtime, "runtime", "", "runtime: docker, podman, nerdctl")
-		fs.StringVar(&transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
+		fs.StringVar(&transport, "transport", "", "transport: cli (default) or native (local engine API)")
 		fs.StringVar(&approval, "approval", "", "approval id")
 	}
 	run := func(cmd *cobra.Command, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
@@ -467,7 +467,7 @@ func (e *env) newImagesCmd(host, runtime, transport, approval *string) *cobra.Co
 	im := &cobra.Command{Use: "images", Aliases: []string{"image"}, Short: "Manage container images"}
 	im.PersistentFlags().StringVar(host, "host", "", "host (default local)")
 	im.PersistentFlags().StringVar(runtime, "runtime", "", "runtime: docker, podman, nerdctl")
-	im.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
+	im.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API)")
 	im.PersistentFlags().StringVar(approval, "approval", "", "approval id")
 	call := func(ctx context.Context, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
 		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, Transport: *transport, ApprovalID: *approval}
@@ -541,7 +541,7 @@ func (e *env) newComposeCmd(host, runtime, transport, approval *string) *cobra.C
 	c := &cobra.Command{Use: "compose", Short: "Compose project operations"}
 	c.PersistentFlags().StringVar(host, "host", "", "host (default local)")
 	c.PersistentFlags().StringVar(runtime, "runtime", "", "runtime: docker, podman, nerdctl")
-	c.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API, read-only)")
+	c.PersistentFlags().StringVar(transport, "transport", "", "transport: cli (default) or native (local engine API)")
 	c.PersistentFlags().StringVar(approval, "approval", "", "approval id")
 	call := func(ctx context.Context, action string, fill func(*wire.ContainerRequest)) (*wire.ContainerResponse, error) {
 		req := wire.ContainerRequest{Action: action, Host: *host, Runtime: *runtime, Transport: *transport, ApprovalID: *approval}

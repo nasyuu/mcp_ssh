@@ -41,6 +41,19 @@ func (s *API) containerNativeExecute(ctx context.Context, who policy.ClientInfo,
 		resp.Image = &img
 	case "image.history":
 		resp.History, err = c.NativeImageHistory(ctx, who, req.Host, req.Runtime, req.Ref, req.ApprovalID)
+	case "container.run":
+		if req.Run == nil {
+			return nil, errcode.New(errcode.CodeInvalidArgument, "container run requires a run specification")
+		}
+		resp.ID, err = c.NativeContainerRun(ctx, who, req.Host, req.Runtime, *req.Run, req.ApprovalID)
+	case "container.create":
+		if req.Run == nil {
+			return nil, errcode.New(errcode.CodeInvalidArgument, "container create requires a run specification")
+		}
+		resp.ID, err = c.NativeContainerCreate(ctx, who, req.Host, req.Runtime, *req.Run, req.ApprovalID)
+	case "container.start", "container.stop", "container.kill", "container.pause", "container.unpause", "container.restart", "container.rename", "container.remove":
+		op := strings.TrimPrefix(action, "container.")
+		err = c.NativeContainerAction(ctx, who, req.Host, req.Runtime, op, req.ID, req.Args, req.ApprovalID)
 	default:
 		return nil, errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("unsupported native container action %q", action))
 	}

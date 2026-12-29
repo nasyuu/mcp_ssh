@@ -49,9 +49,29 @@ func newNativeEngine(t *testing.T) *nativeEngine {
 
 func (e *nativeEngine) serve(w http.ResponseWriter, r *http.Request) {
 	e.mu.Lock()
-	e.paths = append(e.paths, r.URL.Path)
+	e.paths = append(e.paths, r.Method+" "+r.URL.Path)
 	e.mu.Unlock()
 	w.Header().Set("Content-Type", "application/json")
+	if r.Method != http.MethodGet {
+		switch {
+		case r.Method == http.MethodPost && r.URL.Path == "/containers/create":
+			_ = json.NewEncoder(w).Encode(map[string]any{"Id": "new123"})
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/containers/broken/"):
+			w.WriteHeader(http.StatusInternalServerError)
+			_ = json.NewEncoder(w).Encode(map[string]string{"message": "engine exploded"})
+		case r.Method == http.MethodPost && strings.HasPrefix(r.URL.Path, "/containers/missing/"):
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"message": "No such container: missing"})
+		case r.Method == http.MethodPost && (strings.HasSuffix(r.URL.Path, "/start") || strings.HasSuffix(r.URL.Path, "/stop") || strings.HasSuffix(r.URL.Path, "/kill") || strings.HasSuffix(r.URL.Path, "/pause") || strings.HasSuffix(r.URL.Path, "/unpause") || strings.HasSuffix(r.URL.Path, "/restart") || strings.HasSuffix(r.URL.Path, "/rename")):
+			w.WriteHeader(http.StatusNoContent)
+		case r.Method == http.MethodDelete && strings.HasPrefix(r.URL.Path, "/containers/"):
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			w.WriteHeader(http.StatusNotFound)
+			_ = json.NewEncoder(w).Encode(map[string]string{"message": "page not found"})
+		}
+		return
+	}
 	switch r.URL.Path {
 	case "/version":
 		_ = json.NewEncoder(w).Encode(map[string]any{"Version": "27.1.0", "ApiVersion": "1.46", "Os": "linux", "Arch": "amd64"})
