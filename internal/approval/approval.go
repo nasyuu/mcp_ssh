@@ -450,7 +450,7 @@ func (m *MemoryStore) Decide(_ context.Context, id string, status Status, approv
 	if !ok {
 		return Item{}, ErrNotFound
 	}
-	if !it.Pending() && !(it.Status == StatusApproved && status == StatusRevoked) {
+	if !it.Pending() && (it.Status != StatusApproved || status != StatusRevoked) {
 		return Item{}, ErrNotPending
 	}
 	it.Status, it.Approver, it.DecisionReason, it.DecidedAt = status, approver, reason, at
