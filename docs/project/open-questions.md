@@ -31,7 +31,7 @@
 
 |事项|当前结论|后续|
 |---|---|---|
-|Q201 覆盖率门槛|Go 语句覆盖率 24897/35781=69.6%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
+|Q201 覆盖率门槛|Go 语句覆盖率 25022/35781=69.9%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
 |Q133 急停/撤销联动|已实现（619647f、bc0e715）：紧急停、客户端撤权、租约/会话吊销、unknown/unconfirmed 列表、API/CLI；客户端显式暂停/恢复与 IPC 断连自动暂停（重连仅清除自动暂停）；运行中任务的远程挂起无通用原语，文档已说明保持运行|独立验收确认运行中任务“暂停”语义是否满足 Q133；如需强制停止应使用 client.revoke/emergency stop|
 |Q212 连续 72h 稳定性|未执行，无 CPU/RSS/goroutine/句柄/连接趋势数据（NOT VERIFIED）|在隔离 Linux 环境运行 72h 周期负载并归档曲线；另选时可保留长时 CI 任务|
 |Q213 资源/启动/延迟校准|仅 3 项微基准（redact、logsource parse、task ring append）；未测量 Daemon RSS/CPU、CLI/Daemon 启动、MCP 本地 P95（NOT VERIFIED）|固定构建/硬件/数据集，每场景 ≥100 样本报告中位数与 P95；对照测试计划初始目标校准并留痕|
@@ -42,3 +42,5 @@
 |真实平台/环境|真实 Linux/Windows 原生运行、多 Shell、系统钥匙串、用户级服务注册、真实容器 daemon、真实 K8s/Helm/Kustomize 集群、正式签名私钥、在线发布服务器均 NOT VERIFIED|在对应隔离环境复跑 POC/验收套件并记录证据；签名与远程发布另获授权|
 |已知功能缺口|Q100 容器本地原生 API、SCP/rsync/容器传输通道、Q89 直传另行授权、多跳逐跳能力|按需求优先级补齐实现、测试与追踪后再提交独立验收；不在本报告中标记完成（Q103 持久容器 Shell 已补强待验收，真实 runtime 未验证；Q38 已实现待验收，提交 2c9ec3f；Q92 文件接口已补强待验收，提交 9eeec29、fb24cef；Q89 一对多/多对一已补强待验收，提交 e20ee4f）|
 |独立验收|14d 未开始，Q221/Q222/Q224 待独立验收 Agent 签收|按 `docs/reports/phase-14/README.md` 第 10 节复跑并更新 `docs/tasks/progress.md`|
+
+- 2026-12-29 验收回归观察：`make acceptance` 在并行负载下曾出现 `internal/task TestTimeoutStopsTaskWhenConfirmed` 与 `internal/daemon/api TestSessionTaskAndHandoverFlow` 单次失败，直接复跑及随后整套复跑均通过；需在 14d 独立验收中持续观察计时稳定性。
