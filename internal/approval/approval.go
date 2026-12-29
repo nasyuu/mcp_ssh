@@ -261,6 +261,7 @@ func (s *Service) Expire(ctx context.Context) (int, error) {
 	if n > 0 {
 		items, err := s.store.List(ctx)
 		if err != nil {
+			s.notifyExpiredWaiters(ctx)
 			return n, err
 		}
 		for _, it := range items {
@@ -316,6 +317,26 @@ func (s *Service) Wait(ctx context.Context, id string) (Item, error) {
 		case <-ctx.Done():
 			return Item{}, ctx.Err()
 		}
+	}
+}
+
+// notifyExpiredWaiters releases waiters whose item already left the pending
+// state when the store cannot list items after an expiry (for example a
+// transient read error). Without it Wait would block until its context ends
+// even though the item is already expired.
+func (s *Service) notifyExpiredWaiters(ctx context.Context) {
+	s.mu.Lock()
+	ids := make([]string, 0, len(s.subs))
+	for id := range s.subs {
+		ids = append(ids, id)
+	}
+	s.mu.Unlock()
+	for _, id := range ids {
+		it, err := s.store.Get(ctx, id)
+		if err != nil || it.Pending() {
+			continue
+		}
+		s.notify(it)
 	}
 }
 
