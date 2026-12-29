@@ -345,6 +345,38 @@ func (c *compoundCloser) Close() error {
 	return first
 }
 
+// FileStat describes the current state of a file source.
+type FileStat struct {
+	Dev     uint64
+	Ino     uint64
+	Size    int64
+	ModTime time.Time
+}
+
+// Stater reports the identity and size of a source without reading it.
+type Stater interface {
+	Stat(ctx context.Context, src Source) (FileStat, error)
+}
+
+// Stat reports the identity and size of a local file source beneath Root.
+func (o FileOpener) Stat(_ context.Context, src Source) (FileStat, error) {
+	rootPath := o.Root
+	if rootPath == "" {
+		rootPath = "."
+	}
+	root, err := os.OpenRoot(rootPath)
+	if err != nil {
+		return FileStat{}, err
+	}
+	defer root.Close()
+	fi, err := root.Stat(filepath.FromSlash(src.Path))
+	if err != nil {
+		return FileStat{}, err
+	}
+	dev, ino := fileIdentity(fi)
+	return FileStat{Dev: dev, Ino: ino, Size: fi.Size(), ModTime: fi.ModTime()}, nil
+}
+
 // Runner executes a command on the remote host and returns stdout.
 type Runner interface {
 	Exec(ctx context.Context, command string) ([]byte, error)
