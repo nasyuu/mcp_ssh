@@ -187,6 +187,14 @@ type checkedDestination struct {
 	check func() error
 }
 
+// PrepareResume preserves the session destination's staging checks through the source guard.
+func (d checkedDestination) PrepareResume(ctx context.Context, p string, offset int64) error {
+	if remote, ok := d.FS.(*files.SFTPFS); ok {
+		return remote.PrepareResume(ctx, p, offset)
+	}
+	return nil
+}
+
 func (d checkedDestination) Rename(ctx context.Context, src, dst string) error {
 	if err := d.check(); err != nil {
 		return err
@@ -248,27 +256,37 @@ func (f *Files) pinTransferLease(t Target, client policy.ClientInfo) (func() err
 
 func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {
 	opt := f.transferOpts(req)
-	sessionDownload := req.Source.Session != "" && req.Destination.Session == "" && req.Destination.local() && req.Destination.Container == "" && req.Destination.Pod == ""
-	sessionUpload := req.Destination.Session != "" && req.Source.Session == "" && req.Source.local() && req.Source.Container == "" && req.Source.Pod == ""
-	var pinned func() error
-	if sessionDownload || sessionUpload {
-		endpoint := req.Source
-		if sessionUpload {
-			endpoint = req.Destination
-		}
-		var err error
-		pinned, err = f.pinTransferLease(endpoint, client)
-		if err != nil {
-			return TransferResult{}, err
+	var checks []func() error
+	if req.Source.Session != "" || req.Destination.Session != "" {
+		for _, endpoint := range []Target{req.Source, req.Destination} {
+			if endpoint.Session == "" {
+				if !endpoint.local() || endpoint.Container != "" || endpoint.Pod != "" {
+					return TransferResult{}, errcode.New(errcode.CodeCapabilityUnavailable, "session jobs require local or session endpoints")
+				}
+				continue
+			}
+			check, err := f.pinTransferLease(endpoint, client)
+			if err != nil {
+				return TransferResult{}, err
+			}
+			checks = append(checks, check)
 		}
 		opt.IsolateResume()
 		if !req.PreserveMode {
 			opt.Mode = 0600
 		}
 	}
+	pinned := func() error {
+		for _, check := range checks {
+			if err := check(); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	// Revalidate session endpoints and local policy at every start or resume.
 	open := func(c context.Context, t Target, source, submit bool, fn func(files.FS, string) error) error {
-		if pinned == nil {
+		if len(checks) == 0 {
 			if !submit {
 				return f.openNoAuth(c, t, fn)
 			}

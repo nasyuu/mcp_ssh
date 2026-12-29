@@ -225,89 +225,131 @@ func TestSessionTransferBothDirections(t *testing.T) {
 	}
 }
 
-func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) { testSessionResume(t, false) }
-func TestSessionAsyncUploadLeaseEpoch(t *testing.T)   { testSessionResume(t, true) }
-func testSessionResume(t *testing.T, upload bool) {
-	f := newFixtureWithSFTP(t, "", "operations", false)
-	a := openApp(t, f)
-	ctx := t.Context()
-	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
-		t.Fatal(err)
+func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) { testSessionResume(t, "download") }
+func TestSessionAsyncUploadLeaseEpoch(t *testing.T)   { testSessionResume(t, "upload") }
+func TestSessionAsyncRelay(t *testing.T)              { testSessionResume(t, "relay") }
+func testSessionResume(t *testing.T, direction string) {
+	scenarios := []string{"valid", "corrupt", "revoked"}
+	if direction == "relay" {
+		scenarios = []string{"valid", "release", "switch", "closed"}
 	}
-	s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
-		t.Fatal(err)
-	}
-	payload := bytes.Repeat([]byte("fixture\x00"), 16384)
-	if err := os.WriteFile(filepath.Join(f.env.Root(), "home", "ops", "download"), payload, 0600); err != nil {
-		t.Fatal(err)
-	}
-	for _, scenario := range []string{"valid", "corrupt", "revoked"} {
-		revoke := scenario == "revoked"
-		dst := filepath.Join(t.TempDir(), "out")
-		source := app.Target{Host: "node", Session: string(s.ID), Path: "/download"}
-		dest := app.Target{Path: dst}
-		if upload {
-			source = app.Target{Path: filepath.Join(t.TempDir(), "src")}
-			if err := os.WriteFile(source.Path, payload, 0600); err != nil {
+	for _, scenario := range scenarios {
+		t.Run(scenario, func(t *testing.T) {
+			f := newFixtureWithSFTP(t, "", "operations", false)
+			a := openApp(t, f)
+			ctx := t.Context()
+			if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
 				t.Fatal(err)
 			}
-			dest = app.Target{Host: "node", Session: string(s.ID), Path: "/" + scenario}
-			dst = filepath.Join(f.env.Root(), "home", "ops", scenario)
-		}
-		r, err := a.Files().TransferCopy(ctx, f.human, app.TransferCopyRequest{Source: source, Destination: dest, Async: true, RateLimit: 131072})
-		if err != nil || r.Job == nil {
-			t.Fatalf("submit: %v", err)
-		}
-		id := r.Job.ID
-		wait := func(running bool) transfer.Job {
-			t.Helper()
-			for end := time.Now().Add(8 * time.Second); time.Now().Before(end); {
-				j, e := a.TransferJob(id)
-				if e != nil {
-					t.Fatal(e)
-				}
-				if running && j.Bytes >= 65536 || j.Status == transfer.StatusCompleted || j.Status == transfer.StatusFailed {
-					return j
-				}
-				time.Sleep(10 * time.Millisecond)
-			}
-			t.Fatal("timeout")
-			return transfer.Job{}
-		}
-		wait(true)
-		if j, err := a.PauseTransferJob(id); err != nil || j.Status != transfer.StatusPaused {
-			t.Fatalf("pause: %v %v", j, err)
-		}
-		parts, err := filepath.Glob(dst + ".mssh-part-*")
-		if err != nil || len(parts) != 1 {
-			t.Fatalf("missing isolated partial: %v %v", parts, err)
-		}
-		if scenario == "corrupt" {
-			if err := os.WriteFile(parts[0], []byte("invalid-prefix"), 0600); err != nil {
+			s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
+			if err != nil {
 				t.Fatal(err)
 			}
-		}
-		if revoke {
-			a.Sessions().RevokeAllLeases("test")
 			if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
 				t.Fatal(err)
 			}
-		}
-		if _, err := a.ResumeTransferJob(id); err != nil {
-			t.Fatal(err)
-		}
-		j := wait(false)
-		got, err := os.ReadFile(dst)
-		if revoke {
-			if j.Status != transfer.StatusFailed || !os.IsNotExist(err) {
-				t.Fatalf("stale job: %v %v", j, err)
+			payload := bytes.Repeat([]byte("fixture\x00"), 16384)
+			if err := os.WriteFile(filepath.Join(f.env.Root(), "home", "ops", "download"), payload, 0600); err != nil {
+				t.Fatal(err)
 			}
-		} else if j.Status != transfer.StatusCompleted || !bytes.Equal(got, payload) {
-			t.Fatalf("resume: %v %v", j, err)
-		}
+			revoke := scenario == "revoked"
+			dst := filepath.Join(t.TempDir(), "out")
+			source := app.Target{Host: "node", Session: string(s.ID), Path: "/download"}
+			dest := app.Target{Path: dst}
+			if direction == "upload" {
+				source = app.Target{Path: filepath.Join(t.TempDir(), "src")}
+				if err := os.WriteFile(source.Path, payload, 0600); err != nil {
+					t.Fatal(err)
+				}
+				dest = app.Target{Host: "node", Session: string(s.ID), Path: "/" + scenario}
+				dst = filepath.Join(f.env.Root(), "home", "ops", scenario)
+			}
+			var second *session.Session
+			if direction == "relay" {
+				second, err = a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := a.Sessions().AcquireControl(second.ID, f.human); err != nil {
+					t.Fatal(err)
+				}
+				dest = app.Target{Host: "node", Session: string(second.ID), Path: "/" + scenario}
+				dst = filepath.Join(f.env.Root(), "home", "ops", scenario)
+			}
+			r, err := a.Files().TransferCopy(ctx, f.human, app.TransferCopyRequest{Source: source, Destination: dest, Async: true, RateLimit: 131072})
+			if err != nil || r.Job == nil {
+				t.Fatalf("submit: %v", err)
+			}
+			id := r.Job.ID
+			wait := func(running bool) transfer.Job {
+				t.Helper()
+				for end := time.Now().Add(8 * time.Second); time.Now().Before(end); {
+					j, e := a.TransferJob(id)
+					if e != nil {
+						t.Fatal(e)
+					}
+					if running && j.Bytes >= 65536 || j.Status == transfer.StatusCompleted || j.Status == transfer.StatusFailed {
+						return j
+					}
+					time.Sleep(10 * time.Millisecond)
+				}
+				t.Fatal("timeout")
+				return transfer.Job{}
+			}
+			wait(true)
+			if j, err := a.PauseTransferJob(id); err != nil || j.Status != transfer.StatusPaused {
+				t.Fatalf("pause: %v %v", j, err)
+			}
+			parts, err := filepath.Glob(dst + ".mssh-part-*")
+			if err != nil || len(parts) != 1 {
+				t.Fatalf("missing isolated partial: %v %v", parts, err)
+			}
+			if scenario == "corrupt" {
+				if err := os.WriteFile(parts[0], []byte("invalid-prefix"), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if revoke {
+				a.Sessions().RevokeAllLeases("test")
+				if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+					t.Fatal(err)
+				}
+			}
+			switch scenario {
+			case "release":
+				if err := a.Sessions().ReleaseControl(second.ID, f.human); err != nil {
+					t.Fatal(err)
+				}
+				if _, err := a.Sessions().AcquireControl(second.ID, f.human); err != nil {
+					t.Fatal(err)
+				}
+			case "switch":
+				a.SetConfirmHuman(func(_ context.Context, c policy.ClientInfo, _ app.Subject) (bool, error) { return c.Human, nil })
+				if err := second.EnterLayer(ctx, session.EnterRequest{Kind: "su", User: "appuser", CredentialRef: "app-pw"}); err != nil {
+					t.Fatal(err)
+				}
+			case "closed":
+				if err := s.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if _, err := a.ResumeTransferJob(id); err != nil {
+				t.Fatal(err)
+			}
+			j := wait(false)
+			if second != nil {
+				if err := second.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			got, err := os.ReadFile(dst)
+			if revoke || scenario == "closed" || scenario == "switch" || scenario == "release" {
+				if j.Status != transfer.StatusFailed || !os.IsNotExist(err) {
+					t.Fatalf("stale job: %v %v", j, err)
+				}
+			} else if j.Status != transfer.StatusCompleted || !bytes.Equal(got, payload) {
+				t.Fatalf("resume: %v %v", j, err)
+			}
+		})
 	}
 }
