@@ -18,6 +18,7 @@ import (
 	"mssh/internal/filex"
 	"mssh/internal/host"
 	"mssh/internal/policy"
+	"mssh/internal/sshx"
 )
 
 // Files is the Phase 08 facade for local and remote file management,
@@ -232,7 +233,30 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 	defer func() { _ = conn.Release() }()
 	sftp, err := filex.OpenSFTP(conn.Conn.Client())
 	if err != nil {
-		return errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote host does not offer the SFTP subsystem", err)
+		// Q85/Q91: SFTP is preferred, but when the host does not offer the
+		// subsystem fall back to the SSH exec stream. The channel is still
+		// subject to the same resolved host, login user, policy and roots.
+		execCall := func(ctx context.Context, script string, args []string, stdin []byte) ([]byte, []byte, int, error) {
+			argv := append([]string{"sh", "-c", script, "mssh"}, args...)
+			res, xerr := conn.Exec(ctx, container.Quote(argv), nil, sshx.WithInput(stdin))
+			if xerr != nil {
+				return nil, nil, -1, errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote exec stream unavailable", xerr)
+			}
+			if res.StdoutTruncated || res.StderrTruncated {
+				return nil, nil, -1, errcode.New(errcode.CodeUnavailable, "remote exec stream output exceeded the bounded buffer")
+			}
+			code := -1
+			if res.ExitCode != nil {
+				code = *res.ExitCode
+			}
+			return []byte(res.Stdout), []byte(res.Stderr), code, nil
+		}
+		fsys := files.NewExec(execCall, settings.RemoteRoots, nil)
+		if fsys == nil {
+			return errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote host does not offer SFTP or an exec stream", err)
+		}
+		defer func() { _ = fsys.Close() }()
+		return classifyFileError(fn(fsys, resolved.Name))
 	}
 	var uid uint32
 	if res, uerr := conn.Exec(ctx, "id -u", nil); uerr == nil && res.ExitCode != nil && *res.ExitCode == 0 {

@@ -42,10 +42,18 @@ func newFixture(t *testing.T, extra string) *fixture {
 // newFixtureWith is newFixture with an explicit permission mode.
 func newFixtureWith(t *testing.T, extra, mode string) *fixture {
 	t.Helper()
+	return newFixtureWithSFTP(t, extra, mode, false)
+}
+
+// newFixtureWithSFTP builds the shared SSH fixture, optionally without the
+// SFTP subsystem to exercise capability-based channel selection (Q85).
+func newFixtureWithSFTP(t *testing.T, extra, mode string, disableSFTP bool) *fixture {
+	t.Helper()
 	env := sshtest.NewEnv(t)
 	srv := env.Start(t, sshtest.Options{
-		Hostname: "node",
-		Users:    []sshtest.User{{Name: "ops", Password: "ops-pass"}},
+		Hostname:    "node",
+		Users:       []sshtest.User{{Name: "ops", Password: "ops-pass"}},
+		DisableSFTP: disableSFTP,
 		Su: map[string]sshtest.SuProfile{
 			"appuser": {Password: "app-secret", Home: filepath.Join(env.Root(), "home", "appuser"), Prompt: "[appuser@node]$ "},
 		},
