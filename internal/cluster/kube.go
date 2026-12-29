@@ -100,15 +100,19 @@ func kubectlError(args []string, exit int, stderr []byte) error {
 
 // Probe is a read-only detection result for one cluster client.
 type Probe struct {
-	Available  bool     `json:"available"`
-	Version    string   `json:"version,omitempty"`
-	Server     string   `json:"server,omitempty"`
-	Context    string   `json:"context,omitempty"`
-	Contexts   []string `json:"contexts,omitempty"`
-	Helm       bool     `json:"helm,omitempty"`
-	Kustomize  bool     `json:"kustomize,omitempty"`
-	Error      string   `json:"error,omitempty"`
-	DetectedAt string   `json:"detected_at,omitempty"`
+	Available bool   `json:"available"`
+	Version   string `json:"version,omitempty"`
+	Server    string `json:"server,omitempty"`
+	// Distribution names the Kubernetes distribution behind the API server:
+	// "kubernetes", "k3s", "rke2" or "openshift". Empty means it could not
+	// be determined (for example when kubectl is unavailable).
+	Distribution string   `json:"distribution,omitempty"`
+	Context      string   `json:"context,omitempty"`
+	Contexts     []string `json:"contexts,omitempty"`
+	Helm         bool     `json:"helm,omitempty"`
+	Kustomize    bool     `json:"kustomize,omitempty"`
+	Error        string   `json:"error,omitempty"`
+	DetectedAt   string   `json:"detected_at,omitempty"`
 }
 
 // Probe detects kubectl (and helm/kustomize) without causing writes.
@@ -143,6 +147,15 @@ func (c *Client) Probe(ctx context.Context, t Target) Probe {
 		return p
 	}
 	p.Available = p.Version != ""
+	if p.Available {
+		p.Distribution = distributionFromVersion(p.Server)
+		if p.Distribution == "" {
+			p.Distribution = "kubernetes"
+			if out, _, code, err := c.run(ctx, t, nil, "get", "--raw", "/apis"); err == nil && code == 0 && isOpenShiftAPIs(out) {
+				p.Distribution = "openshift"
+			}
+		}
+	}
 	if out, _, code, err := c.run(ctx, t, nil, "config", "current-context"); err == nil && code == 0 {
 		p.Context = strings.TrimSpace(string(out))
 	}
@@ -160,6 +173,40 @@ func (c *Client) Probe(ctx context.Context, t Target) Probe {
 		p.Kustomize = true
 	}
 	return p
+}
+
+// distributionFromVersion recognises distributions that advertise themselves
+// in the API server gitVersion (K3s adds "+k3sN", RKE2 "+rke2rN").
+func distributionFromVersion(server string) string {
+	lower := strings.ToLower(server)
+	switch {
+	case strings.Contains(lower, "k3s"):
+		return "k3s"
+	case strings.Contains(lower, "rke2"):
+		return "rke2"
+	}
+	return ""
+}
+
+// isOpenShiftAPIs reports whether the API group list exposes the OpenShift
+// groups. Only the groups needed to tell OpenShift apart are inspected; the
+// full list is never retained.
+func isOpenShiftAPIs(raw []byte) bool {
+	var doc struct {
+		Groups []struct {
+			Name string `json:"name"`
+		} `json:"groups"`
+	}
+	if json.Unmarshal(raw, &doc) != nil {
+		return false
+	}
+	for _, g := range doc.Groups {
+		switch g.Name {
+		case "route.openshift.io", "project.openshift.io", "apps.openshift.io":
+			return true
+		}
+	}
+	return false
 }
 
 // runnerFor is used for probing helm through the same runner.
