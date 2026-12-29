@@ -44,3 +44,9 @@ mssh capture export cap1 --output diagnosis.zip
 - `mssh plan create --source PATH --to PATH [--recursive] [--include GLOB] --kind sync` 预览并冻结同步计划，返回计划 ID、差异和审批引用；`mssh plan show|apply|cancel ID` 与 `mssh plan list` 共用同一计划。执行前复核配置修订、策略与被冻结计划内容绑定的审批；执行与取消并发只有一个终态，过期计划返回 `PLAN_EXPIRED`，重复执行或终态冲突返回 `PLAN_CONFLICT`，他人计划返回 `PLAN_NOT_FOUND`。
 - `mssh audit query` 通过 Daemon 的 `audit.query` 按 `--since`、`--until`、`--class`、`--client`、`--action`、`--host`、`--task`、`--session`、`--approval`、`--plan`、`--correlation`、`--request`、`--decision`、`--result` 过滤，并以 `--offset`、`--limit` 分页（默认 50，上限 200）。已验证人类客户端可查询授权范围内全部记录，非人类客户端只能查询自己产生的记录，筛选他人客户端直接返回 `PERMISSION_DENIED`。查询结果再次经过脱敏且不包含审计存储的序号、哈希链或文件路径；`mssh_audit` 也没有导出动作。
 - 本地 `mssh audit export`/`verify` 仍是人工本机命令，不属于 `mssh_audit` 的查询能力，不能借此导出原始审计库。
+
+## 17 已实现的主机导入与增删改命令
+
+- `mssh host import FILE`、`mssh host add FILE`、`mssh host update FILE`、`mssh host delete NAME` 通过 Daemon 的 `host.preview`/`host.apply` 工作。第一次调用只返回差异、配置修订、预览哈希和审批提示，不写入配置。
+- 带上 `--approval-id ID --hash HASH --revision REV`（地址可用 `--address URL` 显式指定或按默认规则连接）重新执行同一命令时，只应用与原预览完全一致的变化；执行前复核可信人工审批、`host.write`/`host.delete` 权限与配置修订。配置版本变化或目标主机不在托管目录中（只存在于外部配置文件）时返回 `CONFIG_CONFLICT`，不覆盖。参数非法、审批未绑定到预览或审批被拒绝时分别返回 `INVALID_ARGUMENT`、`APPROVAL_REQUIRED`、`PERMISSION_DENIED`。
+- 主机文件使用严格 YAML：拒绝未知字段和多余文档。MCP 工具 `mssh_host` 的 `import`/`add`/`update`/`delete` 动作与 CLI 共用同一套预览和应用逻辑，`mssh_discover` 等只读动作保持原样。

@@ -141,16 +141,20 @@ var baselines = map[string]baseline{
 	// ActionContainerPrivileged has no baseline rule: privileged containers,
 	// sensitive host mounts and secret-like environment variables are denied
 	// unless an explicit policy grants container.privileged (Q140).
-	ActionSessionObserve:   allAllow(),
-	ActionSessionOpen:      allAllow(),
-	ActionTaskExec:         allAllow(), // structured level-1 execution; L2/L3 handled separately
-	ActionFileTransfer:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionSessionWrite:     modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionFileWrite:        modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionServiceRestart:   modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionContainerExec:    modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
-	ActionCaptureExport:    modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
-	ActionFileDelete:       modeMap(config.ModeDebug, Ask),
+	ActionSessionObserve: allAllow(),
+	ActionSessionOpen:    allAllow(),
+	ActionTaskExec:       allAllow(), // structured level-1 execution; L2/L3 handled separately
+	ActionFileTransfer:   modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionSessionWrite:   modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionFileWrite:      modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionServiceRestart: modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionContainerExec:  modeMap(config.ModeDebug, Ask, config.ModeOperations, Allow),
+	ActionCaptureExport:  modeMap(config.ModeDebug, Allow, config.ModeOperations, Allow),
+	ActionFileDelete:     modeMap(config.ModeDebug, Ask),
+	// Host write has no baseline grant: it is denied in every mode unless an
+	// explicit policy rule allows it (Q10). The empty baseline keeps the
+	// action known to the rule evaluator without widening the default.
+	ActionHostWrite:        {},
 	ActionHostDelete:       modeMap(config.ModeDebug, Ask),
 	ActionDeploy:           asksFor(),
 	ActionSystemChange:     modeMap(config.ModeDebug, Deny, config.ModeOperations, Ask),

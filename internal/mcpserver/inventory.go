@@ -27,16 +27,27 @@ func addInventoryTools(c map[string]toolDef) {
 			Prop("limit", "integer", "page size (default 50, maximum 500)").Build(),
 		handler: (*Server).toolCredentialList,
 	}
+	hostSchema := NewSchema("Registered hosts, groups and managed host changes (Q7–Q9, Q10, Q150). list and group are read-only. "+
+		"import, add, update and delete preview a managed-catalog diff first; without approval_id they only return the diff and request "+
+		"a trusted human approval. With approval_id they apply the exact previewed change after re-checking policy and the configuration "+
+		"revision; conflicts with hosts defined outside the managed catalog are never overwritten.").
+		Prop("action", "string", "list or group (read-only); import, add, update or delete (preview or apply with approval_id)", "list", "group", "import", "add", "update", "delete").
+		Prop("name", "string", "list/group: exact registered name; delete: host name to remove").
+		Prop("group", "string", "list/group: required membership, including inherited groups").
+		Prop("offset", "integer", "list/group: zero-based offset after filtering").
+		Prop("limit", "integer", "list/group: page size (default 50, maximum 500)").
+		Prop("host", "object", "add/update: full desired host definition").
+		Prop("hosts", "array", "import: host definitions to add or update").
+		Prop("approval_id", "string", "apply a previewed change using the human approval id returned by the preview").
+		Require("action").Build()
+	hostSchema["properties"].(map[string]any)["host"] = hostObjectSchema()
+	hostSchema["properties"].(map[string]any)["hosts"] = map[string]any{
+		"type": "array", "description": "import: host definitions to add or update", "items": hostObjectSchema(),
+	}
 	c[ToolHost] = toolDef{
-		name: ToolHost,
-		desc: "List authorised hosts or their group names. Read-only, without opening SSH connections.",
-		schema: NewSchema("Registered hosts and groups.").
-			Prop("action", "string", "list returns hosts, group returns distinct group names", "list", "group").
-			Prop("name", "string", "exact registered name").
-			Prop("group", "string", "required membership, including inherited groups").
-			Prop("offset", "integer", "zero-based offset after filtering").
-			Prop("limit", "integer", "page size (default 50, maximum 500)").
-			Require("action").Build(),
+		name:    ToolHost,
+		desc:    "List authorised hosts or groups; preview, approve and apply managed host imports, additions, updates and deletions.",
+		schema:  hostSchema,
 		handler: (*Server).toolHost,
 	}
 }
@@ -51,13 +62,32 @@ func inventoryPage[T any](items []T, offset, limit int) []T {
 
 func (s *Server) toolHost(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var in struct {
-		Action, Name, Group string
-		Offset, Limit       int
+		Action     string          `json:"action"`
+		Name       string          `json:"name"`
+		Group      string          `json:"group"`
+		ApprovalID string          `json:"approval_id"`
+		Offset     int             `json:"offset"`
+		Limit      int             `json:"limit"`
+		Host       json.RawMessage `json:"host"`
+		Hosts      json.RawMessage `json:"hosts"`
 	}
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolHost, err)
 	}
-	if (in.Action != "list" && in.Action != "group") || in.Offset < 0 || in.Limit < 0 || in.Limit > 500 {
+	switch in.Action {
+	case "list", "group":
+		if len(in.Host) > 0 || len(in.Hosts) > 0 || in.ApprovalID != "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "read actions do not accept host, hosts or approval_id")
+		}
+	case "import", "add", "update", "delete":
+		if in.Group != "" || in.Offset != 0 || in.Limit != 0 {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "host change actions do not accept group, offset or limit")
+		}
+		return s.hostChangeTool(ctx, in.Action, in.Name, in.ApprovalID, in.Host, in.Hosts)
+	default:
+		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid host action")
+	}
+	if in.Offset < 0 || in.Limit < 0 || in.Limit > 500 {
 		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid host action or page")
 	}
 	hosts, err := s.backend.HostList(ctx)

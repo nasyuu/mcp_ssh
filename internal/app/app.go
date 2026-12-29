@@ -105,6 +105,8 @@ type App struct {
 	forward    *Forward
 	jobs       *transfer.Manager
 
+	hostChangeMu sync.Mutex
+
 	confirmHostKey ConfirmHostKey
 	confirmHuman   ConfirmHuman
 	closeOnce      sync.Once

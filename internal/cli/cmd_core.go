@@ -271,7 +271,8 @@ func (e *env) newShellCmd() *cobra.Command {
 }
 
 func (e *env) newHostCmd() *cobra.Command {
-	c := &cobra.Command{Use: "host", Short: "Inspect registered hosts"}
+	c := &cobra.Command{Use: "host", Short: "Inspect or change registered hosts"}
+	c.AddCommand(e.hostChangeCmds()...)
 	c.AddCommand(&cobra.Command{
 		Use:   "list",
 		Short: "List hosts",
