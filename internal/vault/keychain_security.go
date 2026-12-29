@@ -49,12 +49,12 @@ type securityBackend struct {
 	run     runner
 }
 
-func (b *securityBackend) available() bool {
+func (b *securityBackend) Available() bool {
 	_, err := exec.LookPath("security")
 	return err == nil
 }
 
-func (b *securityBackend) put(ctx context.Context, account string, payload []byte) error {
+func (b *securityBackend) Put(ctx context.Context, account string, payload []byte) error {
 	cmd, err := securityAddCommand(b.service, account, payload)
 	if err != nil {
 		return fmt.Errorf("vault: security add-generic-password: %w", err)
@@ -69,7 +69,7 @@ func (b *securityBackend) put(ctx context.Context, account string, payload []byt
 	return checkRun("security add-generic-password", code, err, stderr)
 }
 
-func (b *securityBackend) get(ctx context.Context, account string) ([]byte, error) {
+func (b *securityBackend) Get(ctx context.Context, account string) ([]byte, error) {
 	out, stderr, code, err := b.run(ctx, nil, "security", "find-generic-password", "-s", b.service, "-a", account, "-w")
 	if code == securityExitNotFound {
 		return nil, ErrNotFound
@@ -80,7 +80,7 @@ func (b *securityBackend) get(ctx context.Context, account string) ([]byte, erro
 	return bytes.TrimRight(out, "\r\n"), nil
 }
 
-func (b *securityBackend) delete(ctx context.Context, account string) error {
+func (b *securityBackend) Delete(ctx context.Context, account string) error {
 	_, stderr, code, err := b.run(ctx, nil, "security", "delete-generic-password", "-s", b.service, "-a", account)
 	if code == securityExitNotFound {
 		return ErrNotFound
@@ -90,7 +90,7 @@ func (b *securityBackend) delete(ctx context.Context, account string) error {
 
 // list parses `security dump-keychain -a` output for accounts of this
 // service. The dump needs no user interaction when -a (no secrets) is used.
-func (b *securityBackend) list(ctx context.Context) ([]string, error) {
+func (b *securityBackend) List(ctx context.Context) ([]string, error) {
 	out, stderr, code, err := b.run(ctx, nil, "security", "dump-keychain", "-a")
 	if err := checkRun("security dump-keychain", code, err, stderr); err != nil {
 		return nil, err

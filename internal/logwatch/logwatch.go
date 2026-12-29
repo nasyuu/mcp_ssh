@@ -480,6 +480,7 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 	key := sourceKey(src)
 	pos := w.positions[key]
 	file := isFileSource(src)
+	compressed := logsource.IsCompressedSource(src)
 	var st logsource.FileStat
 	if file {
 		if stater, ok := w.cfg.Opener.(logsource.Stater); ok {
@@ -499,11 +500,22 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 				Detail: fmt.Sprintf("file identity changed (dev %d ino %d -> dev %d ino %d); restarting at the new file", pos.Dev, pos.Ino, st.Dev, st.Ino),
 				At:     now, FromSeq: w.seq + 1})
 			pos = nil
-		} else if st.Size > 0 && pos.Offset > st.Size {
+		} else if !compressed && st.Size > 0 && pos.Offset > st.Size {
 			w.addGapLocked(Gap{Source: key, Kind: GapTruncation,
 				Detail: fmt.Sprintf("file shrank from %d to %d bytes; restarting at offset 0", pos.Offset, st.Size),
 				At:     now, FromSeq: w.seq + 1})
 			pos = nil
+		}
+	}
+	if compressed {
+		if r, ok := w.cfg.Opener.(archiveRangeSource); ok && file {
+			archiveSrc := src
+			archiveSrc.Compressed = true
+			err := w.pollArchiveLocked(ctx, r, archiveSrc, st, pos, now, pending)
+			if err != nil {
+				w.sourceFailedLocked(key, src, now, err)
+			}
+			return err
 		}
 	}
 	if r, ok := w.cfg.Opener.(rangeSource); ok && file && !src.Compressed && !strings.HasSuffix(strings.ToLower(src.Path), ".gz") {

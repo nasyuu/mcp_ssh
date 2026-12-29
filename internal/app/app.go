@@ -23,6 +23,7 @@ import (
 
 	"mssh/internal/approval"
 	"mssh/internal/audit"
+	"mssh/internal/changeplan"
 	"mssh/internal/config"
 	"mssh/internal/connect"
 	"mssh/internal/connpool"
@@ -69,6 +70,11 @@ type Options struct {
 	Logger  *slog.Logger
 	Version string
 	Now     func() time.Time
+	// Vault overrides the credential store opened from Config.CredentialStore.
+	// It exists for isolated tests and embedders that supply their own store
+	// (for example a system keychain over a simulated backend). A nil Vault
+	// keeps the configured store.
+	Vault vault.Store
 }
 
 // App is the facade over every business service.
@@ -84,6 +90,7 @@ type App struct {
 	creds  *cred.Service
 	audit  *audit.Logger
 	events *event.Bus
+	plans  *changeplan.Manager
 
 	mu        sync.RWMutex
 	snap      *config.Snapshot
@@ -146,10 +153,26 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 	}
 	a.store = st
 
-	vs, err := cred.Open(ctx, opts.DataDir, snap.Config.CredentialStore)
+	plans, err := changeplan.Open(ctx, changeplan.Options{
+		Now:   now,
+		Store: &planStore{prefix: "plan/", put: st.PutKV, list: st.ListKV},
+	})
 	if err != nil {
 		_ = st.Close()
-		return nil, fmt.Errorf("app: open credential store: %w", err)
+		return nil, fmt.Errorf("app: open change plans: %w", err)
+	}
+	a.plans = plans
+
+	var vs credVault
+	if opts.Vault != nil {
+		vs = opts.Vault
+	} else {
+		opened, err := cred.Open(ctx, opts.DataDir, snap.Config.CredentialStore)
+		if err != nil {
+			_ = st.Close()
+			return nil, fmt.Errorf("app: open credential store: %w", err)
+		}
+		vs = opened
 	}
 	a.vault = vs
 	a.creds = cred.New(vs, snap.Config.Security.Lock, cred.WithClock(now))

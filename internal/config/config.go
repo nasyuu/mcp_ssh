@@ -13,6 +13,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -387,28 +388,36 @@ const (
 	DefaultForwardMaxTTL = time.Hour
 )
 
+// ContainerSettings configures the opt-in local container native API adapter
+// (Q100, Q140). An empty NativeSocket disables the adapter; it is never
+// guessed from the environment or from CLI configuration.
+type ContainerSettings struct {
+	NativeSocket string `yaml:"native_socket" json:"native_socket,omitempty"`
+}
+
 // Config is the complete configuration document.
 type Config struct {
-	Version         int             `yaml:"version" json:"version"`
-	Mode            Mode            `yaml:"mode" json:"mode"`
-	Language        string          `yaml:"language" json:"language"`
-	Timezone        string          `yaml:"timezone" json:"timezone"`
-	TrustedProjects []string        `yaml:"trusted_projects" json:"trusted_projects,omitempty"`
-	CredentialStore CredentialStore `yaml:"credential_store" json:"credential_store"`
-	Daemon          Daemon          `yaml:"daemon" json:"daemon"`
-	Sessions        SessionSettings `yaml:"sessions" json:"sessions"`
-	Security        Security        `yaml:"security" json:"security"`
-	Redaction       Redaction       `yaml:"redaction" json:"redaction"`
-	Audit           Audit           `yaml:"audit" json:"audit"`
-	Hosts           []Host          `yaml:"hosts" json:"hosts,omitempty"`
-	Groups          []Group         `yaml:"groups" json:"groups,omitempty"`
-	LoginProfiles   []LoginProfile  `yaml:"login_profiles" json:"login_profiles,omitempty"`
-	LogProfiles     []LogProfile    `yaml:"log_profiles" json:"log_profiles,omitempty"`
-	Clients         []Client        `yaml:"clients" json:"clients,omitempty"`
-	Policies        []Policy        `yaml:"policies" json:"policies,omitempty"`
-	Limits          Limits          `yaml:"limits" json:"limits"`
-	Files           FileSettings    `yaml:"files" json:"files"`
-	Forward         ForwardSettings `yaml:"forward" json:"forward"`
+	Version         int               `yaml:"version" json:"version"`
+	Mode            Mode              `yaml:"mode" json:"mode"`
+	Language        string            `yaml:"language" json:"language"`
+	Timezone        string            `yaml:"timezone" json:"timezone"`
+	TrustedProjects []string          `yaml:"trusted_projects" json:"trusted_projects,omitempty"`
+	CredentialStore CredentialStore   `yaml:"credential_store" json:"credential_store"`
+	Daemon          Daemon            `yaml:"daemon" json:"daemon"`
+	Sessions        SessionSettings   `yaml:"sessions" json:"sessions"`
+	Security        Security          `yaml:"security" json:"security"`
+	Redaction       Redaction         `yaml:"redaction" json:"redaction"`
+	Audit           Audit             `yaml:"audit" json:"audit"`
+	Hosts           []Host            `yaml:"hosts" json:"hosts,omitempty"`
+	Groups          []Group           `yaml:"groups" json:"groups,omitempty"`
+	LoginProfiles   []LoginProfile    `yaml:"login_profiles" json:"login_profiles,omitempty"`
+	LogProfiles     []LogProfile      `yaml:"log_profiles" json:"log_profiles,omitempty"`
+	Clients         []Client          `yaml:"clients" json:"clients,omitempty"`
+	Policies        []Policy          `yaml:"policies" json:"policies,omitempty"`
+	Limits          Limits            `yaml:"limits" json:"limits"`
+	Files           FileSettings      `yaml:"files" json:"files"`
+	Forward         ForwardSettings   `yaml:"forward" json:"forward"`
+	Container       ContainerSettings `yaml:"container" json:"container"`
 	// Phase 11 automation declarations (Q44, Q53, Q54, Q122, Q236).
 	Commands  []QuickCommand   `yaml:"commands" json:"commands,omitempty"`
 	Services  []ServiceProfile `yaml:"services" json:"services,omitempty"`
@@ -695,6 +704,9 @@ func (v *validator) top(cfg Config) {
 	}
 	if cfg.Daemon.IdleTimeout.Duration < 0 {
 		v.addf("daemon.idle_timeout", "must not be negative")
+	}
+	if cfg.Container.NativeSocket != "" && !filepath.IsAbs(cfg.Container.NativeSocket) {
+		v.addf("container.native_socket", "must be an absolute path")
 	}
 	if cfg.Audit.MaxSize <= 0 {
 		v.addf("audit.max_size", "must be positive")

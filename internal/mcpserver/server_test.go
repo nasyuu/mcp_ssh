@@ -38,9 +38,16 @@ type fakeBackend struct {
 	containerResp wire.ContainerResponse
 	containerErr  error
 
-	transferBatchReq  wire.TransferBatchRequest
-	sessionRead       wire.FilePreviewRequest
-	sessionCopy       wire.TransferCopyRequest
+	transferBatchReq wire.TransferBatchRequest
+	auditReq         wire.AuditQueryRequest
+	auditRes         wire.AuditQueryResult
+	auditErr         error
+	sessionRead      wire.FilePreviewRequest
+	sessionCopy      wire.TransferCopyRequest
+
+	planCreateReq wire.PlanCreateRequest
+	planErr       error
+
 	sessionEdit       wire.FileEditRequest
 	sessionStructured wire.FileStructuredEditRequest
 }

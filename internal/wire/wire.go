@@ -393,6 +393,13 @@ type Backend interface {
 	SyncPreview(ctx context.Context, req SyncRequest) (*SyncPlan, error)
 	SyncExecute(ctx context.Context, plan SyncPlan) (*mirror.Summary, error)
 
+	PlanCreate(ctx context.Context, req PlanCreateRequest) (*PlanInfo, error)
+	PlanGet(ctx context.Context, id string) (*PlanInfo, error)
+	PlanList(ctx context.Context) ([]PlanInfo, error)
+	PlanApply(ctx context.Context, id string) (*PlanInfo, error)
+	PlanCancel(ctx context.Context, id string) (*PlanInfo, error)
+	AuditQuery(ctx context.Context, req AuditQueryRequest) (*AuditQueryResult, error)
+
 	ContainerExecute(ctx context.Context, req ContainerRequest) (*ContainerResponse, error)
 
 	ClusterExecute(ctx context.Context, req ClusterRequest) (*ClusterResponse, error)
@@ -418,6 +425,7 @@ type TransferCopyRequest struct {
 	Overwrite    bool       `json:"overwrite,omitempty"`
 	PreserveMode bool       `json:"preserve_mode,omitempty"`
 	PreserveTime bool       `json:"preserve_time,omitempty"`
+	Protocol     string     `json:"protocol,omitempty"`
 	MaxBytes     int64      `json:"max_bytes,omitempty"`
 	RateLimit    int64      `json:"rate_limit,omitempty"`
 	Resume       bool       `json:"resume,omitempty"`
@@ -642,6 +650,7 @@ type FileRestoreRequest struct {
 type ContainerRequest struct {
 	Host       string                  `json:"host,omitempty"`
 	Runtime    string                  `json:"runtime,omitempty"`
+	Transport  string                  `json:"transport,omitempty"`
 	Action     string                  `json:"action"`
 	All        bool                    `json:"all,omitempty"`
 	ID         string                  `json:"id,omitempty"`

@@ -33,9 +33,9 @@
 |扩展|mssh_helm|release、namespace、动作|版本和部署任务|
 |扩展|mssh_diagnose|scope、checks|证据、候选原因及未检项|
 |扩展|mssh_tunnel|open、status、close|授权端点、任务及期限|
-|扩展|mssh_plan|create、show、apply、cancel|冻结范围和审批状态|
+|扩展|mssh_plan|create、get、list、apply、cancel；kind=sync|冻结范围、差异、审批引用与单一终态|
 |扩展|mssh_approval_status|approval_id|只查询处理结果|
-|扩展|mssh_audit|时间、目标、任务过滤|脱敏且有权查看的记录|
+|扩展|mssh_audit|since、until、class、host、task_id、session_id、approval_id、plan_id、correlation_id、offset、limit|授权范围内的脱敏分页记录；从不返回序号、哈希、文件路径或导出格式|
 
 ## 参数与兼容
 

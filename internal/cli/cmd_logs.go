@@ -38,6 +38,9 @@ func (e *env) newLogCmd() *cobra.Command {
 	var host, profile, format, since, until, timezone, kind, command string
 	var sources, levels, keywords, regexes, excludes []string
 	var last, maxEvents int
+	var mode string
+	var contextLines, before, after, pageSize, maxBytes int
+	var cursor uint64
 
 	bindFilter := func(c *cobra.Command) {
 		fs := c.Flags()
@@ -106,7 +109,8 @@ func (e *env) newLogCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			req := wire.LogQueryRequest{Host: host, Sources: buildSources(args), Profile: profile, Filter: flt, MaxEvents: maxEvents}
+			req := wire.LogQueryRequest{Host: host, Sources: buildSources(args), Profile: profile, Filter: flt, MaxEvents: maxEvents,
+				Mode: mode, Context: contextLines, Before: before, After: after, PageSize: pageSize, Cursor: cursor, MaxBytes: maxBytes}
 			var res *wire.LogQueryResult
 			if err := e.withBackend(func(b wire.Backend) error {
 				var err error
@@ -125,12 +129,22 @@ func (e *env) newLogCmd() *cobra.Command {
 						_, _ = fmt.Fprintln(e.stdout, line)
 					}
 				}
+				if res.Truncated || res.HasMore {
+					_, _ = fmt.Fprintf(e.stderr, "log query truncated: has_more=%t next_cursor=%d\n", res.HasMore, res.NextCursor)
+				}
 				return nil
 			}
 			return e.render(res)
 		},
 	}
 	bindFilter(query)
+	query.Flags().StringVar(&mode, "mode", "", "query granularity: event (default) or line")
+	query.Flags().IntVar(&contextLines, "context", 0, "events or lines of context before and after each match")
+	query.Flags().IntVar(&before, "before", 0, "events or lines of context before each match")
+	query.Flags().IntVar(&after, "after", 0, "events or lines of context after each match")
+	query.Flags().IntVar(&pageSize, "page-size", 0, "matches per page")
+	query.Flags().Uint64Var(&cursor, "cursor", 0, "next_cursor returned by the previous page")
+	query.Flags().IntVar(&maxBytes, "max-bytes", 0, "maximum retained text bytes per response")
 
 	watch := &cobra.Command{Use: "watch <action> [watch-id]", Short: "Manage log watches: start, list, stop, status, events, pause, resume, checkpoint, load_checkpoint, checkpoints", Args: cobra.RangeArgs(1, 2)}
 	var checkpoint string
@@ -431,6 +445,7 @@ func (e *env) newAuditCmd() *cobra.Command {
 	export.Flags().StringVar(&action, "action", "", "action")
 	export.Flags().IntVar(&limit, "limit", 0, "maximum records")
 	c.AddCommand(export)
+	c.AddCommand(e.newAuditQueryCmd())
 	c.AddCommand(&cobra.Command{Use: "verify", Short: "Verify the audit hash chain", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
 		lg, err := openAudit()
 		if err != nil {

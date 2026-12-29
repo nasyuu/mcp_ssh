@@ -23,13 +23,16 @@ type TransferCopyRequest struct {
 	Overwrite    bool   `json:"overwrite,omitempty"`
 	PreserveMode bool   `json:"preserve_mode,omitempty"`
 	PreserveTime bool   `json:"preserve_time,omitempty"`
-	MaxBytes     int64  `json:"max_bytes,omitempty"`
-	RateLimit    int64  `json:"rate_limit,omitempty"`
-	Resume       bool   `json:"resume,omitempty"`
-	Retry        int    `json:"retry,omitempty"`
-	Async        bool   `json:"async,omitempty"`
-	Label        string `json:"label,omitempty"`
-	ApprovalID   string `json:"approval_id,omitempty"`
+	// Protocol selects the file data channel: "" or "auto" keeps SFTP with
+	// the exec-stream fallback (Q85), "scp" uses legacy SCP sessions (Q85).
+	Protocol   string `json:"protocol,omitempty"`
+	MaxBytes   int64  `json:"max_bytes,omitempty"`
+	RateLimit  int64  `json:"rate_limit,omitempty"`
+	Resume     bool   `json:"resume,omitempty"`
+	Retry      int    `json:"retry,omitempty"`
+	Async      bool   `json:"async,omitempty"`
+	Label      string `json:"label,omitempty"`
+	ApprovalID string `json:"approval_id,omitempty"`
 }
 
 // TransferPackRequest creates an archive from one or more sources.
@@ -212,6 +215,12 @@ func (d checkedDestination) Rename(ctx context.Context, src, dst string) error {
 // TransferCopy copies one file between targets over the daemon relay (Q89).
 func (f *Files) TransferCopy(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {
 	client = f.clientOf(ctx, client)
+	if err := validateTransferProtocol(req); err != nil {
+		return TransferResult{}, err
+	}
+	if req.Protocol == TransferChannelSCP {
+		return f.transferSCP(ctx, client, req)
+	}
 	if req.Async {
 		return f.transferCopyAsync(ctx, client, req)
 	}

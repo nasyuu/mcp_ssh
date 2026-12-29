@@ -53,6 +53,11 @@ type WriteOptions struct {
 	Mode   fs.FileMode
 	Append bool
 	Sync   bool
+	// Size is the number of bytes the reader announces when HasSize is set.
+	// Channels such as SCP must declare the length before sending data.
+	Size int64
+	// HasSize reports whether Size is meaningful; a zero-size file still sets it.
+	HasSize bool
 }
 
 // FS is the minimal filesystem contract shared by local, SFTP and future
@@ -805,6 +810,7 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 		return 0, mapSFTPError(err)
 	}
 	digest := sha256.New()
+	teed := false
 	if s.guard != nil {
 		s.staged = target
 		if opt.Append {
@@ -818,14 +824,22 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 			return 0, mapSFTPError(err)
 		}
 		r = io.TeeReader(r, digest)
+		teed = true
+	}
+	if opt.Sync && !teed {
+		// Keep the digest of the staged bytes for the read-back check used
+		// when the server does not implement fsync (Q87).
+		r = io.TeeReader(r, digest)
 	}
 	n, err := io.Copy(f, r)
 	verify := false
 	if err == nil && opt.Sync {
 		err = f.Sync()
 		var status *sftp.StatusError
-		if s.guard != nil && errors.As(err, &status) && status.FxCode() == sftp.ErrSSHFxOpUnsupported {
-			verify = !opt.Append // Resumed transfers verify the full stage before rename.
+		if errors.As(err, &status) && status.FxCode() == sftp.ErrSSHFxOpUnsupported {
+			// Servers without the fsync extension still get read-back
+			// verification of the whole stage before publication (Q87).
+			verify = !opt.Append
 			err = nil
 		}
 	}

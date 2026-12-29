@@ -29,6 +29,16 @@ func (s *API) containerExecute(ctx context.Context, who policy.ClientInfo, req w
 	if c == nil {
 		return nil, errcode.New(errcode.CodeUnavailable, "container services are not available")
 	}
+	// Transport selects the adapter. The default remains the CLI path used by
+	// remote hosts; "native" is the independently authorised local engine API
+	// (Q100, Q140) and never falls back to the CLI.
+	switch transport := strings.TrimSpace(req.Transport); transport {
+	case "", "cli":
+	case "native":
+		return s.containerNativeExecute(ctx, who, req)
+	default:
+		return nil, errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("unsupported container transport %q", transport))
+	}
 	action := strings.TrimSpace(req.Action)
 	resp := &wire.ContainerResponse{}
 	var err error

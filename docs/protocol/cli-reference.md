@@ -38,3 +38,9 @@ mssh capture export cap1 --output diagnosis.zip
 ## 07b / 12a 已实现的日志监听命令
 
 [使用和恢复步骤](../usage.md#持续监听和恢复)。`log watch status ID` 对应 Daemon 的 `stats`，`checkpoint ID --checkpoint NAME` 对应 `save_checkpoint`。也可以直接传 `stats`、`save_checkpoint` 或 `load_checkpoint`。`events ID --since-seq N --limit M` 按序号分页，`--max` 在启动时设置缓冲事件数。客户端分页游标与文件检查点独立。
+
+## 14–16 已实现的变更计划与审计查询命令
+
+- `mssh plan create --source PATH --to PATH [--recursive] [--include GLOB] --kind sync` 预览并冻结同步计划，返回计划 ID、差异和审批引用；`mssh plan show|apply|cancel ID` 与 `mssh plan list` 共用同一计划。执行前复核配置修订、策略与被冻结计划内容绑定的审批；执行与取消并发只有一个终态，过期计划返回 `PLAN_EXPIRED`，重复执行或终态冲突返回 `PLAN_CONFLICT`，他人计划返回 `PLAN_NOT_FOUND`。
+- `mssh audit query` 通过 Daemon 的 `audit.query` 按 `--since`、`--until`、`--class`、`--client`、`--action`、`--host`、`--task`、`--session`、`--approval`、`--plan`、`--correlation`、`--request`、`--decision`、`--result` 过滤，并以 `--offset`、`--limit` 分页（默认 50，上限 200）。已验证人类客户端可查询授权范围内全部记录，非人类客户端只能查询自己产生的记录，筛选他人客户端直接返回 `PERMISSION_DENIED`。查询结果再次经过脱敏且不包含审计存储的序号、哈希链或文件路径；`mssh_audit` 也没有导出动作。
+- 本地 `mssh audit export`/`verify` 仍是人工本机命令，不属于 `mssh_audit` 的查询能力，不能借此导出原始审计库。

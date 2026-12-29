@@ -62,10 +62,10 @@ var presets = map[string][]string{
 	PresetMinimal:    {ToolDiscover, ToolSession, ToolTask, ToolApprovalStatus},
 	PresetDebug:      {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer},
 	PresetDiagnosis:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer},
-	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
+	PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolPlan, ToolAudit, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 	PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer},
 	PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolCluster, ToolTunnel},
-	PresetFull:       {ToolHost, ToolCredentialList, ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
+	PresetFull:       {ToolHost, ToolCredentialList, ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolPlan, ToolAudit, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 }
 
 // Presets lists the known preset names.
@@ -653,6 +653,8 @@ func catalog() map[string]toolDef {
 	diagnosticCatalog(c)
 	fileCatalog(c)
 	transferCatalog(c)
+	auditCatalog(c)
+	planCatalog(c)
 	containerCatalog(c)
 	clusterCatalog(c)
 	automationCatalog(c)
@@ -680,6 +682,22 @@ func (s *Server) toolDiscover(ctx context.Context, args map[string]json.RawMessa
 		names := s.Tools()
 		tools := make([]string, 0, len(names))
 		tools = append(tools, names...)
+		// Examples reference only tools published by this preset, so the
+		// overview never suggests a call the client cannot make.
+		examples := []string{}
+		published := make(map[string]bool, len(names))
+		for _, n := range names {
+			published[n] = true
+		}
+		if published[ToolDiscover] {
+			examples = append(examples, `{"name":"mssh_discover","arguments":{"action":"overview"}}`)
+		}
+		if published[ToolExec] && published[ToolTask] {
+			examples = append(examples, `{"name":"mssh_exec","arguments":{"session_id":"s-...","command":"pwd"}}`)
+		}
+		if published[ToolTask] {
+			examples = append(examples, `{"name":"mssh_task","arguments":{"action":"output","task_id":"t-..."}}`)
+		}
 		return map[string]any{
 			"server":     st.Version,
 			"mode":       st.Mode,
@@ -689,17 +707,23 @@ func (s *Server) toolDiscover(ctx context.Context, args map[string]json.RawMessa
 			"preset":     s.opts.Preset,
 			"limits":     map[string]any{"note": "concurrency limits are enforced by the daemon; see daemon.status"},
 			"principles": []string{"approvals are decided by humans only", "credentials are referenced by name", "discover grants nothing"},
-			"examples":   []string{`{"name":"mssh_exec","arguments":{"session_id":"s-...","command":"pwd"}}`, `{"name":"mssh_task","arguments":{"action":"output","task_id":"t-..."}}`},
+			"examples":   examples,
 		}, nil, nil
 	case "describe":
-		return describeTool(in.Query)
+		return s.describeTool(in.Query)
 	case "search":
-		return searchCatalog(in.Query)
+		return s.searchCatalog(in.Query)
 	}
 	return nil, nil, errcode.New(errcode.CodeInvalidArgument, "action must be overview, describe or search")
 }
 
-func describeTool(name string) (any, map[string]any, error) {
+// describeTool describes one tool published by the effective preset. Tools
+// outside the preset are not part of the client's capability set and are
+// reported as absent (Q152: discover never widens what a client can call).
+func (s *Server) describeTool(name string) (any, map[string]any, error) {
+	if !containsTool(s.Tools(), name) {
+		return nil, nil, errcode.New(errcode.CodeNotFound, "no such tool")
+	}
 	def, ok := catalog()[name]
 	if !ok {
 		return nil, nil, errcode.New(errcode.CodeNotFound, "no such tool")
@@ -707,11 +731,16 @@ func describeTool(name string) (any, map[string]any, error) {
 	return map[string]any{"name": def.name, "description": def.desc, "input_schema": def.schema}, nil, nil
 }
 
-func searchCatalog(q string) (any, map[string]any, error) {
+// searchCatalog searches only the tools published by the effective preset.
+func (s *Server) searchCatalog(q string) (any, map[string]any, error) {
 	q = strings.ToLower(strings.TrimSpace(q))
 	out := []map[string]any{}
-	for _, n := range sortedToolNames() {
-		def := catalog()[n]
+	cat := catalog()
+	for _, n := range s.Tools() {
+		def, ok := cat[n]
+		if !ok {
+			continue
+		}
 		if q == "" || strings.Contains(strings.ToLower(def.name+" "+def.desc), q) {
 			out = append(out, map[string]any{"name": def.name, "description": def.desc})
 		}
@@ -719,14 +748,41 @@ func searchCatalog(q string) (any, map[string]any, error) {
 	return map[string]any{"results": out}, nil, nil
 }
 
-func sortedToolNames() []string {
-	c := catalog()
-	out := make([]string, 0, len(c))
-	for n := range c {
-		out = append(out, n)
+// actionAllowed reports whether the tool's published action enum lists the
+// given action. Handlers use it so a schema-only enum is also enforced at
+// call time (Q153).
+func actionAllowed(tool, action string) bool {
+	def, ok := catalog()[tool]
+	if !ok {
+		return false
 	}
-	sort.Strings(out)
-	return out
+	props, ok := def.schema["properties"].(map[string]any)
+	if !ok {
+		return false
+	}
+	prop, ok := props["action"].(map[string]any)
+	if !ok {
+		return false
+	}
+	enum, ok := prop["enum"].([]string)
+	if !ok {
+		return false
+	}
+	for _, v := range enum {
+		if v == action {
+			return true
+		}
+	}
+	return false
+}
+
+func containsTool(names []string, name string) bool {
+	for _, n := range names {
+		if n == name {
+			return true
+		}
+	}
+	return false
 }
 
 func (s *Server) toolConnect(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {

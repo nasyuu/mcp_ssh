@@ -54,6 +54,9 @@ type Options struct {
 	Su          map[string]SuProfile // key: target user name
 	DisableSFTP bool
 	DisableExec bool
+	// DisableForwarding rejects direct-tcpip channels, exercising a jump host
+	// that offers no relay capability (Q91).
+	DisableForwarding bool
 	// SFTPRoot is the directory the sftp view is rooted at. Empty roots the
 	// view at the session user's home (remote "/" is the home directory);
 	// a non-empty path gives every user the same view (remote "/" is
@@ -431,6 +434,10 @@ func (s *Server) handleTCPIP(nch ssh.NewChannel) {
 		_ = nch.Reject(ssh.ConnectionFailed, "bad payload")
 		return
 	}
+	if s.opts.DisableForwarding {
+		_ = nch.Reject(ssh.Prohibited, "port forwarding is disabled")
+		return
+	}
 	target := net.JoinHostPort(payload.Addr, fmt.Sprint(payload.Port))
 	ip := net.ParseIP(payload.Addr)
 	if ip == nil || !ip.IsLoopback() {
@@ -664,10 +671,10 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 			_ = ch.Close()
 			return
 		}
-		cmd.Stdin = stdinR
-		cmd.Stdout = ch
-		cmd.Stderr = ch
-		if err := cmd.Start(); err != nil {
+		// stderr goes out as SSH extended data, not mixed into stdout, so
+		// clients see the same streams as with a real sshd.
+		stderrR, stderrW, serr := os.Pipe()
+		if serr != nil {
 			_ = stdinR.Close()
 			_ = stdinW.Close()
 			_ = start.Reply(false, nil)
@@ -675,10 +682,30 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 			_ = ch.Close()
 			return
 		}
+		cmd.Stdin = stdinR
+		cmd.Stdout = ch
+		cmd.Stderr = stderrW
+		if err := cmd.Start(); err != nil {
+			_ = stdinR.Close()
+			_ = stdinW.Close()
+			_ = stderrR.Close()
+			_ = stderrW.Close()
+			_ = start.Reply(false, nil)
+			_ = ch.CloseWrite()
+			_ = ch.Close()
+			return
+		}
 		_ = stdinR.Close()
+		_ = stderrW.Close()
 		go func() {
 			_, _ = io.Copy(stdinW, ch)
 			_ = stdinW.Close()
+		}()
+		stderrDone := make(chan struct{})
+		go func() {
+			_, _ = io.Copy(ch.Stderr(), stderrR)
+			_ = stderrR.Close()
+			close(stderrDone)
 		}()
 		sess.mu.Lock()
 		sess.execPid = cmd.Process.Pid
@@ -689,6 +716,7 @@ func (sess *session) runShell(start *ssh.Request, ch ssh.Channel, pi *ptyInfo, e
 		// A client may send a signal immediately after the start reply.
 		_ = start.Reply(true, nil)
 		err := cmd.Wait()
+		<-stderrDone
 		sess.mu.Lock()
 		sess.execPid = 0
 		sess.mu.Unlock()
