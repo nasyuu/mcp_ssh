@@ -685,14 +685,14 @@ func (s *API) sessionRoutes() {
 		}
 		return s.handoverRequest(who, p)
 	})
-	s.route("handover.status", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("handover.status", false, func(_ context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			SessionID string `json:"session_id"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.handoverStatus(p.SessionID)
+		return s.handoverStatus(who, p.SessionID)
 	})
 	s.route("handover.cancel", false, func(_ context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
@@ -769,6 +769,9 @@ func (s *API) sessionList(ctx context.Context, who policy.ClientInfo, f wire.Ses
 	clients := s.clientIndex(ctx)
 	out := make([]wire.SessionInfo, 0, len(recs))
 	for _, rec := range recs {
+		if err := mgr.CheckAccess(rec.ID, who); err != nil {
+			continue
+		}
 		sess, err := mgr.Get(rec.ID)
 		if err != nil {
 			continue
@@ -781,6 +784,9 @@ func (s *API) sessionList(ctx context.Context, who policy.ClientInfo, f wire.Ses
 func (s *API) sessionGet(ctx context.Context, who policy.ClientInfo, id string) (*wire.SessionInfo, error) {
 	sess, err := s.liveSession(id)
 	if err != nil {
+		return nil, err
+	}
+	if err := s.a.Sessions().CheckAccess(sess.Snapshot().ID, who); err != nil {
 		return nil, err
 	}
 	info := s.sessionInfo(sess, who, s.clientIndex(ctx))
@@ -954,7 +960,7 @@ func (s *API) handoverRequest(who policy.ClientInfo, req wire.HandoverRequest) (
 	return &info, nil
 }
 
-func (s *API) handoverStatus(id string) ([]wire.ControlRequestInfo, error) {
+func (s *API) handoverStatus(who policy.ClientInfo, id string) ([]wire.ControlRequestInfo, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "session_id is required")
 	}
@@ -963,6 +969,9 @@ func (s *API) handoverStatus(id string) ([]wire.ControlRequestInfo, error) {
 		if errcode.Code(err) == errcode.CodeNotFound {
 			return nil, notFound("session " + id + " not found")
 		}
+		return nil, err
+	}
+	if err := mgr.CheckAccess(session.ID(id), who); err != nil {
 		return nil, err
 	}
 	reqs := mgr.ControlRequests(session.ID(id))

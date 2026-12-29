@@ -225,7 +225,7 @@ func (s *Service) dial(ctx context.Context, spec string, call host.Call, client 
 	case policy.Allow:
 	}
 
-	key := poolKey(target)
+	key := poolKey(target, client)
 	pool := s.opts.Pool
 	if !pooled {
 		pool = nil
@@ -245,8 +245,8 @@ func (s *Service) dial(ctx context.Context, spec string, call host.Call, client 
 	if err != nil {
 		return nil, classifyDial(err)
 	}
-	if pool != nil {
-		pool.Track(key, conn)
+	if pool != nil && !pool.Track(key, conn) {
+		return nil, errcode.New(errcode.CodeUnavailable, "connection limit reached for host")
 	}
 	return s.wrap(target, conn, key, decision, pool), nil
 }
@@ -324,8 +324,10 @@ func classifyDial(err error) error {
 	return errcode.Wrap(errcode.CodeConnectionFailed, "", err)
 }
 
-// poolKey derives the reuse key from the resolved target and its path.
-func poolKey(target *host.Target) connpool.Key {
+// poolKey derives the reuse key from the resolved target, its path, and the
+// caller's identity so connections with different effective permissions are
+// never shared.
+func poolKey(target *host.Target, client policy.ClientInfo) connpool.Key {
 	path := make([]string, 0, 4)
 	for _, hop := range target.Hops {
 		path = append(path, hop.Name+"/"+hop.Params.User)
@@ -334,6 +336,12 @@ func poolKey(target *host.Target) connpool.Key {
 	if p := target.Params.Permissions; p != (config.Permissions{}) {
 		if b, err := json.Marshal(p); err == nil {
 			perms = string(b)
+		}
+	}
+	if principal := client.Principal(); principal != "" {
+		perms += "|client=" + principal
+		if client.Human {
+			perms += "|human=1"
 		}
 	}
 	return connpool.Key{Address: target.Address, Port: target.Params.Port, User: target.Params.User, Path: strings.Join(path, " -> "), Permissions: perms}

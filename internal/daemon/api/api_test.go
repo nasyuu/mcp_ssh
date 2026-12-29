@@ -251,10 +251,14 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 
 	var list []wire.SessionInfo
 	mustCall(t, h.mcp, ctx, "session.list", wire.SessionFilter{Host: "node"}, &list)
+	if len(list) != 0 {
+		t.Fatalf("cross-agent session.list must be isolated, got %+v", list)
+	}
+	mustCall(t, h.cli, ctx, "session.list", wire.SessionFilter{Host: "node"}, &list)
 	if len(list) != 1 || list[0].ID != sess.ID {
 		t.Fatalf("session.list = %+v", list)
 	}
-	mustCall(t, h.mcp, ctx, "session.list", wire.SessionFilter{Status: "closed"}, &list)
+	mustCall(t, h.cli, ctx, "session.list", wire.SessionFilter{Status: "closed"}, &list)
 	if len(list) != 0 {
 		t.Fatalf("closed filter = %+v", list)
 	}

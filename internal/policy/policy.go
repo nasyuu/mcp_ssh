@@ -333,7 +333,12 @@ func (e *Engine) decide(req Request) Decision {
 	}
 
 	// Shell level (Q126): readonly issues no shell; L3 needs approval in debug.
+	// Enforce the configured security.allow_shell ceiling before mode rules.
 	if req.Action == ActionTaskExec || req.Action == ActionSessionWrite {
+		if req.Shell != "" && e.cfg.Security.AllowShell != "" && shellRank(req.Shell) > shellRank(ShellLevel(e.cfg.Security.AllowShell)) {
+			d.Effect, d.Reason = Deny, fmt.Sprintf("shell level %s exceeds security.allow_shell (%s)", req.Shell, e.cfg.Security.AllowShell)
+			return d
+		}
 		lvl := shellPolicy(e.cfg.Mode, req.Shell)
 		if lvl == Deny {
 			d.Effect, d.Reason = Deny, fmt.Sprintf("shell level %s is not available in %s mode", req.Shell, e.cfg.Mode)

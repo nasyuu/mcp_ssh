@@ -180,14 +180,14 @@ func TestCoverageConnectReferenceHelpers(t *testing.T) {
 			Permissions: config.Permissions{Sudo: true, AgentForward: true},
 		},
 		Hops: []*host.Target{{Name: "jump", Params: host.Params{User: "juser"}}},
-	})
+	}, policy.ClientInfo{})
 	if key.Address != "127.0.0.1" || key.Port != 2222 || key.User != "buser" || key.Path != "jump/juser" {
 		t.Fatalf("poolKey = %+v", key)
 	}
 	if key.Permissions == "" || !strings.Contains(key.Permissions, `"sudo":true`) || !strings.Contains(key.Permissions, `"agent_forward":true`) {
 		t.Fatalf("poolKey permissions = %q", key.Permissions)
 	}
-	if plain := poolKey(&host.Target{Address: "10.0.0.1", Params: host.Params{User: "u"}}); plain.Permissions != "" {
+	if plain := poolKey(&host.Target{Address: "10.0.0.1", Params: host.Params{User: "u"}}, policy.ClientInfo{}); plain.Permissions != "" {
 		t.Fatalf("plain poolKey permissions = %q", plain.Permissions)
 	}
 
