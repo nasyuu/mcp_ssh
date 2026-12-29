@@ -53,18 +53,19 @@ make acceptance                                 # 9 套件全部 PASS
 | session | PASS | 462 | 0 | 0 |
 | transfer | PASS | 65 | 0 | 1 |
 | log | PASS | 184 | 0 | 1 |
-| container | PASS | 93 | 0 | 3 |
+| container | PASS | 95 | 0 | 3 |
 | k8s | PASS | 101 | 0 | 3 |
 | mcp | PASS | 47 | 0 | 2 |
 | security | PASS | 407 | 0 | 3 |
 | performance | PASS（基准采集，无断言用例） | 0 | 0 | 0 |
-| **合计** | **9/9 PASS** | **1496** | **0** | **13** |
+| **合计** | **9/9 PASS** | **1498** | **0** | **13** |
 
-- 用例总数 1509（通过 1496、失败 0、跳过 13）；环境限制未验证项 11 条，详见验收报告。
+- 用例总数 1511（通过 1498、失败 0、跳过 13）；环境限制未验证项 11 条，详见验收报告。
 - 跳过项均为平台/环境前提不满足（如 Windows 管道、非 Darwin 钥匙串、缺少原生 daemon），未标记 PASS。
 - 本轮修复并测试：`internal/cluster` 新增 1150 余行测试（Probe/Context/Namespace、Pod 解析、日志/Exec、Apply/Diff/Patch/Scale/Rollout/Delete/Wait、ConfigMap 编辑/冲突/比较、Secret 元数据、Helm、Kustomize、工作负载检查、失败采集、ConfigMap 引用、Pod 诊断）；伴随修复 Get 缺 metadata 时 panic、重复 `-n` 参数、CheckWorkloads 大小写资源类型、ConfigMap immutable 解析、诊断重复执行 `kubectl top`、Get 空 metadata；`internal/cluster` 覆盖率由 0.0% 提升到 66.6%（`go test -cover` 单包口径）。
 - 覆盖补强（e6ecf82、b8e5982）：`internal/policy` 增加规则匹配/时间窗/Shell 权限/策略编译与特权拒绝用例，覆盖率 83.6%→100.0%；`internal/config` 增加 loader/env/CLI 覆盖、YAML Duration 与校验分支用例，覆盖率 83.6%→91.0%，并修复 `Loader.ChangedSince` 对 builtin/env/CLI 合成层来源比较不一致导致每次都判定变化的问题；`internal/tui` 增加全部视图渲染、按键流、操作/审批错误与终端检查用例，覆盖率 48.6%→89.5%。本轮改动包 `-race` 与 `golangci-lint` 通过。
-- Q104 容器进程与采样补强：`internal/container` 新增 `Processes`（docker/nerdctl `top -eo`、podman 描述符，空结果标记 `Missing`）与有界 `StatsSeries`（1–60 样本、间隔、上下文取消、缺失字段汇总）；应用层对进程 Args 脱敏并新增 `container.processes`/`container.samples`，接入 daemon API、MCP 与 CLI；`internal/container`、`internal/app`、`internal/daemon/api`、`internal/mcpserver`、`internal/cli` 测试与 `-race` 通过，daemon API 端到端断言进程脱敏与采样。
+- Q104 容器进程与采样补强（提交 1fb4f16）：`internal/container` 新增 `Processes`（docker/nerdctl `top -eo`、podman 描述符，空结果标记 `Missing`）与有界 `StatsSeries`（1–60 样本、间隔、上下文取消、缺失字段汇总）；应用层对进程 Args 脱敏并新增 `container.processes`/`container.samples`，接入 daemon API、MCP 与 CLI；`internal/container`、`internal/app`、`internal/daemon/api`、`internal/mcpserver`、`internal/cli` 测试与 `-race` 通过，daemon API 端到端断言进程脱敏与采样。
+- Q105 挂载与网络补强（提交 d8427c7）：`internal/container` 新增 `MountLookup`（按来源/卷名/目标匹配并汇总容器与挂载，缺失字段/参数校验）与 `Networks`（解析运行时网络列表，缺失 ID/Name/Driver/Scope 记入 `Missing`）；应用层 `ContainerMounts`/`Networks` 走 `container.read` 策略并脱敏，wire/daemon API/MCP/CLI 接入 `mounts.lookup`、`networks.list`、`container mounts/networks`；容器/应用/API/MCP 测试通过，`internal/container` 覆盖率 75.1%。
 - 工程工具链：`gofmt`、`go vet`、`golangci-lint` 0 issues；全量 `go test ./...` 通过；改动包 `-race` 通过。
 
 ## 4. 需求追踪矩阵
@@ -75,7 +76,7 @@ make acceptance                                 # 9 套件全部 PASS
 ## 5. 覆盖率报告（Q201）
 
 - 证据：`docs/reports/phase-14/coverage.txt`；命令 `./scripts/coverage.sh`（`go test -count=1 -coverprofile -covermode=atomic ./...`，Go 语句覆盖率口径，不含生成代码/测试文件）。
-- 实测总计：**22943/33649 语句 = 68.2%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
+- 实测总计：**23092/33837 语句 = 68.2%**（详见 `coverage.txt` 末行 total），低于 Q201 总体 85% 目标 → **NOT MET**，不伪造 PASS。
 - 分模块达成情况：
 
 | 模块 | Q201 目标 | 实测 | 结论 |
@@ -83,7 +84,7 @@ make acceptance                                 # 9 套件全部 PASS
 | policy / redact | ≥95% | policy 100.0% / redact 97.4% | 均达标 |
 | session / task / config | ≥90% | 73.4% / 93.2% / 91.0% | task、config 达标；session 未达 |
 | files / transfer / log / SSH / MCP | ≥85% | 57.5% / 69.5% / logsource 70.6%、logwatch 80.2% / sshx 81.0% / mcpserver 72.1% | 均未达 |
-| CLI / container / cluster | ≥80% | 42.8% / 72.3% / 66.6% | 均未达 |
+| CLI / container / cluster | ≥80% | 42.8% / 75.1% / 66.6% | 均未达 |
 | TUI | ≥70% | 89.5% | 达标 |
 | 总体 | ≥85% | 68.2% | 未达 |
 
@@ -118,7 +119,7 @@ make acceptance                                 # 9 套件全部 PASS
 3. **Q216–Q218 Agent 模型与六客户端原生评测未验证**，见第 7 节。
 4. 真实 Linux/Windows 原生运行、多 Shell 矩阵、系统钥匙串、服务注册、正式签名私钥、在线发布服务器：NOT VERIFIED（macOS 本机隔离夹具无法覆盖）。
 5. 真实 Docker/Podman/containerd 守护进程、真实 Kubernetes/Helm/Kustomize 集群部署失败与回滚：NOT VERIFIED（假 Runner 测试已验证参数与编排）。
-6. 已知功能缺口（来自任务进度表）：Q38/Q41 stdin/PTY 任务；Q92 容器/Pod 文件接口未接入文件门面；Q103 持久容器 Shell/交接层级；Q105 挂载反查与网络列举；Q100 容器本地原生 API 独立授权；Q98 K8s/K3s/RKE2/OpenShift 探测；SCP/rsync/容器传输通道、一对多/多对一与多跳逐跳能力；容器持久 Shell 与探针；真实远端服务操作。上述能力未实现或仅部分实现，不能宣称已交付。
+6. 已知功能缺口（来自任务进度表）：Q38/Q41 stdin/PTY 任务；Q92 容器/Pod 文件接口未接入文件门面；Q103 持久容器 Shell/交接层级；Q100 容器本地原生 API 独立授权；Q98 K8s/K3s/RKE2/OpenShift 探测；SCP/rsync/容器传输通道、一对多/多对一与多跳逐跳能力；容器持久 Shell 与探针；真实远端服务操作。上述能力未实现或仅部分实现，不能宣称已交付。
 7. 原型遗留：`sshtest` 在 Windows 为存根；macOS `security` stdin 交互模式需目标版本复核。
 
 ## 10. 独立验收说明
