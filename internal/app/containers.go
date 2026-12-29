@@ -26,10 +26,12 @@ type Containers struct {
 	a         *App
 	mu        sync.Mutex
 	detectors map[string]*container.Detector
+	shellMu   sync.Mutex
+	shells    map[string]*containerShell
 }
 
 func newContainers(a *App) *Containers {
-	return &Containers{a: a, detectors: map[string]*container.Detector{}}
+	return &Containers{a: a, detectors: map[string]*container.Detector{}, shells: map[string]*containerShell{}}
 }
 
 // Containers returns the application's container facade.
@@ -130,6 +132,7 @@ type containerSession struct {
 	client  *container.Client
 	runner  container.Runner
 	host    string
+	runtime string
 	release func()
 }
 
@@ -162,13 +165,13 @@ func (c *Containers) openRuntime(ctx context.Context, client policy.ClientInfo, 
 			release()
 			return nil, errcode.New(errcode.CodeInvalidArgument, "unsupported container runtime "+runtimeName)
 		}
-		return &containerSession{client: container.NewClient(runtimeName, runner), runner: runner, host: hostName, release: release}, nil
+		return &containerSession{client: container.NewClient(runtimeName, runner), runner: runner, host: hostName, runtime: runtimeName, release: release}, nil
 	}
 	det := c.detector(hostName, runner)
 	probes := det.Detect(ctx, hostName)
 	for _, p := range probes {
 		if p.Available {
-			return &containerSession{client: container.NewClient(p.Runtime, runner), runner: runner, host: hostName, release: release}, nil
+			return &containerSession{client: container.NewClient(p.Runtime, runner), runner: runner, host: hostName, runtime: p.Runtime, release: release}, nil
 		}
 	}
 	release()

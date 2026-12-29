@@ -402,6 +402,9 @@ func (a *App) Close() error {
 		if a.forward != nil {
 			a.forward.CloseTunnels()
 		}
+		if a.containers != nil {
+			a.containers.CloseShells()
+		}
 		if a.sessions != nil {
 			_ = a.sessions.Close()
 		}

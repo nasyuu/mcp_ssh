@@ -62,6 +62,42 @@ func TestContainerToolFlattensRunAndDispatches(t *testing.T) {
 		t.Fatalf("networks request = %+v, res %+v", f.containerReq, res)
 	}
 
+	f.containerResp = wire.ContainerResponse{Shell: &container.ShellInfo{ID: "csh-1", Container: "web", Owner: "agent"}}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{
+		"action": "container.shell.open", "host": "node", "id": "web", "shell": "/bin/bash",
+		"user": "app", "work_dir": "/srv", "env": []string{"A=1"}, "rows": 40, "cols": 120, "no_tty": true,
+	})
+	if !res.OK || f.containerReq.Action != "container.shell.open" || f.containerReq.Shell == nil {
+		t.Fatalf("shell open request = %+v, res %+v", f.containerReq, res)
+	}
+	if sh := f.containerReq.Shell; sh.Container != "web" || sh.User != "app" || sh.WorkDir != "/srv" || sh.Env["A"] != "1" || sh.Rows != 40 || sh.Cols != 120 || !sh.NoTTY {
+		t.Fatalf("shell options = %+v", sh)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.info", "shell_id": "csh-1"})
+	if !res.OK || f.containerReq.ShellID != "csh-1" {
+		t.Fatalf("shell info request = %+v, res %+v", f.containerReq, res)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.input", "shell_id": "csh-1", "input_base64": "aGVsbG8K"})
+	if !res.OK || f.containerReq.ShellID != "csh-1" || string(f.containerReq.Input) != "hello\n" {
+		t.Fatalf("shell input request = %+v, res %+v", f.containerReq, res)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.handover", "shell_id": "csh-1", "to": "bob", "force": true})
+	if !res.OK || f.containerReq.To != "bob" || !f.containerReq.Force {
+		t.Fatalf("shell handover request = %+v, res %+v", f.containerReq, res)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.resize", "shell_id": "csh-1", "rows": 30, "cols": 90})
+	if !res.OK || f.containerReq.Rows != 30 || f.containerReq.Cols != 90 {
+		t.Fatalf("shell resize request = %+v, res %+v", f.containerReq, res)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.input", "shell_id": "csh-1", "input_base64": "%%%"})
+	if res.OK || res.Error == nil || res.Error.Code != errcode.CodeInvalidArgument {
+		t.Fatalf("bad base64 accepted: %+v", res)
+	}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.shell.close"})
+	if res.OK || res.Error == nil || res.Error.Code != errcode.CodeInvalidArgument {
+		t.Fatalf("missing shell_id accepted: %+v", res)
+	}
+
 	// Backend errors surface with their code and the tool never silently succeeds.
 	f.containerErr = errcode.New(errcode.CodePermissionDenied, "denied by policy")
 	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "compose.up", "compose": map[string]any{"project": "app", "file": "/srv/app/compose.yaml"}})

@@ -27,6 +27,19 @@ case "$1 $2" in
   "network ls") echo '{"ID":"n1","Name":"bridge","Driver":"bridge","Scope":"local"}' ;;
   "stats --no-stream") echo '{"Name":"web","CPUPerc":"1.00%","MemUsage":"1MiB / 10MiB","MemPerc":"10%","NetIO":"1kB / 2kB","BlockIO":"0B / 0B","PIDs":"3"}' ;;
   "top web") printf 'PID PPID USER STAT ELAPSED %%CPU %%MEM COMMAND\n1 0 root S 00:01 0.0 0.1 /bin/sh\n42 1 app R 00:00 1.5 2.0 worker --token=topsecret\n' ;;
+  "exec "*)
+    shift
+    while [ "$#" -gt 0 ]; do
+      case "$1" in
+        -i|-t) shift ;;
+        -u|-w|-e) shift 2 ;;
+        --) shift; break ;;
+        *) break ;;
+      esac
+    done
+    shift || exit 0
+    exec "$@"
+    ;;
   *) echo "" ;;
 esac
 `
@@ -99,6 +112,64 @@ func TestContainerRouteEndToEnd(t *testing.T) {
 	}
 	if len(networks.Networks) != 1 || networks.Networks[0].Name != "bridge" || networks.Networks[0].Driver != "bridge" {
 		t.Fatalf("networks = %+v", networks.Networks)
+	}
+
+	// Persistent container shells: open, type, observe, resize and hand over
+	// without restarting the container process (Q103).
+	var opened wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{
+		Action: "container.shell.open", Host: "local", ID: "web",
+		Shell: &container.ShellOptions{Env: map[string]string{"TOKEN": "topsecret"}, Rows: 24, Cols: 80},
+	}, &opened); err != nil {
+		t.Fatalf("shell.open: %v", err)
+	}
+	if opened.Shell == nil || !strings.HasPrefix(opened.Shell.ID, "csh-") || opened.Shell.Owner != "agent-a" {
+		t.Fatalf("opened shell = %+v", opened.Shell)
+	}
+	shellID := opened.Shell.ID
+	if strings.Contains(strings.Join(opened.Shell.Env, " "), "topsecret") {
+		t.Fatalf("shell env was not redacted: %+v", opened.Shell.Env)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{
+		Action: "container.shell.input", ShellID: shellID, Input: []byte("echo API-$((20+3))\n"),
+	}, &wire.ContainerResponse{}); err != nil {
+		t.Fatalf("shell.input: %v", err)
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	var state wire.ContainerResponse
+	for {
+		if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.info", ShellID: shellID}, &state); err != nil {
+			t.Fatalf("shell.info: %v", err)
+		}
+		if state.Shell != nil && strings.Contains(state.Shell.Screen, "API-23") {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("shell screen = %+v", state.Shell)
+		}
+		time.Sleep(25 * time.Millisecond)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.resize", ShellID: shellID, Rows: 30, Cols: 100}, &wire.ContainerResponse{}); err != nil {
+		t.Fatalf("shell.resize: %v", err)
+	}
+	var listed wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.list"}, &listed); err != nil {
+		t.Fatalf("shell.list: %v", err)
+	}
+	if len(listed.Shells) != 1 || listed.Shells[0].ID != shellID || listed.Shells[0].Rows != 30 || listed.Shells[0].Cols != 100 {
+		t.Fatalf("shell.list = %+v", listed.Shells)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.handover", ShellID: shellID, To: "bob"}, &wire.ContainerResponse{}); err != nil {
+		t.Fatalf("shell.handover: %v", err)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.info", ShellID: shellID}, &state); err != nil || state.Shell.Owner != "bob" {
+		t.Fatalf("after handover = %+v, err %v", state.Shell, err)
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.input", ShellID: shellID, Input: []byte("id\n")}, &wire.ContainerResponse{}); err == nil {
+		t.Fatalf("input by a non-owner succeeded")
+	}
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.shell.info", ShellID: "csh-missing"}, &wire.ContainerResponse{}); err == nil {
+		t.Fatalf("missing shell was accepted")
 	}
 
 	// Privileged container requests are denied unless explicitly granted.

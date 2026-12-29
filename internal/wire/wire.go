@@ -607,25 +607,32 @@ type FileRestoreRequest struct {
 // ContainerRequest is the unified request for runtime probing, container
 // lifecycle/exec, images and Compose. Action selects the operation.
 type ContainerRequest struct {
-	Host       string                 `json:"host,omitempty"`
-	Runtime    string                 `json:"runtime,omitempty"`
-	Action     string                 `json:"action"`
-	All        bool                   `json:"all,omitempty"`
-	ID         string                 `json:"id,omitempty"`
-	Ref        string                 `json:"ref,omitempty"`
-	Path       string                 `json:"path,omitempty"`
-	Source     string                 `json:"source,omitempty"`
-	Tail       int                    `json:"tail,omitempty"`
-	Timestamps bool                   `json:"timestamps,omitempty"`
-	Run        *container.RunRequest  `json:"run,omitempty"`
-	Args       map[string]any         `json:"args,omitempty"`
-	Command    []string               `json:"command,omitempty"`
-	Exec       *container.ExecOptions `json:"exec,omitempty"`
-	Compose    *container.ComposeFile `json:"compose,omitempty"`
-	Services   []string               `json:"services,omitempty"`
-	Count      int                    `json:"count,omitempty"`
-	IntervalMS int                    `json:"interval_ms,omitempty"`
-	ApprovalID string                 `json:"approval_id,omitempty"`
+	Host       string                  `json:"host,omitempty"`
+	Runtime    string                  `json:"runtime,omitempty"`
+	Action     string                  `json:"action"`
+	All        bool                    `json:"all,omitempty"`
+	ID         string                  `json:"id,omitempty"`
+	Ref        string                  `json:"ref,omitempty"`
+	Path       string                  `json:"path,omitempty"`
+	Source     string                  `json:"source,omitempty"`
+	Tail       int                     `json:"tail,omitempty"`
+	Timestamps bool                    `json:"timestamps,omitempty"`
+	Run        *container.RunRequest   `json:"run,omitempty"`
+	Args       map[string]any          `json:"args,omitempty"`
+	Command    []string                `json:"command,omitempty"`
+	Exec       *container.ExecOptions  `json:"exec,omitempty"`
+	Compose    *container.ComposeFile  `json:"compose,omitempty"`
+	Services   []string                `json:"services,omitempty"`
+	Count      int                     `json:"count,omitempty"`
+	IntervalMS int                     `json:"interval_ms,omitempty"`
+	Shell      *container.ShellOptions `json:"shell,omitempty"`
+	ShellID    string                  `json:"shell_id,omitempty"`
+	To         string                  `json:"to,omitempty"`
+	Force      bool                    `json:"force,omitempty"`
+	Input      []byte                  `json:"input,omitempty"`
+	Rows       int                     `json:"rows,omitempty"`
+	Cols       int                     `json:"cols,omitempty"`
+	ApprovalID string                  `json:"approval_id,omitempty"`
 }
 
 // ContainerResponse carries the result of one ContainerRequest action.
@@ -648,6 +655,8 @@ type ContainerResponse struct {
 	Loaded     string                        `json:"loaded,omitempty"`
 	Projects   []container.ComposeProject    `json:"projects,omitempty"`
 	Compose    *container.ComposeConfig      `json:"compose,omitempty"`
+	Shell      *container.ShellInfo          `json:"shell,omitempty"`
+	Shells     []container.ShellInfo         `json:"shells,omitempty"`
 }
 
 // --- cluster and port forwarding (Phase 10) -------------------------------

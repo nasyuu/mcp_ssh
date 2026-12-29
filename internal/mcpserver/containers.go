@@ -2,7 +2,9 @@ package mcpserver
 
 import (
 	"context"
+	"encoding/base64"
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	"mssh/internal/container"
@@ -17,8 +19,8 @@ const ToolContainer = "mssh_container"
 func containerCatalog(c map[string]toolDef) {
 	schema := NewSchema("Container runtimes (Docker, Podman, nerdctl with Compose): probe runtimes, list/inspect/stats/sample/processes/logs/run/create/start/stop/restart/pause/unpause/kill/rename/remove containers, exec commands, manage images (list, inspect, history, pull, push, tag, remove, save, load) and Compose projects (list, validate, config, up, down, restart, stop, logs). "+
 		"Policy actions container.read/write/exec/privileged, image.read/write and compose.read/write apply; privileged containers, sensitive mounts and secret-like environment variables need an explicit container.privileged grant.").
-		Prop("action", "string", "probe, containers.list, container.inspect, mounts.lookup, networks.list, container.stats, container.samples, container.processes, container.logs, container.run, container.create, container.start, container.stop, container.kill, container.pause, container.unpause, container.restart, container.rename, container.remove, container.exec, images.list, image.inspect, image.history, image.pull, image.push, image.tag, image.remove, image.save, image.load, compose.list, compose.validate, compose.config, compose.up, compose.down, compose.restart, compose.stop, compose.logs",
-			"probe", "containers.list", "container.inspect", "mounts.lookup", "networks.list", "container.stats", "container.samples", "container.processes", "container.logs", "container.run", "container.create", "container.start", "container.stop", "container.kill", "container.pause", "container.unpause", "container.restart", "container.rename", "container.remove", "container.exec", "images.list", "image.inspect", "image.history", "image.pull", "image.push", "image.tag", "image.remove", "image.save", "image.load", "compose.list", "compose.validate", "compose.config", "compose.up", "compose.down", "compose.restart", "compose.stop", "compose.logs").
+		Prop("action", "string", "probe, containers.list, container.inspect, mounts.lookup, networks.list, container.stats, container.samples, container.processes, container.logs, container.run, container.create, container.start, container.stop, container.kill, container.pause, container.unpause, container.restart, container.rename, container.remove, container.exec, container.shell.open, container.shell.list, container.shell.info, container.shell.input, container.shell.handover, container.shell.release, container.shell.resize, container.shell.close, images.list, image.inspect, image.history, image.pull, image.push, image.tag, image.remove, image.save, image.load, compose.list, compose.validate, compose.config, compose.up, compose.down, compose.restart, compose.stop, compose.logs",
+			"probe", "containers.list", "container.inspect", "mounts.lookup", "networks.list", "container.stats", "container.samples", "container.processes", "container.logs", "container.run", "container.create", "container.start", "container.stop", "container.kill", "container.pause", "container.unpause", "container.restart", "container.rename", "container.remove", "container.exec", "container.shell.open", "container.shell.list", "container.shell.info", "container.shell.input", "container.shell.handover", "container.shell.release", "container.shell.resize", "container.shell.close", "images.list", "image.inspect", "image.history", "image.pull", "image.push", "image.tag", "image.remove", "image.save", "image.load", "compose.list", "compose.validate", "compose.config", "compose.up", "compose.down", "compose.restart", "compose.stop", "compose.logs").
 		Prop("host", "string", "configured host name; omit or local for this machine").
 		Prop("runtime", "string", "docker, podman or nerdctl; omit for auto-detection").
 		Prop("all", "boolean", "containers.list/images.list: include stopped containers or untagged images").
@@ -50,6 +52,14 @@ func containerCatalog(c map[string]toolDef) {
 		Prop("auto_remove", "boolean", "run/create: remove the container when it exits").
 		Prop("args", "object", "action-specific arguments (e.g. timeout, signal, target, force, volumes, exec stdin)").
 		Prop("exec", "object", "container.exec options (user, work_dir, env, input_base64, tty, interactive)").
+		Prop("shell", "string", "container.shell.open: shell executable (default /bin/sh)").
+		Prop("no_tty", "boolean", "container.shell.open: do not allocate a TTY").
+		Prop("rows", "integer", "container.shell.open/resize: terminal rows").
+		Prop("cols", "integer", "container.shell.open/resize: terminal columns").
+		Prop("shell_id", "string", "container.shell.info/input/handover/release/resize/close: persistent shell id").
+		Prop("to", "string", "container.shell.handover: client name receiving write ownership").
+		Prop("force", "boolean", "container.shell.handover: force takeover (verified human only)").
+		Prop("input_base64", "string", "container.shell.input: base64-encoded terminal input").
 		Prop("compose", "object", "compose file location: project and file path on the target host").
 		Prop("services", "array", "compose up/down/restart/stop/logs: service names").
 		Prop("approval_id", "string", "approval id returned by a previous approval_required error").
@@ -97,6 +107,14 @@ type containerToolArgs struct {
 	Exec          *container.ExecOptions `json:"exec"`
 	Compose       *container.ComposeFile `json:"compose"`
 	Services      []string               `json:"services"`
+	Shell         string                 `json:"shell"`
+	NoTTY         bool                   `json:"no_tty"`
+	Rows          int                    `json:"rows"`
+	Cols          int                    `json:"cols"`
+	ShellID       string                 `json:"shell_id"`
+	To            string                 `json:"to"`
+	Force         bool                   `json:"force"`
+	InputBase64   string                 `json:"input_base64"`
 	ApprovalID    string                 `json:"approval_id"`
 }
 
@@ -140,6 +158,48 @@ func (s *Server) toolContainer(ctx context.Context, args map[string]json.RawMess
 		if in.Args == nil || in.Args["target"] == "" {
 			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "image.tag requires args.target")
 		}
+	case "container.shell.open":
+		if strings.TrimSpace(in.ID) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "container.shell.open requires id")
+		}
+		env, err := shellEnvMap(in.Env)
+		if err != nil {
+			return nil, nil, err
+		}
+		req.Shell = &container.ShellOptions{
+			Container: in.ID, User: in.User, WorkDir: in.WorkDir, Env: env,
+			Shell: in.Shell, Rows: in.Rows, Cols: in.Cols, NoTTY: in.NoTTY,
+		}
+	case "container.shell.info", "container.shell.input", "container.shell.handover", "container.shell.release", "container.shell.resize", "container.shell.close":
+		if strings.TrimSpace(in.ShellID) == "" {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, req.Action+" requires shell_id")
+		}
+		req.ShellID = in.ShellID
+		req.To = in.To
+		req.Force = in.Force
+		req.Rows = in.Rows
+		req.Cols = in.Cols
+		if req.Action == "container.shell.input" {
+			data, err := base64.StdEncoding.DecodeString(in.InputBase64)
+			if err != nil {
+				return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, "input_base64 is not valid base64", err)
+			}
+			req.Input = data
+		}
+	case "container.shell.list":
+		// No additional fields.
 	}
 	return toolResult(s.backend.ContainerExecute(ctx, req))
+}
+
+func shellEnvMap(list []string) (map[string]string, error) {
+	out := make(map[string]string, len(list))
+	for _, kv := range list {
+		i := strings.Index(kv, "=")
+		if i <= 0 {
+			return nil, errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("environment entry %q must be KEY=VALUE", kv))
+		}
+		out[kv[:i]] = kv[i+1:]
+	}
+	return out, nil
 }

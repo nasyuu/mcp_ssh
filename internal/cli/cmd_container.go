@@ -2,7 +2,10 @@ package cli
 
 import (
 	"context"
+	"encoding/base64"
 	"fmt"
+	"io"
+	"os"
 	"strconv"
 	"strings"
 
@@ -213,10 +216,155 @@ func (e *env) newContainerCmd() *cobra.Command {
 	bindContainerRunFlags(create, &containerRunFlags)
 	_ = runC
 
+	shellCmd := &cobra.Command{Use: "shell", Aliases: []string{"sh"}, Short: "Persistent container shells with ownership handover (Q103)"}
+	bind(shellCmd)
+	shellAdd := func(cmd *cobra.Command, fns ...func(*cobra.Command)) {
+		bind(cmd)
+		for _, fn := range fns {
+			fn(cmd)
+		}
+		shellCmd.AddCommand(cmd)
+	}
+	var shellPath, shellUser, shellWorkdir string
+	var shellEnvs []string
+	var shellNoTTY bool
+	var shellRows, shellCols int
+	shellAdd(&cobra.Command{Use: "open <id>", Args: cobra.ExactArgs(1), Short: "Open a persistent shell inside a container", RunE: func(cmd *cobra.Command, args []string) error {
+		envMap := map[string]string{}
+		for _, kv := range shellEnvs {
+			i := strings.Index(kv, "=")
+			if i <= 0 {
+				return errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("environment entry %q must be KEY=VALUE", kv))
+			}
+			envMap[kv[:i]] = kv[i+1:]
+		}
+		opt := &container.ShellOptions{
+			Container: args[0], User: shellUser, WorkDir: shellWorkdir, Env: envMap,
+			Shell: shellPath, Rows: shellRows, Cols: shellCols, NoTTY: shellNoTTY,
+		}
+		res, err := run(cmd, "container.shell.open", func(r *wire.ContainerRequest) { r.Shell = opt })
+		if err != nil {
+			return err
+		}
+		if isTextOutput(e.g.output) && res.Shell != nil {
+			if res.Shell.Screen != "" {
+				_, _ = fmt.Fprint(e.stdout, res.Shell.Screen)
+				return nil
+			}
+		}
+		return e.render(res.Shell)
+	}}, func(c *cobra.Command) {
+		c.Flags().StringVar(&shellPath, "shell", "", "shell executable (default /bin/sh)")
+		c.Flags().StringVar(&shellUser, "user", "", "user or uid inside the container")
+		c.Flags().StringVar(&shellWorkdir, "workdir", "", "working directory")
+		c.Flags().StringSliceVar(&shellEnvs, "env", nil, "KEY=VALUE")
+		c.Flags().BoolVar(&shellNoTTY, "no-tty", false, "do not allocate a TTY")
+		c.Flags().IntVar(&shellRows, "rows", 0, "terminal rows")
+		c.Flags().IntVar(&shellCols, "cols", 0, "terminal columns")
+	})
+	shellAdd(&cobra.Command{Use: "list", Aliases: []string{"ls"}, Args: cobra.NoArgs, Short: "List persistent container shells", RunE: func(cmd *cobra.Command, _ []string) error {
+		res, err := run(cmd, "container.shell.list", nil)
+		if err != nil {
+			return err
+		}
+		return e.render(res.Shells)
+	}})
+	shellAdd(&cobra.Command{Use: "info <shell-id>", Args: cobra.ExactArgs(1), Short: "Show shell state and bounded screen", RunE: func(cmd *cobra.Command, args []string) error {
+		res, err := run(cmd, "container.shell.info", func(r *wire.ContainerRequest) { r.ShellID = args[0] })
+		if err != nil {
+			return err
+		}
+		if isTextOutput(e.g.output) && res.Shell != nil {
+			_, _ = fmt.Fprint(e.stdout, res.Shell.Screen)
+			return nil
+		}
+		return e.render(res.Shell)
+	}})
+	var shellInputText, shellInputBase64 string
+	var shellInputStdin bool
+	shellAdd(&cobra.Command{Use: "input <shell-id>", Args: cobra.ExactArgs(1), Short: "Send terminal input as the current writer", RunE: func(cmd *cobra.Command, args []string) error {
+		var data []byte
+		var err error
+		switch {
+		case shellInputBase64 != "":
+			data, err = base64.StdEncoding.DecodeString(shellInputBase64)
+			if err != nil {
+				return errcode.Wrap(errcode.CodeInvalidArgument, "base64 input is invalid", err)
+			}
+		case shellInputText != "" && !shellInputStdin:
+			data = []byte(shellInputText)
+		default:
+			data, err = io.ReadAll(os.Stdin)
+			if err != nil {
+				return errcode.Wrap(errcode.CodeInvalidArgument, "read shell input", err)
+			}
+		}
+		_, err = run(cmd, "container.shell.input", func(r *wire.ContainerRequest) {
+			r.ShellID, r.Input = args[0], data
+		})
+		if err != nil {
+			return err
+		}
+		return e.render(map[string]any{"id": args[0], "bytes": len(data)})
+	}}, func(c *cobra.Command) {
+		c.Flags().StringVar(&shellInputText, "text", "", "literal input (no automatic newline)")
+		c.Flags().StringVar(&shellInputBase64, "base64", "", "base64-encoded input")
+		c.Flags().BoolVar(&shellInputStdin, "stdin", false, "read input from standard input")
+	})
+	shellAdd(&cobra.Command{Use: "handover <shell-id> [to]", Args: cobra.RangeArgs(1, 2), Short: "Transfer shell write ownership", RunE: func(cmd *cobra.Command, args []string) error {
+		to := ""
+		if len(args) == 2 {
+			to = args[1]
+		}
+		_, err := run(cmd, "container.shell.handover", func(r *wire.ContainerRequest) {
+			r.ShellID, r.To, r.Force = args[0], to, shellForceHandover
+		})
+		if err != nil {
+			return err
+		}
+		return e.render(map[string]any{"id": args[0], "to": to})
+	}}, func(c *cobra.Command) {
+		c.Flags().BoolVar(&shellForceHandover, "force", false, "force takeover (verified human only)")
+	})
+	shellAdd(&cobra.Command{Use: "release <shell-id>", Args: cobra.ExactArgs(1), Short: "Release write ownership without closing the shell", RunE: func(cmd *cobra.Command, args []string) error {
+		_, err := run(cmd, "container.shell.release", func(r *wire.ContainerRequest) { r.ShellID = args[0] })
+		if err != nil {
+			return err
+		}
+		return e.render(map[string]any{"id": args[0], "released": true})
+	}})
+	shellAdd(&cobra.Command{Use: "resize <shell-id> <rows> <cols>", Args: cobra.ExactArgs(3), Short: "Resize the shell terminal", RunE: func(cmd *cobra.Command, args []string) error {
+		rows, err := strconv.Atoi(args[1])
+		if err != nil {
+			return errcode.New(errcode.CodeInvalidArgument, "rows must be an integer")
+		}
+		cols, err := strconv.Atoi(args[2])
+		if err != nil {
+			return errcode.New(errcode.CodeInvalidArgument, "cols must be an integer")
+		}
+		_, err = run(cmd, "container.shell.resize", func(r *wire.ContainerRequest) {
+			r.ShellID, r.Rows, r.Cols = args[0], rows, cols
+		})
+		if err != nil {
+			return err
+		}
+		return e.render(map[string]any{"id": args[0], "rows": rows, "cols": cols})
+	}})
+	shellAdd(&cobra.Command{Use: "close <shell-id>", Args: cobra.ExactArgs(1), Short: "Terminate and remove a persistent shell", RunE: func(cmd *cobra.Command, args []string) error {
+		_, err := run(cmd, "container.shell.close", func(r *wire.ContainerRequest) { r.ShellID = args[0] })
+		if err != nil {
+			return err
+		}
+		return e.render(map[string]any{"id": args[0], "closed": true})
+	}})
+	c.AddCommand(shellCmd)
+
 	c.AddCommand(e.newImagesCmd(&host, &runtime, &approval))
 	c.AddCommand(e.newComposeCmd(&host, &runtime, &approval))
 	return c
 }
+
+var shellForceHandover bool
 
 // containerRunFlags are shared by container run and create.
 var containerRunFlags containerRunOptions

@@ -121,6 +121,37 @@ func (s *API) containerExecute(ctx context.Context, who policy.ClientInfo, req w
 			return nil, errcode.New(errcode.CodeInvalidArgument, "compose logs requires a compose file")
 		}
 		resp.Logs, err = c.ComposeLogs(ctx, who, req.Host, req.Runtime, *req.Compose, req.Services, req.Tail, req.Timestamps, req.ApprovalID)
+	case "container.shell.open":
+		opt := container.ShellOptions{}
+		if req.Shell != nil {
+			opt = *req.Shell
+		}
+		if opt.Container == "" {
+			opt.Container = req.ID
+		}
+		if strings.TrimSpace(opt.Container) == "" {
+			return nil, errcode.New(errcode.CodeInvalidArgument, "container shell open requires a container id")
+		}
+		opt.Owner = who.Name
+		var info container.ShellInfo
+		info, err = c.OpenContainerShell(ctx, who, req.Host, req.Runtime, opt, req.ApprovalID)
+		resp.Shell = &info
+	case "container.shell.list", "container.shells":
+		resp.Shells, err = c.ContainerShellList(ctx, who, req.ApprovalID)
+	case "container.shell.info":
+		var info container.ShellInfo
+		info, err = c.ContainerShellInfo(ctx, who, req.ShellID, req.ApprovalID)
+		resp.Shell = &info
+	case "container.shell.input":
+		err = c.ContainerShellInput(ctx, who, req.ShellID, req.Input, req.ApprovalID)
+	case "container.shell.handover":
+		err = c.ContainerShellHandover(ctx, who, req.ShellID, req.To, req.Force, req.ApprovalID)
+	case "container.shell.release":
+		err = c.ContainerShellRelease(ctx, who, req.ShellID, req.ApprovalID)
+	case "container.shell.resize":
+		err = c.ContainerShellResize(ctx, who, req.ShellID, req.Rows, req.Cols, req.ApprovalID)
+	case "container.shell.close":
+		err = c.ContainerShellClose(ctx, who, req.ShellID, req.ApprovalID)
 	default:
 		return nil, errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("unsupported container action %q", action))
 	}
