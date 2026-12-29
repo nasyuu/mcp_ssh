@@ -53,7 +53,8 @@ func (e *env) attach(ctx context.Context, sessionID string) error {
 
 	var since uint64
 	var lease string
-	rows, cols, haveSize := terminalSize(f)
+	var rows, cols int
+	var sizedLease string
 
 	tick := time.NewTicker(60 * time.Millisecond)
 	defer tick.Stop()
@@ -84,9 +85,6 @@ func (e *env) attach(ctx context.Context, sessionID string) error {
 				since = screen.Cursor
 			}
 		case <-tick.C:
-			if !haveSize {
-				continue
-			}
 			var screen *wire.TerminalScreen
 			err := e.withBackend(func(b wire.Backend) error {
 				var err error
@@ -94,16 +92,13 @@ func (e *env) attach(ctx context.Context, sessionID string) error {
 				if err != nil {
 					return err
 				}
-				if screen.Lease != "" {
-					if r2, c2, ok := terminalSize(f); ok && (r2 != rows || c2 != cols) {
-						rows, cols = r2, c2
-						if resized, rerr := b.TerminalResize(ctx, wire.TerminalRequest{SessionID: sessionID, Lease: screen.Lease, Rows: rows, Cols: cols}); rerr == nil {
-							screen = resized
-						}
-					} else if screen.Lease != lease {
-						if resized, rerr := b.TerminalResize(ctx, wire.TerminalRequest{SessionID: sessionID, Lease: screen.Lease, Rows: rows, Cols: cols}); rerr == nil {
-							screen = resized
-						}
+				if screen.Lease == "" {
+					sizedLease = ""
+				} else if r, c, ok := terminalSize(f); ok && (r != rows || c != cols || screen.Lease != sizedLease) {
+					// Resize acknowledges the change but carries no screen bytes.
+					// Keep the polled output and retry failed size updates next tick.
+					if _, err := b.TerminalResize(ctx, wire.TerminalRequest{SessionID: sessionID, Lease: screen.Lease, Rows: r, Cols: c}); err == nil {
+						rows, cols, sizedLease = r, c, screen.Lease
 					}
 				}
 				return nil
