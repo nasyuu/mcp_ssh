@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/pkg/sftp"
+
 	"mssh/internal/cluster"
 	"mssh/internal/config"
 	"mssh/internal/container"
@@ -18,6 +20,7 @@ import (
 	"mssh/internal/filex"
 	"mssh/internal/host"
 	"mssh/internal/policy"
+	"mssh/internal/session"
 	"mssh/internal/sshx"
 )
 
@@ -119,19 +122,22 @@ func (f *Files) clientOf(ctx context.Context, client policy.ClientInfo) policy.C
 }
 
 // Check before dispatching by host. An omitted host otherwise selects the daemon filesystem.
-func (t Target) checkSession() error {
+func (t Target) checkSession(allowRead bool) error {
 	if t.Session == "" {
 		return nil
 	}
 	if t.local() || strings.TrimSpace(t.Session) != t.Session || t.User != "" || t.Port != 0 {
 		return errcode.New(errcode.CodeInvalidArgument, "a session target requires a remote host and cannot override user or port")
 	}
-	return errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped file access is unavailable")
+	if allowRead && t.Container == "" && t.Pod == "" {
+		return nil
+	}
+	return errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped file operation unavailable")
 }
 
 // authorize checks policy for a file action against a target.
 func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action string, t Target, detail map[string]string, approvalID string) error {
-	if err := t.checkSession(); err != nil {
+	if err := t.checkSession(false); err != nil {
 		return err
 	}
 	client = f.clientOf(ctx, client)
@@ -173,11 +179,37 @@ func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action 
 	return err
 }
 
+// readSession buffers synchronous read results until the lease is rechecked.
+func (f *Files) readSession(ctx context.Context, client policy.ClientInfo, t Target, op, approvalID string, fn func(files.FS, string) error) error {
+	if strings.TrimSpace(t.Path) == "" {
+		return errcode.ErrInvalidArgument
+	}
+	target, err := f.a.Hosts().Resolve(t.Host, host.Call{})
+	if err != nil || target.Temporary || target.Name != t.Host {
+		return errcode.ErrPermissionDenied
+	}
+	req := policy.Request{Action: policy.ActionFileRead, Client: client, Host: policy.HostInfo{Name: target.Name, Address: target.Address, Groups: target.Groups}, Resource: t.Path, Identity: target.Params.User}
+	detail := map[string]string{"session": t.Session, "host": t.Host, "user": target.Params.User, "operation": op, "path": t.Path}
+	if _, err := f.a.Authorize(ctx, req, Subject{Action: req.Action, Target: t.Path, Detail: detail}, AuthorizeOptions{ApprovalID: approvalID}); err != nil {
+		return err
+	}
+	return classifyFileError(f.a.Sessions().ReadLoginFiles(ctx, session.ID(t.Session), client, target, func(ch *sftp.Client) error {
+		fs, err := files.NewSFTP(ch, target.Name, target.Params.User, f.settings().RemoteRoots, 0)
+		if err != nil {
+			return err
+		}
+		return fn(fs, target.Name)
+	}))
+}
+
 // open resolves the filesystem for a target, authorises the action and runs
 // fn. The filesystem is closed when fn returns.
 func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, action, op string, approvalID string, fn func(fsys files.FS, hostName string) error) error {
-	if err := t.checkSession(); err != nil {
+	if err := t.checkSession(action == policy.ActionFileRead); err != nil {
 		return err
+	}
+	if t.Session != "" {
+		return f.readSession(ctx, f.clientOf(ctx, client), t, op, approvalID, fn)
 	}
 	client = f.clientOf(ctx, client)
 	if strings.TrimSpace(t.Path) == "" {
@@ -209,7 +241,7 @@ func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, ac
 // target. Asynchronous jobs call it with a fresh context after their
 // authorisation was checked at submission time.
 func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS, hostName string) error) error {
-	if err := t.checkSession(); err != nil {
+	if err := t.checkSession(false); err != nil {
 		return err
 	}
 	if strings.TrimSpace(t.Path) == "" {
@@ -774,7 +806,7 @@ func (f *Files) Mkdir(ctx context.Context, client policy.ClientInfo, req FileMkd
 // Move renames or moves a file or directory. A single filesystem is used:
 // moving across hosts or between the local machine and a host is rejected.
 func (f *Files) Move(ctx context.Context, client policy.ClientInfo, req FileMoveRequest) error {
-	if err := req.To.checkSession(); err != nil {
+	if err := req.To.checkSession(false); err != nil {
 		return err
 	}
 	if req.From.local() != req.To.local() || (!req.From.local() && (req.From.Host != req.To.Host)) {

@@ -20,7 +20,8 @@
 |06 待验收|03b、12a Q134、143、144|凭据轮换|依赖 05。旧引用不扩权，写入失败保留旧值，审计只记录元数据|
 |07 待验收|03b、12a Q134、143|凭据删除|依赖 05。显示引用影响，拒绝误删使用中条目，删除后无法再次解析|
 |08.1 待验收|08b Q90、96|禁止会话目标误用本地文件系统|预览、历史、移动和异步传输拒绝无效目标，不创建作业|
-|08.2|08b Q90、96|首次 SSH 登录层的会话文件访问|绑定会话持有者、有效租约和已验证层，复用同一连接，检查关闭和并发切层|
+|08.2 待验收|08b Q90、96|首层 SSH 会话只读文件访问|复用原连接，检查实时身份、授权路径、有效租约、撤销、错主机和切层拒绝|
+|08.2b|08b Q90、96|首层会话写入与传输|依赖 08.2。校验目录属主及两端权限，复核提交前租约、关闭和并发切层，失败不替换原文件，异步恢复重验身份|
 |08.3|08b Q90、96|切换用户后的会话文件访问|依赖 08.2。仅用当前已验证身份，复核二进制读写、路径、回显脱敏和取消|
 |08|08b Q90、96|按 current_session 身份读写和传输|重验会话身份、租约、路径和两端权限。切用户、过期或错目标时拒绝，禁止退回 SSH 登录用户|
 |09|08b Q85、91|逐跳传输能力选择|逐跳探测可用与获准通道，保留 SFTP 优先和 Exec 流兜底，任意一跳无可用通道时停止|
@@ -67,3 +68,5 @@
 - 07（起点 a7e887e）。TestDeleteCredentialProtectsReferences 先失败后通过，TestCredentialUsesTemplates 覆盖分支和占位符。全仓 go test、go test -race、go vet、staticcheck、golangci-lint 通过。 相关包 race、vet、staticcheck、golangci-lint 通过。
 
 - 08.1（起点 b0171e4）。TestFileSessionCannotFallBack 先复现本地读取及错误入队，修复后预览、历史、移动、异步复制均拒绝无效目标。 相关包 race、vet、staticcheck、golangci-lint 通过。
+
+- 08.2（起点 a247687）。TestSessionFileReadRequiresLiveLoginLease 从能力缺失到通过，验证读取、错主机、无租约、其他调用者、读取中撤销和 su 后拒绝。 相关包 race、vet、staticcheck、golangci-lint 通过。
