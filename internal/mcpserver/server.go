@@ -19,6 +19,7 @@ import (
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
 	"mssh/internal/errcode"
+	"mssh/internal/termkeys"
 	"mssh/internal/wire"
 )
 
@@ -947,54 +948,7 @@ func (s *Server) toolTerminal(ctx context.Context, args map[string]json.RawMessa
 }
 
 func keyBytes(key string) ([]byte, bool) {
-	switch strings.ToLower(key) {
-	case "enter", "return":
-		return []byte("\r"), true
-	case "tab":
-		return []byte("\t"), true
-	case "esc", "escape":
-		return []byte("\x1b"), true
-	case "ctrl-c":
-		return []byte("\x03"), true
-	case "ctrl-d":
-		return []byte("\x04"), true
-	case "ctrl-z":
-		return []byte("\x1a"), true
-	case "up":
-		return []byte("\x1b[A"), true
-	case "down":
-		return []byte("\x1b[B"), true
-	case "right":
-		return []byte("\x1b[C"), true
-	case "left":
-		return []byte("\x1b[D"), true
-	case "home":
-		return []byte("\x1b[H"), true
-	case "end":
-		return []byte("\x1b[F"), true
-	case "pageup":
-		return []byte("\x1b[5~"), true
-	case "pagedown":
-		return []byte("\x1b[6~"), true
-	case "backspace":
-		return []byte("\x7f"), true
-	case "delete":
-		return []byte("\x1b[3~"), true
-	case "space":
-		return []byte(" "), true
-	}
-	if strings.HasPrefix(strings.ToLower(key), "f") {
-		var n int
-		if _, err := fmt.Sscanf(strings.ToLower(key), "f%d", &n); err == nil && n >= 1 && n <= 12 {
-			switch {
-			case n <= 4:
-				return []byte("\x1bO" + string(rune('P'+n-1))), true
-			case n <= 12:
-				return []byte(fmt.Sprintf("\x1b[%d~", n+1)), true
-			}
-		}
-	}
-	return nil, false
+	return termkeys.Bytes(key)
 }
 
 func (s *Server) toolHandover(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
