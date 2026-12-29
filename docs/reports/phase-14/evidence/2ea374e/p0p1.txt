@@ -1,0 +1,20 @@
+$ go test -count=1 -run 'TestWatchRechecksRegisteredHost|TestCheckpointRejectsDifferentWatchTarget|TestHostChangeApprovalBindingAndRevisionConflict|TestHostChangeDeniedPolicyAndInvalidRequests|TestHostChangeApprovalExpiresAndConcursOnce|TestPlanRevisionChangeConflictsBeforeExecution|TestNativeWriteRequiresIndependentAuthorization|TestNativeWriteApprovalAndAudit|TestNativeWriteRejectsSensitiveMountAndPrivilege|TestNativeWriteLocalOnly|TestNativeWriteErrorsAndCancellation|TestNativeWriteMatchesCLIExitCodes|TestNativeReadRejectsRemoteHost|TestNativeReadRequiresIndependentAuthorization|TestNativeReadUnavailableAndPermissionFailures|TestQueryAuditScopingAndFilters|TestSwitchedSessionEdit$' ./internal/app
+ok  	mssh/internal/app	7.135s
+EXIT=0
+
+$ go test -count=1 -run 'TestCopyRejectsTruncatedSource|TestResumeCompletePartChecksEOF' ./internal/transfer
+ok  	mssh/internal/transfer	0.476s
+EXIT=0
+
+$ go test -count=1 -run '^TestTemporaryIPNeedsExplicitUserAndCredentialAndIsNotRegistered$' ./internal/host
+ok  	mssh/internal/host	0.349s
+EXIT=0
+
+$ go test -count=1 -run 'TestTemporaryTargetUsesCallCredentialOnly|TestCredentialUsesTemplates' ./internal/cred
+ok  	mssh/internal/cred	0.404s
+EXIT=0
+
+$ go test -count=1 -run 'TestCredentialMetadataTool|TestHostChangeMCP|TestAuditToolFiltersPaginationAndRedaction' ./internal/mcpserver
+ok  	mssh/internal/mcpserver	0.427s
+EXIT=0
+

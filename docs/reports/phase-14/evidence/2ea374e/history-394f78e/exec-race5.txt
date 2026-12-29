@@ -1,0 +1,5 @@
+ok  	mssh/internal/executor	32.859s
+real 33.32
+user 5.78
+sys 1.43
+EXEC_RACE5_EXIT=0

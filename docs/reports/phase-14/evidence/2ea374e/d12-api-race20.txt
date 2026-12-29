@@ -1,0 +1,5 @@
+ok  	mssh/internal/daemon/api	7.893s
+real 8.28
+user 10.08
+sys 1.56
+EXIT=0

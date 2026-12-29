@@ -1,0 +1,5 @@
+ok  	mssh/internal/sshx	12.192s
+real 12.36
+user 1.51
+sys 1.99
+EXIT=0

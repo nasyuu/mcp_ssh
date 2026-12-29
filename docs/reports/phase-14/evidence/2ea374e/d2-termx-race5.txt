@@ -1,0 +1,5 @@
+ok  	mssh/internal/termx	1.673s
+real 1.86
+user 0.40
+sys 0.44
+EXIT=0

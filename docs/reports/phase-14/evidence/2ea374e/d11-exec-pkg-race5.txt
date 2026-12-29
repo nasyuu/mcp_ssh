@@ -1,0 +1,5 @@
+ok  	mssh/internal/executor	33.080s
+real 33.28
+user 6.12
+sys 1.85
+EXIT=0

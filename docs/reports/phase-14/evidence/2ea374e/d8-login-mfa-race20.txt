@@ -1,0 +1,5 @@
+ok  	mssh/internal/login	17.740s
+real 17.93
+user 1.74
+sys 1.93
+EXIT=0

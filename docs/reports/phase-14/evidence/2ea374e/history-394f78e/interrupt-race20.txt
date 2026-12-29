@@ -1,0 +1,46 @@
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+=== RUN   TestExecExecutorInterruptThroughEngine
+--- PASS: TestExecExecutorInterruptThroughEngine (0.02s)
+PASS
+ok  	mssh/internal/executor	1.531s
+real 1.79
+user 0.44
+sys 0.46
+INTERRUPT_RACE20_EXIT=0
