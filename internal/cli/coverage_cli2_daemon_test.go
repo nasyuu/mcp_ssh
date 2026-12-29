@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -134,6 +135,25 @@ func TestCovCli2DaemonStatusAndLifecycle(t *testing.T) {
 	}
 }
 
+// covCli2SyncBuffer is a goroutine-safe bytes.Buffer for commands whose output
+// is written by Execute in another goroutine while the test polls it.
+type covCli2SyncBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *covCli2SyncBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *covCli2SyncBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 func TestCovCli2DaemonRunForegroundAndLogFile(t *testing.T) {
 	dataDir := covCli2ShortDir(t)
 	cfgYAML := "version: 1\nmode: readonly\ncredential_store:\n  backend: file\n"
@@ -144,7 +164,7 @@ func TestCovCli2DaemonRunForegroundAndLogFile(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 
-	var out, errOut bytes.Buffer
+	var out, errOut covCli2SyncBuffer
 	cmd := newDaemonRunCmd(&globalFlags{dataDir: dataDir}, &out)
 	cmd.SetContext(ctx)
 	cmd.SetOut(&out)
