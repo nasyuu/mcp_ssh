@@ -397,7 +397,9 @@ func yamlSet(node *yaml.Node, segs []segment, value any) (*yaml.Node, error) {
 					return node, nil
 				}
 			}
-			child, err := yamlSet(nil, segs, value)
+			// The key is absent; start a new sequence so the indexed segment
+			// below can append the element instead of recursing forever.
+			child, err := yamlSet(&yaml.Node{Kind: yaml.SequenceNode, Tag: "!!seq"}, segs, value)
 			if err != nil {
 				return nil, err
 			}
