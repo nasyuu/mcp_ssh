@@ -255,22 +255,28 @@ func toIPCError(err error) error {
 			Data:    map[string]any{"approval_id": ae.ApprovalID},
 		}
 	}
-	code := errcode.Code(err)
-	if code == "" {
-		switch {
-		case errors.Is(err, context.DeadlineExceeded):
-			code = ipc.CodeTimeout
-		case errors.Is(err, context.Canceled):
-			code = ipc.CodeCanceled
-		default:
-			code = ipc.CodeInternal
+	var ce *errcode.Error
+	if errors.As(err, &ce) {
+		msg := ce.Message
+		if msg == "" && ce.Cause != nil {
+			msg = ce.Cause.Error()
 		}
+		if msg == "" {
+			msg = ce.Code
+		}
+		return &ipc.Error{Code: ce.Code, Message: msg, Retryable: ce.RetryableHint()}
 	}
-	msg := err.Error()
-	if code == ipc.CodeInternal {
-		msg = "internal error"
+	code := ""
+	msg := "internal error"
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		code, msg = ipc.CodeTimeout, "request timed out"
+	case errors.Is(err, context.Canceled):
+		code, msg = ipc.CodeCanceled, "request canceled"
+	default:
+		code = ipc.CodeInternal
 	}
-	return &ipc.Error{Code: code, Message: msg, Retryable: errcode.IsRetryable(err)}
+	return &ipc.Error{Code: code, Message: msg, Retryable: true}
 }
 
 func notFound(msg string) error { return errcode.New(errcode.CodeNotFound, msg) }

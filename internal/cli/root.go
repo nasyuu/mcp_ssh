@@ -32,6 +32,9 @@ func NewRoot(stdin io.Reader, stdout, stderr io.Writer) *cobra.Command {
 	root.AddCommand(newVersionCmd(stdout))
 	root.AddCommand(newConfigCmd(g, stdout))
 	root.AddCommand(newInitCmd(stdin, stdout))
+	root.AddCommand(newDaemonCmd(g, stdout))
+	root.AddCommand(newMCPCmd(g, stdout))
+	root.AddCommand(newDoctorCmd(g, stdout))
 
 	root.SetFlagErrorFunc(func(_ *cobra.Command, err error) error {
 		return errcode.New(errcode.CodeInvalidArgument, strings.TrimSpace(err.Error()))
