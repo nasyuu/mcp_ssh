@@ -10,10 +10,10 @@ import (
 	"mssh/internal/vault"
 )
 
-func (e *env) credentialAdd() *cobra.Command {
+func (e *env) credentialChange(op string) *cobra.Command {
 	var ref vault.Ref
 	var kind string
-	cmd := &cobra.Command{Use: "add NAME", Short: "Add a bound file-vault credential from a terminal", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+	cmd := &cobra.Command{Use: op + " NAME", Short: op + " a bound file-vault credential from a terminal", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
 		ref.Name = args[0]
 		ref.Kind = vault.Kind(kind)
 		p := cred.ChangeRequest{Ref: ref}
@@ -35,7 +35,7 @@ func (e *env) credentialAdd() *cobra.Command {
 			return err
 		}
 		defer closeFn()
-		return client.Call(cmd.Context(), "credential.add", p, nil)
+		return client.Call(cmd.Context(), "credential."+op, p, nil)
 	}}
 	f := cmd.Flags()
 	f.StringVar(&ref.Target, "target", "", "registered host")

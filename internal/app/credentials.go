@@ -11,15 +11,15 @@ import (
 	"mssh/internal/vault"
 )
 
-// AddCredential authenticates a local operator before creating a binding.
-func (a *App) AddCredential(ctx context.Context, who policy.ClientInfo, p cred.ChangeRequest) (err error) {
+// ChangeCredential authenticates a local operator before any change.
+func (a *App) ChangeCredential(ctx context.Context, who policy.ClientInfo, op string, p cred.ChangeRequest) (err error) {
 	r := p.Ref
 	defer func() {
 		result := "ok"
 		if err != nil {
 			result = "error"
 		}
-		a.logRecord(ctx, audit.Record{Class: audit.ClassSecurity, Actor: actorOf(who), Time: a.now(), Action: "credential.add", Target: r.Target, RemoteUser: r.User, Result: result})
+		a.logRecord(ctx, audit.Record{Class: audit.ClassSecurity, Actor: actorOf(who), Time: a.now(), Action: "credential." + op, Target: r.Target, RemoteUser: r.User, Result: result})
 	}()
 	if !who.Human || who.Kind != "cli" {
 		return errcode.ErrPermissionDenied
@@ -51,10 +51,21 @@ func (a *App) AddCredential(ctx context.Context, who policy.ClientInfo, p cred.C
 	if a.engine.Decide(req).Effect != policy.Allow {
 		return errcode.ErrPermissionDenied
 	}
-	err = store.Add(ctx, r, p.Secret, p.Passphrase)
+	switch op {
+	case "add":
+		err = store.Add(ctx, r, p.Secret, p.Passphrase)
+	case "rotate":
+		err = store.Rotate(ctx, r, p.Secret, p.Passphrase)
+	default:
+		return errcode.ErrInvalidArgument
+	}
 	switch {
 	case err == nil:
 		return nil
+	case errors.Is(err, vault.ErrNotFound):
+		return errcode.New(errcode.CodeNotFound, "credential not found")
+	case errors.Is(err, vault.ErrUnbound):
+		return errcode.ErrPermissionDenied
 	case errors.Is(err, vault.ErrExists):
 		return errcode.New(errcode.CodeFileConflict, "credential already exists")
 	case errors.Is(err, vault.ErrWrongPassphrase):

@@ -195,3 +195,7 @@ mssh credential list
 ```
 
 按隐藏提示依次输入库主口令和新秘密。禁止通过命令行或管道传入秘密。默认阶段为 ssh，指定其他阶段可用 `--stage su` 或 `--stage sudo`。默认类型为 password，其他类型见 `mssh credential add --help`。private_key 按提示逐行输入 PEM，包含结束行，最多 64 KiB。相同名称和类型不能重复新增。新增不会自动修改主机的凭据引用。系统钥匙串暂不支持这些写操作。
+
+### 轮换本地凭据
+
+`mssh credential rotate lab-login --target lab --user tester` 会再次验证主口令并要求输入新秘密。名称、类型、主机、用户、阶段必须与现有记录完全一致。保存失败时保留旧值。此操作仅更新本地文件库，远端密码和已建立的 SSH 会话保持不变。

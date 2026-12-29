@@ -45,3 +45,27 @@ func TestAddCredentialBoundAndPrivate(t *testing.T) {
 		t.Fatal("unsafe or missing audit")
 	}
 }
+
+func TestRotateCredentialExactBinding(t *testing.T) {
+	h := startHarness(t)
+	ctx := t.Context()
+	req := changeInput("node-pw")
+	wantCode(t, call(t, h.mcp, ctx, "credential.rotate", req, nil), ipc.CodeUnauthorized)
+	wantCode(t, call(t, h.cli, ctx, "credential.rotate", changeInput("absent"), nil), errcode.CodeNotFound)
+	bad := changeInput("node-pw")
+	ref := bad["ref"].(vault.Ref)
+	ref.Stage = "su"
+	bad["ref"] = ref
+	wantCode(t, call(t, h.cli, ctx, "credential.rotate", bad, nil), errcode.CodePermissionDenied)
+	check := func(want string) {
+		t.Helper()
+		got, err := h.app.Credentials().ResolveNamed(ctx, "node", "node-pw", vault.KindPassword, "ops", "ssh")
+		defer vault.Wipe(got)
+		if err != nil || string(got) != want {
+			t.Fatal("incorrect bound value")
+		}
+	}
+	check("ops-pass")
+	mustCall(t, h.cli, ctx, "credential.rotate", req, nil)
+	check("fixture-SENTINEL")
+}

@@ -845,3 +845,27 @@ func TestPOC10_FileStore_CreatesParentDirectory(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestRotateRollbackOnWriteFailure(t *testing.T) {
+	ctx := t.Context()
+	s := mustOpenFileStore(t, filepath.Join(t.TempDir(), "vault.enc"))
+	defer func() {
+		if err := s.Close(); err != nil {
+			t.Error(err)
+		}
+	}()
+	mustUnlock(t, s, storePass)
+	r := ref("item", KindPassword, "node", "ops", "ssh")
+	if err := s.Put(ctx, r, []byte(sentinel)); err != nil {
+		t.Fatal(err)
+	}
+	s.path = t.TempDir()
+	if err := s.Rotate(ctx, r, []byte("replacement"), []byte(storePass)); err == nil {
+		t.Fatal("replaced directory")
+	}
+	got, err := s.Get(ctx, r)
+	defer Wipe(got)
+	if err != nil || string(got) != sentinel {
+		t.Fatal("lost prior value on failed save")
+	}
+}

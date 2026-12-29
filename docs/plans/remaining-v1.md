@@ -17,7 +17,7 @@
 |03 待验收|06b Q150、152|mssh_host 主机和分组只读查询|复用已授权主机列表，按名称和组过滤，空结果、分页及后端错误可复验|
 |04 待验收|06b Q150、134|mssh_credential_list 元数据查询|按目标、用途和客户端权限筛选，未授权引用不可见，结果、错误和日志不含秘密|
 |05 待验收|03b、12a Q134、136、137、143|可信本地终端新增凭据|绑定真实主机、用户和阶段，隐藏输入，锁定或非人工拒绝，验证重新打开后可用|
-|06|03b、12a Q134、143、144|凭据轮换|依赖 05。旧引用不扩权，写入失败保留旧值，审计只记录元数据|
+|06 待验收|03b、12a Q134、143、144|凭据轮换|依赖 05。旧引用不扩权，写入失败保留旧值，审计只记录元数据|
 |07|03b、12a Q134、143|凭据删除|依赖 05。显示引用影响，拒绝误删使用中条目，删除后无法再次解析|
 |08|08b Q90、96|按 current_session 身份读写和传输|重验会话身份、租约、路径和两端权限。切用户、过期或错目标时拒绝，禁止退回 SSH 登录用户|
 |09|08b Q85、91|逐跳传输能力选择|逐跳探测可用与获准通道，保留 SFTP 优先和 Exec 流兜底，任意一跳无可用通道时停止|
@@ -58,3 +58,5 @@
 - 04（起点 df9c027）。TestCredentialInventory 修复前各组均返回 2 项，修复后普通 MCP 仅 1 项、主机拒绝和引用拒绝均为 0，锁定返回错误。TestCredentialMetadataTool 验证筛选及拒绝秘密字段。原 daemonclient 断言要求返回需 su 审批的第二项，现严格核对仅返回 ssh 引用，人工两项原测试仍保留。daemon/api、mcpserver、daemonclient 通过 race、vet、staticcheck、golangci-lint。
 
 - 05（起点 4b15251）。TestCredentialAddRejectsPipe 与 TestAddCredentialBoundAndPrivate 先失败后通过，覆盖错误主口令、重名、锁定、MCP 拒绝、持久化与审计脱敏。 相关包 race、vet、staticcheck、golangci-lint 通过。
+
+- 06（起点 fb69610）。TestRotateCredentialExactBinding、TestRotateRollbackOnWriteFailure 先失败后通过，覆盖非人工、缺失、换阶段和写入失败。 相关包 race、vet、staticcheck、golangci-lint 通过。

@@ -342,7 +342,7 @@ func (s *FileStore) Locked() bool {
 // structurally valid ref so entries stored without a binding remain
 // readable and deletable.
 func (s *FileStore) Put(ctx context.Context, ref Ref, secret []byte) error {
-	return s.put(ctx, ref, secret, nil, false)
+	return s.put(ctx, ref, secret, nil, putAny)
 }
 
 // ErrExists prevents an add operation from overwriting an existing entry.
@@ -350,8 +350,21 @@ var ErrExists = errors.New("vault: credential already exists")
 
 // Add reauthenticates and creates a new binding under the same lock.
 func (s *FileStore) Add(ctx context.Context, ref Ref, secret, pass []byte) error {
-	return s.put(ctx, ref, secret, pass, true)
+	return s.put(ctx, ref, secret, pass, putNew)
 }
+
+// Rotate verifies the operator and replaces only an exact existing binding.
+func (s *FileStore) Rotate(ctx context.Context, ref Ref, secret, pass []byte) error {
+	return s.put(ctx, ref, secret, pass, putExisting)
+}
+
+type putMode int
+
+const (
+	putAny putMode = iota
+	putNew
+	putExisting
+)
 
 func (s *FileStore) verifyLocked(pass []byte) error {
 	if len(pass) == 0 {
@@ -368,7 +381,7 @@ func (s *FileStore) verifyLocked(pass []byte) error {
 	return nil
 }
 
-func (s *FileStore) put(ctx context.Context, ref Ref, secret, pass []byte, create bool) error {
+func (s *FileStore) put(ctx context.Context, ref Ref, secret, pass []byte, mode putMode) error {
 	if err := validateBoundRef(ref); err != nil {
 		return err
 	}
@@ -381,11 +394,15 @@ func (s *FileStore) put(ctx context.Context, ref Ref, secret, pass []byte, creat
 	if err := s.readyLocked(ctx); err != nil {
 		return err
 	}
-	if create {
+	if mode != putAny {
 		if err := s.verifyLocked(pass); err != nil {
 			return err
 		}
-		if _, ok := st.entries[refKey(ref)]; ok {
+		if mode == putExisting {
+			if _, err := s.lookupLocked(ref); err != nil {
+				return err
+			}
+		} else if _, ok := st.entries[refKey(ref)]; ok {
 			return ErrExists
 		}
 	}
