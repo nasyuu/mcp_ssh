@@ -55,6 +55,28 @@ func (o *Options) IsolateResume() {
 	o.partSuffix = "-" + randomSuffix()
 }
 
+// DiscardPartial never accepts a caller-selected partial path.
+func (o Options) DiscardPartial(ctx context.Context, dst files.FS, dest string) error {
+	if !o.Resume || o.partSuffix == "" {
+		return files.ErrNotAuthorized
+	}
+	part := partialPath(dest, true) + o.partSuffix
+	if remote, ok := dst.(*files.SFTPFS); ok {
+		return remote.PrepareResume(ctx, part, 0)
+	}
+	entry, err := dst.Stat(ctx, part, false)
+	if isNotFound(err) {
+		return nil
+	}
+	if err != nil {
+		return err
+	}
+	if entry.Kind != files.KindFile {
+		return files.ErrNotAuthorized
+	}
+	return dst.Remove(ctx, part, false)
+}
+
 // Result describes a completed copy.
 type Result struct {
 	SourcePath  string `json:"source_path"`

@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"path"
 	"strings"
+	"time"
 
 	"mssh/internal/errcode"
 	"mssh/internal/files"
@@ -313,7 +314,18 @@ func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo,
 	if err := open(ctx, req.Destination, false, true, noop); err != nil {
 		return TransferResult{}, classifyFileError(err)
 	}
+	var cleanup func() error
+	if len(checks) > 0 {
+		cleanup = func() error {
+			cleanupCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			return open(cleanupCtx, req.Destination, false, false, func(dst files.FS, _ string) error {
+				return opt.DiscardPartial(cleanupCtx, dst, req.Destination.Path)
+			})
+		}
+	}
 	job, err := f.a.jobs.Submit(transfer.JobSpec{
+		Cleanup:     cleanup,
 		Owner:       transfer.Owner(ctx),
 		Kind:        "copy",
 		Label:       req.Label,

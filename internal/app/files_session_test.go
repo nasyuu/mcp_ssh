@@ -5,6 +5,7 @@ import (
 	"context"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -229,7 +230,7 @@ func TestSessionAsyncDownloadLeaseEpoch(t *testing.T) { testSessionResume(t, "do
 func TestSessionAsyncUploadLeaseEpoch(t *testing.T)   { testSessionResume(t, "upload") }
 func TestSessionAsyncRelay(t *testing.T)              { testSessionResume(t, "relay") }
 func testSessionResume(t *testing.T, direction string) {
-	scenarios := []string{"valid", "corrupt", "revoked"}
+	scenarios := []string{"valid", "corrupt", "revoked", "cancel", "cancel-revoked", "cancel-running"}
 	if direction == "relay" {
 		scenarios = []string{"valid", "release", "switch", "closed"}
 	}
@@ -297,12 +298,42 @@ func testSessionResume(t *testing.T, direction string) {
 				return transfer.Job{}
 			}
 			wait(true)
+			if scenario == "cancel-running" {
+				j, err := a.CancelTransferJob(id)
+				parts, _ := filepath.Glob(dst + ".mssh-part-*")
+				if err != nil || j.Status != transfer.StatusCancelled || len(parts) != 0 {
+					t.Fatalf("running cancellation: %v %v %v", j, parts, err)
+				}
+				return
+			}
 			if j, err := a.PauseTransferJob(id); err != nil || j.Status != transfer.StatusPaused {
 				t.Fatalf("pause: %v %v", j, err)
 			}
 			parts, err := filepath.Glob(dst + ".mssh-part-*")
 			if err != nil || len(parts) != 1 {
 				t.Fatalf("missing isolated partial: %v %v", parts, err)
+			}
+			if strings.HasPrefix(scenario, "cancel") {
+				other := dst + ".mssh-part-other"
+				if err := os.WriteFile(other, []byte("other"), 0600); err != nil {
+					t.Fatal(err)
+				}
+				lost := scenario == "cancel-revoked"
+				if lost {
+					a.Sessions().RevokeAllLeases("test")
+				}
+				j, err := a.CancelTransferJob(id)
+				if err != nil || j.Status != transfer.StatusCancelled {
+					t.Fatalf("cancel: %v %v", j, err)
+				}
+				_, statErr := os.Stat(parts[0])
+				if lost != (statErr == nil) || lost != strings.Contains(j.Error, "cleanup incomplete") {
+					t.Fatalf("unexpected cleanup: %v %v", statErr, j)
+				}
+				if got, err := os.ReadFile(other); err != nil || string(got) != "other" {
+					t.Fatal("other job changed")
+				}
+				return
 			}
 			if scenario == "corrupt" {
 				if err := os.WriteFile(parts[0], []byte("invalid-prefix"), 0600); err != nil {

@@ -65,6 +65,8 @@ func (j Job) OwnedBy(ctx context.Context) bool { return j.owner != "" && j.owner
 
 // JobSpec describes one asynchronous transfer.
 type JobSpec struct {
+	// Cleanup removes only the private partial after cancellation, never on pause.
+	Cleanup     func() error
 	Owner       string
 	Kind        string
 	Label       string
@@ -78,12 +80,14 @@ type JobSpec struct {
 }
 
 type jobRecord struct {
-	mu     sync.Mutex
-	job    Job
-	run    func(ctx context.Context, progress func(copied, total int64)) (Result, error)
-	cancel context.CancelFunc
-	done   chan struct{}
-	pause  bool
+	cleanup   func() error
+	cancelled bool
+	mu        sync.Mutex
+	job       Job
+	run       func(ctx context.Context, progress func(copied, total int64)) (Result, error)
+	cancel    context.CancelFunc
+	done      chan struct{}
+	pause     bool
 }
 
 // ErrJobNotFound is returned for unknown job ids.
@@ -120,6 +124,7 @@ func (m *Manager) Submit(spec JobSpec) (Job, error) {
 	id := fmt.Sprintf("job-%d", m.seq)
 	now := time.Now()
 	rec := &jobRecord{
+		cleanup: spec.Cleanup,
 		job: Job{
 			owner:       spec.Owner,
 			ID:          id,
@@ -150,10 +155,30 @@ func (r *jobRecord) snapshot() Job {
 	return r.job
 }
 
+// cancelLocked reserves the terminal state before doing I/O outside the mutex.
+func (r *jobRecord) cancelLocked() {
+	r.job.Status = StatusCancelled
+	r.job.Pausable = false
+	r.job.Error = "cancelled"
+	if r.cleanup != nil {
+		r.job.Error = "cancelled; cleanup pending"
+		r.mu.Unlock()
+		err := r.cleanup()
+		r.mu.Lock()
+		r.job.Error = "cancelled"
+		if err != nil {
+			r.job.Error = "cancelled; cleanup incomplete"
+		}
+	}
+}
+
 func (m *Manager) execute(rec *jobRecord) {
 	rec.mu.Lock()
 	ctx, cancel := context.WithCancel(context.Background())
 	rec.cancel = cancel
+	if rec.cancelled || rec.pause {
+		cancel()
+	}
 	rec.job.Status = StatusRunning
 	rec.job.StartedAt = time.Now()
 	rec.mu.Unlock()
@@ -194,11 +219,10 @@ func (m *Manager) execute(rec *jobRecord) {
 	rec.mu.Lock()
 	rec.job.FinishedAt = time.Now()
 	switch {
-	case rec.pause:
+	case rec.pause && err != nil:
 		rec.job.Status = StatusPaused
-	case cancelled && err != nil:
-		rec.job.Status = StatusCancelled
-		rec.job.Error = "cancelled"
+	case (cancelled || rec.cancelled) && err != nil:
+		rec.cancelLocked()
 	case err != nil:
 		rec.job.Status = StatusFailed
 		rec.job.Error = err.Error()
@@ -262,14 +286,15 @@ func (m *Manager) Pause(id string) (Job, error) {
 		rec.mu.Unlock()
 		return Job{}, fmt.Errorf("transfer: cannot pause job in state %s", status)
 	}
-	rec.pause = true
+	rec.pause = !rec.cancelled
+	done := rec.done
 	cancel := rec.cancel
 	rec.mu.Unlock()
 	if cancel != nil {
 		cancel()
 	}
 	select {
-	case <-rec.done:
+	case <-done:
 	case <-time.After(5 * time.Second):
 	}
 	return rec.snapshot(), nil
@@ -292,6 +317,8 @@ func (m *Manager) Resume(id string) (Job, error) {
 		return Job{}, fmt.Errorf("transfer: cannot resume job in state %s", status)
 	}
 	rec.pause = false
+	rec.cancel = nil
+	rec.cancelled = false
 	rec.job.Status = StatusPending
 	rec.job.Error = ""
 	rec.job.FinishedAt = time.Time{}
@@ -318,23 +345,23 @@ func (m *Manager) Cancel(id string) (Job, error) {
 		status := rec.job.Status
 		rec.mu.Unlock()
 		return Job{}, fmt.Errorf("transfer: cannot cancel job in state %s", status)
-	case StatusPaused:
-		rec.job.Status = StatusCancelled
-		rec.job.Pausable = false
+	case StatusPaused, StatusFailed:
 		rec.job.FinishedAt = time.Now()
-		rec.job.Error = "cancelled"
+		rec.cancelLocked()
 		rec.mu.Unlock()
 		m.notify(rec.snapshot())
 		return rec.snapshot(), nil
 	}
 	rec.pause = false
+	rec.cancelled = true
+	done := rec.done
 	cancel := rec.cancel
 	rec.mu.Unlock()
 	if cancel != nil {
 		cancel()
 	}
 	select {
-	case <-rec.done:
+	case <-done:
 	case <-time.After(5 * time.Second):
 	}
 	return rec.snapshot(), nil
