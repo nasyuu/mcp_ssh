@@ -10,7 +10,9 @@ import (
 	"strconv"
 	"strings"
 
+	"mssh/internal/cluster"
 	"mssh/internal/config"
+	"mssh/internal/container"
 	"mssh/internal/errcode"
 	"mssh/internal/files"
 	"mssh/internal/filex"
@@ -60,6 +62,18 @@ type Target struct {
 	// user and, when also empty, the host's configured login user applies.
 	// A session target is never silently downgraded to the login user.
 	Session string `json:"session,omitempty"`
+	// Pod selects a Kubernetes Pod as the file store (Q92). Host is the
+	// machine running kubectl (empty or "local" for this daemon), Namespace,
+	// Context and Kubeconfig select the cluster, Container picks the
+	// container inside the Pod, and Path is an absolute path inside it.
+	Pod        string `json:"pod,omitempty"`
+	Namespace  string `json:"namespace,omitempty"`
+	Context    string `json:"context,omitempty"`
+	Kubeconfig string `json:"kubeconfig,omitempty"`
+	// Container selects a container runtime filesystem when Pod is empty
+	// (Q92). Runtime defaults to the first available docker/podman/nerdctl.
+	Container string `json:"container,omitempty"`
+	Runtime   string `json:"runtime,omitempty"`
 }
 
 func (t Target) local() bool {
@@ -118,6 +132,20 @@ func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action 
 		}
 	}
 	d := map[string]string{"host": hostName, "path": t.Path}
+	if t.Pod != "" {
+		d["pod"] = t.Pod
+		if t.Namespace != "" {
+			d["namespace"] = t.Namespace
+		}
+		if t.Container != "" {
+			d["container"] = t.Container
+		}
+	} else if t.Container != "" {
+		d["container"] = t.Container
+		if t.Runtime != "" {
+			d["runtime"] = t.Runtime
+		}
+	}
 	for k, v := range detail {
 		d[k] = v
 	}
@@ -167,6 +195,12 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		return errcode.New(errcode.CodeInvalidArgument, "path is required")
 	}
 	settings := f.settings()
+	if strings.TrimSpace(t.Pod) != "" {
+		return classifyFileError(f.openPodFile(ctx, t, settings, fn))
+	}
+	if strings.TrimSpace(t.Container) != "" {
+		return classifyFileError(f.openContainerFile(ctx, t, settings, fn))
+	}
 	if t.local() {
 		home, _ := os.UserHomeDir()
 		local, err := files.NewLocal(settings.LocalRoots, home)
@@ -174,7 +208,7 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 			return errcode.Wrap(errcode.CodeUnavailable, "open local filesystem", err)
 		}
 		defer func() { _ = local.Close() }()
-		return fn(local, "local")
+		return classifyFileError(fn(local, "local"))
 	}
 	hosts := f.a.Hosts()
 	if hosts == nil {
@@ -212,7 +246,136 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		return classifyFileError(err)
 	}
 	defer func() { _ = sf.Close() }()
-	return fn(sf, resolved.Name)
+	return classifyFileError(fn(sf, resolved.Name))
+}
+
+// fileExecRunner resolves the execution host for a container or Pod file
+// target. Remote hosts use the same stdin staging runner as cluster commands.
+func (f *Files) fileExecRunner(ctx context.Context, t Target) (container.Runner, string, func(), error) {
+	if strings.TrimSpace(t.Session) != "" {
+		return nil, "", nil, errcode.New(errcode.CodeCapabilityUnavailable, "session-scoped file targets are not available; name the ssh user explicitly")
+	}
+	if t.local() {
+		return clusterRunner{}, "local", func() {}, nil
+	}
+	hosts := f.a.Hosts()
+	if hosts == nil {
+		return nil, "", nil, errcode.New(errcode.CodeUnavailable, "services not ready")
+	}
+	resolved, err := hosts.Resolve(t.Host, host.Call{User: t.User, Port: t.Port})
+	if err != nil {
+		return nil, "", nil, classifyFileTargetError(err)
+	}
+	conn, err := f.a.Connect().Dial(ctx, resolved.Name, host.Call{User: t.User, Port: t.Port}, policy.ClientInfo{})
+	if err != nil {
+		return nil, "", nil, err
+	}
+	return clusterRunner{conn: conn}, resolved.Name, func() { _ = conn.Release() }, nil
+}
+
+func pathUnderDest(p, dest string) bool {
+	dest = path.Clean(dest)
+	if dest == "." || dest == "" {
+		return false
+	}
+	if p == dest {
+		return true
+	}
+	if dest == "/" {
+		return strings.HasPrefix(p, "/")
+	}
+	return strings.HasPrefix(p, dest+"/")
+}
+
+// containerReadOnly reports whether realPath is on a read-only mount or a
+// read-only root filesystem. The longest matching mount wins.
+func containerReadOnly(info container.Inspect, realPath string) (bool, string) {
+	ro := info.ReadOnlyRootfs
+	reason := "container root filesystem is read-only"
+	best := -1
+	for _, m := range info.Mounts {
+		if !pathUnderDest(realPath, m.Destination) {
+			continue
+		}
+		if n := len(path.Clean(m.Destination)); n > best {
+			best = n
+			ro = !m.RW
+			if ro {
+				reason = "mount " + path.Clean(m.Destination) + " is read-only"
+			} else {
+				reason = ""
+			}
+		}
+	}
+	return ro, reason
+}
+
+func (f *Files) openContainerFile(ctx context.Context, t Target, settings config.FileSettings, fn func(fsys files.FS, hostName string) error) error {
+	runner, hostName, release, err := f.fileExecRunner(ctx, t)
+	if err != nil {
+		return err
+	}
+	defer release()
+	probes := container.NewDetector(runner).Detect(ctx, hostName)
+	chosen := ""
+	for _, p := range probes {
+		if !p.Available {
+			continue
+		}
+		if t.Runtime == "" || p.Runtime == t.Runtime {
+			chosen = p.Runtime
+			break
+		}
+	}
+	if chosen == "" {
+		if t.Runtime != "" {
+			return errcode.New(errcode.CodeUnavailable, fmt.Sprintf("container runtime %q is not available on %s", t.Runtime, hostName))
+		}
+		return errcode.New(errcode.CodeUnavailable, fmt.Sprintf("no supported container runtime (docker, podman, nerdctl) is available on %s", hostName))
+	}
+	client := container.NewClient(chosen, runner)
+	info, err := client.InspectContainer(ctx, t.Container)
+	if err != nil {
+		return err
+	}
+	execCall := func(ctx context.Context, script string, args []string, stdin []byte) ([]byte, []byte, int, error) {
+		cmd := append([]string{"sh", "-c", script, "mssh"}, args...)
+		argv := client.ExecCommand(t.Container, cmd, container.ExecOptions{Input: stdin}, false, len(stdin) > 0)
+		return runner.Run(ctx, argv, stdin)
+	}
+	fsys := files.NewExec(execCall, settings.RemoteRoots, func(_ context.Context, realPath string) (bool, string, error) {
+		ro, reason := containerReadOnly(info, realPath)
+		return ro, reason, nil
+	})
+	if fsys == nil {
+		return errcode.New(errcode.CodeUnavailable, "container file store is unavailable")
+	}
+	defer func() { _ = fsys.Close() }()
+	return fn(fsys, hostName)
+}
+
+func (f *Files) openPodFile(ctx context.Context, t Target, settings config.FileSettings, fn func(fsys files.FS, hostName string) error) error {
+	runner, hostName, release, err := f.fileExecRunner(ctx, t)
+	if err != nil {
+		return err
+	}
+	defer release()
+	client := cluster.NewClient(runner)
+	target := cluster.Target{Kubeconfig: t.Kubeconfig, Context: t.Context, Namespace: t.Namespace}
+	execCall := func(ctx context.Context, script string, args []string, stdin []byte) ([]byte, []byte, int, error) {
+		cmd := append([]string{"sh", "-c", script, "mssh"}, args...)
+		res, err := client.Exec(ctx, target, "", t.Pod, cmd, cluster.ExecOptions{Container: t.Container, Stdin: stdin, NoShell: true})
+		if err != nil {
+			return nil, nil, -1, err
+		}
+		return []byte(res.Stdout), []byte(res.Stderr), res.ExitCode, nil
+	}
+	fsys := files.NewExec(execCall, settings.RemoteRoots, nil)
+	if fsys == nil {
+		return errcode.New(errcode.CodeUnavailable, "pod file store is unavailable")
+	}
+	defer func() { _ = fsys.Close() }()
+	return fn(fsys, hostName)
 }
 
 func classifyFileTargetError(err error) error {
@@ -245,6 +408,8 @@ func classifyFileError(err error) error {
 		return errcode.Wrap(errcode.CodeInvalidArgument, err.Error(), err)
 	case errors.Is(err, files.ErrUnavailable):
 		return errcode.Wrap(errcode.CodeUnavailable, err.Error(), err)
+	case errors.Is(err, files.ErrReadOnly):
+		return errcode.Wrap(errcode.CodePermissionDenied, "path is on a read-only mount", err)
 	case errors.Is(err, os.ErrNotExist):
 		return errcode.Wrap(errcode.CodeNotFound, "path does not exist", err)
 	case errors.Is(err, os.ErrPermission):

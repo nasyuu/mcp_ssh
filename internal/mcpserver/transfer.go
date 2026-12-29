@@ -19,10 +19,22 @@ func transferCatalog(c map[string]toolDef) {
 		Prop("host", "string", "source host (omit or local for this machine)").
 		Prop("user", "string", "source ssh user override (explicit; never silently elevated)").
 		Prop("port", "integer", "source ssh port override").
+		Prop("pod", "string", "source: Kubernetes Pod filesystem (Q92)").
+		Prop("namespace", "string", "source pod namespace").
+		Prop("context", "string", "source pod kubeconfig context").
+		Prop("kubeconfig", "string", "source pod kubeconfig file").
+		Prop("container", "string", "source: container filesystem, or container inside the Pod").
+		Prop("runtime", "string", "source container runtime (docker, podman, nerdctl)").
 		Prop("path", "string", "source path; for pack the archive path; for extract the archive path").
 		Prop("to_host", "string", "destination host (omit or local for this machine)").
 		Prop("to_user", "string", "destination ssh user override").
 		Prop("to_port", "integer", "destination ssh port override").
+		Prop("to_pod", "string", "destination: Kubernetes Pod filesystem (Q92)").
+		Prop("to_namespace", "string", "destination pod namespace").
+		Prop("to_context", "string", "destination pod kubeconfig context").
+		Prop("to_kubeconfig", "string", "destination pod kubeconfig file").
+		Prop("to_container", "string", "destination: container filesystem, or container inside the Pod").
+		Prop("to_runtime", "string", "destination container runtime (docker, podman, nerdctl)").
 		Prop("to_path", "string", "destination path (file for copy, directory for extract/sync)").
 		Prop("sources", "array", "pack: source paths on the source host").
 		Prop("format", "string", "pack: tar, tar.gz, tar.bz2, tar.xz, zip or 7z (7z extraction only)").
@@ -63,10 +75,22 @@ type transferToolArgs struct {
 	Host            string          `json:"host"`
 	User            string          `json:"user"`
 	Port            int             `json:"port"`
+	Pod             string          `json:"pod"`
+	Namespace       string          `json:"namespace"`
+	Context         string          `json:"context"`
+	Kubeconfig      string          `json:"kubeconfig"`
+	Container       string          `json:"container"`
+	Runtime         string          `json:"runtime"`
 	Path            string          `json:"path"`
 	ToHost          string          `json:"to_host"`
 	ToUser          string          `json:"to_user"`
 	ToPort          int             `json:"to_port"`
+	ToPod           string          `json:"to_pod"`
+	ToNamespace     string          `json:"to_namespace"`
+	ToContext       string          `json:"to_context"`
+	ToKubeconfig    string          `json:"to_kubeconfig"`
+	ToContainer     string          `json:"to_container"`
+	ToRuntime       string          `json:"to_runtime"`
 	ToPath          string          `json:"to_path"`
 	Sources         []string        `json:"sources"`
 	Format          string          `json:"format"`
@@ -97,8 +121,16 @@ func (s *Server) toolTransfer(ctx context.Context, args map[string]json.RawMessa
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolTransfer, err)
 	}
-	src := wire.FileTarget{Host: in.Host, User: in.User, Port: in.Port, Path: in.Path}
-	dst := wire.FileTarget{Host: in.ToHost, User: in.ToUser, Port: in.ToPort, Path: in.ToPath}
+	src := wire.FileTarget{
+		Host: in.Host, User: in.User, Port: in.Port, Path: in.Path,
+		Pod: in.Pod, Namespace: in.Namespace, Context: in.Context, Kubeconfig: in.Kubeconfig,
+		Container: in.Container, Runtime: in.Runtime,
+	}
+	dst := wire.FileTarget{
+		Host: in.ToHost, User: in.ToUser, Port: in.ToPort, Path: in.ToPath,
+		Pod: in.ToPod, Namespace: in.ToNamespace, Context: in.ToContext, Kubeconfig: in.ToKubeconfig,
+		Container: in.ToContainer, Runtime: in.ToRuntime,
+	}
 	switch in.Action {
 	case "copy":
 		if strings.TrimSpace(in.Path) == "" || strings.TrimSpace(in.ToPath) == "" {

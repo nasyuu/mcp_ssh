@@ -84,6 +84,7 @@ var (
 	ErrValidation    = errors.New("files: validation failed")
 	ErrLimit         = errors.New("files: limit exceeded")
 	ErrUnavailable   = errors.New("files: capability unavailable")
+	ErrReadOnly      = errors.New("files: path is on a read-only mount")
 )
 
 // kindOf maps a file mode to an EntryKind.

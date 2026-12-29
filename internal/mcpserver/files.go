@@ -20,6 +20,12 @@ func fileCatalog(c map[string]toolDef) {
 		Prop("action", "string", "list, stat, read, search, edit, structured_edit, delete, mkdir, move, history or restore",
 			"list", "stat", "read", "search", "edit", "structured_edit", "delete", "mkdir", "move", "history", "restore").
 		Prop("host", "string", "configured host name; omit or local for this machine").
+		Prop("pod", "string", "Kubernetes Pod whose filesystem is the file store (Q92); host is the machine running kubectl").
+		Prop("namespace", "string", "pod: Kubernetes namespace").
+		Prop("context", "string", "pod: kubeconfig context").
+		Prop("kubeconfig", "string", "pod: kubeconfig file on the kubectl host").
+		Prop("container", "string", "container whose filesystem is the file store (Q92), or the container inside the Pod").
+		Prop("runtime", "string", "container: docker, podman or nerdctl (default first available)").
 		Prop("user", "string", "optional login user override for the host").
 		Prop("port", "integer", "optional SSH port override for the host").
 		Prop("path", "string", "absolute path of the file or directory").
@@ -72,6 +78,12 @@ func fileCatalog(c map[string]toolDef) {
 type fileToolArgs struct {
 	Action         string                `json:"action"`
 	Host           string                `json:"host"`
+	Pod            string                `json:"pod"`
+	Namespace      string                `json:"namespace"`
+	Context        string                `json:"context"`
+	Kubeconfig     string                `json:"kubeconfig"`
+	Container      string                `json:"container"`
+	Runtime        string                `json:"runtime"`
 	User           string                `json:"user"`
 	Port           int                   `json:"port"`
 	Path           string                `json:"path"`
@@ -113,7 +125,11 @@ func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) 
 	if err := parse(args, &in); err != nil {
 		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolFile, err)
 	}
-	target := wire.FileTarget{Host: in.Host, User: in.User, Port: in.Port, Path: in.Path}
+	target := wire.FileTarget{
+		Host: in.Host, User: in.User, Port: in.Port, Path: in.Path,
+		Pod: in.Pod, Namespace: in.Namespace, Context: in.Context, Kubeconfig: in.Kubeconfig,
+		Container: in.Container, Runtime: in.Runtime,
+	}
 	// "offset" is shared by list (int) and read (int64); decode it separately
 	// when reading bytes.
 	var byteOffset int64
@@ -190,7 +206,11 @@ func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) 
 		if strings.TrimSpace(in.ToPath) == "" {
 			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "to_path is required for move")
 		}
-		dest := wire.FileTarget{Host: in.Host, User: in.User, Port: in.Port, Path: in.ToPath}
+		dest := wire.FileTarget{
+			Host: in.Host, User: in.User, Port: in.Port, Path: in.ToPath,
+			Pod: in.Pod, Namespace: in.Namespace, Context: in.Context, Kubeconfig: in.Kubeconfig,
+			Container: in.Container, Runtime: in.Runtime,
+		}
 		if err := s.backend.FileMove(ctx, wire.FileMoveRequest{From: target, To: dest, Overwrite: in.Overwrite, ApprovalID: in.ApprovalID}); err != nil {
 			return nil, nil, err
 		}

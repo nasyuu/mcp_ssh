@@ -473,11 +473,17 @@ type SyncPlan struct {
 // on a configured host. User and Port optionally override the host's login
 // parameters for this operation.
 type FileTarget struct {
-	Host    string `json:"host,omitempty"`
-	User    string `json:"user,omitempty"`
-	Port    int    `json:"port,omitempty"`
-	Path    string `json:"path"`
-	Session string `json:"session,omitempty"`
+	Host       string `json:"host,omitempty"`
+	User       string `json:"user,omitempty"`
+	Port       int    `json:"port,omitempty"`
+	Path       string `json:"path"`
+	Session    string `json:"session,omitempty"`
+	Runtime    string `json:"runtime,omitempty"`
+	Container  string `json:"container,omitempty"`
+	Pod        string `json:"pod,omitempty"`
+	Namespace  string `json:"namespace,omitempty"`
+	Context    string `json:"context,omitempty"`
+	Kubeconfig string `json:"kubeconfig,omitempty"`
 }
 
 // FileStatRequest asks for the metadata of one path.

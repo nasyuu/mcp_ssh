@@ -116,5 +116,9 @@ func (s *API) fileRoutes() {
 }
 
 func fileTarget(t wire.FileTarget) app.Target {
-	return app.Target{Host: t.Host, User: t.User, Port: t.Port, Path: t.Path, Session: t.Session}
+	return app.Target{
+		Host: t.Host, User: t.User, Port: t.Port, Path: t.Path, Session: t.Session,
+		Runtime: t.Runtime, Container: t.Container, Pod: t.Pod,
+		Namespace: t.Namespace, Context: t.Context, Kubeconfig: t.Kubeconfig,
+	}
 }

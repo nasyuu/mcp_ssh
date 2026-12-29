@@ -25,13 +25,23 @@ func (e *env) newFileCmd() *cobra.Command {
 	c := &cobra.Command{Use: "file", Short: "Read, search and edit files on local or remote hosts"}
 	var user string
 	var port int
+	var pod, namespace, kubeContext, kubeconfig, containerName, runtimeName string
 
 	target := func(arg string) wire.FileTarget {
-		return splitFileTarget(arg, user, port)
+		t := splitTarget(arg, user, port)
+		t.Pod, t.Namespace, t.Context, t.Kubeconfig = pod, namespace, kubeContext, kubeconfig
+		t.Container, t.Runtime = containerName, runtimeName
+		return t
 	}
 	bindTarget := func(cmd *cobra.Command) {
 		cmd.Flags().StringVar(&user, "user", "", "remote user override")
 		cmd.Flags().IntVar(&port, "port", 0, "SSH port override")
+		cmd.Flags().StringVar(&pod, "pod", "", "Kubernetes Pod whose filesystem is the target (Q92)")
+		cmd.Flags().StringVar(&namespace, "namespace", "", "Pod namespace")
+		cmd.Flags().StringVar(&kubeContext, "context", "", "kubeconfig context")
+		cmd.Flags().StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file on the kubectl host")
+		cmd.Flags().StringVar(&containerName, "container", "", "container filesystem, or container inside the Pod")
+		cmd.Flags().StringVar(&runtimeName, "runtime", "", "container runtime: docker, podman or nerdctl")
 	}
 
 	// list
