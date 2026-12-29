@@ -126,3 +126,67 @@ func TestWatchInput10MBps(t *testing.T) {
 	}
 	t.Logf("100 MB in %v, caught up in %v, max sampled lag %d events, retained %d bytes", elapsed, time.Since(start), lag, stats.BufferedBytes)
 }
+
+func TestTwentyConcurrentWatches(t *testing.T) {
+	if os.Getenv("MSSH_SCALE") != "1" {
+		t.Skip("set MSSH_SCALE=1 for 20 concurrent file watches")
+	}
+	const streams = 20
+	const batches = 100
+	const perBatch = 50
+	dir := t.TempDir()
+	var watchers [streams]*Watcher
+	var paths, blocks [streams]string
+	for i := range streams {
+		paths[i] = filepath.Join(dir, fmt.Sprintf("stream-%d.log", i))
+		writeFile(t, paths[i], "", false)
+		src := fileSource(paths[i])
+		src.Format = logsource.FormatJSONL
+		prefix := fmt.Sprintf("{\"level\":\"info\",\"stream\":%d,\"msg\":\"", i)
+		line := prefix + strings.Repeat("a", 1000-len(prefix)-3) + "\"}\n"
+		blocks[i] = strings.Repeat(line, perBatch)
+		w, err := New(Config{Name: src.Name, Sources: []logsource.Source{src}, Opener: logsource.FileOpener{Root: dir}, MaxEvents: 100, PollInterval: 100 * time.Millisecond})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := w.Start(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(w.Stop)
+		watchers[i] = w
+	}
+	start := time.Now()
+	var maxLag uint64
+	for batch := 1; batch <= batches; batch++ {
+		for i := range streams {
+			writeFile(t, paths[i], blocks[i], true)
+		}
+		time.Sleep(time.Until(start.Add(time.Duration(batch) * 100 * time.Millisecond)))
+		for _, w := range watchers {
+			at := w.Cursor()
+			if at > uint64(batch*perBatch) {
+				t.Fatalf("duplicate events on %s at %d", w.Name(), at)
+			}
+			maxLag = max(maxLag, uint64(batch*perBatch)-at)
+		}
+	}
+	input := time.Since(start)
+	deadline := time.Now().Add(3 * time.Second)
+	for i, w := range watchers {
+		for w.Cursor() < batches*perBatch && time.Now().Before(deadline) {
+			time.Sleep(10 * time.Millisecond)
+		}
+		w.Stop()
+		events, cursor, dropped := w.Events(0)
+		stats := w.Stats()
+		if !dropped || len(events) != 100 || cursor != 5000 || stats.Dropped != 4900 || stats.Running || stats.Gaps != 0 || stats.LastError != "" {
+			t.Fatalf("watch %d: %+v", i, stats)
+		}
+		for j, e := range events {
+			if e.Event.Fields["stream"] != float64(i) || e.Event.StartLine != 4901+j || e.Seq != uint64(4901+j) {
+				t.Fatalf("watch %d: wrong stream or order at %d", i, j)
+			}
+		}
+	}
+	t.Logf("20 watches, 100 MB in %v, stopped in %v from start, max sampled lag %d events", input, time.Since(start), maxLag)
+}
