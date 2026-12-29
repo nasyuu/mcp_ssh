@@ -20,7 +20,7 @@
 |核心|mssh_file_edit|preview、apply、history、rollback|diff、plan_id、冲突或回滚结果|
 |核心|mssh_service|status、logs、restart|实际目标及结果|
 |核心|mssh_handover|request、status、cancel|接管请求号及脱敏交接摘要|
-|扩展|mssh_host|已实现 list、group。import、add、update、delete 待开发|已授权主机及分组，支持 name、group、offset、limit|
+|扩展|mssh_host|list、group、import、add、update、delete|已授权主机及分组；管理动作先返回差异与审批提示，带 approval_id 时复核审批、策略、配置版本后应用，冲突不覆盖；支持 name、group、offset、limit、host、hosts、approval_id|
 |扩展|mssh_credential_list|target、stage、offset、limit|只读授权引用元数据，锁定时拒绝|
 |扩展|mssh_transfer|upload、download、copy、resume|任务、进度及校验|
 |扩展|mssh_archive|list、create、extract|归档清单及目标|

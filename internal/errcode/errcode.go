@@ -27,6 +27,7 @@ const (
 	CodePlanNotFound          = "PLAN_NOT_FOUND"
 	CodePlanExpired           = "PLAN_EXPIRED"
 	CodePlanConflict          = "PLAN_CONFLICT"
+	CodeConfigConflict        = "CONFIG_CONFLICT"
 	CodeCapabilityUnavailable = "CAPABILITY_UNAVAILABLE"
 	CodeInternal              = "INTERNAL_ERROR"
 	CodeNotFound              = "NOT_FOUND"
@@ -110,6 +111,7 @@ var (
 	ErrPlanNotFound          = &Error{Code: CodePlanNotFound}
 	ErrPlanExpired           = &Error{Code: CodePlanExpired}
 	ErrPlanConflict          = &Error{Code: CodePlanConflict}
+	ErrConfigConflict        = &Error{Code: CodeConfigConflict}
 )
 
 // Code extracts the stable code from err, or "" when uncategorised.

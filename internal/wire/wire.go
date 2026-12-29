@@ -331,6 +331,8 @@ type Backend interface {
 	Unlock(ctx context.Context, req UnlockRequest) error
 
 	HostList(ctx context.Context) ([]HostInfo, error)
+	HostChangePreview(ctx context.Context, req HostChangeRequest) (*HostChangePreview, error)
+	HostChangeApply(ctx context.Context, req HostChangeRequest) (*HostChangePreview, error)
 	CredentialList(ctx context.Context) ([]CredentialInfo, error)
 	ApprovalList(ctx context.Context) ([]ApprovalInfo, error)
 	ApprovalGet(ctx context.Context, id string) (*ApprovalInfo, error)
