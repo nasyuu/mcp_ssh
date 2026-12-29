@@ -152,8 +152,12 @@ func TestCoverageApprovalRevokeApprovedAndErrors(t *testing.T) {
 	if _, err := s.Decide(ctx, it.ID, human, true, "ok"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := s.Revoke(ctx, it.ID, human, "withdrawn later"); !errors.Is(err, ErrNotPending) {
-		t.Fatalf("revoke approved: %v", err)
+	rev, err := s.Revoke(ctx, it.ID, human, "withdrawn later")
+	if err != nil || rev.Status != StatusRevoked || rev.Approver != "ops-human" || rev.DecisionReason != "withdrawn later" {
+		t.Fatalf("revoke approved: %+v %v", rev, err)
+	}
+	if _, err := s.Revoke(ctx, it.ID, human, "again"); !errors.Is(err, ErrNotPending) {
+		t.Fatalf("revoke twice: %v", err)
 	}
 
 	// Revoke reaches the store decision and reports its error.

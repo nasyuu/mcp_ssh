@@ -105,7 +105,7 @@ type Request struct {
 }
 
 // Store persists items. Implementations must reject decisions on items that
-// are no longer pending (ErrNotPending).
+// are no longer pending (ErrNotPending), except revoking an approved item.
 type Store interface {
 	Enqueue(ctx context.Context, it Item) (Item, error)
 	Get(ctx context.Context, id string) (Item, error)
@@ -429,7 +429,7 @@ func (m *MemoryStore) Decide(_ context.Context, id string, status Status, approv
 	if !ok {
 		return Item{}, ErrNotFound
 	}
-	if !it.Pending() {
+	if !it.Pending() && !(it.Status == StatusApproved && status == StatusRevoked) {
 		return Item{}, ErrNotPending
 	}
 	it.Status, it.Approver, it.DecisionReason, it.DecidedAt = status, approver, reason, at
