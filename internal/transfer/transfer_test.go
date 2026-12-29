@@ -241,3 +241,46 @@ func TestCopyResumeVerifiesPrefix(t *testing.T) {
 		t.Fatalf("mismatch copy content wrong")
 	}
 }
+
+type interruptedSource struct{ files.FS }
+
+func (s interruptedSource) OpenRead(context.Context, string) (io.ReadCloser, error) {
+	return io.NopCloser(strings.NewReader("abc")), nil
+}
+
+func TestCopyRejectsTruncatedSource(t *testing.T) {
+	root := t.TempDir()
+	local := newFS(t, root)
+	src, dst := root+"/src", root+"/dst"
+	for path, data := range map[string]string{src: "abcdef", dst: "original", dst + ".mssh-part": "ab"} {
+		if err := os.WriteFile(path, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, err := Copy(t.Context(), interruptedSource{local}, src, local, dst, Options{Resume: true, Overwrite: true})
+	if !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Errorf("short read: %v", err)
+	}
+	if got, err := os.ReadFile(dst); err != nil || string(got) != "original" {
+		t.Fatalf("destination = %q, %v", got, err)
+	}
+}
+
+func TestResumeCompletePartChecksEOF(t *testing.T) {
+	root := t.TempDir()
+	local := newFS(t, root)
+	src, dst := root+"/src", root+"/dst"
+	for _, p := range []string{src, dst + ".mssh-part"} {
+		if err := os.WriteFile(p, []byte("ab"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Copy(t.Context(), interruptedSource{local}, src, local, dst, Options{Resume: true}); !errors.Is(err, files.ErrConflict) {
+		t.Fatalf("source grew: %v", err)
+	}
+	res, err := Copy(t.Context(), local, src, local, dst, Options{Resume: true})
+	want := sha256.Sum256([]byte("ab"))
+	if err != nil || res.SHA256 != hex.EncodeToString(want[:]) {
+		t.Fatalf("complete part: %+v %v", res, err)
+	}
+}

@@ -3,6 +3,7 @@ package mirror
 import (
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -160,5 +161,33 @@ func TestSymlinkPolicy(t *testing.T) {
 	}
 	if _, err := Compare(ctx, fs, src, fs, dst, Options{Recursive: true, Symlinks: "reject"}); err == nil {
 		t.Fatalf("reject policy should fail on symlink")
+	}
+}
+
+func TestCompareTenThousandFiles(t *testing.T) {
+	if os.Getenv("MSSH_SCALE") != "1" {
+		t.Skip("set MSSH_SCALE=1 for 10000 files")
+	}
+	src, dst := t.TempDir(), t.TempDir()
+	expected := map[string]int64{}
+	for i := 0; i < 10000; i++ {
+		name := fmt.Sprintf("file-%05d", i)
+		data := fmt.Sprint(i)
+		writeFile(t, src, name, data, time.Time{})
+		expected[name] = int64(len(data))
+	}
+	changes, err := Compare(t.Context(), testFS(t, src), src, testFS(t, dst), dst, Options{Recursive: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range changes {
+		size, ok := expected[c.Path]
+		if !ok || c.Kind != KindAdd || size != c.Size {
+			t.Fatalf("unexpected change: %+v", c)
+		}
+		delete(expected, c.Path)
+	}
+	if len(expected) != 0 {
+		t.Fatalf("missing %d entries", len(expected))
 	}
 }

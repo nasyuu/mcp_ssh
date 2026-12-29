@@ -13,9 +13,9 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"hash"
 	"io"
 	"io/fs"
-	"strings"
 	"time"
 
 	"mssh/internal/files"
@@ -138,50 +138,66 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	}
 	tmpPath := partialPath(dstPath, opt.Resume)
 	h := sha256.New()
-	var offset int64
-	appendMode := false
-	if opt.Resume {
-		if pe, perr := dstFS.Stat(ctx, tmpPath, false); perr == nil && pe.Kind == files.KindFile && pe.Size > 0 {
-			if pe.Size <= entry.Size {
-				ok, verr := verifyPrefix(ctx, srcFS, srcPath, dstFS, tmpPath, pe.Size)
-				if verr == nil && ok {
-					offset = pe.Size
-					appendMode = offset > 0
-					if offset == entry.Size {
-						// The whole file is already in the part file; verify the
-						// content digest and finish without re-streaming.
-						if _, ierr := io.Copy(h, io.LimitReader(mustOpen(ctx, srcFS, srcPath), offset)); ierr == nil {
-							if rerr := dstFS.Rename(ctx, tmpPath, dstPath); rerr != nil {
-								return Result{}, rerr
-							}
-							if opt.PreserveTime && !entry.ModTime.IsZero() {
-								_ = dstFS.Chtimes(ctx, dstPath, entry.ModTime, entry.ModTime)
-							}
-							return Result{SourcePath: srcPath, DestPath: dstPath, Bytes: offset, SHA256: hex.EncodeToString(h.Sum(nil)), Overwritten: existed}, nil
-						}
-					}
-				}
-			}
-			if offset == 0 {
-				_ = dstFS.Remove(ctx, tmpPath, false)
-			}
-		}
-	}
 	src, err := srcFS.OpenRead(ctx, srcPath)
 	if err != nil {
 		return Result{}, err
 	}
-	defer func() { _ = src.Close() }()
-	if offset > 0 {
-		if _, derr := io.Copy(h, io.LimitReader(src, offset)); derr != nil {
-			return Result{}, derr
+	defer func() {
+		if src != nil {
+			_ = src.Close()
+		}
+	}()
+	var offset int64
+	if opt.Resume {
+		pe, perr := dstFS.Stat(ctx, tmpPath, false)
+		switch {
+		case perr != nil && !isNotFound(perr):
+			return Result{}, perr
+		case perr == nil && pe.Kind != files.KindFile:
+			return Result{}, files.ErrConflict
+		case perr == nil && pe.Size > 0 && pe.Size <= entry.Size:
+			ok, err := verifyPrefix(ctx, src, h, dstFS, tmpPath, pe.Size)
+			if err != nil {
+				return Result{}, err
+			}
+			if ok {
+				offset = pe.Size
+			} else {
+				// Restart from byte zero only after a confirmed mismatch.
+				_ = src.Close()
+				src, err = srcFS.OpenRead(ctx, srcPath)
+				if err != nil {
+					return Result{}, err
+				}
+				h.Reset()
+			}
 		}
 	}
 	streamOpt := opt
 	if streamOpt.MaxBytes > 0 {
 		streamOpt.MaxBytes -= offset
 	}
-	written, sum, werr := writeStreamFull(ctx, src, dstFS, tmpPath, mode, streamOpt, h, offset, appendMode)
+	written, sum := offset, hex.EncodeToString(h.Sum(nil))
+	var werr error
+	if offset == 0 || offset < entry.Size {
+		written, sum, werr = writeStreamFull(ctx, src, dstFS, tmpPath, mode, streamOpt, h, offset, offset > 0)
+	} else {
+		var extra [1]byte
+		if _, err := io.ReadFull(src, extra[:]); err == nil {
+			werr = fmt.Errorf("%w: source grew during copy", files.ErrConflict)
+		} else if err != io.EOF {
+			werr = err
+		}
+	}
+	if werr == nil && written < entry.Size {
+		werr = io.ErrUnexpectedEOF
+	}
+	if werr == nil && written > entry.Size {
+		werr = fmt.Errorf("%w: source grew during copy", files.ErrConflict)
+	}
+	if werr == nil {
+		werr = ctx.Err()
+	}
 	if werr != nil {
 		if !opt.Resume {
 			_ = dstFS.Remove(ctx, tmpPath, false)
@@ -204,35 +220,18 @@ func copyOnce(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.F
 	return Result{SourcePath: srcPath, DestPath: dstPath, Bytes: written, SHA256: sum, Overwritten: existed}, nil
 }
 
-func mustOpen(ctx context.Context, f files.FS, p string) io.Reader {
-	r, err := f.OpenRead(ctx, p)
-	if err != nil {
-		return strings.NewReader("")
-	}
-	return r
-}
-
-// verifyPrefix compares the first n bytes of the source with the part file.
-func verifyPrefix(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.FS, partPath string, n int64) (bool, error) {
-	if n <= 0 {
-		return true, nil
-	}
-	src, err := srcFS.OpenRead(ctx, srcPath)
-	if err != nil {
-		return false, err
-	}
-	defer func() { _ = src.Close() }()
+// verifyPrefix leaves the source and digest positioned for the remaining bytes.
+func verifyPrefix(ctx context.Context, src io.Reader, hs hash.Hash, dstFS files.FS, partPath string, n int64) (bool, error) {
 	part, err := dstFS.OpenRead(ctx, partPath)
 	if err != nil {
 		return false, err
 	}
 	defer func() { _ = part.Close() }()
-	hs := sha256.New()
-	if _, err := io.CopyN(hs, src, n); err != nil {
+	if _, err := io.CopyN(hs, &cappedReader{ctx: ctx, r: src}, n); err != nil {
 		return false, err
 	}
 	hp := sha256.New()
-	if _, err := io.CopyN(hp, part, n); err != nil {
+	if _, err := io.CopyN(hp, &cappedReader{ctx: ctx, r: part}, n); err != nil {
 		return false, err
 	}
 	return bytes.Equal(hs.Sum(nil), hp.Sum(nil)), nil
