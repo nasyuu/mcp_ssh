@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuites name="mssh-phase-14-acceptance" tests="1589" failures="0" skipped="24" time="74.924">
-  <testsuite name="ssh" tests="141" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="9.995">
+<testsuites name="mssh-phase-14-acceptance" tests="1618" failures="0" skipped="24" time="73.964">
+  <testsuite name="ssh" tests="141" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="9.845">
     <testcase classname="mssh/internal/connect" name="TestDialRefusesCredentialBoundToAnotherUser" time="0.370"></testcase>
-    <testcase classname="mssh/internal/connect" name="TestDialUsesBoundCredentialsPerHop" time="0.370"></testcase>
+    <testcase classname="mssh/internal/connect" name="TestDialUsesBoundCredentialsPerHop" time="0.350"></testcase>
     <testcase classname="mssh/internal/connect" name="TestHostKeyChangeIsBlocked" time="0.450"></testcase>
     <testcase classname="mssh/internal/connect" name="TestHostKeyFirstContactNeedsHumanConfirmation" time="0.270"></testcase>
     <testcase classname="mssh/internal/connect" name="TestIdleConnectionsAreClosed" time="0.270"></testcase>
@@ -11,19 +11,19 @@
     <testcase classname="mssh/internal/connect" name="TestPoolDropsDeadConnections" time="0.260"></testcase>
     <testcase classname="mssh/internal/connect" name="TestPoolReusesOnlyIdenticalTargets" time="0.360"></testcase>
     <testcase classname="mssh/internal/connpool" name="TestAcquireSharesIdenticalKeyAndCountsHolders" time="0.010"></testcase>
-    <testcase classname="mssh/internal/connpool" name="TestIdleTimeoutAndHealthHook" time="0.020"></testcase>
-    <testcase classname="mssh/internal/connpool" name="TestMiddleEntryIsReturnedNotItsNeighbour" time="0.030"></testcase>
-    <testcase classname="mssh/internal/connpool" name="TestPerHostLimitAndDeadConnections" time="0.070"></testcase>
+    <testcase classname="mssh/internal/connpool" name="TestIdleTimeoutAndHealthHook" time="0.010"></testcase>
+    <testcase classname="mssh/internal/connpool" name="TestMiddleEntryIsReturnedNotItsNeighbour" time="0.010"></testcase>
+    <testcase classname="mssh/internal/connpool" name="TestPerHostLimitAndDeadConnections" time="0.050"></testcase>
     <testcase classname="mssh/internal/connpool" name="TestStringRendersKeyWithoutSecrets" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestDescribeNeverExposesSecrets" time="0.040"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestLockPolicyLocksAfterIdleAndRefusesSecrets" time="0.070"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestDescribeNeverExposesSecrets" time="0.030"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestLockPolicyLocksAfterIdleAndRefusesSecrets" time="0.060"></testcase>
     <testcase classname="mssh/internal/cred" name="TestOpenSelectsBackendFromConfiguration" time="0.060"></testcase>
     <testcase classname="mssh/internal/cred" name="TestReadSecretHidesInputWhenTerminal" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestResolveBindsCredentialToActualTargetUserAndStage" time="0.050"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestResolveBindsCredentialToActualTargetUserAndStage" time="0.040"></testcase>
     <testcase classname="mssh/internal/cred" name="TestResolveTokenUsesMFAReference" time="0.030"></testcase>
     <testcase classname="mssh/internal/cred" name="TestRotationIsVisibleToTheNextConnection" time="0.050"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestTemporaryTargetUsesCallCredentialOnly" time="0.030"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestUnattendedModeRejectsInteractiveUnlock" time="0.070"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestTemporaryTargetUsesCallCredentialOnly" time="0.050"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestUnattendedModeRejectsInteractiveUnlock" time="0.060"></testcase>
     <testcase classname="mssh/internal/host" name="TestAncestorsDetectCycles" time="0.000"></testcase>
     <testcase classname="mssh/internal/host" name="TestFindCombinesGroupsTagsAndAttributes" time="0.000"></testcase>
     <testcase classname="mssh/internal/host" name="TestGroupUserFillsOnlyWhenHostLeavesItEmpty" time="0.000"></testcase>
@@ -53,45 +53,45 @@
     <testcase classname="mssh/internal/login" name="TestPromptPatterns" time="0.000"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunCancelInterruptsShell" time="0.340"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunCancelledDuringWaitInterruptsShell" time="0.030"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunExpectBranchFailure" time="2.460"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunExpectBranchFailure" time="2.420"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunExpectBranchFailure/right_password_takes_the_send_branch" time="1.380"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunExpectBranchFailure/wrong_password_takes_the_failure_branch" time="1.070"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn" time="0.790"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunExpectBranchFailure/wrong_password_takes_the_failure_branch" time="1.030"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn" time="0.770"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/fail_on_is_checked_after_every_step" time="0.470"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/failing_init_command_names_its_index" time="0.050"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/init_command_matching_fail_on_aborts" time="0.160"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/init_command_matching_fail_on_aborts" time="0.150"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/init_commands_run_after_the_steps_and_must_succeed" time="0.050"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/profile_init_and_fail_on_are_honoured" time="0.050"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunInitAndFailOn/profile_init_and_fail_on_are_honoured" time="0.040"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunManualSteps" time="1.570"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunManualSteps/handler_error_stops_the_flow" time="0.340"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunManualSteps/handler_error_stops_the_flow" time="0.350"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunManualSteps/handler_is_invoked_for_timeouts_and_manual_steps" time="0.840"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunManualSteps/missing_handler_fails_with_ErrManualRequired" time="0.370"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference" time="0.390"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/no_resolver" time="0.260"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/resolver_error" time="0.050"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/unknown_reference" time="0.060"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference" time="0.380"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/no_resolver" time="0.060"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/resolver_error" time="0.080"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunMissingCredentialNamesReference/unknown_reference" time="0.230"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval" time="0.810"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/approver_refusal_is_honoured" time="0.040"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/expired_approval_is_denied" time="0.040"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/no_approver_denies_and_nothing_is_sent" time="0.150"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/sudo_to_root_is_approved_as_kind_root" time="0.570"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/no_approver_denies_and_nothing_is_sent" time="0.140"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunPrivilegeApproval/sudo_to_root_is_approved_as_kind_root" time="0.580"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunSSHSecondHop" time="0.830"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunSSHSecondHop/password_hop_is_verified_as_a_new_layer" time="0.750"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunSSHSecondHop/wrong_password_stops_without_a_second_attempt" time="0.070"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunSkipVerify" time="1.170"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunStopsWhenInitialIdentityMismatches" time="0.160"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunStopsWhenInitialIdentityMismatches" time="0.150"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunStopsWhenInitialIdentityMismatches/wrong_host" time="0.080"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunStopsWhenInitialIdentityMismatches/wrong_user" time="0.070"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunSwitchesUserWithPasswordAndMFA" time="0.790"></testcase>
-    <testcase classname="mssh/internal/login" name="TestRunTimeoutPoliciesWithFakeShell" time="0.120"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunStopsWhenInitialIdentityMismatches/wrong_user" time="0.060"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunSwitchesUserWithPasswordAndMFA" time="0.750"></testcase>
+    <testcase classname="mssh/internal/login" name="TestRunTimeoutPoliciesWithFakeShell" time="0.130"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunTimeoutPoliciesWithFakeShell/continue_skips_the_step" time="0.030"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunTimeoutPoliciesWithFakeShell/manual_hands_the_step_to_the_handler" time="0.030"></testcase>
     <testcase classname="mssh/internal/login" name="TestRunTimeoutPoliciesWithFakeShell/no_handler_fails_the_step" time="0.060"></testcase>
     <testcase classname="mssh/internal/login" name="TestSSHCommand" time="0.000"></testcase>
     <testcase classname="mssh/internal/login" name="TestSecretLine" time="0.000"></testcase>
     <testcase classname="mssh/internal/login" name="TestStageForKind" time="0.000"></testcase>
-    <testcase classname="mssh/internal/login" name="TestVerifyIdentityUnknown" time="0.160"></testcase>
-    <testcase classname="mssh/internal/login" name="TestVerifyIdentityUnknown/hidden_identity_cannot_be_verified_as_the_target_user" time="0.150"></testcase>
+    <testcase classname="mssh/internal/login" name="TestVerifyIdentityUnknown" time="0.140"></testcase>
+    <testcase classname="mssh/internal/login" name="TestVerifyIdentityUnknown/hidden_identity_cannot_be_verified_as_the_target_user" time="0.140"></testcase>
     <testcase classname="mssh/internal/login" name="TestVerifyProbeFailures" time="0.000"></testcase>
     <testcase classname="mssh/internal/login" name="TestVerifyProbeFailures/an_empty_answer_from_a_successful_hostname_probe_is_retried_once" time="0.000"></testcase>
     <testcase classname="mssh/internal/login" name="TestVerifyProbeFailures/failing_whoami_is_a_verification_failure" time="0.000"></testcase>
@@ -102,29 +102,29 @@
     <testcase classname="mssh/internal/peercred" name="TestPOC05_PeercredInvalidFD" time="0.000"></testcase>
     <testcase classname="mssh/internal/peercred" name="TestPOC05_PeercredUnixSocketPair" time="0.000"></testcase>
     <testcase classname="mssh/internal/sshtest" name="TestCrashShimClosesChannel" time="0.070"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestDirectTCPIPLoopbackOnly" time="0.080"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestDisabledSFTPAndExec" time="0.020"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestExecExitStatus" time="0.020"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestDirectTCPIPLoopbackOnly" time="0.070"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestDisabledSFTPAndExec" time="0.030"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestExecExitStatus" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshtest" name="TestExecSignalIsForwarded" time="0.310"></testcase>
     <testcase classname="mssh/internal/sshtest" name="TestInteractiveSecondHopWithRealSSH" time="0.160"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestPTYResize" time="0.060"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestPasswordShellPromptAndIdentity" time="0.150"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestPublicKeyAuth" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestSFTPSubsystem" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestSuPasswordMFAAndExit" time="0.200"></testcase>
-    <testcase classname="mssh/internal/sshtest" name="TestSuWrongPassword" time="0.100"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestPTYResize" time="0.040"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestPasswordShellPromptAndIdentity" time="0.120"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestPublicKeyAuth" time="0.020"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestSFTPSubsystem" time="0.020"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestSuPasswordMFAAndExit" time="0.190"></testcase>
+    <testcase classname="mssh/internal/sshtest" name="TestSuWrongPassword" time="0.110"></testcase>
     <testcase classname="mssh/internal/sshtest" name="TestWrongPasswordRejected" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestAgentAuthentication" time="0.030"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestAgentAuthentication" time="0.040"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestAuthFailedAndSecretsNeverInErrors" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestDialClosesPreviousHopsOnFailure" time="0.050"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestDialClosesPreviousHopsOnFailure" time="0.040"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialClosesPreviousHopsOnFailure/changed_host_key" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialClosesPreviousHopsOnFailure/missing_credential" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialClosesPreviousHopsOnFailure/no_auth_method" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialKnownHostsErrorIsAHopError" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestDialPasswordAndIdentity" time="0.070"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestDialPasswordAndIdentity" time="0.060"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialTimeoutStalledHandshake" time="0.700"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestDialTimeoutStalledHandshakeThroughJump" time="0.510"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestDoneClosesWhenRemoteDrops" time="0.020"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestDoneClosesWhenRemoteDrops" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestEffectivePort" time="0.000"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestExecHonoursContext" time="0.320"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestExecOutputIsCapped" time="0.040"></testcase>
@@ -133,8 +133,8 @@
     <testcase classname="mssh/internal/sshx" name="TestExecStreamDeliversLiveOutput" time="1.030"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestFormattingRedactsSecrets" time="0.000"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestHostKeyPolicyUnknownChangedAndTOFU" time="0.010"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestJumpHostChainAndFailures" time="0.070"></testcase>
-    <testcase classname="mssh/internal/sshx" name="TestKeepaliveDetectsDroppedConnection" time="0.260"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestJumpHostChainAndFailures" time="0.080"></testcase>
+    <testcase classname="mssh/internal/sshx" name="TestKeepaliveDetectsDroppedConnection" time="0.270"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestKeepaliveGivesUpWhenServerNeverReplies" time="4.740"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestKeyboardInteractive" time="0.010"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestKnownHostsPermissionsUnchanged" time="0.010"></testcase>
@@ -143,7 +143,7 @@
     <testcase classname="mssh/internal/sshx" name="TestStartExecSignalStopsTheCommand" time="0.320"></testcase>
     <testcase classname="mssh/internal/sshx" name="TestStartExecSuppliesInteractiveInput" time="0.010"></testcase>
   </testsuite>
-  <testsuite name="session" tests="474" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="23.999">
+  <testsuite name="session" tests="475" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="23.444">
     <testcase classname="mssh/internal/cli" name="TestBackupMigrateCLI" time="0.010"></testcase>
     <testcase classname="mssh/internal/cli" name="TestCompletionContextsAndShells" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigExportJsonAndValidate" time="0.000"></testcase>
@@ -152,6 +152,7 @@
     <testcase classname="mssh/internal/cli" name="TestConfigShowOutputsYamlByDefault" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSourcesListsLayers" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigValidateReportsBrokenFileWithExitCode3" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestContainerShellCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInitNonInteractiveCreatesPortableLayout" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInteractiveExecAndTaskInputFlags" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestMCPSkillsCLI" time="0.000"></testcase>
@@ -162,7 +163,7 @@
     <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestTUIRequiresTerminal" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestUnknownCommandAndBadFlagAreInvalidArguments" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.160"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.140"></testcase>
     <testcase classname="mssh/internal/cli" name="TestVersion" time="0.000"></testcase>
     <testcase classname="mssh/internal/encoding" name="TestDecodeKnownBytes" time="0.000"></testcase>
     <testcase classname="mssh/internal/encoding" name="TestDecodeNeverDropsBytes" time="0.000"></testcase>
@@ -184,37 +185,37 @@
     <testcase classname="mssh/internal/executor" name="TestExecExecutorInterruptThroughEngine" time="0.020"></testcase>
     <testcase classname="mssh/internal/executor" name="TestExecExecutorReportsReceipts" time="0.370"></testcase>
     <testcase classname="mssh/internal/executor" name="TestExecExecutorStdinPTYAndEncoding" time="0.030"></testcase>
-    <testcase classname="mssh/internal/executor" name="TestShellExecutorInterruptConfirmedAndKillClosesShell" time="3.850"></testcase>
-    <testcase classname="mssh/internal/executor" name="TestShellExecutorPersistsStateAndReportsReceipts" time="0.240"></testcase>
+    <testcase classname="mssh/internal/executor" name="TestShellExecutorInterruptConfirmedAndKillClosesShell" time="3.830"></testcase>
+    <testcase classname="mssh/internal/executor" name="TestShellExecutorPersistsStateAndReportsReceipts" time="0.220"></testcase>
     <testcase classname="mssh/internal/repl" name="TestExecuteLocalAndRemoteRouting" time="0.000"></testcase>
     <testcase classname="mssh/internal/repl" name="TestHistoryPersistenceReplayAndCompletion" time="0.000"></testcase>
     <testcase classname="mssh/internal/repl" name="TestRunPipedEndsOnExit" time="0.000"></testcase>
     <testcase classname="mssh/internal/repl" name="TestSplitWords" time="0.000"></testcase>
-    <testcase classname="mssh/internal/session" name="TestAgentTakeoverQueueIsOrderedAndExpirable" time="0.910"></testcase>
+    <testcase classname="mssh/internal/session" name="TestAgentTakeoverQueueIsOrderedAndExpirable" time="0.900"></testcase>
     <testcase classname="mssh/internal/session" name="TestCheckTMUXModes" time="0.000"></testcase>
-    <testcase classname="mssh/internal/session" name="TestCrossAgentIsolationByDefault" time="0.220"></testcase>
-    <testcase classname="mssh/internal/session" name="TestCrossAgentTransferNeedsAuthorisationAndAcceptance" time="0.200"></testcase>
-    <testcase classname="mssh/internal/session" name="TestDuplicateNamesAndLimits" time="0.200"></testcase>
-    <testcase classname="mssh/internal/session" name="TestHandBackVerifiesLayersAndMasksSummary" time="0.350"></testcase>
+    <testcase classname="mssh/internal/session" name="TestCrossAgentIsolationByDefault" time="0.210"></testcase>
+    <testcase classname="mssh/internal/session" name="TestCrossAgentTransferNeedsAuthorisationAndAcceptance" time="0.190"></testcase>
+    <testcase classname="mssh/internal/session" name="TestDuplicateNamesAndLimits" time="0.190"></testcase>
+    <testcase classname="mssh/internal/session" name="TestHandBackVerifiesLayersAndMasksSummary" time="0.340"></testcase>
     <testcase classname="mssh/internal/session" name="TestHumanForceTakeoverKeepsRunningCommand" time="1.230"></testcase>
-    <testcase classname="mssh/internal/session" name="TestIdleReclaimExemptsPinnedAndRunning" time="2.260"></testcase>
-    <testcase classname="mssh/internal/session" name="TestKeepaliveLossMarksSessionReconnecting" time="0.250"></testcase>
-    <testcase classname="mssh/internal/session" name="TestLayersVerifyAndUnknownIdentityPausesWrites" time="0.360"></testcase>
-    <testcase classname="mssh/internal/session" name="TestLeaseExpiryInvalidatesOldWriter" time="0.710"></testcase>
-    <testcase classname="mssh/internal/session" name="TestObserversSeeLiveOutputButNotSecrets" time="2.470"></testcase>
-    <testcase classname="mssh/internal/session" name="TestOpenNamedSessionKeepsLayersAfterDetach" time="0.360"></testcase>
-    <testcase classname="mssh/internal/session" name="TestPOC08_Recovery" time="1.150"></testcase>
-    <testcase classname="mssh/internal/session" name="TestReconnectVerifiesLevelsSeparately" time="0.390"></testcase>
-    <testcase classname="mssh/internal/session" name="TestRecordsPersistAndRecoverAsInterrupted" time="0.190"></testcase>
-    <testcase classname="mssh/internal/session" name="TestRevokeClientAndAllLeases" time="0.200"></testcase>
-    <testcase classname="mssh/internal/session" name="TestTMUXModes" time="0.630"></testcase>
-    <testcase classname="mssh/internal/session" name="TestUnacceptedTransferExpiresAndReverts" time="0.810"></testcase>
+    <testcase classname="mssh/internal/session" name="TestIdleReclaimExemptsPinnedAndRunning" time="2.250"></testcase>
+    <testcase classname="mssh/internal/session" name="TestKeepaliveLossMarksSessionReconnecting" time="0.240"></testcase>
+    <testcase classname="mssh/internal/session" name="TestLayersVerifyAndUnknownIdentityPausesWrites" time="0.330"></testcase>
+    <testcase classname="mssh/internal/session" name="TestLeaseExpiryInvalidatesOldWriter" time="0.700"></testcase>
+    <testcase classname="mssh/internal/session" name="TestObserversSeeLiveOutputButNotSecrets" time="2.440"></testcase>
+    <testcase classname="mssh/internal/session" name="TestOpenNamedSessionKeepsLayersAfterDetach" time="0.340"></testcase>
+    <testcase classname="mssh/internal/session" name="TestPOC08_Recovery" time="1.140"></testcase>
+    <testcase classname="mssh/internal/session" name="TestReconnectVerifiesLevelsSeparately" time="0.380"></testcase>
+    <testcase classname="mssh/internal/session" name="TestRecordsPersistAndRecoverAsInterrupted" time="0.180"></testcase>
+    <testcase classname="mssh/internal/session" name="TestRevokeClientAndAllLeases" time="0.180"></testcase>
+    <testcase classname="mssh/internal/session" name="TestTMUXModes" time="0.530"></testcase>
+    <testcase classname="mssh/internal/session" name="TestUnacceptedTransferExpiresAndReverts" time="0.790"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestAnalyzeProgram" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestCommandsInSourceOrder" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestForkBombVariants" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestLevelFloorByRisk" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestParseConcurrent" time="0.000"></testcase>
-    <testcase classname="mssh/internal/shellparse" name="TestParseNeverPanics" time="0.030"></testcase>
+    <testcase classname="mssh/internal/shellparse" name="TestParseNeverPanics" time="0.020"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestParseRawOffsets" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestParseTable" time="0.000"></testcase>
     <testcase classname="mssh/internal/shellparse" name="TestParseTable/!_ls" time="0.000"></testcase>
@@ -480,13 +481,13 @@
     <testcase classname="mssh/internal/task" name="TestListFilters" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestMultiBackendExecutorAcceptsAnySpec" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestNewRejectsBadOptions" time="0.000"></testcase>
-    <testcase classname="mssh/internal/task" name="TestNoGoroutineLeaks" time="0.040"></testcase>
+    <testcase classname="mssh/internal/task" name="TestNoGoroutineLeaks" time="0.050"></testcase>
     <testcase classname="mssh/internal/task" name="TestOutputRingIsBounded" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestPauseClientHoldsQueuedTasksAndResumeDispatches" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestPauseClientRejectsInputFromPausedOwner" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestPerBackendLimitAndQueueFull" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestPerClientLimit" time="0.000"></testcase>
-    <testcase classname="mssh/internal/task" name="TestPerHostLimit" time="0.010"></testcase>
+    <testcase classname="mssh/internal/task" name="TestPerHostLimit" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestReceiptClassification" time="0.020"></testcase>
     <testcase classname="mssh/internal/task" name="TestReceiptClassification/empty_receipt" time="0.000"></testcase>
     <testcase classname="mssh/internal/task" name="TestReceiptClassification/error_only" time="0.000"></testcase>
@@ -583,20 +584,20 @@
     <testcase classname="mssh/internal/task" name="TestWaitReturnsTerminalOrContextError" time="0.020"></testcase>
     <testcase classname="mssh/internal/termx" name="TestCloseStopsReader" time="0.030"></testcase>
     <testcase classname="mssh/internal/termx" name="TestCloseStopsReaderWithEncoding" time="0.020"></testcase>
-    <testcase classname="mssh/internal/termx" name="TestMultiLevelLoginInPersistentShell" time="1.650"></testcase>
+    <testcase classname="mssh/internal/termx" name="TestMultiLevelLoginInPersistentShell" time="1.190"></testcase>
     <testcase classname="mssh/internal/termx" name="TestOpenNormalisesEncoding" time="0.060"></testcase>
     <testcase classname="mssh/internal/termx" name="TestOpenRejectsUnknownEncoding" time="0.010"></testcase>
     <testcase classname="mssh/internal/termx" name="TestPOC01_PersistentShells" time="0.080"></testcase>
     <testcase classname="mssh/internal/termx" name="TestPOC02_CompletionTruthTable" time="4.570"></testcase>
-    <testcase classname="mssh/internal/termx" name="TestPOC03_MultiLevelLogin" time="6.220"></testcase>
-    <testcase classname="mssh/internal/termx" name="TestPOC04_Takeover" time="3.260"></testcase>
+    <testcase classname="mssh/internal/termx" name="TestPOC03_MultiLevelLogin" time="6.170"></testcase>
+    <testcase classname="mssh/internal/termx" name="TestPOC04_Takeover" time="3.250"></testcase>
     <testcase classname="mssh/internal/termx" name="TestPrintableMarkersCompleteRuns" time="0.030"></testcase>
     <testcase classname="mssh/internal/termx" name="TestPrintableMarkersIgnoreLookalikes" time="0.030"></testcase>
     <testcase classname="mssh/internal/termx" name="TestPrintableMarkersInterruptRecovers" time="1.540"></testcase>
     <testcase classname="mssh/internal/termx" name="TestQuoteChunksKeepsEveryByteAndLineLength" time="0.000"></testcase>
     <testcase classname="mssh/internal/termx" name="TestQuoteChunksPreservesNonASCIIBytes" time="0.000"></testcase>
     <testcase classname="mssh/internal/termx" name="TestRunConcurrentReturnsBusy" time="0.550"></testcase>
-    <testcase classname="mssh/internal/termx" name="TestRunDecodesTargetOutput" time="0.110"></testcase>
+    <testcase classname="mssh/internal/termx" name="TestRunDecodesTargetOutput" time="0.100"></testcase>
     <testcase classname="mssh/internal/termx" name="TestRunEncodesCommandToTargetEncoding" time="0.090"></testcase>
     <testcase classname="mssh/internal/termx" name="TestRunLiveTapStreamsCleanLinesBeforeCompletion" time="1.070"></testcase>
     <testcase classname="mssh/internal/termx" name="TestRunLongLinesAndQuotesSurviveCanonicalMode" time="0.300"></testcase>
@@ -607,7 +608,7 @@
     <testcase classname="mssh/internal/termx" name="TestRunUninterruptibleCommandIsUnknown" time="1.740"></testcase>
     <testcase classname="mssh/internal/termx" name="TestRunUnknownWhenConnectionDrops" time="0.330"></testcase>
     <testcase classname="mssh/internal/termx" name="TestSendTextEncodesAndSendIsRaw" time="0.030"></testcase>
-    <testcase classname="mssh/internal/termx" name="TestShellResizeAndPersistentState" time="0.070"></testcase>
+    <testcase classname="mssh/internal/termx" name="TestShellResizeAndPersistentState" time="0.060"></testcase>
     <testcase classname="mssh/internal/termx" name="TestWaitForZeroTimeoutMeansNoLimit" time="0.020"></testcase>
     <testcase classname="mssh/internal/tui" name="TestCursorStaysInRange" time="0.000"></testcase>
     <testcase classname="mssh/internal/tui" name="TestModelViewsAndKeys" time="0.000"></testcase>
@@ -619,58 +620,63 @@
     <testcase classname="mssh/internal/tui" name="TestTabNameAndScreen" time="0.000"></testcase>
     <testcase classname="mssh/internal/tui" name="TestTruncateAndCompact" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="transfer" tests="77" failures="0" skipped="1" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="7.607">
+  <testsuite name="transfer" tests="82" failures="0" skipped="1" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="7.900">
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecClassifiesShellCommands" time="0.000"></testcase>
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecMasksSecretsInSummary" time="0.000"></testcase>
-    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.220"></testcase>
+    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.190"></testcase>
     <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.150"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.180"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.210"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.310"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.430"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.170"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerOpenShellRealProcess" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeErrorsAndShutdown" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeLifecycleAndHandover" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.200"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.300"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.410"></testcase>
     <testcase classname="mssh/internal/app" name="TestFollowStreamsUntilTheTaskFinishes" time="1.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.120">
+    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.110">
       <skipped message="test skipped"></skipped>
     </testcase>
     <testcase classname="mssh/internal/app" name="TestForwardLocalTunnelLifecycle" time="0.050"></testcase>
-    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.810"></testcase>
-    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.810"></testcase>
-    <testcase classname="mssh/internal/app" name="TestQuickCommandListAndRun" time="0.090"></testcase>
+    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.780"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellFakeRuntimeScript" time="0.270"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellTTYAndPipes" time="0.010"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.180"></testcase>
+    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.230"></testcase>
+    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.790"></testcase>
+    <testcase classname="mssh/internal/app" name="TestQuickCommandListAndRun" time="0.080"></testcase>
     <testcase classname="mssh/internal/app" name="TestRecoverSettlesUnknownTasksFromHistory" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.080"></testcase>
+    <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.070"></testcase>
     <testcase classname="mssh/internal/app" name="TestServiceFacade" time="0.110"></testcase>
     <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.230"></testcase>
+    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.200"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskAnalysesCommandsForRiskAndPrivilege" time="0.080"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.150"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.140"></testcase>
     <testcase classname="mssh/internal/app" name="TestSyncPreviewApplyExecuteLocal" time="0.010"></testcase>
     <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.350"></testcase>
-    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.030"></testcase>
+    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.040"></testcase>
     <testcase classname="mssh/internal/app" name="TestWorkflowFacade" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.200"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.070"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.080"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.100"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.390"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.190"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestEmergencyStopFreezesTasksAndResumeRestores" time="0.180"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.700"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.310"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.070"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.080"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.900"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.280"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.120"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.180"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.440"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.130"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.160"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.650"></testcase>
     <testcase classname="mssh/internal/files" name="TestApplyEditsOperations" time="0.000"></testcase>
     <testcase classname="mssh/internal/files" name="TestCopyFileAndHistoryPrune" time="0.010"></testcase>
     <testcase classname="mssh/internal/files" name="TestDiffAndSensitiveRedaction" time="0.000"></testcase>
@@ -683,62 +689,67 @@
     <testcase classname="mssh/internal/files" name="TestListAndSearch" time="0.000"></testcase>
     <testcase classname="mssh/internal/files" name="TestLocalFSConfinementAndSymlinks" time="0.000"></testcase>
     <testcase classname="mssh/internal/files" name="TestPreviewModesAndEncoding" time="0.000"></testcase>
-    <testcase classname="mssh/internal/files" name="TestStructuredFormats" time="0.050"></testcase>
-    <testcase classname="mssh/internal/mirror" name="TestDryRunDoesNotWriteAndDefaultDoesNotDelete" time="0.030"></testcase>
+    <testcase classname="mssh/internal/files" name="TestStructuredFormats" time="0.060"></testcase>
+    <testcase classname="mssh/internal/mirror" name="TestDryRunDoesNotWriteAndDefaultDoesNotDelete" time="0.020"></testcase>
     <testcase classname="mssh/internal/mirror" name="TestIncludeExcludeAndStalePlan" time="0.010"></testcase>
     <testcase classname="mssh/internal/mirror" name="TestMirrorDeleteAndUpdate" time="0.030"></testcase>
     <testcase classname="mssh/internal/mirror" name="TestSymlinkPolicy" time="0.010"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestCopyCancellationRemovesTemporary" time="0.000"></testcase>
-    <testcase classname="mssh/internal/transfer" name="TestCopyRefusesOverwriteAndLimit" time="0.010"></testcase>
+    <testcase classname="mssh/internal/transfer" name="TestCopyRefusesOverwriteAndLimit" time="0.020"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestCopyResumeVerifiesPrefix" time="0.010"></testcase>
-    <testcase classname="mssh/internal/transfer" name="TestCopyStreamsAndVerifies" time="0.020"></testcase>
+    <testcase classname="mssh/internal/transfer" name="TestCopyStreamsAndVerifies" time="0.010"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestExtractRejectsTraversalAndEscapingSymlink" time="0.000"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestExtractRejectsZipSlipAndCorrupt7z" time="0.000"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestExtractTarGzFromGzipHelper" time="0.000"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestManagerCompletesAndTracksDigest" time="0.000"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestManagerFailureRecordsError" time="0.010"></testcase>
     <testcase classname="mssh/internal/transfer" name="TestManagerPauseResumeCancel" time="0.000"></testcase>
-    <testcase classname="mssh/internal/transfer" name="TestPackAndExtractRoundTrip" time="0.080"></testcase>
+    <testcase classname="mssh/internal/transfer" name="TestPackAndExtractRoundTrip" time="0.070"></testcase>
   </testsuite>
-  <testsuite name="log" tests="187" failures="0" skipped="1" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="7.473">
+  <testsuite name="log" tests="192" failures="0" skipped="1" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="7.612">
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecClassifiesShellCommands" time="0.000"></testcase>
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecMasksSecretsInSummary" time="0.000"></testcase>
-    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.200"></testcase>
+    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.190"></testcase>
     <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.150"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.180"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.210"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.310"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.390"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.170"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerOpenShellRealProcess" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeErrorsAndShutdown" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeLifecycleAndHandover" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.200"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.300"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.380"></testcase>
     <testcase classname="mssh/internal/app" name="TestFollowStreamsUntilTheTaskFinishes" time="1.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.120">
+    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.110">
       <skipped message="test skipped"></skipped>
     </testcase>
     <testcase classname="mssh/internal/app" name="TestForwardLocalTunnelLifecycle" time="0.050"></testcase>
     <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.800"></testcase>
-    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.240"></testcase>
-    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.790"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellFakeRuntimeScript" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellTTYAndPipes" time="0.010"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.190"></testcase>
+    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.230"></testcase>
+    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.780"></testcase>
     <testcase classname="mssh/internal/app" name="TestQuickCommandListAndRun" time="0.080"></testcase>
-    <testcase classname="mssh/internal/app" name="TestRecoverSettlesUnknownTasksFromHistory" time="0.070"></testcase>
+    <testcase classname="mssh/internal/app" name="TestRecoverSettlesUnknownTasksFromHistory" time="0.060"></testcase>
     <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.060"></testcase>
     <testcase classname="mssh/internal/app" name="TestServiceFacade" time="0.100"></testcase>
-    <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.220"></testcase>
+    <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.080"></testcase>
+    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.200"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskAnalysesCommandsForRiskAndPrivilege" time="0.080"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.130"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.140"></testcase>
     <testcase classname="mssh/internal/app" name="TestSyncPreviewApplyExecuteLocal" time="0.010"></testcase>
     <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.340"></testcase>
     <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.040"></testcase>
     <testcase classname="mssh/internal/app" name="TestWorkflowFacade" time="0.080"></testcase>
-    <testcase classname="mssh/internal/capture" name="TestCaptureExportFormatsRedactionAndGaps" time="0.010"></testcase>
+    <testcase classname="mssh/internal/capture" name="TestCaptureExportFormatsRedactionAndGaps" time="0.000"></testcase>
     <testcase classname="mssh/internal/capture" name="TestCaptureLifecycleBoundsAndPersistence" time="0.000"></testcase>
     <testcase classname="mssh/internal/capture" name="TestCompareCaptures" time="0.000"></testcase>
-    <testcase classname="mssh/internal/capture" name="TestReplayFlowCaptureRedactsAndCorrelates" time="0.010"></testcase>
+    <testcase classname="mssh/internal/capture" name="TestReplayFlowCaptureRedactsAndCorrelates" time="0.000"></testcase>
     <testcase classname="mssh/internal/diagnosis" name="TestBuildTimelineMergesByNormalizedTimeAndAnnotatesClock" time="0.000"></testcase>
     <testcase classname="mssh/internal/diagnosis" name="TestClusterAnomaliesNormalizesAndReportsStats" time="0.000"></testcase>
     <testcase classname="mssh/internal/diagnosis" name="TestComparePeriodsIgnoresDynamicValues" time="0.000"></testcase>
@@ -891,40 +902,45 @@
     <testcase classname="mssh/internal/simulator" name="TestRequestCountLimitAndCanceledContext" time="0.000"></testcase>
     <testcase classname="mssh/internal/simulator" name="TestRequestWritesCorrelatedLogsAcrossNodes" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="container" tests="107" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="7.593">
+  <testsuite name="container" tests="118" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="7.648">
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecClassifiesShellCommands" time="0.000"></testcase>
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecMasksSecretsInSummary" time="0.000"></testcase>
-    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.230"></testcase>
-    <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.080"></testcase>
+    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.190"></testcase>
+    <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.070"></testcase>
     <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.180"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.220"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.170"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerOpenShellRealProcess" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeErrorsAndShutdown" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeLifecycleAndHandover" time="0.150"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.210"></testcase>
     <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.210"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.320"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.410"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.300"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.390"></testcase>
     <testcase classname="mssh/internal/app" name="TestFollowStreamsUntilTheTaskFinishes" time="1.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.120">
+    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.110">
       <skipped message="test skipped"></skipped>
     </testcase>
     <testcase classname="mssh/internal/app" name="TestForwardLocalTunnelLifecycle" time="0.050"></testcase>
-    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.800"></testcase>
+    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.770"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellFakeRuntimeScript" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellTTYAndPipes" time="0.010"></testcase>
     <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.240"></testcase>
-    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.800"></testcase>
+    <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.200"></testcase>
+    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.780"></testcase>
     <testcase classname="mssh/internal/app" name="TestQuickCommandListAndRun" time="0.080"></testcase>
     <testcase classname="mssh/internal/app" name="TestRecoverSettlesUnknownTasksFromHistory" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.060"></testcase>
-    <testcase classname="mssh/internal/app" name="TestServiceFacade" time="0.110"></testcase>
+    <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestServiceFacade" time="0.100"></testcase>
     <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskAnalysesCommandsForRiskAndPrivilege" time="0.090"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskAnalysesCommandsForRiskAndPrivilege" time="0.080"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.130"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.140"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSyncPreviewApplyExecuteLocal" time="0.020"></testcase>
-    <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.350"></testcase>
-    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.040"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSyncPreviewApplyExecuteLocal" time="0.010"></testcase>
+    <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.340"></testcase>
+    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.030"></testcase>
     <testcase classname="mssh/internal/app" name="TestWorkflowFacade" time="0.090"></testcase>
     <testcase classname="mssh/internal/cli" name="TestBackupMigrateCLI" time="0.010"></testcase>
     <testcase classname="mssh/internal/cli" name="TestCompletionContextsAndShells" time="0.000"></testcase>
@@ -934,47 +950,53 @@
     <testcase classname="mssh/internal/cli" name="TestConfigShowOutputsYamlByDefault" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSourcesListsLayers" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigValidateReportsBrokenFileWithExitCode3" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestContainerShellCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInitNonInteractiveCreatesPortableLayout" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInteractiveExecAndTaskInputFlags" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestMCPSkillsCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestOutputStrictlySeparated" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestPortableInitUsesFileCredentialStore" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestREPLCommandPiped" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestSetFlagOverlaysConfigForOneInvocation" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestSetFlagOverlaysConfigForOneInvocation" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.010"></testcase>
     <testcase classname="mssh/internal/cli" name="TestTUIRequiresTerminal" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestUnknownCommandAndBadFlagAreInvalidArguments" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.170"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.150"></testcase>
     <testcase classname="mssh/internal/cli" name="TestVersion" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestCommandErrorAndTransportError" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestLifecycleImageAndComposeArgs" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestListInspectStatsExec" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestMountLookupMatchesAndInspectsAll" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestNetworksParseAndMissing" time="0.000"></testcase>
+    <testcase classname="mssh/internal/container" name="TestOpenShellCommandDefaultsAndSettings" time="0.000"></testcase>
+    <testcase classname="mssh/internal/container" name="TestOpenShellErrorsAndCommand" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestProcessesMissingAndValidation" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestProcessesRuntimeArgsAndParsing" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestQuoteAndDetectWithCache" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestRunArgsAndSensitiveChecks" time="0.000"></testcase>
+    <testcase classname="mssh/internal/container" name="TestShellExitAndClose" time="0.000"></testcase>
+    <testcase classname="mssh/internal/container" name="TestShellOutputInputOwnershipResizeAndRelease" time="0.000"></testcase>
+    <testcase classname="mssh/internal/container" name="TestShellScreenBounded" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestStatsMissingFieldsAreReported" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestStatsSeriesHonoursContextWhileWaiting" time="0.000"></testcase>
     <testcase classname="mssh/internal/container" name="TestStatsSeriesValidationAndSamples" time="0.000"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.220"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.090"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.080"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.180"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.080"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.070"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.070"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.110"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.170"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestEmergencyStopFreezesTasksAndResumeRestores" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.070"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.520"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.290"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.130"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.100"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.090"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.490"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.270"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.110"></testcase>
     <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.150"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.220"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.210"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestApprovalStatusIsReadOnly" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestArgumentsAreValidatedStrictly" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestAutomationToolsAreRegistered" time="0.000"></testcase>
@@ -989,7 +1011,7 @@
     <testcase classname="mssh/internal/mcpserver" name="TestExecAndTaskInputArguments" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestExecTaskFlow" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestHTTPTransportIsOptInAndTokenProtected" time="0.160"></testcase>
-    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.530"></testcase>
+    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.540"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestPOC07_RawServerHelper" time="0.000">
       <skipped message="test skipped"></skipped>
     </testcase>
@@ -1006,60 +1028,66 @@
     <testcase classname="mssh/internal/mcpserver" name="TestTunnelToolMapsActionsAndFields" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestWorkflowToolListPlanRun" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="k8s" tests="120" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="7.513">
+  <testsuite name="k8s" tests="126" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="7.663">
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecClassifiesShellCommands" time="0.000"></testcase>
     <testcase classname="mssh/internal/app" name="TestAnalyzeSpecMasksSecretsInSummary" time="0.000"></testcase>
-    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.210"></testcase>
-    <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.080"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.150"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.180"></testcase>
-    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.200"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.190"></testcase>
+    <testcase classname="mssh/internal/app" name="TestAuditRecordsDecisions" time="0.190"></testcase>
+    <testcase classname="mssh/internal/app" name="TestBatchFacade" time="0.070"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeConfigMapEditHistoryRollback" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeHelmAndKustomize" time="0.160"></testcase>
+    <testcase classname="mssh/internal/app" name="TestClusterFacadeKubectlReadWrite" time="0.190"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerOpenShellRealProcess" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeErrorsAndShutdown" time="0.060"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainerShellFacadeLifecycleAndHandover" time="0.130"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContainersFacadeLocalRuntime" time="0.210"></testcase>
+    <testcase classname="mssh/internal/app" name="TestContextSummaryListsSessionsAndTasks" time="0.200"></testcase>
     <testcase classname="mssh/internal/app" name="TestFilesContainerStoreLifecycleAndReadOnlyMount" time="0.310"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.410"></testcase>
-    <testcase classname="mssh/internal/app" name="TestFollowStreamsUntilTheTaskFinishes" time="1.190"></testcase>
-    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.120">
+    <testcase classname="mssh/internal/app" name="TestFilesPodStoreLifecycleAndMissingContainer" time="0.390"></testcase>
+    <testcase classname="mssh/internal/app" name="TestFollowStreamsUntilTheTaskFinishes" time="1.200"></testcase>
+    <testcase classname="mssh/internal/app" name="TestForwardKubernetesPodPortForward" time="0.100">
       <skipped message="test skipped"></skipped>
     </testcase>
     <testcase classname="mssh/internal/app" name="TestForwardLocalTunnelLifecycle" time="0.050"></testcase>
-    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.830"></testcase>
-    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.230"></testcase>
+    <testcase classname="mssh/internal/app" name="TestNewSessionAppliesLoginProfile" time="0.810"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellFakeRuntimeScript" time="0.050"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOSRunnerStartShellTTYAndPipes" time="0.010"></testcase>
+    <testcase classname="mssh/internal/app" name="TestOpenIsLockedUntilUnlocked" time="0.200"></testcase>
     <testcase classname="mssh/internal/app" name="TestPolicyAskQueuesApprovalAndConsumesOnce" time="0.220"></testcase>
-    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.790"></testcase>
+    <testcase classname="mssh/internal/app" name="TestQuickCommandConfirmationAndLoginTemplate" time="0.780"></testcase>
     <testcase classname="mssh/internal/app" name="TestQuickCommandListAndRun" time="0.080"></testcase>
     <testcase classname="mssh/internal/app" name="TestRecoverSettlesUnknownTasksFromHistory" time="0.060"></testcase>
     <testcase classname="mssh/internal/app" name="TestReloadRebindsHostsAndKeepalive" time="0.060"></testcase>
     <testcase classname="mssh/internal/app" name="TestServiceFacade" time="0.100"></testcase>
-    <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.070"></testcase>
-    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.220"></testcase>
+    <testcase classname="mssh/internal/app" name="TestServiceRestartRequiresApprovalInDebugMode" time="0.080"></testcase>
+    <testcase classname="mssh/internal/app" name="TestShellTaskRunsOnlyForTheSessionOwner" time="0.200"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskAnalysesCommandsForRiskAndPrivilege" time="0.080"></testcase>
-    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.140"></testcase>
+    <testcase classname="mssh/internal/app" name="TestSubmitTaskIsDeniedInReadonlyMode" time="0.130"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskRunsExecThroughPolicyAndPool" time="0.130"></testcase>
     <testcase classname="mssh/internal/app" name="TestSubmitTaskWithAskQueuesApprovalAndRunsAfterApproval" time="0.140"></testcase>
     <testcase classname="mssh/internal/app" name="TestSyncPreviewApplyExecuteLocal" time="0.010"></testcase>
-    <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.340"></testcase>
-    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.040"></testcase>
+    <testcase classname="mssh/internal/app" name="TestTaskHistoryIsRedactedAndExportable" time="0.350"></testcase>
+    <testcase classname="mssh/internal/app" name="TestTransferCopyPackExtractLocal" time="0.030"></testcase>
     <testcase classname="mssh/internal/app" name="TestWorkflowFacade" time="0.090"></testcase>
     <testcase classname="mssh/internal/cli" name="TestBackupMigrateCLI" time="0.010"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestCompletionContextsAndShells" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestConfigExportJsonAndValidate" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestConfigImportWritesUserConfigAndListsPlaceholders" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestCompletionContextsAndShells" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestConfigExportJsonAndValidate" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestConfigImportWritesUserConfigAndListsPlaceholders" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSchemaIsDraft2020" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigShowOutputsYamlByDefault" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSourcesListsLayers" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigValidateReportsBrokenFileWithExitCode3" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestInitNonInteractiveCreatesPortableLayout" time="0.020"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestContainerShellCLI" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestInitNonInteractiveCreatesPortableLayout" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInteractiveExecAndTaskInputFlags" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestMCPSkillsCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestOutputStrictlySeparated" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestPortableInitUsesFileCredentialStore" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestREPLCommandPiped" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestSetFlagOverlaysConfigForOneInvocation" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.020"></testcase>
     <testcase classname="mssh/internal/cli" name="TestTUIRequiresTerminal" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestUnknownCommandAndBadFlagAreInvalidArguments" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.170"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.140"></testcase>
     <testcase classname="mssh/internal/cli" name="TestVersion" time="0.000"></testcase>
     <testcase classname="mssh/internal/cluster" name="TestApplyDiffPatchScaleRolloutDeleteWait" time="0.000"></testcase>
     <testcase classname="mssh/internal/cluster" name="TestConfigMapsSecretsAndDiff" time="0.000"></testcase>
@@ -1080,23 +1108,23 @@
     <testcase classname="mssh/internal/cluster" name="TestResourceRefArgs" time="0.000"></testcase>
     <testcase classname="mssh/internal/cluster" name="TestTargetFlagsAndKubectlErrors" time="0.000"></testcase>
     <testcase classname="mssh/internal/cluster" name="TestWorkloadsReferencesAndCollectFailure" time="0.000"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.220"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.090"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.090"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.180"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.070"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.070"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.160"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestEmergencyStopFreezesTasksAndResumeRestores" time="0.180"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.490"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.280"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.140"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.170"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.230"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.430"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.270"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.100"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.100"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.160"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.220"></testcase>
     <testcase classname="mssh/internal/forward" name="TestLocalForwardLoopbackAndClose" time="0.000"></testcase>
     <testcase classname="mssh/internal/forward" name="TestLocalForwardRejectsNonLoopbackAndBadTTL" time="0.000"></testcase>
     <testcase classname="mssh/internal/forward" name="TestLocalForwardTTLExpiresListener" time="0.170"></testcase>
@@ -1134,25 +1162,25 @@
     <testcase classname="mssh/internal/mcpserver" name="TestTunnelToolMapsActionsAndFields" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestWorkflowToolListPlanRun" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="mcp" tests="55" failures="0" skipped="2" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="4.509">
-    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.210"></testcase>
+  <testsuite name="mcp" tests="55" failures="0" skipped="2" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="4.362">
+    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.200"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.090"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.070"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.070"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.100"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.170"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.070"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.120"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.190"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestEmergencyStopFreezesTasksAndResumeRestores" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.080"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.520"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.500"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.300"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.100"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.110"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.110"></testcase>
-    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.380"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientAutomationMethods" time="0.100"></testcase>
+    <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientClusterAndForwardActions" time="0.160"></testcase>
     <testcase classname="mssh/internal/daemonclient" name="TestDaemonClientRegistersPersistsAndCallsBackend" time="0.230"></testcase>
-    <testcase classname="mssh/internal/doctor" name="TestRunChecksProtocolPermissionsToolsAndReferences" time="0.010"></testcase>
+    <testcase classname="mssh/internal/doctor" name="TestRunChecksProtocolPermissionsToolsAndReferences" time="0.000"></testcase>
     <testcase classname="mssh/internal/doctor" name="TestRunLockedVaultIsWarning" time="0.000"></testcase>
     <testcase classname="mssh/internal/doctor" name="TestRunRemoteProbeIsOptIn" time="0.000"></testcase>
     <testcase classname="mssh/internal/doctor" name="TestRunReportsBrokenLoginPath" time="0.000"></testcase>
@@ -1176,7 +1204,7 @@
     <testcase classname="mssh/internal/mcpserver" name="TestExecAndTaskInputArguments" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestExecTaskFlow" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestHTTPTransportIsOptInAndTokenProtected" time="0.160"></testcase>
-    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.560"></testcase>
+    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.570"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestPOC07_RawServerHelper" time="0.000">
       <skipped message="test skipped"></skipped>
     </testcase>
@@ -1192,10 +1220,10 @@
     <testcase classname="mssh/internal/mcpserver" name="TestTerminalLeaseAndHandover" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestTunnelToolMapsActionsAndFields" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestWorkflowToolListPlanRun" time="0.000"></testcase>
-    <testcase classname="mssh/internal/skills" name="TestInstallWritesOnlyChangedFiles" time="0.000"></testcase>
+    <testcase classname="mssh/internal/skills" name="TestInstallWritesOnlyChangedFiles" time="0.010"></testcase>
     <testcase classname="mssh/internal/skills" name="TestShipsSixSkillsWithFrontMatter" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="security" tests="417" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="4.448">
+  <testsuite name="security" tests="418" failures="0" skipped="3" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="4.467">
     <testcase classname="mssh/internal/approval" name="TestConsumeIsSingleUseAndPlanBound" time="0.000"></testcase>
     <testcase classname="mssh/internal/approval" name="TestDecideLifecycleAndNoSelfApproval" time="0.000"></testcase>
     <testcase classname="mssh/internal/approval" name="TestListPendingAndAll" time="0.000"></testcase>
@@ -1205,7 +1233,7 @@
     <testcase classname="mssh/internal/approval" name="TestWaitReturnsDecisionOrContextError" time="0.070"></testcase>
     <testcase classname="mssh/internal/audit" name="TestClassesUseSeparateFilesAndChains" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestCloseIsIdempotentAndLogsAfterCloseFail" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestConcurrentLogKeepsChainConsistent" time="0.130"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestConcurrentLogKeepsChainConsistent" time="0.220"></testcase>
     <testcase classname="mssh/internal/audit" name="TestExportCSVAndMarkdownShapes" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestExportFailsWhenWriterFails" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestExportJSONLinesIncludeChainAndFilter" time="0.000"></testcase>
@@ -1220,44 +1248,45 @@
     <testcase classname="mssh/internal/audit" name="TestLogRejectsInvalidRecords" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestLogUsesSystemClockWhenTimeIsZero" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestManualRotateStartsNewFileAndContinuesChain" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestOpenAppliesRetentionPerClass" time="0.010"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestOpenAppliesRetentionPerClass" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenContinuesExistingChain" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenDeletesExpiredRotatedFilesButNeverTheActiveOne" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenFailsWhenDirectoryCannotBeCreated" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestOpenRefusesTamperedStore" time="0.000"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestOpenRefusesTamperedStore" time="0.020"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenRejectsNonDirectory" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenRequiresRedactionHook" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestOpenTerminatesTornTailBeforeAppending" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestRotationKeepsChainAcrossFiles" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestRotationNumbersContinueAfterRetention" time="0.010"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestRotationSweepsExpiredRotatedFiles" time="0.020"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestRotationKeepsChainAcrossFiles" time="0.010"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestRotationNumbersContinueAfterRetention" time="0.000"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestRotationSweepsExpiredRotatedFiles" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestRotationUsesTheDayOfRotation" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyDetectsBlankLine" time="0.000"></testcase>
-    <testcase classname="mssh/internal/audit" name="TestVerifyDetectsDeletedLine" time="0.010"></testcase>
+    <testcase classname="mssh/internal/audit" name="TestVerifyDetectsDeletedLine" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyDetectsForgedLine" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyDetectsInvalidLine" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyDetectsModifiedField" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyDetectsRehashedLineWithBrokenLink" time="0.000"></testcase>
     <testcase classname="mssh/internal/audit" name="TestVerifyReportsCleanStore" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestBackupMigrateCLI" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestBackupMigrateCLI" time="0.040"></testcase>
     <testcase classname="mssh/internal/cli" name="TestCompletionContextsAndShells" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestConfigExportJsonAndValidate" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestConfigExportJsonAndValidate" time="0.010"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigImportWritesUserConfigAndListsPlaceholders" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSchemaIsDraft2020" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigShowOutputsYamlByDefault" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigSourcesListsLayers" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestConfigValidateReportsBrokenFileWithExitCode3" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestContainerShellCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInitNonInteractiveCreatesPortableLayout" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestInteractiveExecAndTaskInputFlags" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestMCPSkillsCLI" time="0.010"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestMCPSkillsCLI" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestOutputStrictlySeparated" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestPortableInitUsesFileCredentialStore" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestREPLCommandPiped" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestSetFlagOverlaysConfigForOneInvocation" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.000"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestShareExportPreviewAndApply" time="0.010"></testcase>
     <testcase classname="mssh/internal/cli" name="TestTUIRequiresTerminal" time="0.000"></testcase>
     <testcase classname="mssh/internal/cli" name="TestUnknownCommandAndBadFlagAreInvalidArguments" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.600"></testcase>
+    <testcase classname="mssh/internal/cli" name="TestUpdateCLIOfflineUpgradeAndRollback" time="0.170"></testcase>
     <testcase classname="mssh/internal/cli" name="TestVersion" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestChangedSinceDetectsRemovalAndErrors" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestCredentialStoreBackend" time="0.000"></testcase>
@@ -1287,10 +1316,10 @@
     <testcase classname="mssh/internal/config" name="TestLogProfileValidationRejectsBadValues/unknown_kind" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestLoginStepBranchesAndTimeoutPolicy" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestManagerLifecycleBranches" time="0.000"></testcase>
-    <testcase classname="mssh/internal/config" name="TestManagerNotifiesSubscribers" time="0.020"></testcase>
+    <testcase classname="mssh/internal/config" name="TestManagerNotifiesSubscribers" time="0.030"></testcase>
     <testcase classname="mssh/internal/config" name="TestManagerRefusesToStartOnInvalidConfig" time="0.000"></testcase>
-    <testcase classname="mssh/internal/config" name="TestManagerReloadIsExplicitAndAtomic" time="0.050"></testcase>
-    <testcase classname="mssh/internal/config" name="TestManagerReloadsOnChangeAndKeepsLastValid" time="0.060"></testcase>
+    <testcase classname="mssh/internal/config" name="TestManagerReloadIsExplicitAndAtomic" time="0.070"></testcase>
+    <testcase classname="mssh/internal/config" name="TestManagerReloadsOnChangeAndKeepsLastValid" time="0.070"></testcase>
     <testcase classname="mssh/internal/config" name="TestModularDirectoryLayer" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestSecurityCeilingsOnlyNarrow" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestSessionDefaultsAndTmuxModes" time="0.000"></testcase>
@@ -1372,27 +1401,27 @@
     <testcase classname="mssh/internal/config" name="TestValidateTopLevelAndSessionBranches/redaction_missing_fields" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestValidateTopLevelAndSessionBranches/zero_keepalive_failures" time="0.000"></testcase>
     <testcase classname="mssh/internal/config" name="TestValidateTopLevelAndSessionBranches/zero_limits" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestDescribeNeverExposesSecrets" time="0.030"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestLockPolicyLocksAfterIdleAndRefusesSecrets" time="0.070"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestOpenSelectsBackendFromConfiguration" time="0.060"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestDescribeNeverExposesSecrets" time="0.040"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestLockPolicyLocksAfterIdleAndRefusesSecrets" time="0.110"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestOpenSelectsBackendFromConfiguration" time="0.070"></testcase>
     <testcase classname="mssh/internal/cred" name="TestReadSecretHidesInputWhenTerminal" time="0.000"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestResolveBindsCredentialToActualTargetUserAndStage" time="0.040"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestResolveTokenUsesMFAReference" time="0.030"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestRotationIsVisibleToTheNextConnection" time="0.050"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestTemporaryTargetUsesCallCredentialOnly" time="0.040"></testcase>
-    <testcase classname="mssh/internal/cred" name="TestUnattendedModeRejectsInteractiveUnlock" time="0.060"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.210"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.120"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestResolveBindsCredentialToActualTargetUserAndStage" time="0.050"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestResolveTokenUsesMFAReference" time="0.050"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestRotationIsVisibleToTheNextConnection" time="0.070"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestTemporaryTargetUsesCallCredentialOnly" time="0.060"></testcase>
+    <testcase classname="mssh/internal/cred" name="TestUnattendedModeRejectsInteractiveUnlock" time="0.110"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestAgentSessionRequiresApprovalForPrivilegeChange" time="0.240"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestBatchAndWorkflowAPIRoutes" time="0.090"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientDisconnectAutoPausesUntilResumed" time="0.070"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestClientPauseAndResumeThroughAPI" time="0.070"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.130"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.230"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestClientRevokeStopsClientTasksAndReportsThem" time="0.070"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestCommandAndServiceAPIRoutes" time="0.120"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestContainerRouteEndToEnd" time="0.200"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestEmergencyStopFreezesTasksAndResumeRestores" time="0.180"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestHostListUsesConfigPort" time="0.100"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestReconnectAutoResumesOnlyDisconnectPause" time="0.080"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.540"></testcase>
-    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.320"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionTaskAndHandoverFlow" time="0.560"></testcase>
+    <testcase classname="mssh/internal/daemon/api" name="TestSessionsSurviveReconnectAndLeaseIsRenewed" time="0.310"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestTransferAndSyncRoutes" time="0.100"></testcase>
     <testcase classname="mssh/internal/daemon/api" name="TestTransferRemoteToLocalOverSFTP" time="0.080"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestApprovalStatusIsReadOnly" time="0.000"></testcase>
@@ -1402,14 +1431,14 @@
     <testcase classname="mssh/internal/mcpserver" name="TestClusterToolDispatchesAndReturnsStructuredResult" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestCommandAndServiceTools" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestConnectSessionContextFlow" time="0.000"></testcase>
-    <testcase classname="mssh/internal/mcpserver" name="TestContainerToolFlattensRunAndDispatches" time="0.000"></testcase>
+    <testcase classname="mssh/internal/mcpserver" name="TestContainerToolFlattensRunAndDispatches" time="0.010"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestDetailLevelsShapeTheText" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestDiscoverOverviewDescribeSearch" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestErrorEnvelopeCarriesStableCodes" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestExecAndTaskInputArguments" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestExecTaskFlow" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestHTTPTransportIsOptInAndTokenProtected" time="0.160"></testcase>
-    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.550"></testcase>
+    <testcase classname="mssh/internal/mcpserver" name="TestPOC07_MCPStdioInterrupt" time="2.560"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestPOC07_RawServerHelper" time="0.000">
       <skipped message="test skipped"></skipped>
     </testcase>
@@ -1423,7 +1452,7 @@
     <testcase classname="mssh/internal/mcpserver" name="TestTaskWaitEmitsProgressNotifications" time="0.500"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestTasksExtensionNegotiationAndMethods" time="0.000"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestTerminalLeaseAndHandover" time="0.000"></testcase>
-    <testcase classname="mssh/internal/mcpserver" name="TestTunnelToolMapsActionsAndFields" time="0.000"></testcase>
+    <testcase classname="mssh/internal/mcpserver" name="TestTunnelToolMapsActionsAndFields" time="0.010"></testcase>
     <testcase classname="mssh/internal/mcpserver" name="TestWorkflowToolListPlanRun" time="0.000"></testcase>
     <testcase classname="mssh/internal/policy" name="TestAskConvertsAllowAndUnmatchedIsDenied" time="0.000"></testcase>
     <testcase classname="mssh/internal/policy" name="TestDenyWinsOverAllowAndAsk" time="0.000"></testcase>
@@ -1560,8 +1589,8 @@
     <testcase classname="mssh/internal/redact" name="TestText_SecretSetEncodings/url_path_escape" time="0.000"></testcase>
     <testcase classname="mssh/internal/redact" name="TestText_SecretSetEncodings/url_query_escape" time="0.000"></testcase>
     <testcase classname="mssh/internal/share" name="TestExportDirAndImportPreview" time="0.000"></testcase>
-    <testcase classname="mssh/internal/share" name="TestExportZipAndGitAndChecksum" time="0.060"></testcase>
-    <testcase classname="mssh/internal/share" name="TestImportPreviewRequiresApply" time="0.000"></testcase>
+    <testcase classname="mssh/internal/share" name="TestExportZipAndGitAndChecksum" time="0.120"></testcase>
+    <testcase classname="mssh/internal/share" name="TestImportPreviewRequiresApply" time="0.020"></testcase>
     <testcase classname="mssh/internal/share" name="TestSanitizeRemovesSecretsAndLocalState" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestExecRunnerHelperProcess" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_AccountEncoding" time="0.000"></testcase>
@@ -1570,22 +1599,22 @@
     <testcase classname="mssh/internal/vault" name="TestPOC10_ExecRunner_CancelledWhileRunning" time="0.300"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_ExecRunner_CapturesOutputAndExitCode" time="0.010"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_AllKindsRoundTrip" time="0.060"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CancelledContext" time="0.020"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CloseThenUseRejected" time="0.030"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_ConcurrentAccess" time="0.170"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CreatesParentDirectory" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CancelledContext" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CloseThenUseRejected" time="0.040"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_ConcurrentAccess" time="0.160"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_CreatesParentDirectory" time="0.050"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_EmptyPassphraseRejected" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_ErrUnbound" time="0.030"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_FileBytesEncrypted" time="0.040"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_FirstUnlockSetsPassphrase" time="0.080"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_FileBytesEncrypted" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_FirstUnlockSetsPassphrase" time="0.070"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_GarbageFileRejected" time="0.000"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_InvalidRef" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_InvalidRef" time="0.020"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_ListMetadataOnly" time="0.040"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_LockClearsAndReunlock" time="0.080"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_LockClearsAndReunlock" time="0.060"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_LockedRejectsOperations" time="0.000"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_NoSecretInLogsOrStringFormatting" time="0.070"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_NoSecretInLogsOrStringFormatting" time="0.080"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_OverwriteKeepsCreatedAt" time="0.040"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_PersistenceAcrossRestart" time="0.070"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_PersistenceAcrossRestart" time="0.080"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_ReopenAfterFirstUnlockWithoutPut" time="0.060"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_RoundTrip" time="0.040"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_FileStore_StringDoesNotBlockWhileLocked" time="0.020"></testcase>
@@ -1604,24 +1633,24 @@
     <testcase classname="mssh/internal/vault" name="TestPOC10_Keychain_SecurityBackendRoundTrip" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_LegacyUnboundEntryStaysReadable" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_Metadata_NeverHoldsSecret" time="0.000"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_Open_AutoPrefersExistingFileStore" time="0.050"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_Open_BackendSelection" time="0.060"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_Open_AutoPrefersExistingFileStore" time="0.060"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_Open_BackendSelection" time="0.050"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_PayloadEncodingIsBase64" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_PayloadEncodingRoundTrip" time="0.000"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutAcceptsEmptyStage" time="0.040"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef" time="0.140"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/blank_target" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutAcceptsEmptyStage" time="0.050"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef" time="0.220"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/blank_target" time="0.040"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/blank_user" time="0.030"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/empty_target" time="0.030"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/empty_user" time="0.020"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/nothing" time="0.030"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/empty_target" time="0.060"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/empty_user" time="0.040"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_PutRejectsUnboundRef/nothing" time="0.060"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_SecretTool_ClassifiesExitOne" time="0.000"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_SecurityAddCommand" time="0.000"></testcase>
-    <testcase classname="mssh/internal/vault" name="TestPOC10_SecurityPut_SecretNeverOnArgv" time="0.420"></testcase>
+    <testcase classname="mssh/internal/vault" name="TestPOC10_SecurityPut_SecretNeverOnArgv" time="0.060"></testcase>
     <testcase classname="mssh/internal/vault" name="TestPOC10_WindowsCredentialRecord" time="0.000"></testcase>
   </testsuite>
-  <testsuite name="performance" tests="0" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="1.787"></testsuite>
-  <testsuite name="unverified" tests="11" failures="0" skipped="11" errors="0" timestamp="2026-12-29T11:29:51+08:00" time="0">
+  <testsuite name="performance" tests="0" failures="0" skipped="0" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="1.024"></testsuite>
+  <testsuite name="unverified" tests="11" failures="0" skipped="11" errors="0" timestamp="2026-12-29T11:42:42+08:00" time="0">
     <testcase classname="Q205" name="UNVERIFIED: 远端 Linux/Windows 原生运行与多 Shell 矩阵">
       <skipped message="本机为 macOS 隔离夹具；未接入真实 Linux/Windows 主机与多 Shell 目标"></skipped>
     </testcase>
