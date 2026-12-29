@@ -146,11 +146,11 @@ func (e *env) newLogCmd() *cobra.Command {
 	query.Flags().Uint64Var(&cursor, "cursor", 0, "next_cursor returned by the previous page")
 	query.Flags().IntVar(&maxBytes, "max-bytes", 0, "maximum retained text bytes per response")
 
-	watch := &cobra.Command{Use: "watch <action> [watch-id]", Short: "Manage log watches: start, list, stop, status, events, pause, resume, checkpoint, load_checkpoint, checkpoints", Args: cobra.RangeArgs(1, 2)}
+	watch := &cobra.Command{Use: "watch <action> [watch-id]", Short: "Manage log watches: start, list, stop, status, events, pause, resume, checkpoint, temp_checkpoint, load_checkpoint, delete_checkpoint, checkpoints, wait_trigger", Args: cobra.RangeArgs(1, 2)}
 	var checkpoint string
 	var sinceSeq uint64
 	var limit int
-	watch.Flags().StringVar(&checkpoint, "checkpoint", "", "name for checkpoint, save_checkpoint or load_checkpoint")
+	watch.Flags().StringVar(&checkpoint, "checkpoint", "", "checkpoint name to resume on start, save, load or delete")
 	watch.Flags().Uint64Var(&sinceSeq, "since-seq", 0, "events: return records after this cursor")
 	watch.Flags().IntVar(&limit, "limit", 0, "events: maximum records per page")
 	var interval int
@@ -161,14 +161,24 @@ func (e *env) newLogCmd() *cobra.Command {
 	watch.Flags().IntVar(&maxEvents, "max", 0, "maximum events")
 	watch.Flags().StringSliceVar(&sources, "source", nil, "log sources")
 	watch.Flags().StringVar(&kind, "source-kind", "file", "source kind")
-	watch.Flags().StringSliceVar(&triggers, "trigger", nil, "trigger SPEC name=pattern (pattern is a RE2 regex)")
+	watch.Flags().StringSliceVar(&triggers, "trigger", nil, "name=pattern on start, trigger ID for wait_trigger")
 	watch.Flags().StringArrayVar(&triggers, "trigger-regex", nil, "trigger RE2 pattern")
 	watch.RunE = func(c *cobra.Command, args []string) error {
 		req := wire.LogWatchRequest{Action: args[0], Host: host, Profile: profile, Sources: buildSources(nil), PollIntervalSeconds: interval, MaxEvents: maxEvents}
 		switch req.Action {
 		case "status":
 			req.Action = "stats"
-		case "checkpoint", "save_checkpoint", "load_checkpoint":
+		case "wait_trigger":
+			if len(triggers) != 1 || triggers[0] == "" {
+				return errcode.New(errcode.CodeInvalidArgument, "provide a single --trigger ID")
+			}
+			req.Trigger = triggers[0]
+		case "start":
+			if checkpoint == "" {
+				break
+			}
+			fallthrough
+		case "checkpoint", "save_checkpoint", "load_checkpoint", "delete_checkpoint":
 			if !logwatch.ValidCheckpointName(checkpoint) {
 				return errcode.New(errcode.CodeInvalidArgument, "provide a valid --checkpoint name")
 			}
@@ -186,6 +196,9 @@ func (e *env) newLogCmd() *cobra.Command {
 			req.Watch = args[1]
 		}
 		for _, tr := range triggers {
+			if req.Action == "wait_trigger" {
+				break
+			}
 			name, pattern := "trigger", tr
 			if i := strings.Index(tr, "="); i > 0 {
 				name, pattern = tr[:i], tr[i+1:]

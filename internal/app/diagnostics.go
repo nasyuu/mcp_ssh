@@ -422,7 +422,7 @@ func (d *Diagnostics) LogWatch(ctx context.Context, client policy.ClientInfo, re
 		return d.watchStats(ctx, client, req)
 	case "list":
 		return d.watchList(client)
-	case "save_checkpoint", "load_checkpoint", "checkpoints":
+	case "save_checkpoint", "load_checkpoint", "temp_checkpoint", "delete_checkpoint", "checkpoints":
 		return d.watchCheckpoint(ctx, client, req, action)
 	case "wait_trigger":
 		return d.watchWaitTrigger(ctx, client, req)
@@ -470,6 +470,12 @@ func (d *Diagnostics) watchStart(ctx context.Context, client policy.ClientInfo, 
 	if err != nil {
 		release()
 		return nil, errcode.Wrap(errcode.CodeInvalidArgument, "invalid log watch configuration", err)
+	}
+	if req.Checkpoint != "" {
+		if err := d.applyWatchCheckpoint(w, req.Checkpoint, false); err != nil {
+			release()
+			return nil, err
+		}
 	}
 	watchCtx, cancel := context.WithCancel(context.Background())
 	if err := w.Start(watchCtx); err != nil {
@@ -659,7 +665,10 @@ func (d *Diagnostics) watchCheckpoint(ctx context.Context, client policy.ClientI
 			}
 		}
 		return &wire.LogWatchResult{Checkpoint: strings.Join(visible, ",")}, nil
-	case "save_checkpoint":
+	case "save_checkpoint", "temp_checkpoint":
+		if action == "temp_checkpoint" {
+			req.Checkpoint = logwatch.TempCheckpointName()
+		}
 		e, err := d.lookupWatch(ctx, client, req.Watch)
 		if err != nil {
 			return nil, err
@@ -671,22 +680,41 @@ func (d *Diagnostics) watchCheckpoint(ctx context.Context, client policy.ClientI
 			return nil, err
 		}
 		return &wire.LogWatchResult{Watch: watchInfo(e), Checkpoint: req.Checkpoint}, nil
-	case "load_checkpoint":
+	case "load_checkpoint", "delete_checkpoint":
 		e, err := d.lookupWatch(ctx, client, req.Watch)
 		if err != nil {
 			return nil, err
 		}
-		cp, err := store.Load(req.Checkpoint)
-		if err != nil {
-			return nil, errcode.Wrap(errcode.CodeNotFound, "load checkpoint", err)
+		if err := d.applyWatchCheckpoint(e.watcher, req.Checkpoint, action == "delete_checkpoint"); err != nil {
+			return nil, err
 		}
-		if cp.Watch != e.watcher.Name() {
-			return nil, errcode.New(errcode.CodePermissionDenied, "checkpoint belongs to another target")
-		}
-		e.watcher.Restore(cp)
 		return &wire.LogWatchResult{Watch: watchInfo(e), Checkpoint: req.Checkpoint}, nil
 	}
 	return nil, errcode.New(errcode.CodeInvalidArgument, "unknown checkpoint action")
+}
+
+func (d *Diagnostics) applyWatchCheckpoint(w *logwatch.Watcher, name string, remove bool) error {
+	if !logwatch.ValidCheckpointName(name) {
+		return errcode.New(errcode.CodeInvalidArgument, "invalid checkpoint name")
+	}
+	d.checkpointMu.Lock()
+	defer d.checkpointMu.Unlock()
+	store := d.checkpointStore()
+	cp, err := store.Load(name)
+	if err != nil {
+		return errcode.Wrap(errcode.CodeNotFound, "load checkpoint", err)
+	}
+	if cp.Watch != w.Name() {
+		return errcode.New(errcode.CodePermissionDenied, "checkpoint belongs to another target")
+	}
+	if remove {
+		if err := store.Delete(name); err != nil {
+			return errcode.Wrap(errcode.CodeInternal, "delete checkpoint", err)
+		}
+		return nil
+	}
+	w.Restore(cp)
+	return nil
 }
 
 func (d *Diagnostics) watchWaitTrigger(ctx context.Context, client policy.ClientInfo, req wire.LogWatchRequest) (*wire.LogWatchResult, error) {

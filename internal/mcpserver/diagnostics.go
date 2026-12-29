@@ -19,8 +19,8 @@ func diagnosticCatalog(c map[string]toolDef) {
 		desc: "Read and follow host logs: historical queries, live watches, gap-aware events, checkpoints and triggers. " +
 			"Triggers only notify; they never authorise an operation.",
 		schema: NewSchema("Query and watch logs.").
-			Prop("action", "string", "query, watch, events, stats, stop, pause, resume, list, save_checkpoint, load_checkpoint, checkpoints or wait_trigger",
-				"query", "watch", "events", "stats", "stop", "pause", "resume", "list", "save_checkpoint", "load_checkpoint", "checkpoints", "wait_trigger").
+			Prop("action", "string", "query, watch, events, stats, stop, pause, resume, list, save_checkpoint, temp_checkpoint, load_checkpoint, delete_checkpoint, checkpoints or wait_trigger",
+				"query", "watch", "events", "stats", "stop", "pause", "resume", "list", "save_checkpoint", "temp_checkpoint", "load_checkpoint", "delete_checkpoint", "checkpoints", "wait_trigger").
 			Prop("host", "string", "host name, alias or registered address").
 			Prop("profile", "string", "log profile name").
 			Prop("sources", "array", "log sources: objects with name, kind, path, format, timezone, command, system, container, namespace, pod").
@@ -39,7 +39,7 @@ func diagnosticCatalog(c map[string]toolDef) {
 			Prop("triggers", "array", "watch: trigger specs (id, source, keywords, regex, levels, count, window, silence)").
 			Prop("poll_interval_seconds", "integer", "watch: polling interval").
 			Prop("trigger", "string", "wait_trigger: trigger id").
-			Prop("checkpoint", "string", "save_checkpoint/load_checkpoint: checkpoint name").
+			Prop("checkpoint", "string", "checkpoint name to resume on watch, save, load or delete").
 			Prop("reason", "string", "why the log is being read (audited)").
 			Prop("detail", "string", "compact, summary, normal or verbose", "compact", "summary", "normal", "verbose").
 			Require("action").Build(),

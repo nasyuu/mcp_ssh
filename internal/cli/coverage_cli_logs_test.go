@@ -558,3 +558,16 @@ func TestCoverageCLILogHelpers(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestWatchResumeAndWaitFlags(t *testing.T) {
+	for _, args := range [][]string{{"watch", "start", "--checkpoint", "resume"}, {"watch", "wait_trigger", "w-1", "--trigger", "alarm"}} {
+		be := &logCoverageBackend{}
+		if _, _, err := runLogCmd(t, &globalFlags{output: "json"}, be, func(e *env) *cobra.Command { return e.newLogCmd() }, args...); err != nil {
+			t.Fatal(err)
+		}
+		req := be.watchReq
+		if args[1] == "start" && req.Checkpoint != "resume" || args[1] == "wait_trigger" && (req.Trigger != "alarm" || len(req.Triggers) > 0) {
+			t.Errorf("request %+v", req)
+		}
+	}
+}

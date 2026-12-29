@@ -343,6 +343,17 @@ func TestDiagnosticsLogWatchActionsWithLocalWatcher(t *testing.T) {
 	if _, err := check("save_checkpoint", func(r *wire.LogWatchRequest) { r.Checkpoint = "cp1" }); err != nil {
 		t.Fatalf("save checkpoint: %v", err)
 	}
+	tmp, err := check("temp_checkpoint", nil)
+	if err != nil || !logwatch.ValidCheckpointName(tmp.Checkpoint) {
+		t.Errorf("temporary checkpoint: %v", err)
+	} else {
+		if _, err := check("delete_checkpoint", func(r *wire.LogWatchRequest) { r.Checkpoint = tmp.Checkpoint }); err != nil {
+			t.Error(err)
+		}
+		if _, err := d.checkpointStore().Load(tmp.Checkpoint); !os.IsNotExist(err) {
+			t.Errorf("deleted checkpoint: %v", err)
+		}
+	}
 	if res, err := check("checkpoints", nil); err != nil || !strings.Contains(res.Checkpoint, "cp1") {
 		t.Fatalf("checkpoints = %+v, %v", res, err)
 	}
@@ -403,7 +414,7 @@ func TestCheckpointRejectsDifferentWatchTarget(t *testing.T) {
 	if err := store.Save("existing", logwatch.Checkpoint{Watch: "different"}); err != nil {
 		t.Fatal(err)
 	}
-	for _, action := range []string{"load_checkpoint", "save_checkpoint"} {
+	for _, action := range []string{"load_checkpoint", "save_checkpoint", "delete_checkpoint"} {
 		_, err := d.LogWatch(t.Context(), policy.ClientInfo{Kind: "cli", Name: "tester", Human: true}, wire.LogWatchRequest{Action: action, Watch: "w-1", Checkpoint: "existing"})
 		if errcode.Code(err) != errcode.CodePermissionDenied {
 			t.Errorf("%s: %v", action, err)
