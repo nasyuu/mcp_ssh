@@ -708,6 +708,70 @@ type ExecResult struct {
 	ExitCode int    `json:"exit_code"`
 }
 
+// PodVolumeMount is one volumeMount declared by a Pod container. The file
+// facade uses it to reject writes to read-only mounts before running a shell
+// inside the Pod (Q92).
+type PodVolumeMount struct {
+	Name      string `json:"name"`
+	MountPath string `json:"mount_path"`
+	ReadOnly  bool   `json:"read_only,omitempty"`
+}
+
+// PodVolumeMounts returns the volumeMounts of one container in a Pod. An
+// empty container selects the only container; multi-container Pods require an
+// explicit container name.
+func (c *Client) PodVolumeMounts(ctx context.Context, t Target, namespace, pod, container string) ([]PodVolumeMount, error) {
+	if strings.TrimSpace(pod) == "" {
+		return nil, newErr(errcode.CodeInvalidArgument, "pod is required")
+	}
+	t = t.namespace(namespace)
+	res, err := c.Get(ctx, t, ResourceRef{Kind: "pod", Name: pod})
+	if err != nil {
+		return nil, err
+	}
+	if len(res.Items) == 0 {
+		return nil, newErr(errcode.CodeNotFound, "pod %q not found", pod)
+	}
+	containers := nestedSlice(res.Items[0], "spec", "containers")
+	if container == "" && len(containers) > 1 {
+		return nil, newErr(errcode.CodeInvalidArgument, "pod %q has %d containers; specify container", pod, len(containers))
+	}
+	var chosen map[string]any
+	for _, item := range containers {
+		m, _ := item.(map[string]any)
+		if m == nil {
+			continue
+		}
+		name, _ := m["name"].(string)
+		if container == "" || name == container {
+			chosen = m
+			break
+		}
+	}
+	if chosen == nil {
+		if container != "" {
+			return nil, newErr(errcode.CodeInvalidArgument, "container %q not found in pod %q", container, pod)
+		}
+		return nil, newErr(errcode.CodeNotFound, "pod %q has no containers", pod)
+	}
+	raw, _ := chosen["volumeMounts"].([]any)
+	mounts := make([]PodVolumeMount, 0, len(raw))
+	for _, item := range raw {
+		m, _ := item.(map[string]any)
+		if m == nil {
+			continue
+		}
+		name, _ := m["name"].(string)
+		mountPath, _ := m["mountPath"].(string)
+		readOnly, _ := m["readOnly"].(bool)
+		if mountPath == "" {
+			continue
+		}
+		mounts = append(mounts, PodVolumeMount{Name: name, MountPath: mountPath, ReadOnly: readOnly})
+	}
+	return mounts, nil
+}
+
 // Exec runs a command in a pod container. Multi-container pods require an
 // explicit container. Shell degradation: without a shell, run the argv
 // directly with NoShell.

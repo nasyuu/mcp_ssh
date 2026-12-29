@@ -310,6 +310,29 @@ func containerReadOnly(info container.Inspect, realPath string) (bool, string) {
 	return ro, reason
 }
 
+// podReadOnly applies the volumeMount readOnly flags of the selected Pod
+// container. The longest matching mount path wins.
+func podReadOnly(mounts []cluster.PodVolumeMount, realPath string) (bool, string) {
+	best := -1
+	for _, m := range mounts {
+		if !m.ReadOnly || !pathUnderDest(realPath, m.MountPath) {
+			continue
+		}
+		if n := len(path.Clean(m.MountPath)); n > best {
+			best = n
+		}
+	}
+	if best < 0 {
+		return false, ""
+	}
+	for _, m := range mounts {
+		if m.ReadOnly && len(path.Clean(m.MountPath)) == best && pathUnderDest(realPath, m.MountPath) {
+			return true, "mount " + path.Clean(m.MountPath) + " is read-only"
+		}
+	}
+	return true, "pod volume mount is read-only"
+}
+
 func (f *Files) openContainerFile(ctx context.Context, t Target, settings config.FileSettings, fn func(fsys files.FS, hostName string) error) error {
 	runner, hostName, release, err := f.fileExecRunner(ctx, t)
 	if err != nil {
@@ -362,6 +385,10 @@ func (f *Files) openPodFile(ctx context.Context, t Target, settings config.FileS
 	defer release()
 	client := cluster.NewClient(runner)
 	target := cluster.Target{Kubeconfig: t.Kubeconfig, Context: t.Context, Namespace: t.Namespace}
+	mounts, err := client.PodVolumeMounts(ctx, target, t.Namespace, t.Pod, t.Container)
+	if err != nil {
+		return err
+	}
 	execCall := func(ctx context.Context, script string, args []string, stdin []byte) ([]byte, []byte, int, error) {
 		cmd := append([]string{"sh", "-c", script, "mssh"}, args...)
 		res, err := client.Exec(ctx, target, "", t.Pod, cmd, cluster.ExecOptions{Container: t.Container, Stdin: stdin, NoShell: true})
@@ -370,7 +397,10 @@ func (f *Files) openPodFile(ctx context.Context, t Target, settings config.FileS
 		}
 		return []byte(res.Stdout), []byte(res.Stderr), res.ExitCode, nil
 	}
-	fsys := files.NewExec(execCall, settings.RemoteRoots, nil)
+	fsys := files.NewExec(execCall, settings.RemoteRoots, func(_ context.Context, realPath string) (bool, string, error) {
+		ro, reason := podReadOnly(mounts, realPath)
+		return ro, reason, nil
+	})
 	if fsys == nil {
 		return errcode.New(errcode.CodeUnavailable, "pod file store is unavailable")
 	}

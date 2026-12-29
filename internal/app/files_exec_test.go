@@ -120,7 +120,7 @@ case "$1" in
     exec "$@"
     ;;
   get)
-    echo '{"items":[{"metadata":{"name":"app-0","namespace":"ns"},"spec":{"containers":[{"name":"app"}]}}]}'
+    printf '{"items":[{"metadata":{"name":"app-0","namespace":"ns"},"spec":{"containers":[{"name":"app","volumeMounts":[{"name":"ro","mountPath":"%s","readOnly":true},{"name":"rw","mountPath":"%s","readOnly":false}]}]}}]}' "$RO_DIR" "$RW_DIR"
     ;;
   *) echo "" ;;
 esac
@@ -131,6 +131,19 @@ func TestFilesPodStoreLifecycleAndMissingContainer(t *testing.T) {
 	a := localApp(t)
 	ctx := context.Background()
 	who := policy.ClientInfo{Kind: "cli", Name: "tester", Human: true}
+	root := t.TempDir()
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
+	roDir := filepath.Join(root, "ro")
+	rwDir := filepath.Join(root, "rw")
+	for _, d := range []string{roDir, rwDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("RO_DIR", roDir)
+	t.Setenv("RW_DIR", rwDir)
 	dir := t.TempDir()
 	target := Target{Host: "local", Pod: "app-0", Namespace: "ns", Container: "app", Path: filepath.Join(dir, "pod.txt")}
 
@@ -146,5 +159,13 @@ func TestFilesPodStoreLifecycleAndMissingContainer(t *testing.T) {
 		Overwrite: true, Content: []byte("second"),
 	}); err != nil {
 		t.Fatalf("second pod write: %v", err)
+	}
+	roTarget := Target{Host: "local", Pod: "app-0", Namespace: "ns", Container: "app", Path: filepath.Join(roDir, "blocked.txt")}
+	if _, err := a.Files().Edit(ctx, who, FileEditRequest{Target: roTarget, Overwrite: true, Content: []byte("x")}); errcode.Code(err) != errcode.CodePermissionDenied || !strings.Contains(err.Error(), "read-only") {
+		t.Fatalf("read-only pod write error = %v, code %s", err, errcode.Code(err))
+	}
+	rwTarget := Target{Host: "local", Pod: "app-0", Namespace: "ns", Container: "app", Path: filepath.Join(rwDir, "ok.txt")}
+	if _, err := a.Files().Edit(ctx, who, FileEditRequest{Target: rwTarget, Overwrite: true, Content: []byte("ok")}); err != nil {
+		t.Fatalf("writable pod mount write: %v", err)
 	}
 }

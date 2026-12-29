@@ -343,6 +343,39 @@ func TestLogsExecAndLogsForPods(t *testing.T) {
 	}
 }
 
+func TestPodVolumeMountsAndErrors(t *testing.T) {
+	pod := `{"items":[{"metadata":{"name":"web-1","namespace":"app"},"spec":{"containers":[{"name":"app","volumeMounts":[{"name":"ro","mountPath":"/var/ro","readOnly":true},{"name":"rw","mountPath":"/var/rw"}]},{"name":"side"}]}}]}`
+	f := &fakeExec{fn: func(argv []string, _ []byte) ([]byte, []byte, int, error) {
+		joined := strings.Join(argv, " ")
+		switch {
+		case strings.Contains(joined, "get pod web-1"):
+			return []byte(pod), nil, 0, nil
+		case strings.Contains(joined, "get pod empty"):
+			return []byte(`{"items":[]}`), nil, 0, nil
+		}
+		return nil, []byte("unexpected"), 1, nil
+	}}
+	c := NewClient(f.runner())
+	ctx := context.Background()
+	if _, err := c.PodVolumeMounts(ctx, Target{}, "app", "", "app"); err != nil {
+		wantCode(t, err, errcode.CodeInvalidArgument)
+	}
+	mounts, err := c.PodVolumeMounts(ctx, Target{}, "app", "web-1", "app")
+	if err != nil || len(mounts) != 2 || !mounts[0].ReadOnly || mounts[0].MountPath != "/var/ro" || mounts[1].ReadOnly {
+		t.Fatalf("mounts = %+v, err=%v", mounts, err)
+	}
+	if _, err := c.PodVolumeMounts(ctx, Target{}, "app", "web-1", "missing"); err != nil {
+		wantCode(t, err, errcode.CodeInvalidArgument)
+	} else {
+		t.Fatal("missing container accepted")
+	}
+	if _, err := c.PodVolumeMounts(ctx, Target{}, "app", "empty", "app"); err != nil {
+		wantCode(t, err, errcode.CodeNotFound)
+	} else {
+		t.Fatal("missing pod accepted")
+	}
+}
+
 func TestApplyDiffPatchScaleRolloutDeleteWait(t *testing.T) {
 	manifest := []byte("apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: cfg\n")
 	f := &fakeExec{fn: func(argv []string, _ []byte) ([]byte, []byte, int, error) {
