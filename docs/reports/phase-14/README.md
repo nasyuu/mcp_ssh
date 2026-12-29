@@ -119,7 +119,7 @@ make acceptance                                 # 9 套件全部 PASS
 3. **Q216–Q218 Agent 模型与六客户端原生评测未验证**，见第 7 节。
 4. 真实 Linux/Windows 原生运行、多 Shell 矩阵、系统钥匙串、服务注册、正式签名私钥、在线发布服务器：NOT VERIFIED（macOS 本机隔离夹具无法覆盖）。
 5. 真实 Docker/Podman/containerd 守护进程、真实 Kubernetes/Helm/Kustomize 集群部署失败与回滚：NOT VERIFIED（假 Runner 测试已验证参数与编排）。
-6. 已知功能缺口（来自任务进度表）：Q38/Q41 stdin/PTY 任务；Q92 容器/Pod 文件接口未接入文件门面；Q103 持久容器 Shell/交接层级；Q100 容器本地原生 API 独立授权；Q98 K8s/K3s/RKE2/OpenShift 探测；SCP/rsync/容器传输通道、一对多/多对一与多跳逐跳能力；容器持久 Shell 与探针；真实远端服务操作。上述能力未实现或仅部分实现，不能宣称已交付。
+6. 已知功能缺口（来自任务进度表）：Q38/Q41 stdin/PTY 任务；Q92 容器/Pod 文件接口未接入文件门面；Q103 持久容器 Shell/交接层级；Q100 容器本地原生 API 独立授权（Q98 集群发行版探测已补强，提交 afb2ece，真实集群未验证）；SCP/rsync/容器传输通道、一对多/多对一与多跳逐跳能力；容器持久 Shell 与探针；真实远端服务操作。上述能力未实现或仅部分实现，不能宣称已交付。
 7. 原型遗留：`sshtest` 在 Windows 为存根；macOS `security` stdin 交互模式需目标版本复核。
 
 ## 10. 独立验收说明

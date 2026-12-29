@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- 2026-12-29 集群 Q98 补强：`cluster.Probe` 新增 `Distribution`，从 API server gitVersion 识别 k3s/rke2，并通过 `kubectl get --raw /apis` 的 OpenShift API 组（route/project/apps.openshift.io）识别 openshift，其余可用集群归为 kubernetes；新增 `TestProbeDetectsDistribution`、`TestProbeDistributionUnknownWhenUnavailable`，`go test ./internal/cluster`、`go vet ./...`、`golangci-lint run ./internal/cluster/...` 通过（提交 afb2ece）。真实 K3s/RKE2/OpenShift 集群仍 NOT VERIFIED。
+
 - 2026-12-29 任务执行 Q38 补强：exec 支持 cwd/env/用户/Shell/PTY/stdin/编码/超时（`sshx.WithInput`/`WithPTY`、`internal/executor/encoding.go` 多编码转换、`ExecDial`/`app.DialTask` 按请求用户拨号与 Shell 包装）；wire/daemon API/MCP `mssh_exec`/CLI `exec` 同步新增字段与参数；新增 `TestExecStdinAndPTY`、`TestExecExecutorStdinPTYAndEncoding` 并扩展 MCP 映射测试；全量 `go test ./...`、改动包 `-race`、`go vet`、`golangci-lint` 通过（提交 2c9ec3f）。Q41 完成判定沿用 exec 退出码/信号与 unknown 回执、shell 可靠标记；提示符/正则/人工辅助与 Q42 waiting_input 仍待补。
 
 - 2026-12-29 容器 Q105 补强：新增挂载反查 `container.MountLookup`（按挂载来源、卷名、容器内目标匹配并汇总容器与挂载；`ps` 后逐个 `inspect`，`all` 控制是否包含已停止容器）与运行时网络列举 `container.Networks`（解析 `network ls --format "{{json .}}"` 的 ID/Name/Driver/Scope/IPv6/Internal/Labels，字段缺失记入 `Missing`）；应用层 `ContainerMounts`/`Networks` 使用 `container.read` 策略并做脱敏，wire 请求新增 `source`、响应新增 `mounts`/`networks`，daemon API 新增 `mounts.lookup`/`networks.list`，MCP `mssh_container` 新增 `source` 参数与动作，CLI 新增 `container mounts <source> [--all]` 与 `container networks`；容器/应用/API/MCP 测试通过（提交 d8427c7）。
@@ -17,7 +19,7 @@
 - 修复 `docs/requirements/traceability.md` 中 Q15–Q34、Q191、Q232、Q234、Q235 损坏的表格行前缀；更新 Q198–Q224 的实现/测试/未验证状态与未达成项。
 - 新增 `docs/reports/phase-14/README.md`（交付、测试入口、覆盖率/性能/已知问题与未验证清单、MCP 示例与 Skills、独立验收说明）、`docs/reports/phase-14/coverage.txt`、`docs/reports/phase-14/acceptance/`（Markdown/JSON/JUnit XML）；同步更新 `docs/tasks/progress.md`、`docs/tasks/phase-14.md`、`docs/project/current-status.md`、`docs/project/handover.md`、`docs/project/open-questions.md`。
 - 2026-12-29 覆盖补强（e6ecf82、b8e5982）：新增 `internal/config/branches_test.go`、`internal/tui/tui_extra_test.go` 与 policy 测试扩展，config 83.6%→91.0%、policy 83.6%→100.0%、TUI 48.6%→89.5%；修复 `Loader.ChangedSince` 对 builtin/env/CLI 合成层来源比较不一致导致每次都判定变化（Q201）。
-- 未达成/未验证（不标记 PASS）：Q201 总体 Go 语句覆盖率 23140/33904=68.3% < 85%，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等分模块目标未达（policy/config/TUI 已达标）；Q212 连续 72h 稳定性、Q213–Q215 资源/并发/大数据规模、Q216–Q218 六客户端原生互操作与 ≥50 条模型评测 NOT VERIFIED；真实 Linux/Windows 运行与服务注册、系统钥匙串、真实容器/K8s 集群、正式签名私钥与在线发布服务器 NOT VERIFIED；功能缺口包括 Q41 提示符/正则/人工辅助与 Q42 waiting_input、Q92 容器/Pod 文件接口、Q103、Q100/Q98、SCP/rsync/容器传输通道与多跳能力；14d 独立验收待独立验收 Agent 签收。
+- 未达成/未验证（不标记 PASS）：Q201 总体 Go 语句覆盖率 23140/33904=68.3% < 85%，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等分模块目标未达（policy/config/TUI 已达标）；Q212 连续 72h 稳定性、Q213–Q215 资源/并发/大数据规模、Q216–Q218 六客户端原生互操作与 ≥50 条模型评测 NOT VERIFIED；真实 Linux/Windows 运行与服务注册、系统钥匙串、真实容器/K8s 集群、正式签名私钥与在线发布服务器 NOT VERIFIED；功能缺口包括 Q41 提示符/正则/人工辅助与 Q42 waiting_input、Q92 容器/Pod 文件接口、Q103、Q100、SCP/rsync/容器传输通道与多跳能力；14d 独立验收待独立验收 Agent 签收。
 
 ### Phase 13（跨平台适配及发布打包、迁移与回退）
 
