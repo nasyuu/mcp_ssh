@@ -27,6 +27,7 @@ const (
 
 // Job is a snapshot of an asynchronous transfer.
 type Job struct {
+	owner       string
 	ID          string    `json:"id"`
 	Kind        string    `json:"kind"`
 	Label       string    `json:"label,omitempty"`
@@ -49,8 +50,22 @@ type Job struct {
 	FinishedAt time.Time `json:"finished_at,omitempty"`
 }
 
+type ownerKey struct{}
+
+// WithOwner attaches the authenticated registration ID, never a caller-supplied label.
+func WithOwner(ctx context.Context, id string) context.Context {
+	return context.WithValue(ctx, ownerKey{}, id)
+}
+
+// Owner returns the submitting registration ID for an internal job specification.
+func Owner(ctx context.Context) string { id, _ := ctx.Value(ownerKey{}).(string); return id }
+
+// OwnedBy limits IPC access to the original registration.
+func (j Job) OwnedBy(ctx context.Context) bool { return j.owner != "" && j.owner == Owner(ctx) }
+
 // JobSpec describes one asynchronous transfer.
 type JobSpec struct {
+	Owner       string
 	Kind        string
 	Label       string
 	Source      string
@@ -106,6 +121,7 @@ func (m *Manager) Submit(spec JobSpec) (Job, error) {
 	now := time.Now()
 	rec := &jobRecord{
 		job: Job{
+			owner:       spec.Owner,
 			ID:          id,
 			Kind:        spec.Kind,
 			Label:       spec.Label,

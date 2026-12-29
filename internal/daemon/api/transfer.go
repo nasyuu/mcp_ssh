@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"mssh/internal/app"
+	"mssh/internal/errcode"
 	"mssh/internal/mirror"
 	"mssh/internal/policy"
 	"mssh/internal/transfer"
@@ -65,55 +66,38 @@ func (s *API) transferRoutes() {
 			Strip: p.Strip, MaxBytes: p.MaxBytes, Async: p.Async, Label: p.Label, ApprovalID: p.ApprovalID,
 		})
 	})
-	s.route("transfer.jobs", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("transfer.jobs", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			Status string `json:"status,omitempty"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		jobs := s.a.TransferJobs(p.Status)
-		if jobs == nil {
-			jobs = []transfer.Job{}
+		jobs := []transfer.Job{}
+		for _, job := range s.a.TransferJobs(p.Status) {
+			if job.OwnedBy(ctx) {
+				jobs = append(jobs, job)
+			}
 		}
 		return jobs, nil
 	})
-	s.route("transfer.job.get", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
-		p, err := decode[struct {
-			ID string `json:"id"`
-		}](raw)
-		if err != nil {
-			return nil, err
-		}
-		return s.a.TransferJob(p.ID)
-	})
-	s.route("transfer.job.pause", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
-		p, err := decode[struct {
-			ID string `json:"id"`
-		}](raw)
-		if err != nil {
-			return nil, err
-		}
-		return s.a.PauseTransferJob(p.ID)
-	})
-	s.route("transfer.job.resume", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
-		p, err := decode[struct {
-			ID string `json:"id"`
-		}](raw)
-		if err != nil {
-			return nil, err
-		}
-		return s.a.ResumeTransferJob(p.ID)
-	})
-	s.route("transfer.job.cancel", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
-		p, err := decode[struct {
-			ID string `json:"id"`
-		}](raw)
-		if err != nil {
-			return nil, err
-		}
-		return s.a.CancelTransferJob(p.ID)
-	})
+	for op, handle := range map[string]func(string) (transfer.Job, error){
+		"get": s.a.TransferJob, "pause": s.a.PauseTransferJob, "resume": s.a.ResumeTransferJob, "cancel": s.a.CancelTransferJob,
+	} {
+		s.route("transfer.job."+op, false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+			p, err := decode[struct {
+				ID string `json:"id"`
+			}](raw)
+			if err != nil {
+				return nil, err
+			}
+			job, err := s.a.TransferJob(p.ID)
+			if err != nil || !job.OwnedBy(ctx) {
+				return nil, errcode.New(errcode.CodeNotFound, "transfer job not found")
+			}
+			return handle(p.ID)
+		})
+	}
 	s.route("sync.compare", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.SyncRequest](raw)
 		if err != nil {

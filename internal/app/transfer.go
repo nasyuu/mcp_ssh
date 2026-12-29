@@ -314,6 +314,7 @@ func (f *Files) transferCopyAsync(ctx context.Context, client policy.ClientInfo,
 		return TransferResult{}, classifyFileError(err)
 	}
 	job, err := f.a.jobs.Submit(transfer.JobSpec{
+		Owner:       transfer.Owner(ctx),
 		Kind:        "copy",
 		Label:       req.Label,
 		Source:      describeTarget(req.Source),
@@ -442,6 +443,7 @@ func (f *Files) transferPackAsync(ctx context.Context, client policy.ClientInfo,
 	}
 	opt := transfer.ArchiveOptions{Format: format, MaxBytes: settings.MaxTransferBytes, Overwrite: req.Overwrite}
 	job, err := f.a.jobs.Submit(transfer.JobSpec{
+		Owner:       transfer.Owner(ctx),
 		Kind:        "pack",
 		Label:       req.Label,
 		Source:      fmt.Sprintf("%d source(s)", len(req.Sources)),
@@ -497,6 +499,7 @@ func (f *Files) TransferExtract(ctx context.Context, client policy.ClientInfo, r
 			return TransferResult{}, err
 		}
 		job, err := f.a.jobs.Submit(transfer.JobSpec{
+			Owner:       transfer.Owner(ctx),
 			Kind:        "extract",
 			Label:       req.Label,
 			Source:      describeTarget(req.Archive),

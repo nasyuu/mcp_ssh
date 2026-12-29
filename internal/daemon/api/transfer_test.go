@@ -92,6 +92,14 @@ func TestTransferAndSyncRoutes(t *testing.T) {
 	if len(jobs) == 0 {
 		t.Fatalf("expected a completed job")
 	}
+	var other []transfer.Job
+	mustCall(t, h.mcp, ctx, "transfer.jobs", nil, &other)
+	if len(other) != 0 {
+		t.Fatal("another client saw transfer metadata")
+	}
+	for _, op := range []string{"get", "pause", "resume", "cancel"} {
+		wantCode(t, call(t, h.mcp, ctx, "transfer.job."+op, map[string]any{"id": res.Job.ID}, nil), "NOT_FOUND")
+	}
 	// Unknown job id maps to NOT_FOUND.
 	err := call(t, h.cli, ctx, "transfer.job.get", map[string]any{"id": "job-missing"}, &job)
 	wantCode(t, err, "NOT_FOUND")

@@ -27,6 +27,7 @@ import (
 	"mssh/internal/session"
 	"mssh/internal/storage"
 	"mssh/internal/task"
+	"mssh/internal/transfer"
 	"mssh/internal/vault"
 	"mssh/internal/wire"
 )
@@ -214,6 +215,7 @@ func (s *API) route(method string, humanOnly bool, fn handlerFunc) {
 		}
 		who := policy.ClientInfo{Name: rec.Name, Kind: rec.Kind, Human: rec.Human}
 		ctx = app.WithClient(ctx, who)
+		ctx = transfer.WithOwner(ctx, rec.ID)
 		out, err := fn(ctx, who, params)
 		if err != nil {
 			return nil, toIPCError(err)

@@ -136,7 +136,7 @@ func (f *Files) TransferBatch(ctx context.Context, client policy.ClientInfo, req
 		destDir = &req.Destinations[0]
 	}
 	if req.Async {
-		job, err := f.transferBatchAsync(req, pairs, destDir, opt)
+		job, err := f.transferBatchAsync(ctx, req, pairs, destDir, opt)
 		if err != nil {
 			return TransferBatchResult{}, err
 		}
@@ -170,12 +170,13 @@ func (f *Files) transferBatchOpts(req TransferBatchRequest) transfer.Options {
 	return opt
 }
 
-func (f *Files) transferBatchAsync(req TransferBatchRequest, pairs []transferBatchPair, destDir *Target, opt transfer.Options) (transfer.Job, error) {
+func (f *Files) transferBatchAsync(ctx context.Context, req TransferBatchRequest, pairs []transferBatchPair, destDir *Target, opt transfer.Options) (transfer.Job, error) {
 	label := req.Label
 	if label == "" {
 		label = "batch copy"
 	}
 	return f.a.jobs.Submit(transfer.JobSpec{
+		Owner:       transfer.Owner(ctx),
 		Kind:        "copy_batch",
 		Label:       label,
 		Source:      batchDescriptor(pairs, true),
