@@ -2,7 +2,7 @@
 
 - 负责范围：剩余计划 09–13；需求 Q85、Q87、Q88、Q89、Q91、Q94、Q96；验收项 AT-85、AT-87、AT-88、AT-89、AT-91、AT-94、AT-96。
 - 工作区：`/Users/nasyuu/Code/mcp_ssh-wt/transfer-protocols`；分支：`feature/transfer-protocols`；起点：`2df1fa1`。
-- 实现提交：`a602c92`（09）、`1bb0af0`（10）、`0c2ec66`（11）、`87220be`（13）、12 的提交号以分支最新一条 `feat(transfer): ... (12 Q89 Q91 Q96)` 为准。
+- 实现提交：`a602c92`（09）、`1bb0af0`（10）、`0c2ec66`（11）、`06bb18f`（12）、`87220be`（13）。
 - 约束：仅用 `internal/sshtest` 等隔离夹具与合成数据，未连接真实主机、未使用真实凭据；未修改共享进度表（progress/remaining/current-status/handover/traceability）。
 
 ## 09 逐跳传输能力选择（Q85、Q91，AT-85、AT-91）
@@ -76,7 +76,7 @@
 - `TestDirectTransferSourceChangeIsRefused`：源变更在发布前 `FILE_CONFLICT`。
 - `TestDirectTransferCancelCleansStagingWithoutReplay`：取消返回 `context.Canceled`、仅调用一次、清理暂存、不写目标。
 - `TestDirectTransferConcurrentCopies`：不同目标并发成功；同目标无覆盖并发恰一成功一冲突、内容完整、无残留。
-- 复测命令：`go test ./internal/app ./internal/sshtest ./internal/policy ./internal/connect ./internal/mcpserver ./internal/cli ./internal/daemon/api -count=1 -timeout 600s` 全部 `ok`；`go vet`、`staticcheck`、`golangci-lint` 0 issues；相关包 `go test -race` 通过（见提交时输出/`/tmp/direct-race.log`）。
+- 复测命令：`go test ./internal/app ./internal/sshtest ./internal/policy ./internal/connect ./internal/mcpserver ./internal/cli ./internal/daemon/api -count=1 -timeout 600s` 全部 `ok`；`go vet`、`staticcheck`、`golangci-lint` 0 issues；相关包 `go test -race` 通过（`app` 62.8s、`sshtest` 2.4s、`policy` 1.3s、`connect` 28.7s、`mcpserver` 7.0s、`cli` 3.5s、`daemon/api` 14.8s，全部 `ok`，进程退出码 0）。
 
 **接口兼容性**：仅新增可选 `protocol: "direct"` 与独立策略动作 `file.direct_transfer`；默认 relay（SFTP/Exec）行为不变；策略动作分离属于安全边界新增，需在共享 traceability 注明，不修改既有 Q 语义。
 
