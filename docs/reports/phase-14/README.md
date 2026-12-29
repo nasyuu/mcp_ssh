@@ -4,6 +4,7 @@
 - 环境：macOS darwin/arm64，Go 1.27.5，隔离回环夹具（`internal/sshtest`、假 CLI Runner、httptest）
 - 原则：本报告只记录可复现的本机自测结果；开发者标记为“待验收”，最终结论由独立验收 Agent 复核后填写。
 - 生成时间：2026-12-29
+- Commit: d4eb21f (acceptance reports were generated on the working tree based on 48df4f7 plus d4eb21f changes)
 
 ## 1. 交付摘要
 

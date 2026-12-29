@@ -202,32 +202,32 @@
 |[Q196](decisions.md#q196)|REQ-196|[00b](../tasks/phase-00.md#t00b)|AT-196|文档待复核|—|
 |[Q197](decisions.md#q197)|REQ-197|[00b](../tasks/phase-00.md#t00b)|AT-197|文档待复核|—|
 |[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|待验收|`scripts/check.sh` 与 `scripts/check.ps1` 统一质量入口、`Makefile` `check-local/check-windows/release/vendor`、`scripts/release.sh`；本机 gofmt/go vet/go test 通过；2026-12-29 golangci-lint（含 staticcheck linter）0 issues，见 Phase 14 报告|
-|[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|待验收（部分）|`make acceptance` 9 套件 PASS（1450 用例：1437 通过、0 失败、13 跳过）；单元/集成/E2E/契约/性能/安全有证据，稳定性仅短时、未跑 72h；详见 `docs/reports/phase-14/README.md` 与 `docs/reports/phase-14/acceptance/`|
+|[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|待验收（部分）| d4eb21f; `make acceptance` 9 套件 PASS（1450 用例：1437 通过、0 失败、13 跳过）；单元/集成/E2E/契约/性能/安全有证据，稳定性仅短时、未跑 72h；详见 `docs/reports/phase-14/README.md` 与 `docs/reports/phase-14/acceptance/`|
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
-|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未达成（NOT MET）|`docs/reports/phase-14/coverage.txt`：Go 语句覆盖率 22733/33648=67.6%，低于总体 85%；分模块未达标项见 Phase 14 报告第 5 节（不伪造 PASS）|
+|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未达成（NOT MET）| d4eb21f; `docs/reports/phase-14/coverage.txt`：Go 语句覆盖率 22733/33648=67.6%，低于总体 85%；分模块未达标项见 Phase 14 报告第 5 节（不伪造 PASS）|
 |[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
 |[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|待验收|`internal/simulator` 内置场景、Materialize、Request 请求/日志/异常/配置/交互安装可重放（TestBuiltinAndMaterialize、TestInstallReplayValidatesAndHidesSecrets）|
 |[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|待验收（部分）— 模块化容器与轻量 K8s 集成环境：`internal/cluster` 支持 docker/kind/k3d/minikube 等探测与 `internal/simulator` 模拟日志/集群产物；真实本地 K8s 集群 NOT VERIFIED|
-|[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|待验收（部分）|本机 MCP 配置生成（7 客户端）与 CLI/协议隔离测试通过；六客户端原生互操作、远端 Linux 与多 Shell 矩阵 NOT VERIFIED（`docs/reports/phase-14/README.md` 第 7/9 节）|
-|[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|待验收（隔离夹具）|`make test-ssh` 137 通过；SSH-01～15 在隔离 sshx/sshtest 套件覆盖，真实远端主机矩阵 NOT VERIFIED|
-|[Q207](decisions.md#q207)|REQ-207|[14a](../tasks/phase-14.md#t14a)|AT-207|待验收（隔离夹具）|`make test-session` 455 通过：观察、接管排队/强制、交还、多端竞争与上下文恢复用例；真实远端时序 NOT VERIFIED|
-|[Q208](decisions.md#q208)|REQ-208|[14a](../tasks/phase-14.md#t14a)|AT-208|待验收（隔离夹具）|`make test-log` 184 通过：Capture 前后台、证据关联、诊断包与脱敏用例；真实远端日志/诊断 E2E NOT VERIFIED|
-|[Q209](decisions.md#q209)|REQ-209|[14a](../tasks/phase-14.md#t14a)|AT-209|待验收（部分）|`make test-k8s` 101 通过：Apply/Diff/ConfigMap 冲突/Helm/Kustomize 失败与回滚由假 CLI 验证；真实 Linux/Compose/Kubernetes/Helm 多节点部署失败与回滚 NOT VERIFIED|
-|[Q210](decisions.md#q210)|REQ-210|[14b](../tasks/phase-14.md#t14b)|AT-210|待验收（部分）|隔离故障注入覆盖在 sshx/session/task/workflow/transfer/cluster 等单元与验收用例；真实网络/进程/存储故障注入环境 NOT VERIFIED|
-|[Q211](decisions.md#q211)|REQ-211|[14b](../tasks/phase-14.md#t14b)|AT-211|待验收（隔离夹具）|任务状态机、重连/回退与 `unknown` 不重放用例通过（`internal/task`、`session`、`workflow`、`upgrade` 等测试）；真实远端不可确认变更场景未验证|
-|[Q212](decisions.md#q212)|REQ-212|[14b](../tasks/phase-14.md#t14b)|AT-212|未验证（NOT VERIFIED）|未连续运行 72h RC 稳定性与资源趋势；见 `docs/reports/phase-14/README.md` 第 6 节|
-|[Q213](decisions.md#q213)|REQ-213|[14b](../tasks/phase-14.md#t14b)|AT-213|未验证（部分基准）|仅 3 项微基准（redact/logsource/task ring）；未完成 RSS/CPU、启动与本地延迟 P95 校准，未修订门槛；见 Phase 14 报告第 6 节|
-|[Q214](decisions.md#q214)|REQ-214|[14b](../tasks/phase-14.md#t14b)|AT-214|未验证（部分基准）|并发基准（50 连接/100 Shell/30 命令/10 MCP/20 监听/5 传输）未执行；仅 3 项微基准；见 Phase 14 报告第 6 节|
-|[Q215](decisions.md#q215)|REQ-215|[14b](../tasks/phase-14.md#t14b)|AT-215|未验证（NOT VERIFIED）|20GB 文件/日志、10,000 文件目录、百万记录、中断恢复规模验证未执行；见 Phase 14 报告第 6 节|
-|[Q216](decisions.md#q216)|REQ-216|[14c](../tasks/phase-14.md#t14c)|AT-216|未验证（部分）|本机 7 客户端配置生成与 Skills 安装通过；六客户端原生完整核心场景 NOT VERIFIED；见 Phase 14 报告第 7 节|
-|[Q217](decisions.md#q217)|REQ-217|[14c](../tasks/phase-14.md#t14c)|AT-217|未验证（NOT VERIFIED）|≥50 条自然语言用例/模型评测未执行；见 Phase 14 报告第 7 节|
-|[Q218](decisions.md#q218)|REQ-218|[14c](../tasks/phase-14.md#t14c)|AT-218|未验证（NOT VERIFIED）|预设/输出模式/上下文消耗/调用次数对比未执行；见 Phase 14 报告第 7 节|
-|[Q219](decisions.md#q219)|REQ-219|[14a](../tasks/phase-14.md#t14a)|AT-219|待验收（隔离夹具）|`make test-security` 359 通过：权限矩阵、拒绝、脱敏/凭据泄露检查；无真实外联与真实主机验证|
-|[Q220](decisions.md#q220)|REQ-220|[14a](../tasks/phase-14.md#t14a)|AT-220|待验收（隔离测试）|`internal/backup`/`migrate`/`upgrade`/`cli` 用例覆盖新装、备份、迁移、恢复、回退与异常重启；真实 OS 服务注册 NOT VERIFIED|
-|[Q221](decisions.md#q221)|REQ-221|[14d](../tasks/phase-14.md#t14d)|AT-221|待独立验收|开发自测未发现 P0/P1 失败；P2/P3 评估由独立验收 Agent 复核并记录（含 Q201 覆盖率缺口）|
-|[Q222](decisions.md#q222)|REQ-222|[14d](../tasks/phase-14.md#t14d)|AT-222|待独立验收|各阶段功能有测试、审查、权限/文档/追踪证据；Q201 未达标与已知功能缺口需独立验收评估，不能由开发者自行签收|
-|[Q223](decisions.md#q223)|REQ-223|[14d](../tasks/phase-14.md#t14d)|AT-223|待验收|`cmd/mssh-acceptance` 输出 Markdown/JSON/JUnit XML（`docs/reports/phase-14/acceptance/`），区分 PASS/FAIL/SKIP 与环境限制 UNVERIFIED；支持分套件目标 `make test-<suite>`|
-|[Q224](decisions.md#q224)|REQ-224|[14d](../tasks/phase-14.md#t14d)|AT-224|待独立验收|全需求/全平台/稳定性/质量/发布交付物逐项签收由独立验收 Agent 执行；未达成项：Q201 覆盖率、Q212-Q218、真实平台/集群/服务环境；见 Phase 14 报告第 9/10 节|
+|[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|待验收（部分）| d4eb21f; 本机 MCP 配置生成（7 客户端）与 CLI/协议隔离测试通过；六客户端原生互操作、远端 Linux 与多 Shell 矩阵 NOT VERIFIED（`docs/reports/phase-14/README.md` 第 7/9 节）|
+|[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|待验收（隔离夹具）| d4eb21f; `make test-ssh` 137 通过；SSH-01～15 在隔离 sshx/sshtest 套件覆盖，真实远端主机矩阵 NOT VERIFIED|
+|[Q207](decisions.md#q207)|REQ-207|[14a](../tasks/phase-14.md#t14a)|AT-207|待验收（隔离夹具）| d4eb21f; `make test-session` 455 通过：观察、接管排队/强制、交还、多端竞争与上下文恢复用例；真实远端时序 NOT VERIFIED|
+|[Q208](decisions.md#q208)|REQ-208|[14a](../tasks/phase-14.md#t14a)|AT-208|待验收（隔离夹具）| d4eb21f; `make test-log` 184 通过：Capture 前后台、证据关联、诊断包与脱敏用例；真实远端日志/诊断 E2E NOT VERIFIED|
+|[Q209](decisions.md#q209)|REQ-209|[14a](../tasks/phase-14.md#t14a)|AT-209|待验收（部分）| d4eb21f; `make test-k8s` 101 通过：Apply/Diff/ConfigMap 冲突/Helm/Kustomize 失败与回滚由假 CLI 验证；真实 Linux/Compose/Kubernetes/Helm 多节点部署失败与回滚 NOT VERIFIED|
+|[Q210](decisions.md#q210)|REQ-210|[14b](../tasks/phase-14.md#t14b)|AT-210|待验收（部分）| d4eb21f; 隔离故障注入覆盖在 sshx/session/task/workflow/transfer/cluster 等单元与验收用例；真实网络/进程/存储故障注入环境 NOT VERIFIED|
+|[Q211](decisions.md#q211)|REQ-211|[14b](../tasks/phase-14.md#t14b)|AT-211|待验收（隔离夹具）| d4eb21f; 任务状态机、重连/回退与 `unknown` 不重放用例通过（`internal/task`、`session`、`workflow`、`upgrade` 等测试）；真实远端不可确认变更场景未验证|
+|[Q212](decisions.md#q212)|REQ-212|[14b](../tasks/phase-14.md#t14b)|AT-212|未验证（NOT VERIFIED）| d4eb21f; 未连续运行 72h RC 稳定性与资源趋势；见 `docs/reports/phase-14/README.md` 第 6 节|
+|[Q213](decisions.md#q213)|REQ-213|[14b](../tasks/phase-14.md#t14b)|AT-213|未验证（部分基准）| d4eb21f; 仅 3 项微基准（redact/logsource/task ring）；未完成 RSS/CPU、启动与本地延迟 P95 校准，未修订门槛；见 Phase 14 报告第 6 节|
+|[Q214](decisions.md#q214)|REQ-214|[14b](../tasks/phase-14.md#t14b)|AT-214|未验证（部分基准）| d4eb21f; 并发基准（50 连接/100 Shell/30 命令/10 MCP/20 监听/5 传输）未执行；仅 3 项微基准；见 Phase 14 报告第 6 节|
+|[Q215](decisions.md#q215)|REQ-215|[14b](../tasks/phase-14.md#t14b)|AT-215|未验证（NOT VERIFIED）| d4eb21f; 20GB 文件/日志、10,000 文件目录、百万记录、中断恢复规模验证未执行；见 Phase 14 报告第 6 节|
+|[Q216](decisions.md#q216)|REQ-216|[14c](../tasks/phase-14.md#t14c)|AT-216|未验证（部分）| d4eb21f; 本机 7 客户端配置生成与 Skills 安装通过；六客户端原生完整核心场景 NOT VERIFIED；见 Phase 14 报告第 7 节|
+|[Q217](decisions.md#q217)|REQ-217|[14c](../tasks/phase-14.md#t14c)|AT-217|未验证（NOT VERIFIED）| d4eb21f; ≥50 条自然语言用例/模型评测未执行；见 Phase 14 报告第 7 节|
+|[Q218](decisions.md#q218)|REQ-218|[14c](../tasks/phase-14.md#t14c)|AT-218|未验证（NOT VERIFIED）| d4eb21f; 预设/输出模式/上下文消耗/调用次数对比未执行；见 Phase 14 报告第 7 节|
+|[Q219](decisions.md#q219)|REQ-219|[14a](../tasks/phase-14.md#t14a)|AT-219|待验收（隔离夹具）| d4eb21f; `make test-security` 359 通过：权限矩阵、拒绝、脱敏/凭据泄露检查；无真实外联与真实主机验证|
+|[Q220](decisions.md#q220)|REQ-220|[14a](../tasks/phase-14.md#t14a)|AT-220|待验收（隔离测试）| d4eb21f; `internal/backup`/`migrate`/`upgrade`/`cli` 用例覆盖新装、备份、迁移、恢复、回退与异常重启；真实 OS 服务注册 NOT VERIFIED|
+|[Q221](decisions.md#q221)|REQ-221|[14d](../tasks/phase-14.md#t14d)|AT-221|待独立验收| d4eb21f; 开发自测未发现 P0/P1 失败；P2/P3 评估由独立验收 Agent 复核并记录（含 Q201 覆盖率缺口）|
+|[Q222](decisions.md#q222)|REQ-222|[14d](../tasks/phase-14.md#t14d)|AT-222|待独立验收| d4eb21f; 各阶段功能有测试、审查、权限/文档/追踪证据；Q201 未达标与已知功能缺口需独立验收评估，不能由开发者自行签收|
+|[Q223](decisions.md#q223)|REQ-223|[14d](../tasks/phase-14.md#t14d)|AT-223|待验收| d4eb21f; `cmd/mssh-acceptance` 输出 Markdown/JSON/JUnit XML（`docs/reports/phase-14/acceptance/`），区分 PASS/FAIL/SKIP 与环境限制 UNVERIFIED；支持分套件目标 `make test-<suite>`|
+|[Q224](decisions.md#q224)|REQ-224|[14d](../tasks/phase-14.md#t14d)|AT-224|待独立验收| d4eb21f; 全需求/全平台/稳定性/质量/发布交付物逐项签收由独立验收 Agent 执行；未达成项：Q201 覆盖率、Q212-Q218、真实平台/集群/服务环境；见 Phase 14 报告第 9/10 节|
 |[Q225](decisions.md#q225)|REQ-225|[00a](../tasks/phase-00.md#t00a)|AT-225|文档待复核|—|
 |[Q226](decisions.md#q226)|REQ-226|[00a](../tasks/phase-00.md#t00a)|AT-226|文档待复核|—|
 |[Q227](decisions.md#q227)|REQ-227|[02a](../tasks/phase-02.md#t02a)|AT-227|待验收|7a7d482；`internal/host.Resolve`（名称/别名/IP/CIDR/user@/临时 IP）|
