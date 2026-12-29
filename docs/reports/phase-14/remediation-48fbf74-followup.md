@@ -34,3 +34,14 @@
 ## 四、待独立验收复验项
 
 请 `qa-verifier` 在当前 main（含本报告与 `ca0d41e` 合并的 QA 报告/证据）复跑：`gofmt`/`go vet`/`staticcheck`/`golangci-lint`、全仓 `go test -count=1 ./...`、`make acceptance`（重点 log/ssh/k8s）、D7 `-count=300` CLI 复现、D8 登录/app 负载与 `TestPoc03`/POC03 身份门禁；若全部通过且无新的 P0/P1，请更新独立验收结论。
+
+## 五、b6d133b 复验后续：D9 测试代码数据竞争
+
+- 复验发现：QA 对 `b6d133b` 运行 `go test -race -count=1 ./...` 时，仅 `internal/cli` 失败：`TestCovCli2DaemonRunForegroundAndLogFile` 中测试轮询未加锁的 `bytes.Buffer.String()`，同时 `newDaemonRunCmd` goroutine 在 `daemon.go:241` 写 stdout（4 个 DATA RACE）。属测试代码数据竞争，非产品实现竞态；该测试来自覆盖率补强提交 `cac9460`。
+- 修复（提交 `2e41494`）：`internal/cli/coverage_cli2_daemon_test.go` 增加 `covCli2SyncBuffer`（`sync.Mutex` 保护 `bytes.Buffer` 的 `Write`/`String`），替换 `out`/`errOut`，测试断言方式与语义不变。
+- 修复验证：
+  - `go test -race -count=10 -run '^TestCovCli2DaemonRunForegroundAndLogFile$' ./internal/cli` → exit 0（ok 2.084s）。
+  - `go test -race -count=1 ./internal/cli` → exit 0（ok 4.233s）。
+  - `go test -race -count=1 ./...` → exit 0，73 个包 ok，0 DATA RACE（日志 `/tmp/race_full_final.log`）。
+  - 全仓静态检查（gofmt/vet/staticcheck/golangci-lint）此前在 `39d0ec2` 全绿，本轮仅测试文件增加同步保护，`gofmt` 已格式化。
+- QA `b6d133b` 报告（`docs/reports/phase-14/independent-acceptance-b6d133b.md` 与 `evidence/b6d133b/`）已合并入库：其余门禁、`make acceptance` 9/9 PASS、Q201 覆盖率 PASS、D1–D8 全部关闭、D7/D2/D8 负载定向均通过；唯一阻断 D9 已按上述修复，待 QA 对当前 main 复核全仓 `-race` 与 D9 定向后签收。

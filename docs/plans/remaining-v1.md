@@ -149,3 +149,4 @@
 
 - 主控最终集成复测（2026-12-29，main b9a963e）：D1–D6 已修复并合并推送；全仓 `go test -count=1 -p 1 -coverprofile=... ./...` exit 0，语句 89.7%、估算行 90.4%，app 85.2%；gofmt/vet 0 输出、golangci-lint 0 issues；Q201 标待验收，14d 待独立验收 Agent 对最终候选复验。证据 `docs/reports/phase-14/remediation-2026-12-29.md`。
 - 主控 48fbf74 后续修复（2026-12-30，提交 6cd2a42/39d0ec2）：D7 IPC watch 取消竞态、D2 全局 setpgid 去噪、D8 wrapper 丢失恢复探针与身份探针幂等重试；全仓 `go test -count=1 ./...` exit 0（73 包 ok），`make acceptance` 9/9 PASS（失败 0、跳过 19），全仓 gofmt/vet/staticcheck/golangci-lint 0 issues；证据 `docs/reports/phase-14/remediation-48fbf74-followup.md`。Q218/真实平台/集群/Keychain/72h 仍 NOT VERIFIED，14d 待独立验收复验签收。
+- 主控 D9 修复（2026-12-30，提交 2e41494）：修复 `internal/cli/coverage_cli2_daemon_test.go` 测试轮询未加锁 bytes.Buffer 的数据竞争（`covCli2SyncBuffer` mutex 保护）；`go test -race -count=1 ./...` exit 0（73 包 ok，0 DATA RACE）；QA b6d133b 复验报告已合并（03fc36b），其余门禁全部通过，待 QA 复核 D9/全仓 -race 并签收。Q218/真实平台/集群/Keychain/72h 仍 NOT VERIFIED。
