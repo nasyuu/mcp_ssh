@@ -1,76 +1,150 @@
 # MSSH Phase 14 coverage evidence (Q201)
-# generated: 2026-12-29T04:49:09Z
+# generated: 2026-12-29T06:10:36Z
 # command: go test -count=1 -coverprofile=... -covermode=atomic ./...
 
 ## per-package statement coverage
-?   	mssh/internal/wire	[no test files]
-ok  	mssh/cmd/mssh-release	0.118s	coverage: 81.9% of statements
-ok  	mssh/internal/alias	0.107s	coverage: 91.7% of statements
-ok  	mssh/internal/app	8.940s	coverage: 60.6% of statements
-ok  	mssh/internal/approval	0.178s	coverage: 81.5% of statements
-ok  	mssh/internal/audit	0.314s	coverage: 86.5% of statements
-ok  	mssh/internal/backup	0.190s	coverage: 74.0% of statements
-ok  	mssh/internal/batch	0.143s	coverage: 88.8% of statements
-ok  	mssh/internal/bench	0.105s	coverage: [no statements] [no tests to run]
-ok  	mssh/internal/capture	0.133s	coverage: 86.2% of statements
-ok  	mssh/internal/cli	0.581s	coverage: 48.8% of statements
-ok  	mssh/internal/cluster	0.111s	coverage: 67.7% of statements
-ok  	mssh/internal/config	0.300s	coverage: 91.1% of statements
-ok  	mssh/internal/connect	3.504s	coverage: 60.9% of statements
-ok  	mssh/internal/connpool	0.205s	coverage: 78.1% of statements
-ok  	mssh/internal/container	0.089s	coverage: 78.7% of statements
-ok  	mssh/internal/cred	0.643s	coverage: 68.1% of statements
-ok  	mssh/internal/daemon	0.248s	coverage: 71.4% of statements
-ok  	mssh/internal/daemon/api	2.951s	coverage: 68.4% of statements
-ok  	mssh/internal/daemonclient	0.941s	coverage: 72.3% of statements
-ok  	mssh/internal/diagnosis	0.127s	coverage: 84.2% of statements
-ok  	mssh/internal/doctor	0.211s	coverage: 84.8% of statements
-ok  	mssh/internal/encoding	0.105s	coverage: 90.6% of statements
-ok  	mssh/internal/errcode	0.096s	coverage: 100.0% of statements
-ok  	mssh/internal/event	0.364s	coverage: 97.1% of statements
-ok  	mssh/internal/executor	5.230s	coverage: 71.1% of statements
-ok  	mssh/internal/files	0.605s	coverage: 62.8% of statements
-ok  	mssh/internal/filex	0.296s	coverage: 79.7% of statements
-ok  	mssh/internal/forward	0.259s	coverage: 63.7% of statements
-ok  	mssh/internal/host	0.098s	coverage: 79.5% of statements
-ok  	mssh/internal/i18n	0.089s	coverage: 88.6% of statements
-ok  	mssh/internal/inspect	0.100s	coverage: 76.7% of statements
-ok  	mssh/internal/ipc	1.571s	coverage: 79.6% of statements
-ok  	mssh/internal/lease	0.122s	coverage: 96.8% of statements
-ok  	mssh/internal/login	9.568s	coverage: 85.0% of statements
-ok  	mssh/internal/logsource	0.090s	coverage: 70.6% of statements
-ok  	mssh/internal/logwatch	0.115s	coverage: 80.2% of statements
-ok  	mssh/internal/logx	2.282s	coverage: 89.2% of statements
-ok  	mssh/internal/mcpconfig	0.078s	coverage: 85.9% of statements
-ok  	mssh/internal/mcpserver	3.996s	coverage: 73.5% of statements
-ok  	mssh/internal/migrate	0.223s	coverage: 77.4% of statements
-ok  	mssh/internal/mirror	0.169s	coverage: 79.7% of statements
-ok  	mssh/internal/output	0.254s	coverage: 84.9% of statements
-ok  	mssh/internal/peercred	0.076s	coverage: 100.0% of statements
-ok  	mssh/internal/policy	0.081s	coverage: 100.0% of statements
-ok  	mssh/internal/quickcmd	0.079s	coverage: 85.0% of statements
-ok  	mssh/internal/redact	0.098s	coverage: 97.4% of statements
-ok  	mssh/internal/release	0.129s	coverage: 73.1% of statements
-ok  	mssh/internal/render	0.085s	coverage: 77.2% of statements
-ok  	mssh/internal/repl	0.139s	coverage: 91.5% of statements
-ok  	mssh/internal/service	0.088s	coverage: 96.1% of statements
-ok  	mssh/internal/session	13.077s	coverage: 73.5% of statements
-ok  	mssh/internal/share	0.290s	coverage: 84.5% of statements
-ok  	mssh/internal/shellparse	0.139s	coverage: 69.6% of statements
-ok  	mssh/internal/simulator	0.104s	coverage: 85.7% of statements
-ok  	mssh/internal/skills	0.084s	coverage: 84.2% of statements
-ok  	mssh/internal/sshtest	1.555s	coverage: 73.4% of statements
-ok  	mssh/internal/sshx	8.658s	coverage: 81.0% of statements
-ok  	mssh/internal/storage	0.454s	coverage: 73.4% of statements
-ok  	mssh/internal/task	0.529s	coverage: 90.8% of statements
-ok  	mssh/internal/termkeys	0.095s	coverage: 100.0% of statements
-ok  	mssh/internal/termx	23.135s	coverage: 82.9% of statements
-ok  	mssh/internal/transfer	0.196s	coverage: 69.5% of statements
-ok  	mssh/internal/tui	0.108s	coverage: 89.5% of statements
-ok  	mssh/internal/upgrade	1.365s	coverage: 88.4% of statements
-ok  	mssh/internal/userservice	0.081s	coverage: 70.6% of statements
-ok  	mssh/internal/vault	1.771s	coverage: 82.6% of statements
-ok  	mssh/internal/workflow	0.109s	coverage: 82.4% of statements
+	mssh/cmd/mcp-ssh		coverage: 0.0% of statements
+	mssh/cmd/mssh		coverage: 0.0% of statements
+	mssh/cmd/mssh-acceptance		coverage: 0.0% of statements
+ok  	mssh/cmd/mssh-release	0.127s	coverage: 81.9% of statements
+ok  	mssh/internal/alias	0.099s	coverage: 91.7% of statements
+ok  	mssh/internal/app	9.387s	coverage: 60.6% of statements
+ok  	mssh/internal/approval	0.175s	coverage: 81.5% of statements
+ok  	mssh/internal/audit	0.256s	coverage: 86.5% of statements
+ok  	mssh/internal/backup	0.177s	coverage: 74.0% of statements
+ok  	mssh/internal/batch	0.140s	coverage: 88.8% of statements
+ok  	mssh/internal/bench	0.100s	coverage: [no statements] [no tests to run]
+ok  	mssh/internal/capture	0.322s	coverage: 86.2% of statements
+ok  	mssh/internal/cli	1.764s	coverage: 50.9% of statements
+ok  	mssh/internal/cluster	0.110s	coverage: 67.7% of statements
+ok  	mssh/internal/config	0.274s	coverage: 91.0% of statements
+ok  	mssh/internal/connect	3.416s	coverage: 60.9% of statements
+ok  	mssh/internal/connpool	0.172s	coverage: 78.1% of statements
+ok  	mssh/internal/container	0.078s	coverage: 78.7% of statements
+ok  	mssh/internal/cred	0.602s	coverage: 68.1% of statements
+ok  	mssh/internal/daemon	0.187s	coverage: 71.4% of statements
+ok  	mssh/internal/daemon/api	3.017s	coverage: 68.4% of statements
+ok  	mssh/internal/daemonclient	1.024s	coverage: 72.3% of statements
+ok  	mssh/internal/diagnosis	0.077s	coverage: 84.2% of statements
+ok  	mssh/internal/doctor	0.357s	coverage: 84.8% of statements
+ok  	mssh/internal/encoding	0.077s	coverage: 90.6% of statements
+ok  	mssh/internal/errcode	0.087s	coverage: 100.0% of statements
+ok  	mssh/internal/event	0.354s	coverage: 96.5% of statements
+ok  	mssh/internal/executor	5.200s	coverage: 71.1% of statements
+ok  	mssh/internal/files	0.554s	coverage: 62.8% of statements
+ok  	mssh/internal/filex	0.244s	coverage: 79.7% of statements
+ok  	mssh/internal/forward	0.260s	coverage: 63.7% of statements
+ok  	mssh/internal/host	0.085s	coverage: 79.5% of statements
+ok  	mssh/internal/i18n	0.076s	coverage: 88.6% of statements
+ok  	mssh/internal/inspect	0.087s	coverage: 76.7% of statements
+ok  	mssh/internal/ipc	1.524s	coverage: 79.6% of statements
+ok  	mssh/internal/lease	0.077s	coverage: 96.8% of statements
+ok  	mssh/internal/login	9.777s	coverage: 85.0% of statements
+ok  	mssh/internal/logsource	0.100s	coverage: 70.6% of statements
+ok  	mssh/internal/logwatch	0.303s	coverage: 80.3% of statements
+ok  	mssh/internal/logx	2.174s	coverage: 89.2% of statements
+ok  	mssh/internal/mcpconfig	0.072s	coverage: 85.9% of statements
+ok  	mssh/internal/mcpserver	4.239s	coverage: 73.5% of statements
+ok  	mssh/internal/migrate	0.122s	coverage: 77.4% of statements
+ok  	mssh/internal/mirror	0.171s	coverage: 79.7% of statements
+ok  	mssh/internal/output	0.343s	coverage: 84.9% of statements
+ok  	mssh/internal/peercred	0.089s	coverage: 100.0% of statements
+ok  	mssh/internal/policy	0.112s	coverage: 100.0% of statements
+ok  	mssh/internal/quickcmd	0.077s	coverage: 85.0% of statements
+ok  	mssh/internal/redact	0.520s	coverage: 97.4% of statements
+ok  	mssh/internal/release	0.473s	coverage: 73.1% of statements
+ok  	mssh/internal/render	0.323s	coverage: 77.2% of statements
+ok  	mssh/internal/repl	0.311s	coverage: 91.5% of statements
+ok  	mssh/internal/service	0.303s	coverage: 96.1% of statements
+ok  	mssh/internal/session	12.856s	coverage: 73.5% of statements
+ok  	mssh/internal/share	0.423s	coverage: 84.5% of statements
+ok  	mssh/internal/shellparse	0.116s	coverage: 69.6% of statements
+ok  	mssh/internal/simulator	0.304s	coverage: 85.7% of statements
+ok  	mssh/internal/skills	0.088s	coverage: 84.2% of statements
+ok  	mssh/internal/sshtest	1.137s	coverage: 73.3% of statements
+ok  	mssh/internal/sshx	8.831s	coverage: 81.2% of statements
+ok  	mssh/internal/storage	0.492s	coverage: 73.4% of statements
+ok  	mssh/internal/task	0.699s	coverage: 90.8% of statements
+ok  	mssh/internal/termkeys	0.082s	coverage: 100.0% of statements
+ok  	mssh/internal/termx	23.292s	coverage: 82.9% of statements
+ok  	mssh/internal/transfer	0.237s	coverage: 70.7% of statements
+ok  	mssh/internal/tui	0.306s	coverage: 89.5% of statements
+ok  	mssh/internal/upgrade	1.880s	coverage: 88.4% of statements
+ok  	mssh/internal/userservice	0.303s	coverage: 70.6% of statements
+ok  	mssh/internal/vault	2.047s	coverage: 82.6% of statements
+ok  	mssh/internal/workflow	0.103s	coverage: 82.4% of statements
 
 ## total
-total:							(statements)			72.4%
+total:							(statements)			72.6%
+
+## estimated covered lines (all overlapping blocks must execute)
+mssh/cmd/mcp-ssh 0/1 0.0%
+mssh/cmd/mssh 0/1 0.0%
+mssh/cmd/mssh-acceptance 0/232 0.0%
+mssh/cmd/mssh-release 136/166 81.9%
+mssh/internal/alias 88/96 91.7%
+mssh/internal/app 2855/4561 62.6%
+mssh/internal/approval 158/193 81.9%
+mssh/internal/audit 396/453 87.4%
+mssh/internal/backup 294/401 73.3%
+mssh/internal/batch 205/231 88.7%
+mssh/internal/capture 456/522 87.4%
+mssh/internal/cli 2204/3930 56.1%
+mssh/internal/cluster 962/1408 68.3%
+mssh/internal/config 1086/1187 91.5%
+mssh/internal/connect 133/212 62.7%
+mssh/internal/connpool 82/105 78.1%
+mssh/internal/container 761/947 80.4%
+mssh/internal/cred 95/140 67.9%
+mssh/internal/daemon 325/447 72.7%
+mssh/internal/daemon/api 1003/1388 72.3%
+mssh/internal/daemonclient 325/444 73.2%
+mssh/internal/diagnosis 458/539 85.0%
+mssh/internal/doctor 117/138 84.8%
+mssh/internal/encoding 88/97 90.7%
+mssh/internal/errcode 37/37 100.0%
+mssh/internal/event 406/420 96.7%
+mssh/internal/executor 206/290 71.0%
+mssh/internal/files 1343/2132 63.0%
+mssh/internal/filex 55/69 79.7%
+mssh/internal/forward 171/271 63.1%
+mssh/internal/host 269/336 80.1%
+mssh/internal/i18n 31/35 88.6%
+mssh/internal/inspect 298/389 76.6%
+mssh/internal/ipc 556/694 80.1%
+mssh/internal/lease 122/126 96.8%
+mssh/internal/login 406/477 85.1%
+mssh/internal/logsource 639/895 71.4%
+mssh/internal/logwatch 413/512 80.7%
+mssh/internal/logx 283/316 89.6%
+mssh/internal/mcpconfig 55/64 85.9%
+mssh/internal/mcpserver 1413/1738 81.3%
+mssh/internal/migrate 89/115 77.4%
+mssh/internal/mirror 145/181 80.1%
+mssh/internal/output 772/909 84.9%
+mssh/internal/peercred 15/15 100.0%
+mssh/internal/policy 154/154 100.0%
+mssh/internal/quickcmd 125/147 85.0%
+mssh/internal/redact 190/194 97.9%
+mssh/internal/release 135/182 74.2%
+mssh/internal/render 182/236 77.1%
+mssh/internal/repl 314/342 91.8%
+mssh/internal/service 102/106 96.2%
+mssh/internal/session 775/1048 74.0%
+mssh/internal/share 282/331 85.2%
+mssh/internal/shellparse 1175/1652 71.1%
+mssh/internal/simulator 255/293 87.0%
+mssh/internal/skills 32/38 84.2%
+mssh/internal/sshtest 399/538 74.2%
+mssh/internal/sshx 466/572 81.5%
+mssh/internal/storage 340/459 74.1%
+mssh/internal/task 1030/1130 91.2%
+mssh/internal/termkeys 26/26 100.0%
+mssh/internal/termx 432/519 83.2%
+mssh/internal/transfer 554/778 71.2%
+mssh/internal/tui 221/246 89.8%
+mssh/internal/upgrade 170/193 88.1%
+mssh/internal/userservice 133/183 72.7%
+mssh/internal/vault 589/705 83.5%
+mssh/internal/workflow 403/488 82.6%
+total 28435/38420 74.0%

@@ -5,7 +5,7 @@
 <a id="t14a"></a>
 ## 14a 功能与安全回归
 
-依赖 13b。状态：待验收（部分，Q201 覆盖率 72.4% 未达 85%；policy/config/TUI 分模块目标已达成）；证据见 [Phase 14 报告](../../reports/phase-14/README.md)。
+依赖 13b。状态：待验收（部分，Q201 覆盖率 估算行覆盖率 74.0% 未达 85%；policy/config/TUI 分模块目标已达成）；证据见 [Phase 14 报告](../reports/phase-14/README.md)。
 
 **验证**　执行 SSH 矩阵、部署、恢复、隔离及覆盖率检查。
 
@@ -22,7 +22,7 @@
 <a id="t14b"></a>
 ## 14b 故障与性能
 
-依赖 13b。状态：待验收（部分）；短时故障/基准已执行，Q212–Q215 稳定性与规模性能 NOT VERIFIED，见 [Phase 14 报告](../../reports/phase-14/README.md) 第 6 节。
+依赖 13b。状态：待验收（部分）；短时故障/基准已执行，Q213/Q215 [部分复测](../reports/phase-14/scale.md)，Q212/Q214 未验证，见 [Phase 14 报告](../reports/phase-14/README.md) 第 6 节。
 
 **验证**　连续 72h 归档趋势、异常及恢复状态，报告性能分位值。
 
@@ -36,7 +36,7 @@
 <a id="t14c"></a>
 ## 14c 客户端与模型评测
 
-依赖 13b。状态：未验证（部分）；本机配置生成/Skills 通过，Q216–Q218 原生六客户端与 ≥50 条模型评测 NOT VERIFIED，见 [Phase 14 报告](../../reports/phase-14/README.md) 第 7 节。
+依赖 13b。状态：未验证（部分）；本机配置生成/Skills 通过，Q216–Q218 原生六客户端与 ≥50 条模型评测 NOT VERIFIED，见 [Phase 14 报告](../reports/phase-14/README.md) 第 7 节。
 
 **验证**　固定 50 条以上输入、模型和工具版本，附失败分类及消耗。
 

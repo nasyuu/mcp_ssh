@@ -1,5 +1,8 @@
 # 开发交接单
 
+2026-12-29 复测见[步骤与失败记录](../reports/phase-14/scale.md)。5e08859、1bdf04a、a3d220e、61ed05c 已全量覆盖率与 race 复跑。优先独立复核 Q87 原目标保护。下一步对 Q75/Q215 的 Watch 整源读取补大日志分段测试，保留多行语义、轮转和检查点。14d 未签收。
+Codex 从 a258425 接续 14a/14b（依赖 13b，Q201/Q215），核对行覆盖率及大数据恢复。
+
 ## 全项目启动或续开发
 
 > 请阅读并执行仓库中的 [docs/project/autonomous-development.md](autonomous-development.md)，从当前进度持续开发 MSSH V1.0 至 Phase 14，完成自测和独立验收交接。

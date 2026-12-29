@@ -3,6 +3,7 @@
 遵循 Keep a Changelog 与 SemVer；条目引用任务与 Q 编号。
 
 ## [Unreleased]
+- 14a/14b Q87、Q75、Q215 修复传输长度变化后误覆盖目标及单条日志超出缓冲限制，增加 20 GB 续传、万文件和百万日志轮转测试。
 - 14a Q40/Q48/Q206（e0c0297）：SSH 命令完成后可重复等待同一结果，退出后发信号稳定返回 ErrClosed。
 - 14a Q201/Q207（5139b7f）：修复 CLI 连接终端时首屏被调整窗口响应覆盖、窗口尺寸未知时停止轮询的问题。
 - 2026-12-29 覆盖率补强 Q201/Q124：新增 `internal/app/authorize_extra_test.go`，覆盖 ApprovalRequiredError/Subject.Encode、authorizeTransfer（人类接收者、无策略引擎、显式 allow、默认拒绝）、GrantContext/PlanGrantContext 匹配规则、classifyApprovalErr 五类审批错误及透传、approveDecision（Deny/Allow/计划授权/直接授权/未配置策略）；`internal/app/authorize.go` 覆盖率 67.5%→79.8%、app 包 60.6%（提交 2be8bea）。改动包 `-race` 通过、`golangci-lint` 0 issues；`make acceptance` 9/9 PASS（1750 用例：1737 通过、0 失败、13 跳过），全量语句覆盖率 25894/35785=72.4%，仍未达 85%。
