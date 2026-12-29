@@ -193,7 +193,7 @@ func (f *Files) openSession(ctx context.Context, client policy.ClientInfo, t Tar
 	if _, err := f.a.Authorize(ctx, req, Subject{Action: req.Action, Target: t.Path, Detail: detail}, AuthorizeOptions{ApprovalID: approvalID}); err != nil {
 		return err
 	}
-	writing := action == policy.ActionFileWrite
+	writing := action == policy.ActionFileWrite || op == "transfer-destination"
 	return classifyFileError(f.a.Sessions().WithLoginFiles(ctx, session.ID(t.Session), client, target, writing, func(ch *sftp.Client, uid uint32, guard func() error) error {
 		fs, err := files.NewSFTP(ch, target.Name, target.Params.User, f.settings().RemoteRoots, uid)
 		if err != nil {
@@ -202,6 +202,9 @@ func (f *Files) openSession(ctx context.Context, client policy.ClientInfo, t Tar
 		if writing {
 			fs.GuardStagedWrites(guard)
 		}
+		if op == "transfer-source" {
+			return fn(sessionSource{FS: fs, check: guard}, target.Name)
+		}
 		return fn(fs, target.Name)
 	}))
 }
@@ -209,7 +212,9 @@ func (f *Files) openSession(ctx context.Context, client policy.ClientInfo, t Tar
 // open resolves the filesystem for a target, authorises the action and runs
 // fn. The filesystem is closed when fn returns.
 func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, action, op string, approvalID string, fn func(fsys files.FS, hostName string) error) error {
-	if err := t.checkSession(action == policy.ActionFileRead || (action == policy.ActionFileWrite && (op == "edit" || op == "structured_edit"))); err != nil {
+	edit := action == policy.ActionFileWrite && (op == "edit" || op == "structured_edit")
+	copyFile := action == policy.ActionFileTransfer && (op == "transfer-source" || op == "transfer-destination")
+	if err := t.checkSession(action == policy.ActionFileRead || edit || copyFile); err != nil {
 		return err
 	}
 	if t.Session != "" {

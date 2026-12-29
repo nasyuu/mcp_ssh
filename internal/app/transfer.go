@@ -153,7 +153,7 @@ func classifyJobError(err error) error {
 func (f *Files) transferOpts(req TransferCopyRequest) transfer.Options {
 	settings := f.settings()
 	maxBytes := req.MaxBytes
-	if maxBytes <= 0 {
+	if maxBytes <= 0 || (settings.MaxTransferBytes > 0 && maxBytes > settings.MaxTransferBytes) {
 		maxBytes = settings.MaxTransferBytes
 	}
 	rate := req.RateLimit
@@ -175,16 +175,40 @@ func (f *Files) transferOpts(req TransferCopyRequest) transfer.Options {
 	return opt
 }
 
+// sessionSource carries the original session epoch to the publication step.
+type sessionSource struct {
+	files.FS
+	check func() error
+}
+
+type checkedDestination struct {
+	files.FS
+	check func() error
+}
+
+func (d checkedDestination) Rename(ctx context.Context, src, dst string) error {
+	if err := d.check(); err != nil {
+		return err
+	}
+	return d.FS.Rename(ctx, src, dst)
+}
+
 // TransferCopy copies one file between targets over the daemon relay (Q89).
 func (f *Files) TransferCopy(ctx context.Context, client policy.ClientInfo, req TransferCopyRequest) (TransferResult, error) {
 	client = f.clientOf(ctx, client)
 	if req.Async {
 		return f.transferCopyAsync(ctx, client, req)
 	}
+	if (req.Source.Session != "" || req.Destination.Session != "") && req.Resume {
+		return TransferResult{}, errcode.New(errcode.CodeCapabilityUnavailable, "session resume unavailable")
+	}
 	opt := f.transferOpts(req)
 	var res transfer.Result
-	err := f.open(ctx, client, req.Source, policy.ActionFileTransfer, "transfer-copy", req.ApprovalID, func(src files.FS, _ string) error {
-		return f.open(ctx, client, req.Destination, policy.ActionFileTransfer, "transfer-copy", req.ApprovalID, func(dst files.FS, _ string) error {
+	err := f.open(ctx, client, req.Source, policy.ActionFileTransfer, "transfer-source", req.ApprovalID, func(src files.FS, _ string) error {
+		return f.open(ctx, client, req.Destination, policy.ActionFileTransfer, "transfer-destination", req.ApprovalID, func(dst files.FS, _ string) error {
+			if source, ok := src.(sessionSource); ok {
+				dst = checkedDestination{FS: dst, check: source.check}
+			}
 			r, cerr := transfer.Copy(ctx, src, req.Source.Path, dst, req.Destination.Path, opt)
 			if cerr != nil {
 				return cerr

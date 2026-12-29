@@ -176,3 +176,48 @@ func TestSessionEditRequiresLoginLease(t *testing.T) {
 	}
 	edit(errcode.CodePermissionDenied, "updated")
 }
+
+func TestSessionTransferBothDirections(t *testing.T) {
+	f := newFixtureWithSFTP(t, "", "operations", false)
+	a := openApp(t, f)
+	ctx := t.Context()
+	if err := a.Unlock(ctx, []byte(masterPass), true); err != nil {
+		t.Fatal(err)
+	}
+	s, err := a.NewSession(ctx, app.SessionRequest{Spec: "node", Client: f.human})
+	if err != nil {
+		t.Fatal(err)
+	}
+	local := app.Target{Path: filepath.Join(t.TempDir(), "source")}
+	payload := "one\x00two\n"
+	if err := os.WriteFile(local.Path, []byte(payload), 0600); err != nil {
+		t.Fatal(err)
+	}
+	remote := app.Target{Host: "node", Session: string(s.ID), Path: "/uploaded"}
+	upload := app.TransferCopyRequest{Source: local, Destination: remote}
+	if _, err := a.Files().TransferCopy(ctx, f.human, upload); errcode.Code(err) != errcode.CodePermissionDenied {
+		t.Fatalf("no lease: %v", err)
+	}
+	if _, err := a.Sessions().AcquireControl(s.ID, f.human); err != nil {
+		t.Fatal(err)
+	}
+	up, err := a.Files().TransferCopy(ctx, f.human, upload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dst := app.Target{Path: local.Path + ".download"}
+	download := app.TransferCopyRequest{Source: remote, Destination: dst}
+	down, err := a.Files().TransferCopy(ctx, f.human, download)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(dst.Path)
+	if err != nil || string(b) != payload || up.Result.SHA256 == "" || down.Result.SHA256 != up.Result.SHA256 {
+		t.Fatal("round trip failed")
+	}
+	a.Sessions().RevokeAllLeases("test")
+	download.Overwrite = true
+	if _, err := a.Files().TransferCopy(ctx, f.human, download); errcode.Code(err) != errcode.CodePermissionDenied {
+		t.Fatalf("revoked source: %v", err)
+	}
+}

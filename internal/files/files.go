@@ -809,6 +809,9 @@ func (s *SFTPFS) verifyStage(target string, n int64, want []byte) error {
 
 // Mkdir creates a remote directory.
 func (s *SFTPFS) Mkdir(ctx context.Context, p string, all bool, mode fs.FileMode) error {
+	if s.guard != nil {
+		return errcode.New(errcode.CodePermissionDenied, "session copy requires an existing destination directory")
+	}
 	target, err := s.resolve(ctx, p, false)
 	if err != nil {
 		return err
