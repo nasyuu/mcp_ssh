@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/pkg/sftp"
 
@@ -242,6 +243,9 @@ func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, ac
 		if err := f.authorize(ctx, client, action, t, map[string]string{"operation": op}, approvalID); err != nil {
 			return err
 		}
+		if err := f.authorizeTransferHops(ctx, client, resolved); err != nil {
+			return err
+		}
 	}
 	return f.openNoAuth(ctx, t, fn)
 }
@@ -287,11 +291,26 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		return err
 	}
 	defer func() { _ = conn.Release() }()
-	sftp, err := filex.OpenSFTP(conn.Conn.Client())
-	if err != nil {
+	// Q91: every hop of the route must match the authorised chain before a
+	// transfer channel is opened.
+	if err := verifyTransferRoute(conn, resolved); err != nil {
+		return err
+	}
+	sftp, sftpErr := filex.OpenSFTP(conn.Conn.Client())
+	if sftpErr != nil {
 		// Q85/Q91: SFTP is preferred, but when the host does not offer the
-		// subsystem fall back to the SSH exec stream. The channel is still
-		// subject to the same resolved host, login user, policy and roots.
+		// subsystem fall back to the SSH exec stream. Probe the stream first:
+		// a host offering neither channel stops the transfer here instead of
+		// failing later with a misleading filesystem error. The channel is
+		// still subject to the same resolved host, login user, policy and
+		// roots.
+		probeCtx, cancel := context.WithTimeout(ctx, 10*time.Second)
+		pres, perr := conn.Exec(probeCtx, "true", nil)
+		cancel()
+		if perr != nil || pres.ExitCode == nil || *pres.ExitCode != 0 {
+			return errcode.Wrap(errcode.CodeCapabilityUnavailable,
+				fmt.Sprintf("no authorised transfer channel at hop %d (%s): SFTP and the exec stream are unavailable", len(conn.Path), resolved.Name), errors.Join(sftpErr, perr))
+		}
 		execCall := func(ctx context.Context, script string, args []string, stdin []byte) ([]byte, []byte, int, error) {
 			argv := append([]string{"sh", "-c", script, "mssh"}, args...)
 			res, xerr := conn.Exec(ctx, container.Quote(argv), nil, sshx.WithInput(stdin))
@@ -309,7 +328,7 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		}
 		fsys := files.NewExec(execCall, settings.RemoteRoots, nil)
 		if fsys == nil {
-			return errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote host does not offer SFTP or an exec stream", err)
+			return errcode.Wrap(errcode.CodeCapabilityUnavailable, "remote host does not offer SFTP or an exec stream", sftpErr)
 		}
 		defer func() { _ = fsys.Close() }()
 		return classifyFileError(fn(fsys, resolved.Name))
