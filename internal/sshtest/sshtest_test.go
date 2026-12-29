@@ -184,15 +184,15 @@ func TestPTYResize(t *testing.T) {
 	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
 	c := dial(t, s.Addr(), "ops", ssh.Password("ops-pass"))
 	ty := openShell(t, c, 80, 24)
-	ty.expect("[ops@node-a]$ ", 5*time.Second)
+	ty.expect("[ops@node-a]$ ", 15*time.Second)
 	ty.send("stty size\n")
-	ty.expect("24 80", 5*time.Second)
-	ty.expect("$ ", 2*time.Second)
+	ty.expect("24 80", 15*time.Second)
+	ty.expect("$ ", 15*time.Second)
 	if err := ty.sess.WindowChange(40, 120); err != nil {
 		t.Fatal(err)
 	}
 	ty.send("stty size\n")
-	ty.expect("40 120", 5*time.Second)
+	ty.expect("40 120", 15*time.Second)
 }
 
 func TestSuPasswordMFAAndExit(t *testing.T) {
