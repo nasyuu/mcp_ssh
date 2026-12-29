@@ -1,7 +1,7 @@
 # Phase 14 验收执行报告（开发自测）
 
-- 生成时间：2026-12-29T12:49:13+08:00
-- 提交：`2be8beaf56c9771810fe43d538c1a937bd90a461`（分支 `feat/phase-01-poc`，工作树含未提交修改）
+- 生成时间：2026-12-30T00:18:28+08:00
+- 提交：`39d0ec2ffc82f04a620b51e27d4a6e2e99a1ddf3`（分支 `main`，工作树干净）
 - 环境：darwin/arm64，go1.27.5
 - 命令：`mssh-acceptance -suite all`
 
@@ -9,26 +9,28 @@
 
 | 套件 | 状态 | 通过 | 失败 | 跳过 | 耗时(s) | 说明 |
 |---|---|---|---|---|---|---|
-| ssh | PASS | 141 | 0 | 0 | 10.19 |  |
-| session | PASS | 492 | 0 | 0 | 23.54 |  |
-| transfer | PASS | 104 | 0 | 1 | 8.65 |  |
-| log | PASS | 210 | 0 | 1 | 8.69 |  |
-| container | PASS | 148 | 0 | 3 | 8.67 |  |
-| k8s | PASS | 156 | 0 | 3 | 8.67 |  |
-| mcp | PASS | 56 | 0 | 2 | 4.36 |  |
-| security | PASS | 430 | 0 | 3 | 4.44 |  |
-| performance | PASS | 0 | 0 | 0 | 1.31 |  |
+| ssh | PASS | 235 | 0 | 0 | 11.05 |  |
+| session | PASS | 742 | 0 | 0 | 38.16 |  |
+| transfer | PASS | 672 | 0 | 3 | 143.04 |  |
+| log | PASS | 581 | 0 | 5 | 137.60 |  |
+| container | PASS | 839 | 0 | 3 | 139.94 |  |
+| k8s | PASS | 863 | 0 | 3 | 142.40 |  |
+| mcp | PASS | 224 | 0 | 2 | 5.61 |  |
+| security | PASS | 861 | 0 | 3 | 5.91 |  |
+| performance | PASS | 0 | 0 | 0 | 4.83 |  |
 
 - 套件：9，通过 9，失败 0，跳过 0
-- 用例：1750（通过 1737，失败 0，跳过 13）
+- 用例：5036（通过 5017，失败 0，跳过 19）
 - 环境限制未验证项：11（不计入通过）
 
 ## performance 基准输出
 
 ```
-BenchmarkRedactText-10            	     100	     33793 ns/op	    1001 B/op	      12 allocs/op
-BenchmarkLogsourceParseText-10    	     100	   2727740 ns/op	  25.30 MB/s	 3612968 B/op	   65031 allocs/op
-BenchmarkTaskRingAppend-10        	     100	        43.33 ns/op	23632.59 MB/s	     655 B/op	       0 allocs/op
+BenchmarkRedactText-10            	     100	     52350 ns/op	    1001 B/op	      12 allocs/op
+BenchmarkLogsourceParseText-10    	     100	   2814729 ns/op	  24.51 MB/s	 3541593 B/op	   64031 allocs/op
+BenchmarkTaskRingAppend-10        	     100	        45.00 ns/op	22755.56 MB/s	     655 B/op	       0 allocs/op
+BenchmarkQueryCompressedWindows-10    	     100	  11859262 ns/op	26872952 B/op	  115073 allocs/op
+BenchmarkQueryLinePages-10            	     100	  13251279 ns/op	29889015 B/op	  155852 allocs/op
 ```
 
 ## 环境限制未验证项（UNVERIFIED）

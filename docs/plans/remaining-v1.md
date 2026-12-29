@@ -148,3 +148,4 @@
 - 13（87220be，并入 main c3676ce）。通用任务查询传输作业：统一进度、取消、失败与未知状态，防重复执行并保留原注册客户端控制；`internal/daemon/api/tasks_transfer.go`、`internal/daemon/api/tasks_transfer*_test.go`、`internal/mcpserver/task_transfer_meta_test.go` 验证，transfer/app/daemon/api/mcpserver/daemonclient/cli 测试通过。
 
 - 主控最终集成复测（2026-12-29，main b9a963e）：D1–D6 已修复并合并推送；全仓 `go test -count=1 -p 1 -coverprofile=... ./...` exit 0，语句 89.7%、估算行 90.4%，app 85.2%；gofmt/vet 0 输出、golangci-lint 0 issues；Q201 标待验收，14d 待独立验收 Agent 对最终候选复验。证据 `docs/reports/phase-14/remediation-2026-12-29.md`。
+- 主控 48fbf74 后续修复（2026-12-30，提交 6cd2a42/39d0ec2）：D7 IPC watch 取消竞态、D2 全局 setpgid 去噪、D8 wrapper 丢失恢复探针与身份探针幂等重试；全仓 `go test -count=1 ./...` exit 0（73 包 ok），`make acceptance` 9/9 PASS（失败 0、跳过 19），全仓 gofmt/vet/staticcheck/golangci-lint 0 issues；证据 `docs/reports/phase-14/remediation-48fbf74-followup.md`。Q218/真实平台/集群/Keychain/72h 仍 NOT VERIFIED，14d 待独立验收复验签收。
