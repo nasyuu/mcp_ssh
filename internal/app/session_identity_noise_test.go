@@ -45,11 +45,20 @@ func TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise(t *testing.T) {
 	if err != nil || res.ExitCode == nil || *res.ExitCode != 0 {
 		t.Fatalf("install noisy identity probe: %v %+v", err, res)
 	}
-	// Guard the fixture: the compound probe must really carry the diagnostic
-	// between the identity lines, otherwise this regression proves nothing.
+	// Guard the fixture: the compound probe must really emit the diagnostic
+	// between the identity lines (visible in the raw terminal history, even
+	// though every Run result strips it now), otherwise this regression
+	// proves nothing.
 	probe, err := sess.Shell().Run(ctx, "whoami; hostname; pwd", termx.RunOptions{Timeout: 10 * time.Second})
-	if err != nil || !strings.Contains(probe.Output, "ops\nsh: child setpgid") {
-		t.Fatalf("fixture did not interleave the diagnostic: %v %q", err, probe.Output)
+	if err != nil {
+		t.Fatalf("identity probe: %v", err)
+	}
+	if strings.Contains(probe.Output, "setpgid") {
+		t.Fatalf("Run output was not stripped: %q", probe.Output)
+	}
+	recent := strings.ReplaceAll(string(sess.Shell().Recent()), "\r", "")
+	if !strings.Contains(recent, "ops\nsh: child setpgid") {
+		t.Fatalf("fixture did not interleave the diagnostic in the raw terminal stream: %q", probe.Output)
 	}
 
 	payload := bytes.Repeat([]byte("0123456789abcdef"), 65536) // 1 MiB
