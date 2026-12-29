@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+### Phase 14（全量测试、缺陷修复及发布准备）
+
+- 新增 `cmd/mssh-acceptance` 与 `make acceptance`/`make test-<suite>` 统一验收入口，按套件调用 `go test -json` 并输出 Markdown、JSON、JUnit XML 报告，区分 PASS/FAIL/SKIP 与环境受限 UNVERIFIED（Q199、Q223）；新增 `make coverage-report` 与 `scripts/coverage.sh`、`scripts/acceptance.ps1`、`internal/bench` 基准（Q201、Q214）。
+- 2026-12-29 自测：`make acceptance` 9 套件 PASS，1450 用例（1437 通过、0 失败、13 跳过），11 项环境受限未验证；`gofmt -l .`、`go vet ./...`、`golangci-lint run` 0 issues；全量 `go test ./...` 与 `internal/cluster`/`transfer`/`workflow` `-race` 通过。修复 `cmd/mssh-acceptance` staticcheck QF1003。
+- 补全 `internal/cluster` 隔离测试（Probe/Context/Namespace、List/Get/Describe/YAML、Pod 解析与 Exec/Logs、Apply/Diff/Patch/Scale/Rollout/Delete/Wait、ConfigMap 编辑/冲突/比较、Secret 元数据、Helm、Kustomize、工作负载检查、失败采集、ConfigMap 引用、Pod 诊断），包覆盖率 0%→66.6%；修复 `Get` 空 metadata panic、重复 `-n`、`CheckWorkloads` 资源类型大小写、ConfigMap immutable 解析、诊断重复 `kubectl top` 等问题（Q206–Q209、Q222）。
+- 修复 `docs/requirements/traceability.md` 中 Q15–Q34、Q191、Q232、Q234、Q235 损坏的表格行前缀；更新 Q198–Q224 的实现/测试/未验证状态与未达成项。
+- 新增 `docs/reports/phase-14/README.md`（交付、测试入口、覆盖率/性能/已知问题与未验证清单、MCP 示例与 Skills、独立验收说明）、`docs/reports/phase-14/coverage.txt`、`docs/reports/phase-14/acceptance/`（Markdown/JSON/JUnit XML）；同步更新 `docs/tasks/progress.md`、`docs/tasks/phase-14.md`、`docs/project/current-status.md`、`docs/project/handover.md`、`docs/project/open-questions.md`。
+- 未达成/未验证（不标记 PASS）：Q201 总体 Go 语句覆盖率 22733/33648=67.6% < 85%，policy/session/config/files/transfer/log/sshx/mcpserver/cli/container/cluster/tui 等分模块目标未达；Q212 连续 72h 稳定性、Q213–Q215 资源/并发/大数据规模、Q216–Q218 六客户端原生互操作与 ≥50 条模型评测 NOT VERIFIED；真实 Linux/Windows 运行与服务注册、系统钥匙串、真实容器/K8s 集群、正式签名私钥与在线发布服务器 NOT VERIFIED；功能缺口包括 Q38/Q41 stdin/PTY、Q92 容器/Pod 文件接口、Q103–Q105、Q100/Q98、SCP/rsync/容器传输通道与多跳能力；14d 独立验收待独立验收 Agent 签收。
+
 ### Phase 13（跨平台适配及发布打包、迁移与回退）
 
 - 新增 `internal/userservice`（用户级 daemon 服务 systemd/launchd/Windows 任务计划 XML 渲染、安装/启动/停止/重启/状态/日志/移除，三 OS 假 Runner 测试）、CLI `daemon service *`、`daemon run --log-file`（Q176）。

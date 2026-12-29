@@ -323,7 +323,7 @@ func (c *Client) CheckWorkloads(ctx context.Context, t Target, docs []map[string
 			continue
 		}
 		item := CheckResult{Kind: kind, Namespace: ns, Name: name}
-		res, err := c.Get(ctx, t, ResourceRef{Kind: kind, Name: name, Namespace: ns})
+		res, err := c.Get(ctx, t, ResourceRef{Kind: lk, Name: name, Namespace: ns})
 		if err != nil {
 			item.Message = err.Error()
 			out = append(out, item)
@@ -400,7 +400,7 @@ func configMapFromObject(obj map[string]any) ConfigMapInfo {
 		ResourceVersion: nestedString(obj, "metadata", "resourceVersion"),
 		CreatedAt:       nestedString(obj, "metadata", "creationTimestamp"),
 	}
-	if b, _ := nestedMap(obj, "immutable")["immutable"].(bool); b {
+	if b, _ := obj["immutable"].(bool); b {
 		cm.Immutable = true
 	}
 	for k := range nestedMap(obj, "binaryData") {

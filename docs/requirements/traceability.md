@@ -18,26 +18,26 @@
 |[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|待验收|7a7d482；最具体匹配、歧义停止（host_test）|
 |[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|待验收|ca73731；原生钥匙串优先 + 离线加密库（vault）；系统钥匙串 Linux/Windows NOT VERIFIED|
 |[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|待验收|ca73731；`cred.Describe` 仅元数据（TestDescribeNeverExposesSecrets）|
-||Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|待验收|`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual，31 测试）；9c78d9c|
-||Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|待验收|`internal/login`（隧道与交互两条路径，expect 分支/超时/人工介入）；9c78d9c|
-||Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|待验收|`internal/login`（敏感输入绑定可信阶段，步骤字段校验 `internal/config`）；9c78d9c|
-||Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|待验收|`internal/login`（Init/FailOn 条件，失败条件停止）；9c78d9c|
-||Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|待验收|`internal/session`（进入/退出/返回指定层并复核 whoami/hostname/pwd，未知身份暂停写入，7 测试）；9c78d9c|
-||Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|待验收|`internal/connpool`（同目标/用户/路径/权限复用，健康探测，5 测试）、`internal/connect`；a33e7e0|
-||Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|待验收|`internal/session`（Exec、持久 Shell、后台任务由任务引擎承载）；9c78d9c|
-||Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|待验收|`internal/session`（多命名会话、重复名拒绝）；9c78d9c|
-||Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|待验收|`internal/session`（客户端离开保留会话，记录持久化）；9c78d9c|
-||Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|待验收|`internal/session`（Daemon 重启恢复为 interrupted，Reconnect 逐级验证）；9c78d9c|
-||Q25](decisions.md#q25)|REQ-25|[04c](../tasks/phase-04.md#t04c)|AT-25|待验收|`internal/sshx` 保活失败计数、`internal/session` 空闲/授权期限回收与固定会话；9c78d9c|
-||Q26](decisions.md#q26)|REQ-26|[04c](../tasks/phase-04.md#t04c)|AT-26|待验收|`internal/session` Reconnect（L1 重连/L2 身份/L3 上下文/L4 终端分别报告，未知变更不重放）；9c78d9c|
-||Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|待验收|`internal/session` tmux off/auto/required（required 缺失明确失败）；9c78d9c|
-||Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|待验收|`internal/session/handover.go` Observe（实时/近期输出、认证输入隐藏）；f878bbc|
-||Q29](decisions.md#q29)|REQ-29|[05b](../tasks/phase-05.md#t05b)|AT-29|待验收|`internal/lease`、`internal/session` 租约过期后旧写入者 SESSION_TAKEN_OVER；f878bbc|
-||Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|待验收|`internal/session` RequestControl（人工强制接管，运行中命令保留）；f878bbc|
-||Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|待验收|`internal/session` 控制请求队列（排队/授予/超时/取消）；f878bbc|
-||Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|待验收|`internal/session` HandBack（复核层级/用户/目录，脱敏摘要与备注）；f878bbc|
-||Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|`internal/session` 多客户端身份与隔离（归属、人类/Agent 区分）；f878bbc|
-||Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|待验收|`internal/session` 跨 Agent 默认隔离、授权转移与接收方确认；f878bbc|
+|[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|待验收|`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual，31 测试）；9c78d9c|
+|[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|待验收|`internal/login`（隧道与交互两条路径，expect 分支/超时/人工介入）；9c78d9c|
+|[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|待验收|`internal/login`（敏感输入绑定可信阶段，步骤字段校验 `internal/config`）；9c78d9c|
+|[Q18](decisions.md#q18)|REQ-18|[04a](../tasks/phase-04.md#t04a)|AT-18|待验收|`internal/login`（Init/FailOn 条件，失败条件停止）；9c78d9c|
+|[Q19](decisions.md#q19)|REQ-19|[04b](../tasks/phase-04.md#t04b)|AT-19|待验收|`internal/session`（进入/退出/返回指定层并复核 whoami/hostname/pwd，未知身份暂停写入，7 测试）；9c78d9c|
+|[Q20](decisions.md#q20)|REQ-20|[04b](../tasks/phase-04.md#t04b)|AT-20|待验收|`internal/connpool`（同目标/用户/路径/权限复用，健康探测，5 测试）、`internal/connect`；a33e7e0|
+|[Q21](decisions.md#q21)|REQ-21|[03c](../tasks/phase-03.md#t03c)|AT-21|待验收|`internal/session`（Exec、持久 Shell、后台任务由任务引擎承载）；9c78d9c|
+|[Q22](decisions.md#q22)|REQ-22|[05a](../tasks/phase-05.md#t05a)|AT-22|待验收|`internal/session`（多命名会话、重复名拒绝）；9c78d9c|
+|[Q23](decisions.md#q23)|REQ-23|[04b](../tasks/phase-04.md#t04b)|AT-23|待验收|`internal/session`（客户端离开保留会话，记录持久化）；9c78d9c|
+|[Q24](decisions.md#q24)|REQ-24|[04b](../tasks/phase-04.md#t04b)|AT-24|待验收|`internal/session`（Daemon 重启恢复为 interrupted，Reconnect 逐级验证）；9c78d9c|
+|[Q25](decisions.md#q25)|REQ-25|[04c](../tasks/phase-04.md#t04c)|AT-25|待验收|`internal/sshx` 保活失败计数、`internal/session` 空闲/授权期限回收与固定会话；9c78d9c|
+|[Q26](decisions.md#q26)|REQ-26|[04c](../tasks/phase-04.md#t04c)|AT-26|待验收|`internal/session` Reconnect（L1 重连/L2 身份/L3 上下文/L4 终端分别报告，未知变更不重放）；9c78d9c|
+|[Q27](decisions.md#q27)|REQ-27|[04c](../tasks/phase-04.md#t04c)|AT-27|待验收|`internal/session` tmux off/auto/required（required 缺失明确失败）；9c78d9c|
+|[Q28](decisions.md#q28)|REQ-28|[05b](../tasks/phase-05.md#t05b)|AT-28|待验收|`internal/session/handover.go` Observe（实时/近期输出、认证输入隐藏）；f878bbc|
+|[Q29](decisions.md#q29)|REQ-29|[05b](../tasks/phase-05.md#t05b)|AT-29|待验收|`internal/lease`、`internal/session` 租约过期后旧写入者 SESSION_TAKEN_OVER；f878bbc|
+|[Q30](decisions.md#q30)|REQ-30|[05b](../tasks/phase-05.md#t05b)|AT-30|待验收|`internal/session` RequestControl（人工强制接管，运行中命令保留）；f878bbc|
+|[Q31](decisions.md#q31)|REQ-31|[05b](../tasks/phase-05.md#t05b)|AT-31|待验收|`internal/session` 控制请求队列（排队/授予/超时/取消）；f878bbc|
+|[Q32](decisions.md#q32)|REQ-32|[05b](../tasks/phase-05.md#t05b)|AT-32|待验收|`internal/session` HandBack（复核层级/用户/目录，脱敏摘要与备注）；f878bbc|
+|[Q33](decisions.md#q33)|REQ-33|[02b](../tasks/phase-02.md#t02b)|AT-33|待验收|`internal/session` 多客户端身份与隔离（归属、人类/Agent 区分）；f878bbc|
+|[Q34](decisions.md#q34)|REQ-34|[05b](../tasks/phase-05.md#t05b)|AT-34|待验收|`internal/session` 跨 Agent 默认隔离、授权转移与接收方确认；f878bbc|
 |[Q35](decisions.md#q35)|REQ-35|[05c](../tasks/phase-05.md#t05c)|AT-35|待验收|966d9c9；`internal/app` ContextSummary（会话/任务/待审批摘要）+ 会话记录持久化|
 |[Q36](decisions.md#q36)|REQ-36|[05c](../tasks/phase-05.md#t05c)|AT-36|待验收|966d9c9；`internal/app` ContextSummary 输出 Markdown，无需模型即可恢复上下文|
 |[Q37](decisions.md#q37)|REQ-37|[05a](../tasks/phase-05.md#t05a)|AT-37|待验收|1de79de、bd03ee7；`task.Spec` Command/Program 两种形式，`executor.ExecCommand` 生成参数化命令|
@@ -194,40 +194,40 @@
 |[Q188](decisions.md#q188)|REQ-188|[02b](../tasks/phase-02.md#t02b)|AT-188|待验收|dc2c4b9；`daemon.Stop` 优雅停机（CloseGrace）；会话恢复随 Phase 04|
 |[Q189](decisions.md#q189)|REQ-189|[02a](../tasks/phase-02.md#t02a)|AT-189|待验收|ca73731；迁移 SQL 内嵌（storage）；模板/Skills/帮助随 Phase 12/13 内嵌|
 |[Q190](decisions.md#q190)|REQ-190|[12a](../tasks/phase-12.md#t12a)|AT-190|待验收|fc28be0；`internal/i18n` 简中/英文翻译与回退（`TestNormalizeAndDetect`/`TestTranslationsAndFallback`），通信字段/命令/错误码固定英文；CLI `--lang`|
-||Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|待验收|`internal/encoding`（UTF-8 默认，GBK/GB2312/GB18030/Big5/Latin-1 解码编码，14 测试）；9c78d9c|
+|[Q191](decisions.md#q191)|REQ-191|[04b](../tasks/phase-04.md#t04b)|AT-191|待验收|`internal/encoding`（UTF-8 默认，GBK/GB2312/GB18030/Big5/Latin-1 解码编码，14 测试）；9c78d9c|
 |[Q192](decisions.md#q192)|REQ-192|[13a](../tasks/phase-13.md#t13a)|AT-192|待验收|默认无外联；更新仅在显式 `mssh update --url/--from` 时发生，遥测/同步无自动启动路径；`mssh mcp serve` HTTP 默认关闭（已有测试）；隔离环境离线测试无网络访问|
 |[Q193](decisions.md#q193)|REQ-193|[13b](../tasks/phase-13.md#t13b)|AT-193|待验收|`internal/upgrade` 离线与显式 URL 升级、哈希/签名验证、预/后健康检查、备份与自动恢复、回滚（`internal/upgrade/upgrade_test.go`、`internal/cli/release_cli_test.go`）；在线 URL 仅本机 httptest/HTTP 路径未直接覆盖，下载函数未做真实网络验证|
 |[Q194](decisions.md#q194)|REQ-194|[13b](../tasks/phase-13.md#t13b)|AT-194|待验收|`internal/release` + `cmd/mssh-release` 语义版本/六包/manifest/SHA256SUMS/Ed25519 签名/SBOM/CHANGELOG/示例/`docs/release/upgrade.md`；正式私钥未置备|
 |[Q195](decisions.md#q195)|REQ-195|[00b](../tasks/phase-00.md#t00b)|AT-195|文档待复核|—|
 |[Q196](decisions.md#q196)|REQ-196|[00b](../tasks/phase-00.md#t00b)|AT-196|文档待复核|—|
 |[Q197](decisions.md#q197)|REQ-197|[00b](../tasks/phase-00.md#t00b)|AT-197|文档待复核|—|
-|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|待验收|`scripts/check.sh` 与 `scripts/check.ps1` 统一质量入口、`Makefile` `check-local/check-windows/release/vendor`、`scripts/release.sh`；本机 gofmt/go vet/go test 通过，staticcheck 未安装标记 SKIP，golangci-lint 存在历史告警（见 Phase 14）|
-|[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|未验证|—|
+|[Q198](decisions.md#q198)|REQ-198|[02a](../tasks/phase-02.md#t02a)|AT-198|待验收|`scripts/check.sh` 与 `scripts/check.ps1` 统一质量入口、`Makefile` `check-local/check-windows/release/vendor`、`scripts/release.sh`；本机 gofmt/go vet/go test 通过；2026-12-29 golangci-lint（含 staticcheck linter）0 issues，见 Phase 14 报告|
+|[Q199](decisions.md#q199)|REQ-199|[14a](../tasks/phase-14.md#t14a)|AT-199|待验收（部分）|`make acceptance` 9 套件 PASS（1450 用例：1437 通过、0 失败、13 跳过）；单元/集成/E2E/契约/性能/安全有证据，稳定性仅短时、未跑 72h；详见 `docs/reports/phase-14/README.md` 与 `docs/reports/phase-14/acceptance/`|
 |[Q200](decisions.md#q200)|REQ-200|[01a](../tasks/phase-01.md#t01a)|AT-200|待验收|813479c 等；internal/**/_test.go 先失败后实现；Makefile test/test-race|
-|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未验证|—|
+|[Q201](decisions.md#q201)|REQ-201|[14a](../tasks/phase-14.md#t14a)|AT-201|未达成（NOT MET）|`docs/reports/phase-14/coverage.txt`：Go 语句覆盖率 22733/33648=67.6%，低于总体 85%；分模块未达标项见 Phase 14 报告第 5 节（不伪造 PASS）|
 |[Q202](decisions.md#q202)|REQ-202|[01a](../tasks/phase-01.md#t01a)|AT-202|待验收|77bd513；internal/sshtest（NewEnv/Start/Cleanup）；scripts/poc-evidence.sh|
 |[Q203](decisions.md#q203)|REQ-203|[07c](../tasks/phase-07.md#t07c)|AT-203|待验收|`internal/simulator` 内置场景、Materialize、Request 请求/日志/异常/配置/交互安装可重放（TestBuiltinAndMaterialize、TestInstallReplayValidatesAndHidesSecrets）|
-|[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|待验收（部分）— 模块化容器与轻量 K8s 集成环境：`internal/cluster` 支持 docker/kind/k3d/minikube 等探测与 `internal/simulator` 模拟日志/集群产物；真实本地 K8s 集群 NOT VERIFIED|—|
-|[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|未验证|—|
-|[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|未验证|—|
-|[Q207](decisions.md#q207)|REQ-207|[14a](../tasks/phase-14.md#t14a)|AT-207|未验证|—|
-|[Q208](decisions.md#q208)|REQ-208|[14a](../tasks/phase-14.md#t14a)|AT-208|未验证|—|
-|[Q209](decisions.md#q209)|REQ-209|[14a](../tasks/phase-14.md#t14a)|AT-209|未验证|—|
-|[Q210](decisions.md#q210)|REQ-210|[14b](../tasks/phase-14.md#t14b)|AT-210|未验证|—|
-|[Q211](decisions.md#q211)|REQ-211|[14b](../tasks/phase-14.md#t14b)|AT-211|未验证|—|
-|[Q212](decisions.md#q212)|REQ-212|[14b](../tasks/phase-14.md#t14b)|AT-212|未验证|—|
-|[Q213](decisions.md#q213)|REQ-213|[14b](../tasks/phase-14.md#t14b)|AT-213|未验证|—|
-|[Q214](decisions.md#q214)|REQ-214|[14b](../tasks/phase-14.md#t14b)|AT-214|未验证|—|
-|[Q215](decisions.md#q215)|REQ-215|[14b](../tasks/phase-14.md#t14b)|AT-215|未验证|—|
-|[Q216](decisions.md#q216)|REQ-216|[14c](../tasks/phase-14.md#t14c)|AT-216|未验证|—|
-|[Q217](decisions.md#q217)|REQ-217|[14c](../tasks/phase-14.md#t14c)|AT-217|未验证|—|
-|[Q218](decisions.md#q218)|REQ-218|[14c](../tasks/phase-14.md#t14c)|AT-218|未验证|—|
-|[Q219](decisions.md#q219)|REQ-219|[14a](../tasks/phase-14.md#t14a)|AT-219|未验证|—|
-|[Q220](decisions.md#q220)|REQ-220|[14a](../tasks/phase-14.md#t14a)|AT-220|未验证|—|
-|[Q221](decisions.md#q221)|REQ-221|[14d](../tasks/phase-14.md#t14d)|AT-221|未验证|—|
-|[Q222](decisions.md#q222)|REQ-222|[14d](../tasks/phase-14.md#t14d)|AT-222|未验证|—|
-|[Q223](decisions.md#q223)|REQ-223|[14d](../tasks/phase-14.md#t14d)|AT-223|未验证|—|
-|[Q224](decisions.md#q224)|REQ-224|[14d](../tasks/phase-14.md#t14d)|AT-224|未验证|—|
+|[Q204](decisions.md#q204)|REQ-204|[10c](../tasks/phase-10.md#t10c)|AT-204|待验收（部分）— 模块化容器与轻量 K8s 集成环境：`internal/cluster` 支持 docker/kind/k3d/minikube 等探测与 `internal/simulator` 模拟日志/集群产物；真实本地 K8s 集群 NOT VERIFIED|
+|[Q205](decisions.md#q205)|REQ-205|[14a](../tasks/phase-14.md#t14a)|AT-205|待验收（部分）|本机 MCP 配置生成（7 客户端）与 CLI/协议隔离测试通过；六客户端原生互操作、远端 Linux 与多 Shell 矩阵 NOT VERIFIED（`docs/reports/phase-14/README.md` 第 7/9 节）|
+|[Q206](decisions.md#q206)|REQ-206|[14a](../tasks/phase-14.md#t14a)|AT-206|待验收（隔离夹具）|`make test-ssh` 137 通过；SSH-01～15 在隔离 sshx/sshtest 套件覆盖，真实远端主机矩阵 NOT VERIFIED|
+|[Q207](decisions.md#q207)|REQ-207|[14a](../tasks/phase-14.md#t14a)|AT-207|待验收（隔离夹具）|`make test-session` 455 通过：观察、接管排队/强制、交还、多端竞争与上下文恢复用例；真实远端时序 NOT VERIFIED|
+|[Q208](decisions.md#q208)|REQ-208|[14a](../tasks/phase-14.md#t14a)|AT-208|待验收（隔离夹具）|`make test-log` 184 通过：Capture 前后台、证据关联、诊断包与脱敏用例；真实远端日志/诊断 E2E NOT VERIFIED|
+|[Q209](decisions.md#q209)|REQ-209|[14a](../tasks/phase-14.md#t14a)|AT-209|待验收（部分）|`make test-k8s` 101 通过：Apply/Diff/ConfigMap 冲突/Helm/Kustomize 失败与回滚由假 CLI 验证；真实 Linux/Compose/Kubernetes/Helm 多节点部署失败与回滚 NOT VERIFIED|
+|[Q210](decisions.md#q210)|REQ-210|[14b](../tasks/phase-14.md#t14b)|AT-210|待验收（部分）|隔离故障注入覆盖在 sshx/session/task/workflow/transfer/cluster 等单元与验收用例；真实网络/进程/存储故障注入环境 NOT VERIFIED|
+|[Q211](decisions.md#q211)|REQ-211|[14b](../tasks/phase-14.md#t14b)|AT-211|待验收（隔离夹具）|任务状态机、重连/回退与 `unknown` 不重放用例通过（`internal/task`、`session`、`workflow`、`upgrade` 等测试）；真实远端不可确认变更场景未验证|
+|[Q212](decisions.md#q212)|REQ-212|[14b](../tasks/phase-14.md#t14b)|AT-212|未验证（NOT VERIFIED）|未连续运行 72h RC 稳定性与资源趋势；见 `docs/reports/phase-14/README.md` 第 6 节|
+|[Q213](decisions.md#q213)|REQ-213|[14b](../tasks/phase-14.md#t14b)|AT-213|未验证（部分基准）|仅 3 项微基准（redact/logsource/task ring）；未完成 RSS/CPU、启动与本地延迟 P95 校准，未修订门槛；见 Phase 14 报告第 6 节|
+|[Q214](decisions.md#q214)|REQ-214|[14b](../tasks/phase-14.md#t14b)|AT-214|未验证（部分基准）|并发基准（50 连接/100 Shell/30 命令/10 MCP/20 监听/5 传输）未执行；仅 3 项微基准；见 Phase 14 报告第 6 节|
+|[Q215](decisions.md#q215)|REQ-215|[14b](../tasks/phase-14.md#t14b)|AT-215|未验证（NOT VERIFIED）|20GB 文件/日志、10,000 文件目录、百万记录、中断恢复规模验证未执行；见 Phase 14 报告第 6 节|
+|[Q216](decisions.md#q216)|REQ-216|[14c](../tasks/phase-14.md#t14c)|AT-216|未验证（部分）|本机 7 客户端配置生成与 Skills 安装通过；六客户端原生完整核心场景 NOT VERIFIED；见 Phase 14 报告第 7 节|
+|[Q217](decisions.md#q217)|REQ-217|[14c](../tasks/phase-14.md#t14c)|AT-217|未验证（NOT VERIFIED）|≥50 条自然语言用例/模型评测未执行；见 Phase 14 报告第 7 节|
+|[Q218](decisions.md#q218)|REQ-218|[14c](../tasks/phase-14.md#t14c)|AT-218|未验证（NOT VERIFIED）|预设/输出模式/上下文消耗/调用次数对比未执行；见 Phase 14 报告第 7 节|
+|[Q219](decisions.md#q219)|REQ-219|[14a](../tasks/phase-14.md#t14a)|AT-219|待验收（隔离夹具）|`make test-security` 359 通过：权限矩阵、拒绝、脱敏/凭据泄露检查；无真实外联与真实主机验证|
+|[Q220](decisions.md#q220)|REQ-220|[14a](../tasks/phase-14.md#t14a)|AT-220|待验收（隔离测试）|`internal/backup`/`migrate`/`upgrade`/`cli` 用例覆盖新装、备份、迁移、恢复、回退与异常重启；真实 OS 服务注册 NOT VERIFIED|
+|[Q221](decisions.md#q221)|REQ-221|[14d](../tasks/phase-14.md#t14d)|AT-221|待独立验收|开发自测未发现 P0/P1 失败；P2/P3 评估由独立验收 Agent 复核并记录（含 Q201 覆盖率缺口）|
+|[Q222](decisions.md#q222)|REQ-222|[14d](../tasks/phase-14.md#t14d)|AT-222|待独立验收|各阶段功能有测试、审查、权限/文档/追踪证据；Q201 未达标与已知功能缺口需独立验收评估，不能由开发者自行签收|
+|[Q223](decisions.md#q223)|REQ-223|[14d](../tasks/phase-14.md#t14d)|AT-223|待验收|`cmd/mssh-acceptance` 输出 Markdown/JSON/JUnit XML（`docs/reports/phase-14/acceptance/`），区分 PASS/FAIL/SKIP 与环境限制 UNVERIFIED；支持分套件目标 `make test-<suite>`|
+|[Q224](decisions.md#q224)|REQ-224|[14d](../tasks/phase-14.md#t14d)|AT-224|待独立验收|全需求/全平台/稳定性/质量/发布交付物逐项签收由独立验收 Agent 执行；未达成项：Q201 覆盖率、Q212-Q218、真实平台/集群/服务环境；见 Phase 14 报告第 9/10 节|
 |[Q225](decisions.md#q225)|REQ-225|[00a](../tasks/phase-00.md#t00a)|AT-225|文档待复核|—|
 |[Q226](decisions.md#q226)|REQ-226|[00a](../tasks/phase-00.md#t00a)|AT-226|文档待复核|—|
 |[Q227](decisions.md#q227)|REQ-227|[02a](../tasks/phase-02.md#t02a)|AT-227|待验收|7a7d482；`internal/host.Resolve`（名称/别名/IP/CIDR/user@/临时 IP）|
@@ -235,10 +235,10 @@
 |[Q229](decisions.md#q229)|REQ-229|[02c](../tasks/phase-02.md#t02c)|AT-229|待验收|dc2c4b9；Daemon 建立会话身份（ClientID/Human）后进入策略|
 |[Q230](decisions.md#q230)|REQ-230|[05a](../tasks/phase-05.md#t05a)|AT-230|待验收|1de79de；`internal/task` 统一任务引擎|
 |[Q231](decisions.md#q231)|REQ-231|[02d](../tasks/phase-02.md#t02d)|AT-231|待验收|ca73731；`internal/event` 进程内事件 + audit 独立持久化|
-||Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|待验收|`internal/session` 层级切换后复核能力与身份（paused 状态）；9c78d9c|
+|[Q232](decisions.md#q232)|REQ-232|[04b](../tasks/phase-04.md#t04b)|AT-232|待验收|`internal/session` 层级切换后复核能力与身份（paused 状态）；9c78d9c|
 |[Q233](decisions.md#q233)|REQ-233|[02c](../tasks/phase-02.md#t02c)|AT-233|待验收|dc2c4b9；策略层 PERMISSION_DENIED 与系统权限错误分离；远端权限错误透传随 Phase 05|
-||Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|待验收|`internal/login`、`internal/session`（身份不明拒绝继续）；9c78d9c|
-||Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|待验收|`internal/session` ReconnectReport（重连/上下文恢复/终端接回分别记录）；9c78d9c|
+|[Q234](decisions.md#q234)|REQ-234|[04b](../tasks/phase-04.md#t04b)|AT-234|待验收|`internal/login`、`internal/session`（身份不明拒绝继续）；9c78d9c|
+|[Q235](decisions.md#q235)|REQ-235|[04c](../tasks/phase-04.md#t04c)|AT-235|待验收|`internal/session` ReconnectReport（重连/上下文恢复/终端接回分别记录）；9c78d9c|
 |[Q236](decisions.md#q236)|REQ-236|[11b](../tasks/phase-11.md#t11b)|AT-236|待验收|`internal/workflow` 步骤编排调用 `internal/app` 任务/领域执行；`internal/app.TestWorkflowFacade`；Skills 仍由 `internal/skills` 提供判断与操作指引|
 |[Q237](decisions.md#q237)|REQ-237|[06c](../tasks/phase-06.md#t06c)|AT-237|待验收|72aff97；HTTP 路由仅 /mcp、仅授权 MCP 工具，未知路由 404，MCP 客户端为非人工身份，无 daemon 管理/凭据/人工审批入口（TestHTTPTransportIsOptInAndTokenProtected）|
 |[Q238](decisions.md#q238)|REQ-238|[01b](../tasks/phase-01.md#t01b)|AT-238|待验收|688c49e；docs/reports/phase-01/poc-evidence.tsv（106 项 PASS）|

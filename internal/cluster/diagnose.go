@@ -202,10 +202,9 @@ func (c *Client) DiagnosePod(ctx context.Context, t Target, namespace, pod strin
 		}
 	}
 	// Metrics: kubectl top missing is explicit.
-	if _, _, _, err := c.run(ctx, t, nil, "top", "pod", pr.Name, "-n", ns, "--no-headers"); err != nil {
+	if out, _, exit, err := c.run(ctx, t, nil, "top", "pod", pr.Name, "-n", ns, "--no-headers"); err != nil {
 		diag.Missing = append(diag.Missing, "metrics: kubectl top unavailable")
-	} else if out, _, exit, err := c.run(ctx, t, nil, "top", "pod", pr.Name, "-n", ns, "--no-headers"); err != nil || exit != 0 {
-		_ = out
+	} else if exit != 0 || strings.TrimSpace(string(out)) == "" {
 		diag.Missing = append(diag.Missing, "metrics: kubectl top returned no data")
 	}
 	diag.Findings = append(diag.Findings, diagnoseFindings(pr, diag)...)

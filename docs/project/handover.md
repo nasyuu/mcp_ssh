@@ -12,6 +12,8 @@
 
 ### 当前进度（2026-12-29）
 
+- Phase 14 开发自测与交接（2026-12-29）：14a 功能与安全回归、14b 故障与性能、14c 客户端与模型评测已完成可执行部分并标“待验收（部分）”，14d 待独立验收 Agent。交付报告 [phase-14/README.md](../reports/phase-14/README.md)（含测试入口、结果、覆盖率、性能、已知问题/未验证清单与验收步骤）、验收证据 [acceptance](acceptance/acceptance.md)、覆盖率证据 [coverage.txt](../reports/phase-14/coverage.txt)。`make acceptance`：9 套件 PASS、1450 用例（1437 通过、0 失败、13 跳过、11 项环境受限未验证）；`gofmt`/`go vet`/`golangci-lint` 0 issues；全量 `go test ./...` 与改动包 `-race` 通过。新增 `cmd/mssh-acceptance`、`internal/bench`、`scripts/coverage.sh`、`scripts/acceptance.ps1`、`Makefile` acceptance/test-* 目标，以及 `internal/cluster` 测试并修复 Get 空 metadata、重复 `-n`、CheckWorkloads 资源类型大小写、ConfigMap immutable、重复 `kubectl top`。**阻塞/未完成：** Q201 总体覆盖率 67.6% < 85%（分模块缺口见报告第 5 节）；Q212–Q218 NOT VERIFIED（72h 稳定性、资源/并发/大数据基准、六客户端原生与 ≥50 条模型评测）；真实 Linux/Windows、钥匙串、真实容器/K8s 集群、正式签名私钥、在线发布服务器 NOT VERIFIED；功能缺口 Q38/Q41 stdin/PTY、Q92 容器/Pod 文件接口、Q103–Q105、Q100/Q98、SCP/rsync/多跳等；14d 独立验收未签收。下一步：独立验收 Agent 按 Phase 14 报告第 10 节复跑并签收；后续开发优先补覆盖率与功能缺口，不得把未验证项计为 PASS。
+
 - Phase 13 完成（13a 多平台发行、13b 迁移与回退，待验收）：`internal/userservice`、`daemon service *`、便携凭据库、`mcp skills` 命令；`internal/backup`、`internal/migrate`、`internal/release`、`internal/upgrade`、`cmd/mssh-release`、CLI `backup/migrate/update`；`scripts/release.sh` 六平台包与 manifest/SHA256SUMS/SBOM/可选签名；`scripts/check.sh`/`check.ps1`、`examples/mcp/*`、`docs/release/upgrade.md`；报告 `docs/reports/phase-13/README.md`。未验证：真实 Linux/Windows 服务与运行、正式签名私钥、真实在线发布服务器；golangci-lint 历史告警待 Phase 14 清理。下一步 Phase 14（全量测试、缺陷修复、发布准备与独立验收交接）。
 
 - 分支 `feat/phase-01-poc`（基于 `main` 1bad54e）：Phase 01 完成（77bd513 → 688c49e，报告在 `docs/reports/phase-01/`）；Phase 02（dc2c4b9、7617f5d、ca73731）与 Phase 03（7a7d482、ca73731、a33e7e0）完成。工作包 01a/01b、02a–02d、03a–03c、04a–04c、05a–05d 均为待验收。

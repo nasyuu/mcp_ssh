@@ -265,7 +265,7 @@ func (c *Client) Get(ctx context.Context, t Target, ref ResourceRef) (ListResult
 	if err != nil {
 		return ListResult{}, err
 	}
-	if t.Namespace != "" && !ref.AllNamespaces && !isClusterScoped(ref.Kind) {
+	if ref.Namespace == "" && t.Namespace != "" && !ref.AllNamespaces && !isClusterScoped(ref.Kind) {
 		args = append(args, "-n", t.Namespace)
 	}
 	stdout, stderr, exit, err := c.run(ctx, t, nil, args...)
@@ -281,8 +281,10 @@ func (c *Client) Get(ctx context.Context, t Target, ref ResourceRef) (ListResult
 	}
 	if items, ok := doc["items"].([]any); ok {
 		res := ListResult{ResourceVersion: nestedString(doc, "metadata", "resourceVersion")}
-		if cont, ok := doc["metadata"].(map[string]any)["continue"].(string); ok {
-			res.Continue = cont
+		if meta, ok := doc["metadata"].(map[string]any); ok {
+			if cont, ok := meta["continue"].(string); ok {
+				res.Continue = cont
+			}
 		}
 		for _, it := range items {
 			if m, ok := it.(map[string]any); ok {
