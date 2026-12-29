@@ -593,7 +593,7 @@ func catalog() map[string]toolDef {
 	}
 	c[ToolTask] = toolDef{
 		name: ToolTask,
-		desc: "Query, follow, list, input, cancel or wait for tasks started with mssh_exec. Output is read with cursors.",
+		desc: "Query, follow, list, input, cancel or wait for tasks started with mssh_exec and asynchronous transfers. Output is read with cursors.",
 		schema: NewSchema("Task management.").
 			Prop("action", "string", "status, output, follow, input, cancel, wait or list", "status", "output", "follow", "input", "cancel", "wait", "list").
 			Prop("task_id", "string", "task id").
@@ -985,6 +985,9 @@ func taskMeta(info *wire.TaskInfo) map[string]any {
 	}
 	if info.CompletedBy != "" {
 		m["completed_by"] = info.CompletedBy
+	}
+	if info.Progress != nil {
+		m["progress"] = info.Progress
 	}
 	return m
 }

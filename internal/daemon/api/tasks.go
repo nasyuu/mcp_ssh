@@ -4,12 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"sort"
 	"time"
 
 	"mssh/internal/app"
 	"mssh/internal/errcode"
 	"mssh/internal/policy"
 	"mssh/internal/task"
+	"mssh/internal/transfer"
 	"mssh/internal/wire"
 )
 
@@ -21,44 +23,44 @@ func (s *API) taskRoutes() {
 		}
 		return s.taskExec(ctx, who, p)
 	})
-	s.route("task.get", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.get", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			TaskID string `json:"task_id"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.taskGet(p.TaskID)
+		return s.taskGet(ctx, p.TaskID, who.Name)
 	})
-	s.route("task.list", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.list", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.TaskFilter](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.taskList(p), nil
+		return s.taskList(ctx, who, p), nil
 	})
-	s.route("task.output", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.output", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[taskOutputParams](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.taskOutput(p)
+		return s.taskOutput(ctx, who, p)
 	})
-	s.route("task.cancel", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.cancel", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.CancelRequest](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.taskCancel(ctx, p)
+		return s.taskCancel(ctx, who, p)
 	})
-	s.route("task.input", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.input", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.TaskInputRequest](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.taskInput(ctx, p)
+		return s.taskInput(ctx, who, p)
 	})
-	s.route("task.wait", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("task.wait", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			TaskID         string `json:"task_id"`
 			TimeoutSeconds int    `json:"timeout_seconds"`
@@ -66,7 +68,7 @@ func (s *API) taskRoutes() {
 		if err != nil {
 			return nil, err
 		}
-		return s.taskWait(ctx, p.TaskID, p.TimeoutSeconds)
+		return s.taskWait(ctx, who, p.TaskID, p.TimeoutSeconds)
 	})
 }
 
@@ -131,153 +133,216 @@ func (s *API) taskExec(ctx context.Context, who policy.ClientInfo, req wire.Exec
 	return &info, nil
 }
 
-func (s *API) taskInput(ctx context.Context, req wire.TaskInputRequest) (*wire.TaskInfo, error) {
+func (s *API) taskInput(ctx context.Context, who policy.ClientInfo, req wire.TaskInputRequest) (*wire.TaskInfo, error) {
 	if req.TaskID == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
 	}
 	if req.Input == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "input is required")
 	}
-	eng := s.a.Tasks()
-	if eng == nil {
-		return nil, notFound("task " + req.TaskID + " not found")
+	if eng := s.a.Tasks(); eng != nil {
+		if err := eng.Input(ctx, task.ID(req.TaskID), req.Input, req.Secret); err == nil {
+			return s.taskGet(ctx, req.TaskID, who.Name)
+		} else if !errors.Is(err, task.ErrNotFound) {
+			if errors.Is(err, task.ErrInvalidState) || errors.Is(err, task.ErrInvalidSpec) {
+				return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" does not accept input", err)
+			}
+			return nil, err
+		}
 	}
-	if err := eng.Input(ctx, task.ID(req.TaskID), req.Input, req.Secret); err != nil {
-		if errors.Is(err, task.ErrNotFound) {
-			return nil, notFound("task " + req.TaskID + " not found")
-		}
-		if errors.Is(err, task.ErrInvalidState) || errors.Is(err, task.ErrInvalidSpec) {
-			return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" does not accept input", err)
-		}
+	if _, ok, err := s.transferJobForTask(ctx, req.TaskID); err != nil {
 		return nil, err
+	} else if ok {
+		// Transfer jobs have no interactive input; say so instead of
+		// reporting "not found" for a task the caller can inspect.
+		return nil, errcode.New(errcode.CodeInvalidArgument, "task "+req.TaskID+" does not accept input")
 	}
-	return s.taskGet(req.TaskID)
+	return nil, notFound("task " + req.TaskID + " not found")
 }
 
-func (s *API) taskGet(id string) (*wire.TaskInfo, error) {
+func (s *API) taskGet(ctx context.Context, id, client string) (*wire.TaskInfo, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
 	}
-	eng := s.a.Tasks()
-	if eng == nil {
-		return nil, notFound("task " + id + " not found")
+	if eng := s.a.Tasks(); eng != nil {
+		if t, ok := eng.Get(task.ID(id)); ok {
+			info := taskInfo(t)
+			return &info, nil
+		}
 	}
-	t, ok := eng.Get(task.ID(id))
-	if !ok {
-		return nil, notFound("task " + id + " not found")
+	if job, ok, err := s.transferJobForTask(ctx, id); err != nil {
+		return nil, err
+	} else if ok {
+		return transferTaskInfo(job, client), nil
 	}
-	info := taskInfo(t)
-	return &info, nil
+	return nil, notFound("task " + id + " not found")
 }
 
-func (s *API) taskList(f wire.TaskFilter) []wire.TaskInfo {
-	eng := s.a.Tasks()
-	if eng == nil {
-		return []wire.TaskInfo{}
+func (s *API) taskList(ctx context.Context, who policy.ClientInfo, f wire.TaskFilter) []wire.TaskInfo {
+	out := []wire.TaskInfo{}
+	if eng := s.a.Tasks(); eng != nil {
+		tasks := eng.List(task.Filter{Client: f.Client, Target: f.Target, Status: task.Status(f.Status)})
+		for _, t := range tasks {
+			out = append(out, taskInfo(t))
+		}
 	}
-	tasks := eng.List(task.Filter{Client: f.Client, Target: f.Target, Status: task.Status(f.Status)})
-	out := make([]wire.TaskInfo, 0, len(tasks))
-	for _, t := range tasks {
-		out = append(out, taskInfo(t))
+	for _, job := range s.a.TransferJobs("") {
+		if !job.OwnedBy(ctx) || (f.Client != "" && f.Client != who.Name) {
+			continue
+		}
+		// Transfer jobs are not bound to a host target and use the unified
+		// task status vocabulary (completed maps to succeeded).
+		info := transferTaskInfo(job, who.Name)
+		if f.Target != "" || (f.Status != "" && f.Status != info.Status) {
+			continue
+		}
+		out = append(out, *info)
 	}
+	sort.SliceStable(out, func(i, j int) bool { return out[i].CreatedAt.Before(out[j].CreatedAt) })
 	return out
 }
 
-func (s *API) taskOutput(p taskOutputParams) (*wire.TaskOutput, error) {
+func (s *API) taskOutput(ctx context.Context, _ policy.ClientInfo, p taskOutputParams) (*wire.TaskOutput, error) {
 	if p.TaskID == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
 	}
-	eng := s.a.Tasks()
-	if eng == nil {
-		return nil, notFound("task " + p.TaskID + " not found")
-	}
-	mode := p.Spec.Mode
-	if mode == "" {
-		mode = task.ViewTail
-	}
-	view, err := eng.Output(task.ID(p.TaskID), task.ViewSpec{
-		Mode:     mode,
-		Lines:    p.Spec.Lines,
-		Filter:   p.Spec.Filter,
-		Cursor:   p.Spec.Cursor,
-		MaxBytes: p.Spec.MaxBytes,
-	})
-	if err != nil {
-		if errors.Is(err, task.ErrNotFound) {
-			return nil, notFound("task " + p.TaskID + " not found")
+	if eng := s.a.Tasks(); eng != nil {
+		mode := p.Spec.Mode
+		if mode == "" {
+			mode = task.ViewTail
 		}
+		view, err := eng.Output(task.ID(p.TaskID), task.ViewSpec{
+			Mode:     mode,
+			Lines:    p.Spec.Lines,
+			Filter:   p.Spec.Filter,
+			Cursor:   p.Spec.Cursor,
+			MaxBytes: p.Spec.MaxBytes,
+		})
+		if err != nil {
+			if !errors.Is(err, task.ErrNotFound) {
+				return nil, err
+			}
+		} else {
+			done := false
+			if t, ok := eng.Get(task.ID(p.TaskID)); ok {
+				done = t.Status.Terminal()
+			}
+			bytes := view.Bytes
+			if bytes == nil {
+				bytes = []byte{}
+			}
+			return &wire.TaskOutput{
+				Bytes:      bytes,
+				NextCursor: view.NextCursor,
+				Truncated:  view.Truncated,
+				Done:       done,
+			}, nil
+		}
+	}
+	if job, ok, err := s.transferJobForTask(ctx, p.TaskID); err != nil {
 		return nil, err
+	} else if ok {
+		return transferTaskOutput(job), nil
 	}
-	done := false
-	if t, ok := eng.Get(task.ID(p.TaskID)); ok {
-		done = t.Status.Terminal()
-	}
-	bytes := view.Bytes
-	if bytes == nil {
-		bytes = []byte{}
-	}
-	return &wire.TaskOutput{
-		Bytes:      bytes,
-		NextCursor: view.NextCursor,
-		Truncated:  view.Truncated,
-		Done:       done,
-	}, nil
+	return nil, notFound("task " + p.TaskID + " not found")
 }
 
-func (s *API) taskCancel(ctx context.Context, req wire.CancelRequest) (*wire.TaskInfo, error) {
+func (s *API) taskCancel(ctx context.Context, who policy.ClientInfo, req wire.CancelRequest) (*wire.TaskInfo, error) {
 	if req.TaskID == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
-	}
-	eng := s.a.Tasks()
-	if eng == nil {
-		return nil, notFound("task " + req.TaskID + " not found")
 	}
 	mode := req.Mode
 	if mode == "" {
 		mode = task.ModeInterrupt
 	}
-	t, err := eng.Cancel(ctx, task.ID(req.TaskID), mode)
-	if err != nil {
-		if errors.Is(err, task.ErrNotCancellable) {
-			return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" is already terminal", err)
+	if eng := s.a.Tasks(); eng != nil {
+		t, err := eng.Cancel(ctx, task.ID(req.TaskID), mode)
+		if err == nil {
+			info := taskInfo(t)
+			return &info, nil
 		}
-		if errors.Is(err, task.ErrNotFound) {
+		if !errors.Is(err, task.ErrNotFound) {
+			if errors.Is(err, task.ErrNotCancellable) {
+				return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" is already terminal", err)
+			}
+			return nil, err
+		}
+	}
+	job, ok, err := s.transferJobForTask(ctx, req.TaskID)
+	if err != nil {
+		return nil, err
+	}
+	if !ok {
+		return nil, notFound("task " + req.TaskID + " not found")
+	}
+	switch mode {
+	case task.ModeInterrupt, task.ModeTerminate, task.ModeKill:
+	case task.ModeDetach:
+		return nil, errcode.New(errcode.CodeCapabilityUnavailable, "transfer task "+req.TaskID+" does not support cancel mode detach")
+	default:
+		return nil, errcode.New(errcode.CodeInvalidArgument, "cancel mode must be interrupt, terminate, kill or detach")
+	}
+	switch job.Status {
+	case transfer.StatusCompleted, transfer.StatusFailed, transfer.StatusCancelled:
+		return nil, errcode.New(errcode.CodeInvalidArgument, "task "+req.TaskID+" is already terminal")
+	}
+	updated, err := s.a.CancelTransferJob(req.TaskID)
+	if err != nil {
+		if errcode.Code(err) == errcode.CodeNotFound {
 			return nil, notFound("task " + req.TaskID + " not found")
+		}
+		if errcode.Code(err) == errcode.CodeInvalidArgument {
+			return nil, errcode.New(errcode.CodeInvalidArgument, "task "+req.TaskID+" is already terminal")
 		}
 		return nil, err
 	}
-	info := taskInfo(t)
-	return &info, nil
+	return transferTaskInfo(updated, who.Name), nil
 }
 
-func (s *API) taskWait(ctx context.Context, id string, timeoutSeconds int) (*wire.TaskInfo, error) {
+func (s *API) taskWait(ctx context.Context, who policy.ClientInfo, id string, timeoutSeconds int) (*wire.TaskInfo, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
-	}
-	eng := s.a.Tasks()
-	if eng == nil {
-		return nil, notFound("task " + id + " not found")
 	}
 	if timeoutSeconds <= 0 {
 		timeoutSeconds = 30
 	}
 	wctx, cancel := context.WithTimeout(ctx, time.Duration(timeoutSeconds)*time.Second)
 	defer cancel()
-	t, err := eng.Wait(wctx, task.ID(id))
-	if err != nil {
-		if errors.Is(err, task.ErrNotFound) || errcode.Code(err) == errcode.CodeNotFound {
-			return nil, notFound("task " + id + " not found")
+	if eng := s.a.Tasks(); eng != nil {
+		t, err := eng.Wait(wctx, task.ID(id))
+		if err == nil {
+			info := taskInfo(t)
+			return &info, nil
 		}
-		if errors.Is(err, context.DeadlineExceeded) {
-			if cur, ok := eng.Get(task.ID(id)); ok {
-				info := taskInfo(cur)
-				return &info, nil
+		if !errors.Is(err, task.ErrNotFound) && errcode.Code(err) != errcode.CodeNotFound {
+			if errors.Is(err, context.DeadlineExceeded) {
+				if cur, ok := eng.Get(task.ID(id)); ok {
+					info := taskInfo(cur)
+					return &info, nil
+				}
 			}
+			return nil, err
 		}
+	}
+	job, ok, err := s.transferJobForTask(ctx, id)
+	if err != nil {
 		return nil, err
 	}
-	info := taskInfo(t)
-	return &info, nil
+	if !ok {
+		return nil, notFound("task " + id + " not found")
+	}
+	_ = job
+	cur, werr := s.a.WaitTransferJob(wctx, id)
+	if werr != nil {
+		if errors.Is(werr, context.DeadlineExceeded) {
+			return transferTaskInfo(cur, who.Name), nil
+		}
+		if errcode.Code(werr) == errcode.CodeNotFound {
+			return nil, notFound("task " + id + " not found")
+		}
+		return nil, werr
+	}
+	return transferTaskInfo(cur, who.Name), nil
 }
 
 func taskInfo(t task.Task) wire.TaskInfo {
