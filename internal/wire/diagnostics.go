@@ -17,8 +17,18 @@ type InspectRequest struct {
 	MaxProcesses int      `json:"max_processes,omitempty"`
 }
 
+// LogDiscovery locates candidates without retrieving their log contents.
+type LogDiscovery struct {
+	Mode          string `json:"mode"`
+	Path          string `json:"path,omitempty"`
+	MaxDepth      int    `json:"max_depth,omitempty"`
+	MaxFiles      int    `json:"max_files,omitempty"`
+	MaxAgeMinutes int    `json:"max_age_minutes,omitempty"`
+}
+
 // LogQueryRequest reads historical log events from a host (Q58–Q62).
 type LogQueryRequest struct {
+	Discovery     *LogDiscovery      `json:"discovery,omitempty"`
 	Host          string             `json:"host"`
 	Sources       []logsource.Source `json:"sources,omitempty"`
 	Profile       string             `json:"profile,omitempty"`
@@ -40,12 +50,13 @@ type LogQueryRequest struct {
 
 // LogQueryResult is the parsed and filtered result of a query.
 type LogQueryResult struct {
-	Host       string            `json:"host"`
-	Sources    []string          `json:"sources"`
-	Events     []logsource.Event `json:"events"`
-	Truncated  bool              `json:"truncated,omitempty"`
-	NextCursor uint64            `json:"next_cursor,omitempty"`
-	HasMore    bool              `json:"has_more,omitempty"`
+	Locations  []logsource.Located `json:"locations,omitempty"`
+	Host       string              `json:"host"`
+	Sources    []string            `json:"sources"`
+	Events     []logsource.Event   `json:"events"`
+	Truncated  bool                `json:"truncated,omitempty"`
+	NextCursor uint64              `json:"next_cursor,omitempty"`
+	HasMore    bool                `json:"has_more,omitempty"`
 }
 
 // LogWatchRequest drives live log watching (Q63–Q68).

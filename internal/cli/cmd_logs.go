@@ -222,7 +222,31 @@ func (e *env) newLogCmd() *cobra.Command {
 		}
 		return e.render(res)
 	}
-	cmd.AddCommand(query, watch)
+	var discovery wire.LogDiscovery
+	discover := &cobra.Command{Use: "discover <directory|config|process|service>", Short: "Locate log files, configuration paths, processes or services", Args: cobra.ExactArgs(1), RunE: func(c *cobra.Command, args []string) error {
+		discovery.Mode = args[0]
+		var res *wire.LogQueryResult
+		if err := e.withBackend(func(b wire.Backend) error {
+			var err error
+			res, err = b.LogQuery(c.Context(), wire.LogQueryRequest{Host: host, Discovery: &discovery})
+			return err
+		}); err != nil {
+			return err
+		}
+		if e.g.output == "json" || e.g.output == "yaml" {
+			return e.render(res)
+		}
+		if res.Truncated {
+			fmt.Fprintln(e.stderr, "Log discovery truncated; narrow the search")
+		}
+		return e.render(res.Locations, "kind", "name", "user", "path")
+	}}
+	discover.Flags().StringVar(&host, "host", "", "target host")
+	discover.Flags().StringVar(&discovery.Path, "path", "", "absolute directory or configuration file path")
+	discover.Flags().IntVar(&discovery.MaxDepth, "max-depth", 3, "maximum directory depth (1-8)")
+	discover.Flags().IntVar(&discovery.MaxFiles, "max-files", 200, "maximum results (1-1000)")
+	discover.Flags().IntVar(&discovery.MaxAgeMinutes, "max-age-minutes", 0, "maximum file age in minutes (0 for all)")
+	cmd.AddCommand(query, watch, discover)
 	return cmd
 }
 

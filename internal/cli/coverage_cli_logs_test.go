@@ -571,3 +571,13 @@ func TestWatchResumeAndWaitFlags(t *testing.T) {
 		}
 	}
 }
+
+func TestLogDiscoveryEntry(t *testing.T) {
+	be := &logCoverageBackend{}
+	if _, _, err := runLogCmd(t, &globalFlags{output: "json"}, be, func(e *env) *cobra.Command { return e.newLogCmd() }, "discover", "directory", "--host", "fixture", "--path", "/srv/log", "--max-files", "5"); err != nil {
+		t.Fatal(err)
+	}
+	if be.queryReq == nil || be.queryReq.Host != "fixture" {
+		t.Fatalf("discovery request: %+v", be.queryReq)
+	}
+}

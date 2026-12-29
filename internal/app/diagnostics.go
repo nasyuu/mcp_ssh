@@ -372,6 +372,9 @@ func (d *Diagnostics) LogQuery(ctx context.Context, client policy.ClientInfo, re
 	if err := d.authorize(ctx, client, policy.ActionLogRead, hostName, hostName); err != nil {
 		return nil, err
 	}
+	if req.Discovery != nil {
+		return d.discoverLogs(ctx, client, hostName, *req.Discovery)
+	}
 	sources, err := d.resolveSources(hostName, req.Sources, req.Profile, req.TemporaryPath)
 	if err != nil {
 		return nil, err

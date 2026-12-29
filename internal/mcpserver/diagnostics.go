@@ -19,9 +19,10 @@ func diagnosticCatalog(c map[string]toolDef) {
 		desc: "Read and follow host logs: historical queries, live watches, gap-aware events, checkpoints and triggers. " +
 			"Triggers only notify; they never authorise an operation.",
 		schema: NewSchema("Query and watch logs.").
-			Prop("action", "string", "query, watch, events, stats, stop, pause, resume, list, save_checkpoint, temp_checkpoint, load_checkpoint, delete_checkpoint, checkpoints or wait_trigger",
-				"query", "watch", "events", "stats", "stop", "pause", "resume", "list", "save_checkpoint", "temp_checkpoint", "load_checkpoint", "delete_checkpoint", "checkpoints", "wait_trigger").
+			Prop("action", "string", "query, discover, watch, events, stats, stop, pause, resume, list, save_checkpoint, temp_checkpoint, load_checkpoint, delete_checkpoint, checkpoints or wait_trigger",
+				"query", "discover", "watch", "events", "stats", "stop", "pause", "resume", "list", "save_checkpoint", "temp_checkpoint", "load_checkpoint", "delete_checkpoint", "checkpoints", "wait_trigger").
 			Prop("host", "string", "host name, alias or registered address").
+			Prop("discovery", "object", "discover: mode (directory/config/process/service), path, max_depth, max_files, max_age_minutes").
 			Prop("profile", "string", "log profile name").
 			Prop("sources", "array", "log sources: objects with name, kind, path, format, timezone, command, system, container, namespace, pod").
 			Prop("filter", "object", "filter: keywords, regex, levels, exclude, json_fields, line_from, line_to, from, to, relative, last").
@@ -85,6 +86,7 @@ func diagnosticCatalog(c map[string]toolDef) {
 }
 
 type logToolArgs struct {
+	Discovery           *wire.LogDiscovery     `json:"discovery"`
 	Action              string                 `json:"action"`
 	Host                string                 `json:"host"`
 	Profile             string                 `json:"profile"`
@@ -116,9 +118,12 @@ func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (
 	if !actionAllowed(ToolLog, a.Action) {
 		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown log action "+a.Action)
 	}
-	if a.Action == "query" {
+	if a.Action == "query" || a.Action == "discover" {
+		if (a.Action == "discover") != (a.Discovery != nil) {
+			return nil, nil, errcode.New(errcode.CodeInvalidArgument, "discovery is required only for discover")
+		}
 		res, err := s.backend.LogQuery(ctx, wire.LogQueryRequest{
-			Host:      a.Host,
+			Discovery: a.Discovery, Host: a.Host,
 			Sources:   a.Sources,
 			Profile:   a.Profile,
 			Filter:    a.Filter,
@@ -133,6 +138,9 @@ func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (
 		})
 		if err != nil {
 			return nil, nil, err
+		}
+		if a.Action == "discover" {
+			return res, map[string]any{"locations": len(res.Locations), "truncated": res.Truncated}, nil
 		}
 		return res, map[string]any{"events": len(res.Events), "truncated": res.Truncated, "has_more": res.HasMore, "next_cursor": res.NextCursor}, nil
 	}

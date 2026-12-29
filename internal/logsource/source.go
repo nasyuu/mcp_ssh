@@ -183,7 +183,7 @@ func Discover(dir string, opts DiscoverOptions) ([]Source, error) {
 		if rotated && !opts.IncludeRotated {
 			return nil
 		}
-		if !looksLikeLog(d.Name()) && !rotated {
+		if !LooksLikeLog(d.Name()) && !rotated {
 			return nil
 		}
 		matched := false
@@ -229,7 +229,8 @@ var (
 	dateRotRe = regexp.MustCompile(`\.\d{4}-\d{2}-\d{2}`)
 )
 
-func looksLikeLog(name string) bool {
+// LooksLikeLog matches common log filename patterns.
+func LooksLikeLog(name string) bool {
 	low := strings.ToLower(name)
 	for _, pat := range []string{".log", ".jsonl", ".out", ".err", "syslog", "messages", "log.txt", ".ndjson"} {
 		if strings.Contains(low, pat) {
