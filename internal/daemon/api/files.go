@@ -55,8 +55,8 @@ func (s *API) fileRoutes() {
 			return nil, err
 		}
 		return s.a.Files().StructuredEdit(ctx, who, app.FileStructuredEditRequest{
-			Target: func() app.Target { t := fileTarget(p.Target); t.Path = p.Path; return t }(),
-			Value:  p.Value, Delete: p.Delete, Format: p.Format, ExpectedSHA256: p.ExpectedSHA256,
+			Target: fileTarget(p.Target), KeyPath: p.Path,
+			Value: p.Value, Delete: p.Delete, Format: p.Format, ExpectedSHA256: p.ExpectedSHA256,
 			Backup: p.Backup, IncludeChanges: p.IncludeChanges, ApprovalID: p.ApprovalID,
 		})
 	})

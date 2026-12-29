@@ -54,6 +54,7 @@ func fileCatalog(c map[string]toolDef) {
 		Prop("value", "any", "structured_edit: new value for the path").
 		Prop("delete", "boolean", "structured_edit: remove the key at path").
 		Prop("format", "string", "structured_edit: json, yaml, toml, ini, properties, env or xml (detected from the file name when omitted)").
+		Prop("key_path", "string", "structured_edit: dotted key path inside the document (defaults to path)").
 		Prop("backup", "boolean", "keep a previous version; on by default for edits").
 		Prop("include_changes", "boolean", "edit/structured_edit: include structured before/after changes").
 		Prop("content", "string", "edit with overwrite: full new file content").
@@ -112,6 +113,7 @@ type fileToolArgs struct {
 	Value          json.RawMessage       `json:"value"`
 	Delete         bool                  `json:"delete"`
 	Format         string                `json:"format"`
+	KeyPath        string                `json:"key_path"`
 	Backup         *bool                 `json:"backup"`
 	IncludeChanges bool                  `json:"include_changes"`
 	Content        string                `json:"content"`
@@ -139,7 +141,7 @@ func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) 
 	if _, ok := args["session"]; ok {
 		switch in.Action {
 		case "read", "list", "stat", "search", "edit", "structured_edit":
-			if !validSessionTarget(target, in.Action == "read") {
+			if !validSessionTarget(target, in.Action == "read" || in.Action == "edit" || in.Action == "structured_edit") {
 				return nil, nil, errcode.New(errcode.CodeInvalidArgument, "invalid session file target")
 			}
 		default:
@@ -204,8 +206,12 @@ func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) 
 				return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, "value", err)
 			}
 		}
+		keyPath := in.KeyPath
+		if keyPath == "" {
+			keyPath = in.Path
+		}
 		return toolResult(s.backend.FileStructuredEdit(ctx, wire.FileStructuredEditRequest{
-			Target: target, Path: in.Path, Value: value, Delete: in.Delete, Format: in.Format,
+			Target: target, Path: keyPath, Value: value, Delete: in.Delete, Format: in.Format,
 			ExpectedSHA256: in.ExpectedSHA256, Backup: backup, IncludeChanges: in.IncludeChanges, ApprovalID: in.ApprovalID,
 		}))
 	case "delete":

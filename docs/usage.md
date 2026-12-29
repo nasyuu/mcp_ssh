@@ -244,7 +244,12 @@ mssh download lab:/tmp/input.txt ./copy.txt --session SESSION_ID
 mssh transfer copy lab:/tmp/input.txt sink:/tmp/copy.txt --source-session SOURCE_ID --destination-session DEST_ID --async
 ```
 
-首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后只开放 `file read`，同时提供 `--user` 用于核对身份。首次提交可省略 `--approval`，按返回的审批流程处理。
+首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后支持 `file read`、`file edit` 和 `file structured-edit`，必须同时提供 `--user` 复核当前已验证身份。有界编辑（单文件上限 256 KiB）在替换前重新校验身份、属主、路径、租约和原始内容摘要，审批绑定会话、目标用户、操作与修改前后的 SHA-256；文件内容只进入前台有界探测，不写入命令历史、回放、审计或备份差异以外的输出。首次提交可省略 `--approval`，按返回的审批流程处理：
+
+```sh
+mssh file edit lab:/home/appuser/app.conf --session SESSION_ID --user appuser --overwrite --content @app.conf --backup --approval APPROVAL_ID
+mssh file structured-edit lab:/home/appuser/config.json name --session SESSION_ID --user appuser --value '"new"' --backup --approval APPROVAL_ID
+```
 
 ### MCP 会话参数
 
@@ -254,7 +259,12 @@ mssh transfer copy lab:/tmp/input.txt sink:/tmp/copy.txt --source-session SOURCE
 {"action":"read","host":"lab","session":"SESSION_ID","path":"/var/log/app.log","mode":"tail","lines":20}
 ```
 
-切换用户后，在同一请求中增加 `"user":"appuser"`，需要审批时提供 `approval_id`。会话目标不支持删除、移动、建目录和历史恢复。
+切换用户后，在同一请求中增加 `"user":"appuser"`，需要审批时提供 `approval_id`。`read`、`edit`、`structured_edit` 可用；`structured_edit` 用 `key_path` 指定文档内的点分键路径（省略时沿用 `path`），文件内容不进入审批主题。会话目标不支持删除、移动、建目录和历史恢复。
+
+```json
+{"action":"edit","host":"lab","session":"SESSION_ID","user":"appuser","path":"/home/appuser/app.conf","overwrite":true,"content":"...","backup":true,"approval_id":"APPROVAL_ID"}
+{"action":"structured_edit","host":"lab","session":"SESSION_ID","user":"appuser","path":"/home/appuser/config.json","key_path":"name","value":"new","backup":true,"approval_id":"APPROVAL_ID"}
+```
 
 调用 `mssh_transfer` 在两个首层会话间异步中继，使用返回的作业 ID 查询进度。
 
