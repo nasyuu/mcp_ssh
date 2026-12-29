@@ -16,6 +16,7 @@ import (
 	"mssh/internal/errcode"
 	"mssh/internal/host"
 	"mssh/internal/policy"
+	"mssh/internal/sshx"
 )
 
 // Containers is the Phase 09 facade for container runtime operations. Every
@@ -111,10 +112,13 @@ func (osRunner) Run(ctx context.Context, argv []string, stdin []byte) ([]byte, [
 type sshRunner struct{ conn *connect.Connection }
 
 func (r sshRunner) Run(ctx context.Context, argv []string, stdin []byte) ([]byte, []byte, int, error) {
+	var opts []sshx.ExecOption
 	if len(stdin) > 0 {
-		return nil, nil, -1, errcode.New(errcode.CodeCapabilityUnavailable, "stdin is not supported for remote container commands")
+		// WithInput writes the payload to the channel's stdin and closes it, so
+		// the remote command observes EOF after the last byte.
+		opts = append(opts, sshx.WithInput(stdin))
 	}
-	res, err := r.conn.Exec(ctx, container.Quote(argv), nil, nil...)
+	res, err := r.conn.Exec(ctx, container.Quote(argv), nil, opts...)
 	if err != nil {
 		return nil, nil, -1, err
 	}
@@ -490,6 +494,12 @@ func (c *Containers) ContainerExec(ctx context.Context, client policy.ClientInfo
 	defer s.Close()
 	res, err := s.client.Exec(ctx, id, cmd, opt)
 	if err != nil {
+		switch {
+		case errors.Is(ctx.Err(), context.DeadlineExceeded):
+			return container.ExecResult{}, errcode.Wrap(errcode.CodeCommandTimeout, "container command timed out", err)
+		case errors.Is(ctx.Err(), context.Canceled):
+			return container.ExecResult{}, errcode.Wrap(errcode.CodeUnavailable, "container command cancelled", err)
+		}
 		return container.ExecResult{}, classifyContainerError(err)
 	}
 	res.Stdout = c.a.Redactor().Text(res.Stdout)

@@ -79,3 +79,38 @@
 - 策略默认拒绝与显式授予：`internal/policy/native_test.go`（`TestContainerPrivilegedNeedsExplicitGrant`）
 - daemon 原生写路由与拒绝：`internal/daemon/api/containers_native_test.go`（`TestContainerNativeWriteRouting`）
 - CLI/MCP 写命令 `transport` 透传：`internal/cli/container_native_test.go`、`internal/mcpserver/containers_native_test.go`
+
+## 20 远端容器命令标准输入（Q102、Q103）
+
+### 行为
+
+- 远端容器命令（`sshRunner.Run`）不再拒绝标准输入：`stdin` 非空时通过 `sshx.WithInput` 写入 SSH 通道标准输入并在最后一个字节后关闭，远端命令因此观察到 EOF；本地 `osRunner` 原有行为保持不变。
+- `Containers.ContainerExec` 在上下文到期时返回 `COMMAND_TIMEOUT`（保留 `context.DeadlineExceeded` 原因），在上下文被取消时返回 `UNAVAILABLE`（保留 `context.Canceled` 原因）；其余错误仍由 `classifyContainerError` 分类，远端命令非零退出仍作为执行回执（`ExitCode`/`Stdout`/`Stderr`）返回而不是传输错误。
+- 输出仍经 `Redactor().Text` 脱敏；二进制标准输入按原始字节传输，不进行 UTF-8 转换。空输入不添加 `-i`，远端命令立即获得 EOF。
+- 持久 Shell 路径未改动，既有 `TestContainerShellFacadeLifecycleAndHandover`、`TestContainerShellFacadeErrorsAndShutdown`、`TestOSRunnerStartShellTTYAndPipes`、`TestContainerOpenShellRealProcess` 回归通过。
+- CLI `container exec` 新增输入选项以对齐 `container shell input`：`--text` 字面输入、`--base64` 二进制安全输入、`--stdin` 从客户端标准输入读取；`--base64` 优先于其余选项，`--stdin` 优先于 `--text`；缺省不带任何输入选项时保持原有“不发送标准输入”的行为；非法 base64 在本地返回 `INVALID_ARGUMENT`。
+- MCP `container.exec` 的 `exec.input`（JSON base64）已可携带二进制输入，补充回归测试确认其到达后端请求；daemon 与 wire 已透传 `ExecOptions.Input`，未改动。
+
+### 变更文件
+
+- 修改：`internal/app/containers.go`（`sshRunner.Run` 支持 stdin、`ContainerExec` 取消/超时错误码映射）、`internal/cli/cmd_container.go`（`container exec` 的 `--text`/`--base64`/`--stdin` 选项）
+- 新增测试：`internal/app/containers_remote_stdin_test.go`、`internal/cli/container_exec_stdin_test.go`、`internal/mcpserver/container_exec_input_test.go`
+
+### 失败复现与复测
+
+- 失败复现（实现前）：`go test ./internal/app/ -run 'TestRemoteContainerExec' -count=1` 失败——`remote exec stdin: UNAVAILABLE: container runtime unavailable: CAPABILITY_UNAVAILABLE: stdin is not supported for remote container commands`，取消/并发用例同样因该拒绝失败；`go test ./internal/cli/ -run 'TestContainerExecCLIInput' -count=1` 失败——`INVALID_ARGUMENT: unknown flag: --text`。
+- 实现后首次复测：仅 `TestRemoteContainerExecReceiptAndRedaction` 失败，原因是隔离 SSH 夹具（`internal/sshtest/sshtest.go:667-669`）把子进程 stdout 与 stderr 接到同一 SSH 通道，非零退出的诊断出现在 `Stdout` 而非 `Stderr`；断言相应改为接受任一输出流包含诊断（仍要求 `ExitCode == 7`），未降低对退出回执的要求。其余三个用例通过。
+- 复测命令（在 Worktree 内）：
+  - `go test ./internal/app/ -run 'TestRemoteContainerExec' -count=1` —— 通过。
+  - `go test ./internal/app/ -count=1` —— 通过（含持久 Shell 回归）。
+  - `go test ./internal/container/ -count=1` —— 通过。
+  - `go test -race ./internal/app/ ./internal/cli/ ./internal/mcpserver/ -count=1` —— 全部通过。
+  - `go vet ./internal/app/ ./internal/cli/ ./internal/mcpserver/ ./internal/container/` —— 通过；`staticcheck` 同包集合 —— 通过；`golangci-lint run` 同包集合 —— `0 issues`。
+
+### 证据路径
+
+- 远端标准输入端到端（二进制含 NUL/非法 UTF-8、多包、`-i`、EOF、空输入、非零退出回执、脱敏、取消、超时、并发隔离）：`internal/app/containers_remote_stdin_test.go`
+- 隔离夹具说明：`internal/sshtest/sshtest.go` 非 PTY exec 将 stdout/stderr 合并到同一通道，stdin 经 OS 管道转发给子进程。
+- CLI 输入选项：`internal/cli/container_exec_stdin_test.go`
+- MCP `exec.input` 二进制透传：`internal/mcpserver/container_exec_input_test.go`
+- 既有持久 Shell 回归：`internal/app/container_shells_test.go`、`internal/app/container_shell_runner_test.go`
