@@ -1036,6 +1036,34 @@ func handleRawSession(ch ssh.Channel, reqs <-chan *ssh.Request) {
 	}
 }
 
+func TestStartExecImmediateSignalIsDelivered(t *testing.T) {
+	_, _, c := dialFixture(t)
+	for i := 0; i < 20; i++ {
+		p, err := c.StartExec(t.Context(), "sleep 30", nil)
+		if err != nil {
+			t.Fatalf("iteration %d: start: %v", i, err)
+		}
+		// Signal immediately: the exec request may still be in flight. The
+		// signal must wait for it instead of being rejected and lost.
+		if err := p.Signal("INT"); err != nil {
+			t.Fatalf("iteration %d: signal: %v", i, err)
+		}
+		waited := make(chan sshx.ExecResult, 1)
+		go func() {
+			res, _ := p.Wait()
+			waited <- res
+		}()
+		select {
+		case res := <-waited:
+			if !res.Signaled || res.Signal != "INT" {
+				t.Fatalf("iteration %d: receipt = %+v, want exit-signal INT", i, res)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("iteration %d: interrupted command did not end", i)
+		}
+	}
+}
+
 func TestStartExecSignalStopsTheCommand(t *testing.T) {
 	_, _, c := dialFixture(t)
 	p, err := c.StartExec(t.Context(), "sleep 30", nil)

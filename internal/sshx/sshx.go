@@ -882,6 +882,7 @@ type ExecProcess struct {
 	stdout     *limitedBuffer
 	stderr     *limitedBuffer
 	sessionCh  chan *ssh.Session
+	started    chan struct{} // closed once the server accepted the exec request
 	stdinReady chan struct{}
 	stdinMu    sync.Mutex
 	stdin      io.WriteCloser
@@ -909,6 +910,7 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 		stdout:     &limitedBuffer{max: cfg.MaxStdoutBytes},
 		stderr:     &limitedBuffer{max: cfg.MaxStderrBytes},
 		sessionCh:  make(chan *ssh.Session, 1),
+		started:    make(chan struct{}),
 		stdinReady: make(chan struct{}),
 		finished:   make(chan struct{}),
 	}
@@ -972,7 +974,15 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 			}
 			p.stdinMu.Unlock()
 		}()
-		finish(sess.Run(cmd))
+		// Publish readiness only after the exec request was accepted: the
+		// server has no process to signal before that point, so a signal sent
+		// earlier would be rejected and lost.
+		if err := sess.Start(cmd); err != nil {
+			finish(err)
+			return
+		}
+		close(p.started)
+		finish(sess.Wait())
 	}()
 	return p, nil
 }
@@ -1032,6 +1042,15 @@ func (p *ExecProcess) Signal(sig string) error {
 		case <-timer.C:
 			return ErrClosed
 		}
+	}
+	// Wait until the server accepted the exec request; before that there is
+	// no remote process and the signal request would be rejected and lost.
+	select {
+	case <-p.started:
+	case <-p.finished:
+		return ErrClosed
+	case <-timer.C:
+		return ErrClosed
 	}
 	// Writes on a stalled transport can block: signal from a helper so the
 	// caller is not held hostage by the network.
