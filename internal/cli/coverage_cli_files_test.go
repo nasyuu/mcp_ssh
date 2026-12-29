@@ -130,7 +130,7 @@ func (b *fileCoverageBackend) FileRestore(_ context.Context, req wire.FileRestor
 
 func TestCoverageCLIFileListStatRead(t *testing.T) {
 	be := &fileCoverageBackend{truncated: true}
-	out, errOut, err := runCLICommandWith(t, "text", be, func(e *env) *cobra.Command { return e.newFileCmd() },
+	out, _, err := runCLICommandWith(t, "text", be, func(e *env) *cobra.Command { return e.newFileCmd() },
 		"list", "node:/tmp", "--recursive", "--hidden", "--max-depth", "2", "--limit", "5", "--offset", "1",
 		"--user", "u", "--port", "2222", "--pod", "p", "--namespace", "ns", "--context", "ctx", "--kubeconfig", "kc", "--container", "c", "--runtime", "docker")
 	if err != nil {
@@ -167,7 +167,7 @@ func TestCoverageCLIFileListStatRead(t *testing.T) {
 
 	// read text: truncated content gets a newline and a truncation notice.
 	be = &fileCoverageBackend{truncated: true, contents: map[string]string{"/tmp/a.txt": "partial"}}
-	out, errOut, err = runCLICommandWith(t, "text", be, func(e *env) *cobra.Command { return e.newFileCmd() }, "read", "/tmp/a.txt", "--approval", "ap1", "--mode", "bytes", "--offset", "1", "--length", "7", "--max-bytes", "9")
+	out, errOut, err := runCLICommandWith(t, "text", be, func(e *env) *cobra.Command { return e.newFileCmd() }, "read", "/tmp/a.txt", "--approval", "ap1", "--mode", "bytes", "--offset", "1", "--length", "7", "--max-bytes", "9")
 	if err != nil {
 		t.Fatalf("read text: %v", err)
 	}

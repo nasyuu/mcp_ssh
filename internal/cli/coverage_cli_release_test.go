@@ -223,9 +223,9 @@ func TestCoverageCLIFetchRelease(t *testing.T) {
 		t.Fatal(err)
 	}
 	handler := http.NewServeMux()
-	handler.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(manifest) })
-	handler.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("checksums\n")) })
-	handler.HandleFunc("/release/"+name, func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(pkg) })
+	handler.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(manifest) })
+	handler.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("checksums\n")) })
+	handler.HandleFunc("/release/"+name, func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(pkg) })
 	srv := httptest.NewServer(handler)
 	defer srv.Close()
 
@@ -249,8 +249,8 @@ func TestCoverageCLIFetchRelease(t *testing.T) {
 
 	// Required metadata returning a non-200 status fails.
 	badNamed := http.NewServeMux()
-	badNamed.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(manifest) })
-	badNamed.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, r *http.Request) { http.Error(w, "no", http.StatusInternalServerError) })
+	badNamed.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(manifest) })
+	badNamed.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "no", http.StatusInternalServerError) })
 	srv2 := httptest.NewServer(badNamed)
 	defer srv2.Close()
 	if err := fetchRelease(t.Context(), srv2.URL+"/release", t.TempDir(), false); err == nil || errcode.Code(err) != errcode.CodeUnavailable {
@@ -259,10 +259,10 @@ func TestCoverageCLIFetchRelease(t *testing.T) {
 
 	// Downloaded manifest without this platform returns an error.
 	noPkg := http.NewServeMux()
-	noPkg.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, r *http.Request) {
+	noPkg.HandleFunc("/release/manifest.json", func(w http.ResponseWriter, _ *http.Request) {
 		_, _ = w.Write([]byte(`{"format":1,"version":"9.9.9","artifacts":[{"name":"other.tar.gz","os":"plan9","arch":"mips"}]}`))
 	})
-	noPkg.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte("checksums")) })
+	noPkg.HandleFunc("/release/SHA256SUMS", func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte("checksums")) })
 	srv3 := httptest.NewServer(noPkg)
 	defer srv3.Close()
 	if err := fetchRelease(t.Context(), srv3.URL+"/release", t.TempDir(), false); err == nil || !strings.Contains(err.Error(), "has no package for") {
