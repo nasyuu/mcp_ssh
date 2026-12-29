@@ -26,10 +26,19 @@ func (c *collector) run(ch <-chan Event, done chan<- struct{}) {
 	}
 }
 
-func (c *collector) len() int {
+// realLen counts delivered real events only. Gap markers document dropped
+// events that are already counted by Dropped, so counting them as delivered
+// would let the progress loop stop while real events are still queued.
+func (c *collector) realLen() int {
 	c.mu.Lock()
 	defer c.mu.Unlock()
-	return len(c.events)
+	n := 0
+	for _, e := range c.events {
+		if e.Kind != KindGap {
+			n++
+		}
+	}
+	return n
 }
 
 func (c *collector) snapshot() []Event {
@@ -43,9 +52,9 @@ func (c *collector) snapshot() []Event {
 func waitForAccounting(t *testing.T, c *collector, s *Subscription, total uint64) {
 	t.Helper()
 	deadline := time.Now().Add(testTimeout)
-	for uint64(c.len())+s.Dropped() < total {
+	for uint64(c.realLen())+s.Dropped() < total {
 		if time.Now().After(deadline) {
-			t.Fatalf("timeout: %d delivered + %d dropped of %d", c.len(), s.Dropped(), total)
+			t.Fatalf("timeout: %d delivered + %d dropped of %d", c.realLen(), s.Dropped(), total)
 		}
 		time.Sleep(5 * time.Millisecond)
 	}

@@ -277,7 +277,7 @@ func verifyLayer(ctx context.Context, sh shell, expectedUser, expectedHost strin
 }
 
 func probe(ctx context.Context, sh shell, cmd string) (string, error) {
-	res, err := sh.Run(ctx, cmd, termx.RunOptions{Timeout: probeTimeout})
+	res, err := sh.Run(ctx, cmd, termx.RunOptions{Timeout: probeTimeout, StripProbeNoise: true})
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}
