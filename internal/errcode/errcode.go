@@ -24,6 +24,9 @@ const (
 	CodeResultUnknown         = "RESULT_UNKNOWN"
 	CodeSessionBusy           = "SESSION_BUSY"
 	CodeFileConflict          = "FILE_CONFLICT"
+	CodePlanNotFound          = "PLAN_NOT_FOUND"
+	CodePlanExpired           = "PLAN_EXPIRED"
+	CodePlanConflict          = "PLAN_CONFLICT"
 	CodeCapabilityUnavailable = "CAPABILITY_UNAVAILABLE"
 	CodeInternal              = "INTERNAL_ERROR"
 	CodeNotFound              = "NOT_FOUND"
@@ -104,6 +107,9 @@ var (
 	ErrSessionBusy           = &Error{Code: CodeSessionBusy}
 	ErrFileConflict          = &Error{Code: CodeFileConflict}
 	ErrCapabilityUnavailable = &Error{Code: CodeCapabilityUnavailable}
+	ErrPlanNotFound          = &Error{Code: CodePlanNotFound}
+	ErrPlanExpired           = &Error{Code: CodePlanExpired}
+	ErrPlanConflict          = &Error{Code: CodePlanConflict}
 )
 
 // Code extracts the stable code from err, or "" when uncategorised.

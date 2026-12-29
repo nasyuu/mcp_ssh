@@ -393,6 +393,13 @@ type Backend interface {
 	SyncPreview(ctx context.Context, req SyncRequest) (*SyncPlan, error)
 	SyncExecute(ctx context.Context, plan SyncPlan) (*mirror.Summary, error)
 
+	PlanCreate(ctx context.Context, req PlanCreateRequest) (*PlanInfo, error)
+	PlanGet(ctx context.Context, id string) (*PlanInfo, error)
+	PlanList(ctx context.Context) ([]PlanInfo, error)
+	PlanApply(ctx context.Context, id string) (*PlanInfo, error)
+	PlanCancel(ctx context.Context, id string) (*PlanInfo, error)
+	AuditQuery(ctx context.Context, req AuditQueryRequest) (*AuditQueryResult, error)
+
 	ContainerExecute(ctx context.Context, req ContainerRequest) (*ContainerResponse, error)
 
 	ClusterExecute(ctx context.Context, req ClusterRequest) (*ClusterResponse, error)

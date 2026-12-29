@@ -49,9 +49,9 @@ var v1CatalogEntries = []catalogEntry{
 	{entry: "mssh_helm", tool: ToolCluster, actions: []string{"helm.list", "helm.status", "helm.values", "helm.template", "helm.install", "helm.upgrade", "helm.uninstall", "helm.history", "helm.rollback"}},
 	{entry: "mssh_diagnose", tool: ToolDiagnose},
 	{entry: "mssh_tunnel", tool: ToolTunnel, actions: []string{"open", "status", "close"}},
-	{entry: "mssh_plan", tool: "mssh_plan", actions: []string{"create", "show", "apply", "cancel"}, pending: true},
+	{entry: "mssh_plan", tool: ToolPlan, actions: []string{"create", "get", "list", "apply", "cancel"}},
 	{entry: "mssh_approval_status", tool: ToolApprovalStatus},
-	{entry: "mssh_audit", tool: "mssh_audit", pending: true},
+	{entry: "mssh_audit", tool: ToolAudit},
 }
 
 // TestV1CatalogEntriesMapToRegisteredTools checks every first-version catalog
@@ -223,7 +223,9 @@ func TestCatalogSchemasAreStrict(t *testing.T) {
 				}
 			}
 		}
-		if hasAction {
+		// mssh_audit uses "action" as a free-text audit action code filter
+		// (e.g. "task.exec"), not as a dispatch selector, so it has no enum.
+		if hasAction && name != ToolAudit {
 			if actions := schemaActions(t, def); actions == nil {
 				t.Errorf("tool %s: action property must have an enum", name)
 			}
@@ -237,10 +239,10 @@ func TestPresetsPublishExactBaseline(t *testing.T) {
 		PresetMinimal:    {ToolDiscover, ToolSession, ToolTask, ToolApprovalStatus},
 		PresetDebug:      {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer},
 		PresetDiagnosis:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer},
-		PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
+		PresetDeployment: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolPlan, ToolAudit, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 		PresetContainer:  {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolContainer},
 		PresetKubernetes: {ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolFile, ToolTransfer, ToolCluster, ToolTunnel},
-		PresetFull:       {ToolHost, ToolCredentialList, ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
+		PresetFull:       {ToolHost, ToolCredentialList, ToolDiscover, ToolConnect, ToolSession, ToolExec, ToolTask, ToolTerminal, ToolHandover, ToolApprovalStatus, ToolLog, ToolCapture, ToolDiagnose, ToolFile, ToolTransfer, ToolPlan, ToolAudit, ToolContainer, ToolCluster, ToolTunnel, ToolCommand, ToolService, ToolBatch, ToolWorkflow},
 	}
 	c := catalog()
 	if got := Presets(); !reflect.DeepEqual(got, []string{"container", "custom", "debug", "deployment", "diagnosis", "full", "kubernetes", "minimal"}) {

@@ -35,6 +35,7 @@ func (e *env) registerCommands(root *cobra.Command) {
 	root.AddCommand(e.newClientCmd())
 	root.AddCommand(e.newFileCmd())
 	e.addTransferCommands(root)
+	root.AddCommand(e.newPlanCmd())
 	e.addOpsCommands(root)
 	root.AddCommand(e.newAuditCmd())
 	root.AddCommand(e.newShareCmd())
