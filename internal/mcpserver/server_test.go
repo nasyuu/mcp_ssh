@@ -41,6 +41,9 @@ type fakeBackend struct {
 	transferBatchReq wire.TransferBatchRequest
 	sessionRead      wire.FilePreviewRequest
 	sessionCopy      wire.TransferCopyRequest
+
+	planCreateReq wire.PlanCreateRequest
+	planErr       error
 }
 
 func (f *fakeBackend) ContainerExecute(_ context.Context, req wire.ContainerRequest) (*wire.ContainerResponse, error) {
