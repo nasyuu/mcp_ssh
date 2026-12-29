@@ -416,7 +416,7 @@ func TestCoverageDaemonClientNewFailurePaths(t *testing.T) {
 
 	// A registration response without credentials is an internal error and
 	// does not leave a credential file behind.
-	emptySocket := coverageStartServer(t, &coverageAuth{}, func(_ context.Context, req *ipc.Request) (any, error) {
+	emptySocket := coverageStartServer(t, &coverageAuth{}, func(_ context.Context, _ *ipc.Request) (any, error) {
 		return map[string]any{"client_id": "", "token": ""}, nil
 	})
 	opts = Options{DataDir: filepath.Join(dir, "reg-empty"), SocketPath: emptySocket, Timeout: 2 * time.Second}
@@ -429,7 +429,7 @@ func TestCoverageDaemonClientNewFailurePaths(t *testing.T) {
 	}
 
 	// A failed registration RPC is translated to its stable code.
-	errSocket := coverageStartServer(t, &coverageAuth{}, func(_ context.Context, req *ipc.Request) (any, error) {
+	errSocket := coverageStartServer(t, &coverageAuth{}, func(_ context.Context, _ *ipc.Request) (any, error) {
 		return nil, &ipc.Error{Code: ipc.CodeInvalidParams, Message: "name taken"}
 	})
 	opts = Options{DataDir: filepath.Join(dir, "reg-err"), SocketPath: errSocket, Timeout: 2 * time.Second}

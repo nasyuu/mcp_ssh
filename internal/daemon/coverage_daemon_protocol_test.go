@@ -187,7 +187,7 @@ func TestCoverageDaemonHooksAndCustomRoutes(t *testing.T) {
 	coverageExpectNoEvent(t, disconnected, "disconnected event for revoked client")
 
 	// Closing a normal session fires the disconnect hook.
-	ops.Close()
+	_ = ops.Close()
 	if got := coverageWait(t, disconnected, "ops disconnect hook"); got != opsID {
 		t.Fatalf("disconnected = %q, want %q", got, opsID)
 	}
@@ -237,7 +237,7 @@ func TestCoverageDaemonMultipleSessions(t *testing.T) {
 	}
 	// Closing one of two sessions fires disconnect and immediately re-fires
 	// connect because a live session remains.
-	c1.Close()
+	_ = c1.Close()
 	if got := coverageWait(t, disconnected, "disconnect with one session left"); got != id {
 		t.Fatalf("disconnected = %q", got)
 	}
@@ -245,7 +245,7 @@ func TestCoverageDaemonMultipleSessions(t *testing.T) {
 		t.Fatalf("reconnected = %q", got)
 	}
 	// Closing the last session fires disconnect with no follow-up connect.
-	c2.Close()
+	_ = c2.Close()
 	if got := coverageWait(t, disconnected, "last disconnect"); got != id {
 		t.Fatalf("disconnected = %q", got)
 	}
@@ -415,9 +415,16 @@ func TestCoverageDaemonApprovalErrors(t *testing.T) {
 	if err := agent.Call(ctx, "approval.wait", map[string]any{"id": revokable.ID}, &got); err != nil || got.Status != string(approval.StatusRevoked) {
 		t.Fatalf("approval.wait on revoked = %+v, %v", got, err)
 	}
-	// An approved item cannot be revoked through the in-memory store.
+	// An approved item may be revoked; revoking it again is an invalid state.
+	var revokedApproved daemon.ApprovalItem
+	if err := ops.Call(ctx, "approval.revoke", map[string]any{"id": item.ID, "reason": "withdrawn"}, &revokedApproved); err != nil {
+		t.Fatalf("approval.revoke approved: %v", err)
+	}
+	if revokedApproved.Status != string(approval.StatusRevoked) || revokedApproved.DecisionReason != "withdrawn" {
+		t.Fatalf("revoked approved item = %+v", revokedApproved)
+	}
 	if err := ops.Call(ctx, "approval.revoke", map[string]any{"id": item.ID}, nil); err == nil || coverageCode(err) != ipc.CodeInvalidParams {
-		t.Fatalf("revoke approved err = %v, want INVALID_PARAMS", err)
+		t.Fatalf("second revoke err = %v, want INVALID_PARAMS", err)
 	}
 
 	// Cancel own pending request.
