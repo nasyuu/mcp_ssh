@@ -933,7 +933,9 @@ func (f *Files) Diff(_ context.Context, before, after string, contextLines int) 
 
 func parseFileMode(s string) (os.FileMode, error) {
 	if strings.TrimSpace(s) == "" {
-		return 0o644, nil
+		// Directories need the traversal bit; 0644 would make a freshly
+		// created directory unusable to its owner (and break MkdirAll).
+		return 0o755, nil
 	}
 	u, err := strconv.ParseUint(strings.TrimPrefix(strings.TrimSpace(s), "0o"), 8, 32)
 	if err != nil || u > 0o7777 {

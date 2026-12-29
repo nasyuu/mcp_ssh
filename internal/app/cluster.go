@@ -772,7 +772,13 @@ func (c *Cluster) helmAction(ctx context.Context, client policy.ClientInfo, req 
 			res.Text = c.redact(text)
 			return res, nil
 		}
-		text, err := hc.Upgrade(ctx, t, req.Release, req.Chart, opts)
+		var text string
+		var err error
+		if action == "helm.install" {
+			text, err = hc.Install(ctx, t, req.Release, req.Chart, opts)
+		} else {
+			text, err = hc.Upgrade(ctx, t, req.Release, req.Chart, opts)
+		}
 		if err != nil {
 			return nil, err
 		}
@@ -1081,6 +1087,10 @@ func redactAnyMap(v any, redact func(string) string) {
 			} else {
 				redactAnyMap(val, redact)
 			}
+		}
+	case []map[string]any:
+		for _, item := range m {
+			redactAnyMap(item, redact)
 		}
 	case []any:
 		for i := range m {
