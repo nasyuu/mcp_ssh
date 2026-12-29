@@ -650,6 +650,7 @@ type FileRestoreRequest struct {
 type ContainerRequest struct {
 	Host       string                  `json:"host,omitempty"`
 	Runtime    string                  `json:"runtime,omitempty"`
+	Transport  string                  `json:"transport,omitempty"`
 	Action     string                  `json:"action"`
 	All        bool                    `json:"all,omitempty"`
 	ID         string                  `json:"id,omitempty"`
