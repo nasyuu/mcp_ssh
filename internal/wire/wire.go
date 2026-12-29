@@ -153,6 +153,11 @@ type ExecRequest struct {
 	Program     []string `json:"program,omitempty"`
 	Cwd         string   `json:"cwd,omitempty"`
 	Env         []string `json:"env,omitempty"`
+	Stdin       string   `json:"stdin,omitempty"`
+	PTY         bool     `json:"pty,omitempty"`
+	Encoding    string   `json:"encoding,omitempty"`
+	Shell       string   `json:"shell,omitempty"`
+	User        string   `json:"user,omitempty"`
 	Timeout     int      `json:"timeout_seconds,omitempty"`
 	Mode        string   `json:"mode,omitempty"` // sync | async | auto
 	Idempotency string   `json:"idempotency_key,omitempty"`

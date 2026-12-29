@@ -545,6 +545,11 @@ func catalog() map[string]toolDef {
 			Prop("program", "array", "program and arguments").
 			Prop("cwd", "string", "working directory").
 			Prop("env", "array", "environment entries NAME=VALUE").
+			Prop("stdin", "string", "text written to the command's standard input").
+			Prop("pty", "boolean", "request a pseudo-terminal for the command").
+			Prop("encoding", "string", "text encoding of stdin and output (utf-8, gb18030, gbk, big5, shift_jis, euc-jp, euc-kr, latin1, windows-1252)").
+			Prop("shell", "string", "shell used to interpret the command text").
+			Prop("user", "string", "remote login user for an exec target").
 			Prop("timeout_seconds", "integer", "command timeout").
 			Prop("mode", "string", "sync waits for completion, async returns at once, auto decides", "sync", "async", "auto").
 			Prop("idempotency_key", "string", "reuse the result of an identical request").
@@ -799,6 +804,11 @@ func (s *Server) toolExec(ctx context.Context, args map[string]json.RawMessage) 
 		Program     []string `json:"program"`
 		Cwd         string   `json:"cwd"`
 		Env         []string `json:"env"`
+		Stdin       string   `json:"stdin"`
+		PTY         bool     `json:"pty"`
+		Encoding    string   `json:"encoding"`
+		Shell       string   `json:"shell"`
+		User        string   `json:"user"`
 		Timeout     int      `json:"timeout_seconds"`
 		Mode        string   `json:"mode"`
 		Idempotency string   `json:"idempotency_key"`
@@ -822,6 +832,8 @@ func (s *Server) toolExec(ctx context.Context, args map[string]json.RawMessage) 
 	}
 	info, err := s.backend.Exec(ctx, wire.ExecRequest{
 		Session: in.Session, Target: in.Target, Command: in.Command, Program: in.Program, Cwd: in.Cwd, Env: in.Env,
+		Stdin: in.Stdin, PTY: in.PTY, Encoding: in.Encoding, Shell: in.Shell,
+		User:    in.User,
 		Timeout: in.Timeout, Mode: in.Mode, Idempotency: in.Idempotency, ApprovalID: in.ApprovalID,
 	})
 	if err != nil {

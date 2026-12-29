@@ -25,6 +25,7 @@ type fakeBackend struct {
 	connect  wire.SessionInfo
 	exec     wire.TaskInfo
 	out      wire.TaskOutput
+	execReq  wire.ExecRequest
 	connectE error
 	execE    error
 	calls    []string
@@ -140,6 +141,7 @@ func (f *fakeBackend) HandoverCancel(_ context.Context, _ string) error {
 }
 func (f *fakeBackend) Exec(_ context.Context, r wire.ExecRequest) (*wire.TaskInfo, error) {
 	f.record("task.exec", r)
+	f.execReq = r
 	if f.execE != nil {
 		return nil, f.execE
 	}
@@ -500,7 +502,7 @@ func TestConnectSessionContextFlow(t *testing.T) {
 
 func TestExecTaskFlow(t *testing.T) {
 	h := start(t, "debug")
-	r, _ := h.call("mssh_exec", map[string]any{"session_id": "s-1", "command": "uptime", "cwd": "/tmp", "env": []string{"LC_ALL=C"}, "timeout_seconds": 30, "mode": "sync", "idempotency_key": "k1"})
+	r, _ := h.call("mssh_exec", map[string]any{"session_id": "s-1", "command": "uptime", "cwd": "/tmp", "env": []string{"LC_ALL=C"}, "stdin": "input\n", "pty": true, "encoding": "gb18030", "shell": "/bin/sh", "user": "ops", "timeout_seconds": 30, "mode": "sync", "idempotency_key": "k1"})
 	if !r.OK || r.Meta["task_id"] != "t-1" || r.Meta["status"] != "running" || r.Meta["remote_state"] != "running" {
 		t.Fatalf("exec = %+v", r)
 	}
@@ -508,6 +510,9 @@ func TestExecTaskFlow(t *testing.T) {
 	decodeData(t, r, &task)
 	if task.ID != "t-1" || task.Status != "running" {
 		t.Fatalf("task = %+v", task)
+	}
+	if h.f.execReq.Stdin != "input\n" || !h.f.execReq.PTY || h.f.execReq.Encoding != "gb18030" || h.f.execReq.Shell != "/bin/sh" || h.f.execReq.User != "ops" {
+		t.Fatalf("exec request = %+v", h.f.execReq)
 	}
 	r, _ = h.call("mssh_task", map[string]any{"action": "status", "task_id": "t-1"})
 	decodeData(t, r, &task)

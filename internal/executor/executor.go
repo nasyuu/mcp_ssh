@@ -27,9 +27,10 @@ type ExecConn interface {
 	StartExec(ctx context.Context, cmd string, env map[string]string, opts ...sshx.ExecOption) (*sshx.ExecProcess, error)
 }
 
-// ExecDial acquires a connection for target (host name or address) and
-// returns it together with a function that gives it back.
-type ExecDial func(ctx context.Context, target string) (conn ExecConn, release func(), err error)
+// ExecDial acquires a connection for target (host name or address) as user
+// and returns it together with a function that gives it back. An empty user
+// uses the host's configured login user.
+type ExecDial func(ctx context.Context, target, user string) (conn ExecConn, release func(), err error)
 
 // Exec runs each task on its own exec channel.
 type Exec struct {
@@ -125,15 +126,16 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	if spec.Backend != "" && spec.Backend != task.BackendExec {
 		return task.Result{}, fmt.Errorf("%w: exec backend got %q", task.ErrInvalidSpec, spec.Backend)
 	}
-	if spec.User != "" {
-		return task.Result{}, fmt.Errorf("%w: exec backend runs as the login user; use a session to run as %q", task.ErrInvalidSpec, spec.User)
-	}
-	if spec.Stdin != "" || spec.PTY {
-		return task.Result{}, fmt.Errorf("%w: exec backend does not support stdin or a PTY; use a session", task.ErrInvalidSpec)
+	input, err := encodeInput(spec.Encoding, []byte(spec.Stdin))
+	if err != nil {
+		return task.Result{}, fmt.Errorf("%w: %v", task.ErrInvalidSpec, err)
 	}
 	cmd, err := ExecCommand(spec)
 	if err != nil {
 		return task.Result{}, err
+	}
+	if spec.Shell != "" {
+		cmd = shQuote(spec.Shell) + " -c " + shQuote(cmd)
 	}
 	if spec.Target == "" {
 		return task.Result{}, fmt.Errorf("%w: target is required", task.ErrInvalidSpec)
@@ -149,7 +151,7 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	}
 	// The connection is acquired with the caller's context: the deadline
 	// must only end the command, not tear down a pooled transport.
-	conn, release, err := e.Dial(ctx, spec.Target)
+	conn, release, err := e.Dial(ctx, spec.Target, spec.User)
 	if err != nil {
 		return task.Result{}, err
 	}
@@ -162,6 +164,12 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	opts := []sshx.ExecOption{}
 	if stream != nil {
 		opts = append(opts, sshx.WithStream(stream))
+	}
+	if len(input) > 0 {
+		opts = append(opts, sshx.WithInput(input))
+	}
+	if spec.PTY {
+		opts = append(opts, sshx.WithPTY())
 	}
 	proc, err := conn.StartExec(runCtx, cmd, env, opts...)
 	if err != nil {
@@ -183,21 +191,29 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 	}()
 
 	res, err := proc.Wait()
+	stdout, derr := decodeOutput(spec.Encoding, []byte(res.Stdout))
+	stderr, derr2 := decodeOutput(spec.Encoding, []byte(res.Stderr))
+	if derr == nil {
+		derr = derr2
+	}
+	if derr != nil {
+		return task.Result{}, fmt.Errorf("%w: %v", task.ErrInvalidSpec, derr)
+	}
 	out := task.Result{Duration: time.Duration(res.DurationMS) * time.Millisecond}
-	out.Output = append(out.Output, res.Stdout...)
-	if res.Stderr != "" {
+	out.Output = append(out.Output, stdout...)
+	if len(stderr) > 0 {
 		if len(out.Output) > 0 && out.Output[len(out.Output)-1] != '\n' {
 			out.Output = append(out.Output, '\n')
 		}
-		out.Output = append(out.Output, res.Stderr...)
+		out.Output = append(out.Output, stderr...)
 		out.Merged = true
 		if stream != nil {
 			// The streamed view saw stdout only; append stderr once the
 			// command has ended so the live copy matches the receipt.
-			if n := len(res.Stdout); n > 0 && res.Stdout[n-1] != '\n' {
+			if n := len(stdout); n > 0 && stdout[n-1] != '\n' {
 				_, _ = stream.Write([]byte{'\n'})
 			}
-			_, _ = stream.Write([]byte(res.Stderr))
+			_, _ = stream.Write(stderr)
 		}
 	}
 	out.Truncated = res.StdoutTruncated || res.StderrTruncated

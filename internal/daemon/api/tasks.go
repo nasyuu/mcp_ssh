@@ -87,11 +87,16 @@ func (s *API) taskExec(ctx context.Context, who policy.ClientInfo, req wire.Exec
 		return nil, errcode.New(errcode.CodeInvalidArgument, "command and program are mutually exclusive")
 	}
 	spec := task.Spec{
-		Command: req.Command,
-		Argv:    req.Program,
-		Cwd:     req.Cwd,
-		Env:     req.Env,
-		Timeout: time.Duration(req.Timeout) * time.Second,
+		Command:  req.Command,
+		Argv:     req.Program,
+		Cwd:      req.Cwd,
+		Env:      req.Env,
+		Stdin:    req.Stdin,
+		PTY:      req.PTY,
+		Encoding: req.Encoding,
+		Shell:    req.Shell,
+		User:     req.User,
+		Timeout:  time.Duration(req.Timeout) * time.Second,
 	}
 	if req.Session != "" {
 		spec.Backend = task.BackendShell

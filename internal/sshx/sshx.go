@@ -797,6 +797,12 @@ type ExecOptions struct {
 	MaxStdoutBytes int           // bytes of stdout kept in ExecResult.Stdout; default DefaultMaxOutputBytes
 	MaxStderrBytes int           // bytes of stderr kept in ExecResult.Stderr; default DefaultMaxOutputBytes
 	CancelGrace    time.Duration // grace period after TERM on cancellation; default 2s
+	// Input is written to the command's standard input, which is then
+	// closed so the remote command observes EOF.
+	Input []byte
+	// PTY requests a pseudo-terminal (xterm-256color, 24x80) for the
+	// command. Terminal output is merged by the server into stdout.
+	PTY bool
 }
 
 // ExecOption customises Exec.
@@ -828,6 +834,17 @@ func WithStream(w io.Writer) ExecOption {
 // TERM on context cancellation before its session is closed.
 func WithCancelGrace(d time.Duration) ExecOption {
 	return func(o *ExecOptions) { o.CancelGrace = d }
+}
+
+// WithInput supplies the command's standard input. The channel's stdin is
+// closed right after the bytes are written.
+func WithInput(in []byte) ExecOption {
+	return func(o *ExecOptions) { o.Input = in }
+}
+
+// WithPTY requests a pseudo-terminal for the command.
+func WithPTY() ExecOption {
+	return func(o *ExecOptions) { o.PTY = true }
 }
 
 // ExecProcess is a command started with Conn.StartExec. Call Wait for the
@@ -904,6 +921,29 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 		}
 		sess.Stdout = stdout
 		sess.Stderr = p.stderr
+		if cfg.PTY {
+			if err := sess.RequestPty("xterm-256color", 24, 80, ssh.TerminalModes{ssh.ECHO: 0}); err != nil {
+				p.runErr <- err
+				return
+			}
+		}
+		stdin, err := sess.StdinPipe()
+		if err != nil {
+			p.runErr <- err
+			return
+		}
+		// Without a PTY, close stdin after writing input so commands that
+		// read input observe EOF. With a PTY, closing the channel hangs up
+		// the terminal; leave stdin open and let the command end on its
+		// own or via input such as ^D.
+		go func() {
+			if len(cfg.Input) > 0 {
+				_, _ = stdin.Write(cfg.Input)
+			}
+			if !cfg.PTY {
+				_ = stdin.Close()
+			}
+		}()
 		p.runErr <- sess.Run(cmd)
 	}()
 	return p, nil

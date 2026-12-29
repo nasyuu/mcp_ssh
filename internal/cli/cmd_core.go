@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 	"time"
@@ -90,12 +91,12 @@ func (e *env) newConnectCmd() *cobra.Command {
 }
 
 func (e *env) newExecCmd() *cobra.Command {
-	var user, mode, cwd, session, approval, idempotency string
+	var user, mode, cwd, session, approval, idempotency, encoding, shell string
 	var port int
 	var jump, envs []string
 	var timeoutSec int
 	var wait time.Duration
-	var nonInteractive, program bool
+	var nonInteractive, program, pty, readStdin bool
 	cmd := &cobra.Command{
 		Use:   "exec <target> [command...]",
 		Short: "Run a command on a host (exec channel) or in a session shell",
@@ -125,7 +126,14 @@ func (e *env) newExecCmd() *cobra.Command {
 				return errcode.New(errcode.CodeInvalidArgument, "a command is required")
 			}
 			req.Env, _ = parseKeyValues(envs)
-			_ = user
+			req.Encoding, req.Shell, req.PTY, req.User = encoding, shell, pty, user
+			if readStdin {
+				data, err := io.ReadAll(cmd.InOrStdin())
+				if err != nil {
+					return errcode.Wrap(errcode.CodeInvalidArgument, "read stdin", err)
+				}
+				req.Stdin = string(data)
+			}
 			_ = port
 			_ = jump
 			if req.Mode == "" {
@@ -177,6 +185,10 @@ func (e *env) newExecCmd() *cobra.Command {
 	fs.StringVar(&approval, "approval", "", "approval id for a pending request")
 	fs.StringVar(&idempotency, "idempotency", "", "idempotency key")
 	fs.StringSliceVar(&envs, "env", nil, "environment overrides KEY=VALUE")
+	fs.StringVar(&encoding, "encoding", "", "text encoding of stdin and output")
+	fs.StringVar(&shell, "shell", "", "shell used to interpret the command text")
+	fs.BoolVar(&pty, "pty", false, "request a pseudo-terminal for the command")
+	fs.BoolVar(&readStdin, "stdin", false, "read standard input and send it to the command")
 	fs.BoolVar(&program, "argv", false, "treat the command arguments as an argv vector")
 	fs.BoolVar(&nonInteractive, "non-interactive", false, "never wait for a human")
 	return cmd

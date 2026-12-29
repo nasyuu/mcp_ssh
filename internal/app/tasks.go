@@ -208,7 +208,7 @@ func (a *App) SubmitTask(ctx context.Context, client policy.ClientInfo, req Task
 
 // DialTask resolves a target and opens (or reuses) a connection for an exec
 // task on behalf of the client bound to ctx.
-func (a *App) DialTask(ctx context.Context, target string) (executor.ExecConn, func(), error) {
+func (a *App) DialTask(ctx context.Context, target, user string) (executor.ExecConn, func(), error) {
 	client, ok := ClientFromContext(ctx)
 	if !ok {
 		return nil, nil, errcode.New(errcode.CodePermissionDenied, "no client on context")
@@ -219,10 +219,11 @@ func (a *App) DialTask(ctx context.Context, target string) (executor.ExecConn, f
 	if hosts == nil || conn == nil {
 		return nil, nil, errcode.New(errcode.CodeUnavailable, "services not ready")
 	}
-	if _, err := hosts.Resolve(target, host.Call{}); err != nil {
+	call := host.Call{User: user}
+	if _, err := hosts.Resolve(target, call); err != nil {
 		return nil, nil, connect.ClassifyTargetError(err)
 	}
-	c, err := conn.Dial(ctx, target, host.Call{}, client)
+	c, err := conn.Dial(ctx, target, call, client)
 	if err != nil {
 		return nil, nil, err
 	}

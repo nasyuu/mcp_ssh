@@ -33,12 +33,15 @@ func newEnv(t *testing.T) (*sshtest.Env, *sshtest.Server) {
 // directDial dials the fixture with a password and hands out the raw
 // connection (no pooling): enough to exercise the executor itself.
 func directDial(env *sshtest.Env, srv *sshtest.Server) executor.ExecDial {
-	return func(ctx context.Context, target string) (executor.ExecConn, func(), error) {
+	return func(ctx context.Context, target, user string) (executor.ExecConn, func(), error) {
 		if target != "node" {
 			return nil, nil, errors.New("unexpected target " + target)
 		}
+		if user == "" {
+			user = "ops"
+		}
 		c, err := sshx.Dial(ctx, sshx.Options{
-			Target:         sshx.Target{Host: "127.0.0.1", Port: srv.Port(), User: "ops", Auth: []sshx.AuthMethod{{Type: sshx.AuthPassword, CredentialRef: "pw"}}},
+			Target:         sshx.Target{Host: "127.0.0.1", Port: srv.Port(), User: user, Auth: []sshx.AuthMethod{{Type: sshx.AuthPassword, CredentialRef: "pw"}}},
 			Secrets:        sshx.MapSecrets{"pw": "ops-pass"},
 			KnownHostsFile: env.KnownHostsFile(),
 			Timeout:        5 * time.Second,
@@ -111,9 +114,43 @@ func TestExecExecutorReportsReceipts(t *testing.T) {
 		t.Fatalf("dropped connection must be unknown: %+v %v", res, err)
 	}
 
-	// Limits that the backend cannot honour are refused up front.
-	if _, err := ex.Exec(t.Context(), task.Spec{Command: "id", Target: "node", User: "root"}); !errors.Is(err, task.ErrInvalidSpec) {
-		t.Fatalf("user on exec: %v", err)
+	// A user override reaches the dialer; an account the fixture does not
+	// know fails authentication instead of silently running as the host user.
+	if _, err := ex.Exec(t.Context(), task.Spec{Command: "id", Target: "node", User: "root"}); err == nil || errors.Is(err, task.ErrInvalidSpec) {
+		t.Fatalf("unknown user on exec: %v", err)
+	}
+}
+
+func TestExecExecutorStdinPTYAndEncoding(t *testing.T) {
+	env, srv := newEnv(t)
+	ex := executor.NewExec(directDial(env, srv))
+	res, err := ex.Exec(t.Context(), task.Spec{Command: "cat", Target: "node", Stdin: "hello stdin"})
+	if err != nil || string(res.Output) != "hello stdin" {
+		t.Fatalf("stdin: %+v %v", res, err)
+	}
+	res, err = ex.Exec(t.Context(), task.Spec{Command: "if [ -t 0 ]; then echo tty; else echo pipe; fi", Target: "node", PTY: true})
+	if err != nil || strings.TrimSpace(string(res.Output)) != "tty" {
+		t.Fatalf("pty: %+v %v", res, err)
+	}
+	// 测试 in GB18030 is B2 E2 CA D4.
+	res, err = ex.Exec(t.Context(), task.Spec{Command: `printf '\262\342\312\324'`, Target: "node", Encoding: "gb18030"})
+	if err != nil || string(res.Output) != "测试" {
+		t.Fatalf("decode gb18030: %+v %v", res, err)
+	}
+	res, err = ex.Exec(t.Context(), task.Spec{Command: "cat", Target: "node", Stdin: "测试", Encoding: "gb18030"})
+	if err != nil || string(res.Output) != "测试" {
+		t.Fatalf("encode stdin: %+v %v", res, err)
+	}
+	res, err = ex.Exec(t.Context(), task.Spec{Command: "echo shell-ok", Target: "node", Shell: "/bin/sh"})
+	if err != nil || strings.TrimSpace(string(res.Output)) != "shell-ok" {
+		t.Fatalf("shell: %+v %v", res, err)
+	}
+	res, err = ex.Exec(t.Context(), task.Spec{Command: "echo $MSSHTEST_USER", Target: "node", User: "ops"})
+	if err != nil || strings.TrimSpace(string(res.Output)) != "ops" {
+		t.Fatalf("user: %+v %v", res, err)
+	}
+	if _, err := ex.Exec(t.Context(), task.Spec{Command: "true", Target: "node", Encoding: "no-such-encoding"}); !errors.Is(err, task.ErrInvalidSpec) {
+		t.Fatalf("unsupported encoding: %v", err)
 	}
 }
 

@@ -1069,6 +1069,22 @@ func TestStartExecSignalStopsTheCommand(t *testing.T) {
 	}
 }
 
+func TestExecStdinAndPTY(t *testing.T) {
+	_, _, c := dialFixture(t)
+	res, err := c.Exec(t.Context(), "cat", nil, sshx.WithInput([]byte("hello stdin\n")))
+	if err != nil || res.Stdout != "hello stdin\n" {
+		t.Fatalf("stdin exec = %+v %v", res, err)
+	}
+	res, err = c.Exec(t.Context(), "if [ -t 0 ]; then echo tty; else echo pipe; fi", nil, sshx.WithPTY())
+	if err != nil || strings.TrimSpace(res.Stdout) != "tty" {
+		t.Fatalf("pty exec = %+v %v", res, err)
+	}
+	res, err = c.Exec(t.Context(), "read x; echo got:$x", nil, sshx.WithPTY(), sshx.WithInput([]byte("hi\n")))
+	if err != nil || !strings.Contains(strings.TrimSpace(res.Stdout), "got:hi") {
+		t.Fatalf("pty input exec = %+v %v", res, err)
+	}
+}
+
 func TestExecStreamDeliversLiveOutput(t *testing.T) {
 	env := sshtest.NewEnv(t)
 	s := env.Start(t, sshtest.Options{Users: []sshtest.User{{Name: "ops", Password: "ops-pass"}}})
