@@ -40,7 +40,7 @@
 |09 待验收|08b Q85、91|逐跳传输能力选择|逐跳探测可用与获准通道，保留 SFTP 优先和 Exec 流兜底，任意一跳无可用通道时停止|
 |10 待验收|08b Q85、87|SCP 传输|依赖 09。双向复制、文件名引用、取消清理与校验，失败不覆盖原目标|
 |11 待验收|08b Q85、87、94|rsync 增量传输|依赖 09。复验差异、包含排除、无变化、工具缺失、失败退出和路径限制|
-|12|08b Q89、91、96|另授权远端直传|依赖 09。默认仍中继，直传两端独立授权，不向远端复制凭据。拒绝与断线不重放|
+|12 待验收|08b Q89、91、96|另授权远端直传|依赖 09。默认仍中继，直传两端独立授权，不向远端复制凭据。拒绝与断线不重放。已实现：protocol=direct、file.direct_transfer 基线 Ask、两端独立判定、agent 转发凭据不落地、暂存校验与原子发布、拒绝/断线不重放；仅两个远端主机间单文件同步，不支持本地/目录/异步/续传/重试/目的端跳板|
 |13 待验收|08b、05a Q88|通用任务查询传输作业|现有异步 Job 已支持暂停恢复。核对 BackendTransfer 的调用契约，统一进度、取消、失败和未知状态，防止重复执行|
 |14 待验收|08c Q97、131|可取消的变更计划|保存冻结范围及版本，取消后禁止执行，执行与取消并发只允许一个终态，重验审批与权限|
 |15 待验收|06b Q97、150|mssh_plan|依赖 14。创建、查询、执行、取消均复用同一计划，越权、过期、重复请求可追溯|
@@ -133,6 +133,11 @@
 - 08.3f（2ef04ea，并入 main a30a983）。切层后流式传输：`internal/session/layer_fs.go`、`internal/app/files_layer_session.go` 提供二进制分块、断开清理、两端校验与暂停恢复，通道不可用时拒绝；`internal/app/files_session_layer_transfer_test.go` 验证，`internal/app`（99s）、session、cli、mcpserver、daemon/api 测试通过。
 
 - 11（0c2ec66，并入 main ced228e）。rsync 增量同步通道：`internal/rsync`、`internal/app/transfer_rsync_test.go`，覆盖差异、包含排除、无变化、工具缺失、失败退出与路径限制；rsync/app/files/cli/daemon/api/mcpserver 测试通过。
+
+- 12（06bb18f，文档 65eb539，并入 main 6d0309d）。另授权远端直传：新增策略动作 `file.direct_transfer`（debug/operations 基线 Ask，自动化拒绝）与 `protocol=direct`，仅两个远端主机间单文件同步复制；源/目的两端各自判定授权（源 Ask 审批后覆盖目的 Ask，目的拒绝仍失败），默认 Daemon 中继不变；目的端 private_key 仅从 vault 读入 Daemon 内存并经 agent 转发给源端 ssh/rsync，不在远端落地私钥；源摘要前后复核、目的端暂存校验与原子发布、源变更 FILE_CONFLICT、拒绝/断线/失败不重试不重放；拒绝续传/异步/本地/同主机/会话/容器/Pod/目的端带跳板。`internal/app/transfer_direct_test.go` 通过，app/sshtest/policy/connect/mcpserver/cli/daemon/api 测试与 race/vet/staticcheck/lint 通过。报告 `docs/reports/phase-08/transfer-protocols.md`。真实跨主机断线与 sshd AllowAgentForwarding 兼容性 NOT VERIFIED；仅远端单文件边界。
+
+- 08.3 收尾（87434cd、4970451，并入 main a38c561）。补齐切层后编辑/流式传输的 CLI/MCP 会话测试与 08.3/08 收尾报告；测试夹具壳改用 ENV 加载 `set +m` 消除 macOS bash 3.2 作业控制噪声（LayerFileMeta 探测 flake 根因）。session-files Agent 继续排查残留 `unexpected switched layer read response` 偶发；app/session/sshtest/cli/mcpserver 通过。
+
 
 - 17（a942421，并入 main 7d0e8b1）。主机导入/增删改：预览→可信人工审批→配置版本复核→应用；`internal/app/hostchange.go`、`internal/mcpserver/hostchange.go`（mssh_host import/add/update/delete，未新增 MCP 工具）、CLI/API/daemonclient/wire；`host.write` 无默认基线授权，`host.delete` 沿用基线；合并后修复 strict catalog 对嵌套 host 对象 description 的要求。policy/cli/daemon/api/mcpserver/daemonclient/wire/app 测试通过；报告 `docs/reports/phase-14/change-plan-mcp.md`。
 
