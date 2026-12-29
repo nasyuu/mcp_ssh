@@ -361,3 +361,48 @@ func TestKeychainSecretToolAddExistingBindingRejected(t *testing.T) {
 		t.Fatalf("removed entry still readable: %v", err)
 	}
 }
+
+func TestKeychainOperatorMustAuthenticateCurrentAccount(t *testing.T) {
+	fake := &fakeKeychain{}
+	op := accountOperator{verify: func(context.Context, OperatorAction) (string, string, error) {
+		return "S-1-5-21-1", "S-1-5-21-2", nil
+	}}
+	store := newChangeStore(t, "mssh", fake, op, nil)
+	if err := store.Add(t.Context(), testOperatorRef(), []byte("fixture")); !errors.Is(err, ErrOperatorFailed) || keychainCallCount(fake) != 0 {
+		t.Fatalf("other account permitted or backend reached: %v", err)
+	}
+}
+
+func TestAccountOperatorConfirmation(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		id     string
+		err    error
+		cancel bool
+		want   error
+	}{
+		{"same account", "fixture", nil, false, nil},
+		{"empty identity", "", nil, false, ErrOperatorFailed},
+		{"dismissed", "fixture", ErrOperatorCancelled, false, ErrOperatorCancelled},
+		{"no dialog", "", ErrOperatorUnavailable, false, ErrOperatorUnavailable},
+		{"expired during prompt", "fixture", nil, true, context.Canceled},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			op := accountOperator{verify: func(_ context.Context, action OperatorAction) (string, string, error) {
+				if action != OperatorRotate {
+					t.Fatalf("wrong action: %s", action)
+				}
+				if tc.cancel {
+					cancel()
+				}
+				return tc.id, tc.id, tc.err
+			}}
+			err := op.Verify(ctx, OperatorRequest{Action: OperatorRotate, Ref: testOperatorRef()})
+			if !errors.Is(err, tc.want) {
+				t.Fatalf("got %v, want %v", err, tc.want)
+			}
+		})
+	}
+}
