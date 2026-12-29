@@ -31,7 +31,7 @@
 
 |事项|当前结论|后续|
 |---|---|---|
-|Q201 覆盖率门槛|Go 语句覆盖率 23140/33904=68.3%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 66.6%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
+|Q201 覆盖率门槛|Go 语句覆盖率 23515/34305=68.5%，总体仍未达 85%；policy（100.0%）、config（91.0%）、TUI（89.5%）本轮已达标，session/files/transfer/log/sshx/mcpserver/cli/container/cluster/daemonclient/repl 等仍有缺口；`internal/cluster` 已补测至 67.7%|优先补 `internal/cli`、`internal/app`、`internal/daemonclient`、`internal/files`、`internal/repl`、`internal/session` 的表驱动/契约/按键流测试；不得调低门槛后宣称达标|
 |Q212 连续 72h 稳定性|未执行，无 CPU/RSS/goroutine/句柄/连接趋势数据（NOT VERIFIED）|在隔离 Linux 环境运行 72h 周期负载并归档曲线；另选时可保留长时 CI 任务|
 |Q213 资源/启动/延迟校准|仅 3 项微基准（redact、logsource parse、task ring append）；未测量 Daemon RSS/CPU、CLI/Daemon 启动、MCP 本地 P95（NOT VERIFIED）|固定构建/硬件/数据集，每场景 ≥100 样本报告中位数与 P95；对照测试计划初始目标校准并留痕|
 |Q214 并发基准|未执行 1,000 主机、50 同连、100 Shell、30 并发命令、10 MCP 客户端、20 监听、5 传输等负载（NOT VERIFIED）|建立隔离压测夹具分别及混合施压，记录排队/限流/资源|
@@ -39,5 +39,5 @@
 |Q216 六客户端原生兼容|仅本机 MCP 配置生成（7 客户端）与协议/CLI 测试；Codex、内部 Agent 等原生完整核心场景未执行（NOT VERIFIED）|逐客户端固定版本复跑登录、查询、Capture、Diff、Pod 诊断、上传、重启、拒绝与恢复|
 |Q217–Q218 Agent 模型评测|未执行 ≥50 条自然语言用例及预设/输出模式/上下文消耗/调用次数对比（NOT VERIFIED）|固定模型/客户端/预设/Schema/Skills/夹具版本，按测试计划统计正确率、越权与泄露；区分模型/Skill/Schema/执行错误|
 |真实平台/环境|真实 Linux/Windows 原生运行、多 Shell、系统钥匙串、用户级服务注册、真实容器 daemon、真实 K8s/Helm/Kustomize 集群、正式签名私钥、在线发布服务器均 NOT VERIFIED|在对应隔离环境复跑 POC/验收套件并记录证据；签名与远程发布另获授权|
-|已知功能缺口|Q41 提示符/正则/进程/人工辅助完成判定与 Q42 waiting_input、Q92 容器/Pod 文件接口、Q103 容器持久 Shell、Q100 容器本地原生 API、SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力|按需求优先级补齐实现、测试与追踪后再提交独立验收；不在本报告中标记完成（Q38 已实现待验收，提交 2c9ec3f）|
+|已知功能缺口|Q41 提示符/正则/进程/人工辅助完成判定与 Q42 waiting_input、Q103 容器持久 Shell、Q100 容器本地原生 API、SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力|按需求优先级补齐实现、测试与追踪后再提交独立验收；不在本报告中标记完成（Q38 已实现待验收，提交 2c9ec3f；Q92 文件接口已补强待验收，提交 9eeec29、fb24cef）|
 |独立验收|14d 未开始，Q221/Q222/Q224 待独立验收 Agent 签收|按 `docs/reports/phase-14/README.md` 第 10 节复跑并更新 `docs/tasks/progress.md`|
