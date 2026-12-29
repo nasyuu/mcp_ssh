@@ -138,21 +138,15 @@ func TestPasswordShellPromptAndIdentity(t *testing.T) {
 	if !strings.Contains(out, "ops\r\nnode-a\r\n"+realRoot+"/home/ops") {
 		t.Fatalf("unexpected identity output %q", out)
 	}
-	// Job control stays off: with it on, bash 3.2 on macOS occasionally
-	// prints a setpgid race into the terminal under load and corrupts probe
-	// output. The fixture shells are non-login, so this only works when the
-	// shell rc is loaded through ENV.
-	ty.send("echo \"jc:$-:\"\n")
+	// Job control must really be off: with it on, bash 3.2 on macOS
+	// occasionally prints a setpgid race into the terminal under load and
+	// corrupts probe output. Checking `$-` is not enough because bash 3.2
+	// restores job control after the ENV file, leaving 'm' clear while
+	// children are still placed in their own process group. Compare the
+	// process groups of a child and the interactive shell instead.
+	ty.send("sh -c 'set -- $(ps -o pgid= -p $$); a=$1; set -- $(ps -o pgid= -p $PPID); b=$1; [ \"$a\" = \"$b\" ] && echo jc:off || echo jc:on'\n")
 	out = ty.expect("$ ", 5*time.Second)
-	i := strings.LastIndex(out, "jc:")
-	if i < 0 {
-		t.Fatalf("missing shell flags in %q", out)
-	}
-	flags := out[i+len("jc:"):]
-	if end := strings.Index(flags, "\r\n"); end >= 0 {
-		flags = flags[:end]
-	}
-	if strings.Contains(flags, "m") {
+	if !strings.Contains(out, "jc:off") {
 		t.Fatalf("job control is enabled in the fixture shell: %q", out)
 	}
 }

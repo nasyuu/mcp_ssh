@@ -98,9 +98,13 @@ func NewEnv(t testing.TB) *Env {
 		t.Fatalf("sshtest: write shims: %v", err)
 	}
 	// The interactive fixture shells are not login shells, so they never read
-	// ~/.profile. POSIX sh reads $ENV for interactive shells instead; that is
-	// the only reliable place to switch job control off.
-	if err := os.WriteFile(filepath.Join(root, "shellrc"), []byte("set +m\n"), 0o644); err != nil {
+	// ~/.profile. POSIX sh reads $ENV for interactive shells instead. bash 3.2
+	// (macOS /bin/sh) re-enables job control after it finishes the startup
+	// files, so `set +m` alone is undone; running it from PROMPT_COMMAND
+	// applies it again before the first prompt is printed. With job control
+	// on, bash 3.2 occasionally prints a setpgid race into the terminal
+	// under load, which corrupted bounded probe output.
+	if err := os.WriteFile(filepath.Join(root, "shellrc"), []byte("set +m\nPROMPT_COMMAND='set +m'\n"), 0o644); err != nil {
 		t.Fatalf("sshtest: shell rc: %v", err)
 	}
 	t.Cleanup(e.killTMUX)
