@@ -132,7 +132,13 @@ func (e *env) newLogCmd() *cobra.Command {
 	}
 	bindFilter(query)
 
-	watch := &cobra.Command{Use: "watch <action> [watch-id]", Short: "Manage log watches: start, stop, status, events, pause, resume, checkpoint", Args: cobra.RangeArgs(1, 2)}
+	watch := &cobra.Command{Use: "watch <action> [watch-id]", Short: "Manage log watches: start, list, stop, status, events, pause, resume, checkpoint, load_checkpoint, checkpoints", Args: cobra.RangeArgs(1, 2)}
+	var checkpoint string
+	var sinceSeq uint64
+	var limit int
+	watch.Flags().StringVar(&checkpoint, "checkpoint", "", "name for checkpoint, save_checkpoint or load_checkpoint")
+	watch.Flags().Uint64Var(&sinceSeq, "since-seq", 0, "events: return records after this cursor")
+	watch.Flags().IntVar(&limit, "limit", 0, "events: maximum records per page")
 	var interval int
 	var triggers []string
 	watch.Flags().StringVar(&host, "host", "", "host for starting a watch")
@@ -145,6 +151,23 @@ func (e *env) newLogCmd() *cobra.Command {
 	watch.Flags().StringArrayVar(&triggers, "trigger-regex", nil, "trigger RE2 pattern")
 	watch.RunE = func(c *cobra.Command, args []string) error {
 		req := wire.LogWatchRequest{Action: args[0], Host: host, Profile: profile, Sources: buildSources(nil), PollIntervalSeconds: interval, MaxEvents: maxEvents}
+		switch req.Action {
+		case "status":
+			req.Action = "stats"
+		case "checkpoint", "save_checkpoint", "load_checkpoint":
+			if !logwatch.ValidCheckpointName(checkpoint) {
+				return errcode.New(errcode.CodeInvalidArgument, "provide a valid --checkpoint name")
+			}
+			if req.Action == "checkpoint" {
+				req.Action = "save_checkpoint"
+			}
+			req.Checkpoint = checkpoint
+		case "events":
+			if limit < 0 {
+				return errcode.New(errcode.CodeInvalidArgument, "--limit cannot be negative")
+			}
+			req.SinceSeq, req.Limit = sinceSeq, limit
+		}
 		if len(args) > 1 {
 			req.Watch = args[1]
 		}
