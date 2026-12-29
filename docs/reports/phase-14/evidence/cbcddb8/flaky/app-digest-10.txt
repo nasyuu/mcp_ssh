@@ -1,0 +1,26 @@
+2026/12/29 22:16:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:67Ie089Xn7j1zPe52ipoQ1JtyU6IEhHXm2ZXeB0cRho
+2026/12/29 22:16:52 INFO login: finished steps=1 layers=2
+2026/12/29 22:16:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kQahlVqUTWBzID3E06kaZOM4NY5tOLumFcaSclL2QyY
+2026/12/29 22:16:55 INFO login: finished steps=1 layers=2
+2026/12/29 22:16:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:c3fcDAxzeF8aERXZACuNZXZuavZV25JTDLbY6cO0Kk8
+2026/12/29 22:16:58 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uZW1FHHJLMBRRag9/MH7CkH5mcQZRPZy98q0fNlRTmA
+2026/12/29 22:17:01 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:s5XvHDSW6Ri3PfkeZ3AFO5g7M7pmHGVaFuFSYfjmToU
+2026/12/29 22:17:04 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4BrGBckcNysNw1mAktYLjwqUxj5C/hrXoiENSn8pyKc
+2026/12/29 22:17:07 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SSQpINksBEhxthmfn7Ch5OiXD+7mQAAepr8WGDo7ajA
+2026/12/29 22:17:10 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3sXiVr2AmBvXGUd87/VTBZG38SPIAcnTW3tE4OeLz+0
+2026/12/29 22:17:13 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:LqVGBrk1kGEEipgoSmB43pDVIVc6E5hVYzswUOeCKYA
+2026/12/29 22:17:16 INFO login: finished steps=1 layers=2
+2026/12/29 22:17:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:1h8gE+CVZRYpwMliMOEiNBC7aEm7WFKqc0mzvOb/8l8
+2026/12/29 22:17:19 INFO login: finished steps=1 layers=2
+--- FAIL: TestSwitchedSessionEditApprovalBoundToDigest (1.26s)
+    files_session_edit_test.go:270: edit without approval: UNAVAILABLE: unexpected layer response
+FAIL
+FAIL	mssh/internal/app	27.882s
+FAIL
+EXIT=1

@@ -1,0 +1,67 @@
+2026/12/29 22:17:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gZvsEcDKMdMLAV5FTvhfUu0lml/auxgnEpA7wKi4454
+2026/12/29 22:17:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MCSIdjNU3nOOzshqOpFtd6v94DGvcQFohXYZQnham3E
+2026/12/29 22:17:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/vAYtaGLecaoCxO1WiJPP/Tg3e5Iq6j+X4OjLDfBZAg
+2026/12/29 22:17:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:R/wpAfJBwFR8M2cRaypRQnsor0Ez/5fFuWyjd83+nqM
+2026/12/29 22:17:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2EYWtKbrtACvxtSBPKli+6OabXtPPzMwyAxmxpNjAkQ
+2026/12/29 22:17:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zl/5tU4URXqO0NYqvgmIfIEK3qQy8+j5OYSXttTL1yA
+2026/12/29 22:17:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:50CzSfCuHu98gSJojTo93jr1GKzX//ZJJHmraNp3KhE
+2026/12/29 22:17:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kZnH7mHKwWQFkB6B1mM6WwlR63TY7wCS11d6MwEFrFA
+2026/12/29 22:17:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rZpbjSc4OpEkLlFdUw/d+qeqOFKlGWWDpJWB8Fkd+ao
+2026/12/29 22:17:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YkSlXer+Rz2MrLZ6dzkJBUNmGONZrYT5IX4VYSkw6Io
+2026/12/29 22:17:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:f4YOh2vAB2h2LYkwg2IHdNkFAUYeqw71ORsZn/0C3XU
+2026/12/29 22:17:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mlih9j+tRHCQU1qvERzjbSBMFgHfhqxUWGx14r1UAN0
+2026/12/29 22:17:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:j/7Sx5HnB5nPkeJHzktp7NwtTaUBxJ28ycBEKbybYNs
+2026/12/29 22:17:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fAzLa8QfigHSPJHmkIrckpHHpBP/zVTN1NOQmGER6+E
+2026/12/29 22:17:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6sIhFJe0EVcE7PM2uGpxvuvsROV2H7IGbL0S8csrsww
+2026/12/29 22:17:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Wh2K/qfTE/KaI0AKFOCkdUgHFUMvwZVTBPDtMMtBqeU
+2026/12/29 22:17:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nr4Z4lFsp6ruCVDZs2kh9QtpwOmn99mqlfUh+Jgou+Q
+2026/12/29 22:17:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:clcTvDA7AeuBUBKPgateBbBqlsQqAtOKWHtLlkwAx7g
+2026/12/29 22:17:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q5igU7+zNdc58OuE57P+SADSDMZhklSf/MBvZLhykFg
+2026/12/29 22:17:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:jhELjEZ0dnNdiVzM/dwT579P9+dsJTEs+Izpy0jnRIo
+2026/12/29 22:17:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:u/UU27wnlv/JY0Q2aHqoodz3V85l0gCNCQfPPv2pAaY
+2026/12/29 22:17:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:bif5Nt0+Bm/pxukxbrnRmjAZVFDQZY9zDShaD93FsJY
+2026/12/29 22:17:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sTggyGgo7clBvonAnfYieSmkkHGdgzLvFRozPX/oxGI
+2026/12/29 22:17:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Evj8fIpyKsQ6SCpGrcRyfbU/wympAwNfte0hehQuxrY
+2026/12/29 22:17:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q+feuk97xxVYdguYmr0V7hDOgy2ARftS2aQXmP8pdkA
+2026/12/29 22:17:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:yNCFga8XfmjYOGYgT88hjGCMgG5s6hWxJIZjN+Zk8vQ
+2026/12/29 22:17:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6HjeUj54hJqGkn9HVIu2xjnGxn8oTztQ0JZNSqocw1c
+2026/12/29 22:17:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hSf+sHsezoa6LzTFNRIrVVLr3YnwYIcZ6TfG3gRSF2o
+2026/12/29 22:17:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zsaNTO8sVUGniT9CF/XD2IdfbZxH9TC5MltHrjAAcT4
+2026/12/29 22:17:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xZZdqvrcNjqckcickt8tclqRP/QDAYbvU6o3EzTOgwk
+--- FAIL: TestSessionAsyncUploadLeaseEpoch (3.25s)
+    --- FAIL: TestSessionAsyncUploadLeaseEpoch/corrupt (0.20s)
+        files_session_test.go:282: submit: PERMISSION_DENIED: 
+2026/12/29 22:17:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:pwtCmxjyNfEvM8AJ2SOkIP3pqKlVyOeei1cLZ9fGdOQ
+2026/12/29 22:17:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8B2aOKM8yrnUzBeyn1R0efuUa45zq2voucPNsDuk5us
+2026/12/29 22:17:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uVZH0qlG7ootn9PMe64FVmEE9E+id8sf2pGmFsXPISk
+2026/12/29 22:17:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Eog0YdkZr6BXXl3KQcTfK9DHxE2fr4yBUZhgW6mdVfs
+2026/12/29 22:17:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kJc6rXR8+6TsfMIlcsx425nm1jQyBgJLR8nX452qjIU
+2026/12/29 22:17:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8Zkg/hqtQ1qs0PpJ23206Qq/4Pk3K593XpwtF5nmSf4
+2026/12/29 22:17:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NpIfPbDDiSth9H2IummdFPpTr8wz6mA/6dBj3lXbqB8
+2026/12/29 22:17:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Dmh7rUGduBbDtRHdgYuxK8DnWkUvE/6NCtmaeGFYjLU
+2026/12/29 22:17:49 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WKhqSpu/57uhnVECgD5aE3zlNHFnKCm+dAiL8z7GTcI
+2026/12/29 22:17:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xRurPFZtoAVqysgxEUK+Lu6PDHclsp6HepIkrR1Xndw
+2026/12/29 22:17:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+NNc+9YUJNMGJjHUr9VbU66DCQlyJsSafDWVzXO4zAU
+2026/12/29 22:17:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:x8aumKq3V72zmPIDjr1pcn0bIl8Uv8ipp64wlbQp0gQ
+2026/12/29 22:17:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:s0aIwPGFo5aUcg84QhE7rTk8d+d348NbqP120Api2OY
+2026/12/29 22:17:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xh8wdTGqSd8BxJdgf+1o5zLsBeIrQzT+UvXlRKoSxek
+2026/12/29 22:17:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Xgvxwu1bxP1DOe+LjhQ0AjGFlo/BuKtyTcof6lAMsBc
+2026/12/29 22:17:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9RvCl9P3a/FmyazY0FztBSEc7dfYdN12pVtb23Ro83A
+2026/12/29 22:17:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:AoyHcQx2ggdvvj1x2ccV85v6xPkeTmOHGSc08+yG72g
+2026/12/29 22:17:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8RLZCMCP4KWNLC0KZTseGVtF8EmouHsk1hXSAUAmUow
+2026/12/29 22:17:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:7bkecmd6u3MFU7+I8x/LBph2bZj5jyfgpgODZVhuwMg
+2026/12/29 22:17:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TZYS2qIJjW34RvsX3c4GcYBtsFY3evgbHUmat/s9Nbs
+2026/12/29 22:17:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FcxOGDYkgm/0PUsIg3fiG4CQJ2JxpSyBediJfh3YjIw
+2026/12/29 22:17:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2jH4odQNgsG0mNwmubKdIJWfiMZSeXALUKDhj4S/EMQ
+2026/12/29 22:17:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:JOkBS49frYyHgGPEacFUAq42HIjiXrhWvOweUbKKYDg
+2026/12/29 22:18:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:UAl3fSZ1gWI8Cbj79EtONh7evLT/PmZoblxvZ0s7v1Q
+2026/12/29 22:18:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:e1qi7ZHTxDz6AW9Or8aPtBwrgb4isNHDvrLy6IIB2tg
+2026/12/29 22:18:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:XxcD3CLw1MjJt/NqxZE7nXQhbuykeQnDg4HRg3Dq/m0
+2026/12/29 22:18:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:CQART4oDm6GIcq3bbGwgh8uc83niLxDQmA0J+xJRrAk
+2026/12/29 22:18:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SDU1mpOZhFAPPd33TzCwxXTPctkIdBVcgnzyM5HOTg0
+2026/12/29 22:18:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:OZRFwlG5y/+SRR0roht/eiKoVhC7j1rVh80SbxYrgi4
+2026/12/29 22:18:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4JFG4H2wAhxig310slK3z+9JXLYX5HjTA0USJ4Hkeg4
+FAIL
+FAIL	mssh/internal/app	45.063s
+FAIL
+EXIT=1

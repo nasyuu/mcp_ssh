@@ -1,0 +1,83 @@
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xv83tBF0VkxNi2nA9pms4+w7QXu8PotN7pGiztBoaz0
+2026/12/29 22:20:01 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.84s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FiWnr5LLlF46WWiWQFj9qYl7Fg/csnalLqUEqtOh/iE
+2026/12/29 22:20:04 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.89s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hpjiUUr8p/7ifgIwFa7c1IR5IvJAjHbHi7z5arg4WHk
+2026/12/29 22:20:07 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.92s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DBVDXdFgYnPeEa/N0GMvlV2WY+Z41hqITwubGRQNZCQ
+2026/12/29 22:20:10 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.90s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:M8nOfrQOzf81Y7m4rferutDYb9LgE9kVIz3UhUbeJsc
+2026/12/29 22:20:13 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.89s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:S/vdJedvR4sQuSWkXF710jkfpIOTF7UYlEOsyIm4bI4
+2026/12/29 22:20:16 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.95s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QPDFjUOv5yd7u9aDclUHOkrkM4O/g0lHc5lzXGtDQnk
+2026/12/29 22:20:19 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.99s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:d1qD8KYwhoR1eRcj949wv/cBQhY1OogR5i27ReHVCJo
+2026/12/29 22:20:22 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.88s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6T+VPFywnhAdsWOvLnugFPowLYzPvA/vDHg+S7iYhsQ
+2026/12/29 22:20:25 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.96s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:a7Fli2wtbkRT6qJv0TNGgBv5QPJyTYbe5derQpNjgNg
+2026/12/29 22:20:28 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.88s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tN6HmhQtEPRIIPPhyPi2X5Q+d21vz/Fvs/O9dzCH2j8
+2026/12/29 22:20:30 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.88s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MsLD0VUJspTFyd+5lSKDuZMaHih3wdziEMn1i1bEdLc
+2026/12/29 22:20:33 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.87s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:awBdYuUn5HDqHy6BxEqRJmIbOJmucBKPqWOhvhxz6f8
+2026/12/29 22:20:36 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.90s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:AnMFplb06qWhCr/tfE9K+rJXGtY0BavPPU98z2U/rrk
+2026/12/29 22:20:39 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.95s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:EkwbS3Rmo9Ss2EHk9fTXWHjFn1hG9YPOrAGb9JtGqd8
+2026/12/29 22:20:42 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.85s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nKRi63R4zuZHVt7ZKiz8FgMVoSXEs1qOJtIHbiSbQAU
+2026/12/29 22:20:45 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.94s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BAfZCvKMZnTuFGoX3jAchOwKUzlbH0eA3tZDZoy+PAg
+2026/12/29 22:20:48 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.81s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:x/GN/go3ZAJYppzpZ/C01pRTpo21H4kpr2W4l8cr3f4
+2026/12/29 22:20:51 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.90s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zLCpPOD+wDYiF7LGNL0gUZ4zZ6qh12VsRSWyQOfWLyc
+2026/12/29 22:20:54 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.86s)
+=== RUN   TestSwitchedSessionEditApprovalBoundToDigest
+2026/12/29 22:20:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mKx5TJ1XkR8cIiaGlQl3ffEf+SbivxEiwKuIuKqEQKA
+2026/12/29 22:20:56 INFO login: finished steps=1 layers=2
+--- PASS: TestSwitchedSessionEditApprovalBoundToDigest (2.89s)
+PASS
+ok  	mssh/internal/app	58.163s
+EXIT=0

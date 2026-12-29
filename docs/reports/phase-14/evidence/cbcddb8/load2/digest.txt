@@ -1,0 +1,2 @@
+ok  	mssh/internal/app	28.771s
+EXIT=0

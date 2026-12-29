@@ -1,0 +1,403 @@
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:20:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9lAgol9HaO8U2VWgVYIRnOM6Sn8H7knUw/H0kzbzeA0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:b91Dey+WsDwChHj8TcmCJKEdrn8nopuFH8VT+Xb7vgI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zujcyv9y02Bm7RibcdKHIV7JPjPIyvJ+9hxiM9Q5rFk
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:IfXURjwsQmUUKYMB5YWOT0Plv+I13H9XSD6ADnE7ACY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fSXS9N9DBZwwMk6KuDdKKn0hevbLulNedIlZrKc2Xc8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:iRm7w91t9uI+VD6CrdjGBgXo3+gx7PhN8qrsiOAtvVM
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.66s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.06s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.50s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:G3shF5KwpBR8wT1a+8G6imnzXbYV8QlJtIe27jnfADw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:bpNiU4+dVxhwTxBIxIp1p82KKVs0hbUYzEIT3aNS6v8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:wPryAXCwQQ6/aII0dEOrxyd4V4/F8MvRs/HzAQhXG7M
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TcPFiYu1WLv5tahi3ApW5vAPME5GgwCMz6X+8GzrzkI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:AHGEFRcJmt4MvxzTzx6WtS8dAlummU985LrlpgC6aA0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2Rdg7UYGrTkaqTnqKL+rlM/J1X86hUJnRIif26Lw4U4
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.77s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.07s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.59s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.51s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GC2pEQdGOLczqxv98/ZqcUR3Lsl/O1nWXbKcs9mbw8Y
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:1ucQC+BO49XOcIrYuWfS0587NVcR0farvT72awfZySg
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/blm0nZbe87TLR7bjeBDqUxFRcQVhftOTFcMJrunV/Q
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:C9F5P3m8mPG+7tYVBq73eu1JxkFaDKlxqDZiqwA0Hb0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qzLtCoDpcl55RXcrlevaCwGB79hhi7vxcCgM0K5bjK8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZKsMTczZAwCqZv3KSrE4deiMgoW1P1WqF8N1eS14qns
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.80s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.03s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.58s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.58s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:KpkMueuriuequU3KsUVOVwngFVwfgA94HgfzOui/eV0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4+UIGycAWD626W/Y+9e+hnzGUqpu1tslXdsDb4Gl98Q
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+4kXxG8GfmK1RqqvJ4ZNc0N2zGD8wjARecXnN0+JjbU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:CgOQRzgO8w/6wl8yV4HLa8LQNFecXMbSwZVE9pd+Snc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:jizxRhzoP9WIfOVTgu5cX+W+x1KNUgCdlEKb6mvHXHs
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Dpel5uftLt/QNTx8fJqq9fo+gvfHRPfUiaTZUxH796o
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.68s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.10s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.47s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.54s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qvCUK9rhE2OR9hQ9jEfYmAfjV1kl9hSpUDkLjC8KdFY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Gp8a+6TlDf8oizC/JMKeN5gGcqgpVYWdoJVHgShkkiE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:O+5zgHJhA70yoUOfFOOJNsd1wnESM+lIIBiMsKtXtZY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ikbpaj9hWxmIrPGA/dCi33j1kMz+oWpoQsD0AasVs28
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:IJYpz3TI/LJtEqT72/XSSGvBG6cypItNvp7FQNqSs6g
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tCrJxkArb+xuHu4HIhHXUfMKKdlFQbf64X397BwQ/Vs
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.64s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.04s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.47s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.56s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4zh/JvfnMFIjajEppuGZrEq3UM2OivWZYCL1pKFXPRc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:DjpcZniQha3rbM5UTQMyIwoul3TeGQcD2aN4NHUacB0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lexQ4gnhb2LEVstVGFgyBDoXxqk3beeXU+Dwc7K+N4E
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:L6lvqjXfriAR+QRCV1X8KP9ZQ/+1WJ3ZcUCQzaUBbaI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0QLsLA5AkeKLPK4wsGMbSi6Dw8f8KxZy6ShjaUR2jaw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4vSO3tDhEk9Q4qvsBmqGgN2B73pxfP29Fk16QTqnC94
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.61s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.06s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.52s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Jm745dK8w2fkMZclfLvzAkcPsfgnhUDB7HZaBT6uVzI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:41ahsYlB9DHwiYG/2/A2jMEFm9evXyacPtemaWouawM
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ka5l3A6/jCxjKVpwAO4htRYBRiSEBhft7l2SLlbsdmQ
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6LhpxrqdOhRyOEOQvq07mw2+SJuHPF3Fawr8oLuMO/w
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fs9Bx/XSiFGhQ5nreHWEP2oaGjp39UrDpJVhDQWDW8o
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8Ci5mm6NeWvIg+/hEWZrSP1XFlFwG2I18IT8eWy3/5g
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.65s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.06s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.54s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oWUaMD14IzrGAYpRQQRUAZPHR0YTNC5vPf6UWcfI+7o
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:88rdyVOlnJy/KFWO9iZ+9zgqsdMOPURDZ4EvRCS/1/4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Fs55kubzJpzWpAacwHG/URX5LqbGMGO6vPyk8jV65BE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:23u7uW1uXlOLulyoMmTZQTMlrE2+rClI8h67rXHOJU4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:k8HpTIGoh7Eqbu6Y1u38ye7Nka+TcF787+418/7N94c
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:5cRGMkwJl1u+kol9pP2JL0E1nPUSz0NlaflYp+Yicl8
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.64s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.05s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.51s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tgEgAvTnmIuhgBBfr3iHu3XWiFry4+kUl6N80dCriDg
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:R48CIQgAyW9PC2Xv321eTMKrq3cXUrt1ZlNgySGdDDA
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:KiqZC1R2QiLjW5M8y3bMIN9SY+fYn3JGBZmrjxB20gA
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kt/qDk19YA3YbkiglCepGIz7XPj3SnhMa5v94uLjWe0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NELJ6EgT5l7v0E8MfM6AddCL2RvaZagD1vUYjlH0lI4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6M1NqfkY4aOjkdf/Jh0CGClh3ygqPhlk7hD+jO193iE
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.68s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.03s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.56s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FhRMNpJhucOidlcqox20AWZZcjiPtumWEbmSv0vYhaw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ub79chTFgPecjWqMNCD2/2IRX76ytfK5r9lXZ706c+k
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tzlIJH7hc4B7jEOsS+3eJhMI8jSryy0z2r7CgQym4DU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gcVRXG/a1I3LwBy0i1sAWOPrdYh6C/x9Y2PTbBDDVOY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q+UX7rxQMIo2+B1Stk+XZtTHiOKL1kaXdJ3ANckj1xc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MMZWM+4k+uyd8vxa02lvWqFLdFyOBit0LSB+Mus8PuI
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.68s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.06s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.57s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.52s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:t1Qn2BI0cEzJiovXb2nZF5zVfowq9a4I/vfnySaIT0g
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:eWpAS6WgR9TXNvaGboXLnN0z6V3IwFEEHGGzlL2EDdI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:tFcAQ46xO0gWN3kUyAq7ZG/GCaieWlQl0GmYbCfkYuw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:49 INFO connected target=node user=ops hops=1 fingerprint=SHA256:p13hyQ1opmqjOgE6VDd3ZESP1mN8r1mxS0RpGrwgegY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NlHy+h0HWzryM2k+Tc3CpdNas1aH5vahmijPmvQuZ1M
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Q1pUpOCdgIIOAPu1kJAgLlztQmwYm2ro5Z5M3ufUlSY
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.66s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.03s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.53s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2zBgveDEXv7lMP9XioJ3fYdU1Oun7hjxY29t+h04e7M
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qTLfevD8lP+O2TzlB7zWJWYv1VXJChPy8y1rTs/6rqk
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Yw6fW7AFP7JjfFd5BH6f0v96j4QhbZNm0yhnMgj7E5M
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:t44w/0u6qdNpufPDheoibbsV+/g5dmGuu9t4o0lLgfw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:KAafAQCV4xKiqjVDLHKtEsgf9LmA2sWqG7c5L3Zhnq8
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:21:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GAQRn4lmhLnfBHaIbrmt4fJiU78V4+dFi+YXC520U0M
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.77s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.08s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.57s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.54s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:21:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:x+RLJ9MzvP751WPb34el8+mDSOnpuKO1YUQYr5by8XY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:21:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zLG3Q2RAeeHk0gX3ohtxLTMFu//lAsfKwpF4aE0rwfU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:21:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:VNHWBY4nqTHzoC9psAEnRQAIZJWUHl16+g2N6lXzVAU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:21:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:psnWftjjPnWcrNLlU9zKPY7F3V3bAUbXJgAAg9GHRvc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:21:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hMiYzM1O4NdrcnXaROvT6sJVHPj1EsuLiwz8t6z0ILY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3EVpnGL8gTs1LnYqDzgt7f3/y5aBuPXXEbNoZIf+eLk
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.78s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.17s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.54s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PLHzENIq38wM1IvROrDNlSfibMh6yxTy09g+h75B/FM
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:01 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QTC2zLZlHMGtt87SgrPGQFe5VfcXG5gM0jSpoE6R5/4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:5miCkVRGFNeAG+VuGcVjEbKo3kG8xeFnRTYSl3F9NG4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QiehsnlxmLRlOB8FVAWsgcItRtC9oI7eDrmeEaCc/OE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uTJK3LiXmFCThZqItE019eKZhIUriFl7XVHFaOTJF+c
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fTdusFHj+KiGKG1Y2KMoZifNsSJlqPpz2id+WIEjUpE
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.65s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.06s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.59s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.52s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:gjOI6Tm3Fqrkx0DP854o9Y9TkiWS2RFzGUAaMRvjgRI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:thY0l840IGJ+ywm++hrqc04fwwAoAFMSJzbqSMrlrAc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nTRPy/6RKdM3CnqVz9smhn+Rz9JijX6P1GgjefKPQNU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:XzBqDhXLZdq0eWSYEzufUV33kxAAFtXqHAW+ODrI1vg
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B5JqOBZL6SdW4fB33LTLMKAArakS5s7irNTyerdjH8s
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:b4u5nhrWk/+CA4DV1lED4SQDm2aMQEBjP8etTV3c1fY
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.05s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.55s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.51s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ypq8BJB7oQ9d6ArNqPHv+KtyE9au1Hz1f+/LV4tmJPU
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:z6JQ180Gk344xATAPW68Auv5OIXUeHNtuKFxpNXKgTI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:093VLwbJ/OU1H0XJYdbZ8KOSsCbXrkxot+vrLJffnvA
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:t1lxHz5hRFO32wwR3LEqnyut94v03gije/1iBuxxP4o
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:hIzLPt37T9cIOrsvrese0/2jjWCjqgYBfm7HmO4Vo/o
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Uo5liXcqUlc1CRPmgcUrrWi/FJMSV3tirODnv+N2Htw
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.60s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.02s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.52s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.52s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NuFOLlX7Yn/qMy7w+isUlL9rtkpiXnVy2AqSzEYwJp0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:px1SqOBOKQhjJlV0oOhya3pkzDycrGCrYsziERh3QqE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:zOQGyKDxkwvigBLI2rr1EnERcdE438Qj64hLxrJtMQE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:v2A+Zu+Ruutk9KZArf7Cu2/ppAtMKKbb8RBMRHlrBhM
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:iazPwqVeYAANaEztp2kTa2r4x+XdrY6Uz+O2uaQIRh4
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:m/SKBmEkEyXJzOfIGgzxQ0uqs9d60rkNzAUpUWEeoX4
+--- PASS: TestSessionAsyncUploadLeaseEpoch (5.08s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.04s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.48s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.98s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FVoBtEBLxDhhA+xYUceEIwr+CItwyjpY6trDtaPI1iI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HHrMPgPuXuBsl45iegA/bUtsmQFBcHjp9oAmUtoTbBA
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nokWqdW/myqrpmf6D4I6JCfMFcy7QDaGL/av2TTXDHI
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:aVo7UV5ZF1AmLXRjnbzNelg7ShvS1CCIpmVSKnxMby0
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MY7fl1UMjoZukv8r3H40nQdM0xXLk0qm5+LeKAogsFs
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:a/5HuPVBtv6xGTR4PBt2K4b90Zwe5aWUVNVPjazAcMo
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.61s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.07s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.47s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.51s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8AcstmCQge2fp0w3r403rdC703BIxGAMZksYJCPtmvo
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sJ0TdxuOEdV15OST9hvSlUs0teUNY+r7SMvMH0MdRnc
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:r4vKU+lUt9d7V5C2iAfQOBkX0aAa34r/Al/yUFXL/JY
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:3jQAIZndx0neaRr+Jh0PzBXJviWHIZgDHGPGuP+RAxk
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:aH/rSqNzau4cyPj0zH1TBLef8lTdskTkrzIdYMXKnhw
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ET/50Um9nDoVsgUoxmUN6Ildh3OEo/1fSYn9sZDDtQQ
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.56s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.04s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.54s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.51s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.46s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.51s)
+=== RUN   TestSessionAsyncUploadLeaseEpoch
+=== RUN   TestSessionAsyncUploadLeaseEpoch/valid
+2026/12/29 22:22:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BgcIrOgTWJwq4F9JnPrKClZiICRfYScJ7Pv3zMqF3BE
+=== RUN   TestSessionAsyncUploadLeaseEpoch/corrupt
+2026/12/29 22:22:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YtBCIILNmm070EMA8aTQpJSSqxLF2Kul30T944avO58
+=== RUN   TestSessionAsyncUploadLeaseEpoch/revoked
+2026/12/29 22:22:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:v9NpC4mkvp7WqL3UpfvEuHnt4edwqvuTDQSiGT3ovSk
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel
+2026/12/29 22:22:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:4e8vOYk+a8zR/WMweN8HcDawGrk2Xl1Fot5die9xD2A
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-revoked
+2026/12/29 22:22:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YGnD39olLac9vtSF/0f+zxsS+MOOkiv23yAlHb3Qh3Y
+=== RUN   TestSessionAsyncUploadLeaseEpoch/cancel-running
+2026/12/29 22:22:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B8cKEUOIfVyYO5lRCNyx5mkTvpFiUsSsYeS9DUaPG00
+--- PASS: TestSessionAsyncUploadLeaseEpoch (4.70s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/valid (1.03s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/corrupt (1.65s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/revoked (0.50s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel (0.53s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-revoked (0.49s)
+    --- PASS: TestSessionAsyncUploadLeaseEpoch/cancel-running (0.50s)
+PASS
+ok  	mssh/internal/app	93.965s
+EXIT=0

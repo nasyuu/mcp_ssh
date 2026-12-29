@@ -1,0 +1,8 @@
+=== RUN   TestCheckpointRejectsDifferentWatchTarget
+--- PASS: TestCheckpointRejectsDifferentWatchTarget (0.01s)
+=== RUN   TestWatchRechecksRegisteredHost
+2026/12/29 22:15:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ANuNfpAOKOnPDUbMoaWQzta3IbM82AZsNNdZTZR8R8I
+--- PASS: TestWatchRechecksRegisteredHost (0.10s)
+PASS
+ok  	mssh/internal/app	0.282s
+EXIT=0

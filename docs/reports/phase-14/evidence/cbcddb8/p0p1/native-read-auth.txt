@@ -1,0 +1,9 @@
+=== RUN   TestNativeReadRequiresIndependentAuthorization
+--- PASS: TestNativeReadRequiresIndependentAuthorization (0.17s)
+=== RUN   TestNativeReadUnavailableAndPermissionFailures
+--- PASS: TestNativeReadUnavailableAndPermissionFailures (0.20s)
+=== RUN   TestNativeReadRejectsRemoteHost
+--- PASS: TestNativeReadRejectsRemoteHost (0.05s)
+PASS
+ok  	mssh/internal/app	0.590s
+EXIT=0

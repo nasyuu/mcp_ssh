@@ -1,0 +1,363 @@
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WmsjuTVevnQKm5H8XYJHwMuxOXf7A6w7EkgI4rj1zL8
+2026/12/29 22:19:02 INFO connected target=node user=ops hops=1 fingerprint=SHA256:WmsjuTVevnQKm5H8XYJHwMuxOXf7A6w7EkgI4rj1zL8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TziFFHD9nLLFC/ZRL2pscDCHgPo7adegSv3HVnRKHMQ
+2026/12/29 22:19:03 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TziFFHD9nLLFC/ZRL2pscDCHgPo7adegSv3HVnRKHMQ
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:F1uOZZFay4lBfpbb+AwQjedqF85gekMTdGk5qMP2Rec
+2026/12/29 22:19:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:F1uOZZFay4lBfpbb+AwQjedqF85gekMTdGk5qMP2Rec
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FxCsU5FvDoI5mNH/vhJyGZOGkDMIKBxzDoZXNhnjusA
+2026/12/29 22:19:04 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FxCsU5FvDoI5mNH/vhJyGZOGkDMIKBxzDoZXNhnjusA
+--- PASS: TestSessionAsyncRelay (2.89s)
+    --- PASS: TestSessionAsyncRelay/valid (1.16s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.63s)
+    --- PASS: TestSessionAsyncRelay/closed (0.55s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MpTvTpLueqx4eW6HzwUnB5SDQmrfxSZye8XDXmPMKUg
+2026/12/29 22:19:05 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MpTvTpLueqx4eW6HzwUnB5SDQmrfxSZye8XDXmPMKUg
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B7bBhEimdoYw0AGLX8Ib287CeRrDP4Ag4SHCmgqHBB4
+2026/12/29 22:19:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:B7bBhEimdoYw0AGLX8Ib287CeRrDP4Ag4SHCmgqHBB4
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:06 INFO connected target=node user=ops hops=1 fingerprint=SHA256:s23RG1TVsRpd9D1W7AWqJTXARWuhsVkYIeYRSGMu4Bc
+2026/12/29 22:19:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:s23RG1TVsRpd9D1W7AWqJTXARWuhsVkYIeYRSGMu4Bc
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nrNHHLz7FLL4CKpbK6R+QiVydKzzcpA5SfLIVPEnyG0
+2026/12/29 22:19:07 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nrNHHLz7FLL4CKpbK6R+QiVydKzzcpA5SfLIVPEnyG0
+--- PASS: TestSessionAsyncRelay (2.93s)
+    --- PASS: TestSessionAsyncRelay/valid (1.16s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.66s)
+    --- PASS: TestSessionAsyncRelay/closed (0.56s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:U20dfBhQ79fGqRUvcKW0ZlPO6pZWDp0OINfKPD1zsiI
+2026/12/29 22:19:08 INFO connected target=node user=ops hops=1 fingerprint=SHA256:U20dfBhQ79fGqRUvcKW0ZlPO6pZWDp0OINfKPD1zsiI
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2zSl2MDGNf/EBP+DAvaKHBUQqMLvMd+aiTLFKjID/zg
+2026/12/29 22:19:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:2zSl2MDGNf/EBP+DAvaKHBUQqMLvMd+aiTLFKjID/zg
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:bt/6Fjy3vsLPguMFyx2xZUcU94Ujgbd1X5yw307LkFU
+2026/12/29 22:19:09 INFO connected target=node user=ops hops=1 fingerprint=SHA256:bt/6Fjy3vsLPguMFyx2xZUcU94Ujgbd1X5yw307LkFU
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oipKvdSVymc68Y5ifmdLroBRRwdhfLPzYgW5/mBhefs
+2026/12/29 22:19:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oipKvdSVymc68Y5ifmdLroBRRwdhfLPzYgW5/mBhefs
+--- PASS: TestSessionAsyncRelay (2.86s)
+    --- PASS: TestSessionAsyncRelay/valid (1.11s)
+    --- PASS: TestSessionAsyncRelay/release (0.53s)
+    --- PASS: TestSessionAsyncRelay/switch (0.65s)
+    --- PASS: TestSessionAsyncRelay/closed (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SY3DilSpKJCixzyVdHt6MkG2d1utVRj46urwgA6dblQ
+2026/12/29 22:19:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:SY3DilSpKJCixzyVdHt6MkG2d1utVRj46urwgA6dblQ
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6s6YtAxKTn5Fjc9FP/P76tTqQAqdOicNP2eZD7ruvlo
+2026/12/29 22:19:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6s6YtAxKTn5Fjc9FP/P76tTqQAqdOicNP2eZD7ruvlo
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+t40KYLDypwMy/UYQU/pNMA3JYzgnGLSoiPPubHdWJA
+2026/12/29 22:19:12 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+t40KYLDypwMy/UYQU/pNMA3JYzgnGLSoiPPubHdWJA
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:jMEuxhN+dnY/UTvsGZjnyR+5DNbHwYLVdS9EAIWrqls
+2026/12/29 22:19:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:jMEuxhN+dnY/UTvsGZjnyR+5DNbHwYLVdS9EAIWrqls
+--- PASS: TestSessionAsyncRelay (2.87s)
+    --- PASS: TestSessionAsyncRelay/valid (1.15s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.63s)
+    --- PASS: TestSessionAsyncRelay/closed (0.54s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:P8A0zrjxbP1PbUzKLWTuKpgwnf99BnIYGYGN3tZNALg
+2026/12/29 22:19:13 INFO connected target=node user=ops hops=1 fingerprint=SHA256:P8A0zrjxbP1PbUzKLWTuKpgwnf99BnIYGYGN3tZNALg
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:14 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Pv9cPWaiL/bRQNzSEk4XlgyvA9kXYTGonXzyzYHZwdw
+2026/12/29 22:19:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Pv9cPWaiL/bRQNzSEk4XlgyvA9kXYTGonXzyzYHZwdw
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q5by5W5pXLrL3CBRLaNnnM8uT6NMYYHU1F0QplMEKAA
+2026/12/29 22:19:15 INFO connected target=node user=ops hops=1 fingerprint=SHA256:q5by5W5pXLrL3CBRLaNnnM8uT6NMYYHU1F0QplMEKAA
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:C62H/hwJhGny6LdqyOO/+bjSF7Yui7z9g7vLJGczq40
+2026/12/29 22:19:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:C62H/hwJhGny6LdqyOO/+bjSF7Yui7z9g7vLJGczq40
+--- PASS: TestSessionAsyncRelay (2.82s)
+    --- PASS: TestSessionAsyncRelay/valid (1.13s)
+    --- PASS: TestSessionAsyncRelay/release (0.54s)
+    --- PASS: TestSessionAsyncRelay/switch (0.63s)
+    --- PASS: TestSessionAsyncRelay/closed (0.53s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Q7CvvTnfIS5ebMWizT9jJHVhD77sZzkH7EP218lLEOo
+2026/12/29 22:19:16 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Q7CvvTnfIS5ebMWizT9jJHVhD77sZzkH7EP218lLEOo
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:O/MPAn7Hi2k98yp2Zi7IOobtKGOW5w+JqMj/zIxTlD4
+2026/12/29 22:19:17 INFO connected target=node user=ops hops=1 fingerprint=SHA256:O/MPAn7Hi2k98yp2Zi7IOobtKGOW5w+JqMj/zIxTlD4
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:myil5OSb3DzwJGWo010L7wAtkSY8oUyGwY+BAsGunbo
+2026/12/29 22:19:18 INFO connected target=node user=ops hops=1 fingerprint=SHA256:myil5OSb3DzwJGWo010L7wAtkSY8oUyGwY+BAsGunbo
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:x7uOdmvVWfFFQXGNnmCKvMIvkLz1fh12fBh27B2YDHQ
+2026/12/29 22:19:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:x7uOdmvVWfFFQXGNnmCKvMIvkLz1fh12fBh27B2YDHQ
+--- PASS: TestSessionAsyncRelay (2.84s)
+    --- PASS: TestSessionAsyncRelay/valid (1.11s)
+    --- PASS: TestSessionAsyncRelay/release (0.56s)
+    --- PASS: TestSessionAsyncRelay/switch (0.63s)
+    --- PASS: TestSessionAsyncRelay/closed (0.54s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/3mnxpAqtszB3/UF6lltW4SAYNQzO/OPYpB0ScY8M+M
+2026/12/29 22:19:19 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/3mnxpAqtszB3/UF6lltW4SAYNQzO/OPYpB0ScY8M+M
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BGrQ85FMXKg8/5MOFAJfFwOLVPDVew1V1WY+QfE7bbs
+2026/12/29 22:19:20 INFO connected target=node user=ops hops=1 fingerprint=SHA256:BGrQ85FMXKg8/5MOFAJfFwOLVPDVew1V1WY+QfE7bbs
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GCZAwijYy16eYHZgbKM2zUZVqejKZu2qobG61QhTO1c
+2026/12/29 22:19:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GCZAwijYy16eYHZgbKM2zUZVqejKZu2qobG61QhTO1c
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:21 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0L0nDSOzE/5r+C1rXkGBnuohmJLjdjz8CMXGjJzQEMw
+2026/12/29 22:19:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:0L0nDSOzE/5r+C1rXkGBnuohmJLjdjz8CMXGjJzQEMw
+--- PASS: TestSessionAsyncRelay (2.91s)
+    --- PASS: TestSessionAsyncRelay/valid (1.13s)
+    --- PASS: TestSessionAsyncRelay/release (0.57s)
+    --- PASS: TestSessionAsyncRelay/switch (0.66s)
+    --- PASS: TestSessionAsyncRelay/closed (0.55s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Vkz7uxWJ0YjrSkNRkOXWupGH9t/++/rduYl5BanOroM
+2026/12/29 22:19:22 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Vkz7uxWJ0YjrSkNRkOXWupGH9t/++/rduYl5BanOroM
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:7xkAuOuH/tC/eyCwRnK87B340U815Bhi+9pN9BNj5Z4
+2026/12/29 22:19:23 INFO connected target=node user=ops hops=1 fingerprint=SHA256:7xkAuOuH/tC/eyCwRnK87B340U815Bhi+9pN9BNj5Z4
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ve6lyuxnvY5NhIo5g11j01dq9pCgroVhKarNJa9pyFk
+2026/12/29 22:19:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ve6lyuxnvY5NhIo5g11j01dq9pCgroVhKarNJa9pyFk
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+5Wt80MnvIE0znbK8I7jBllvqgG0hhuDCqwJ2buV11M
+2026/12/29 22:19:24 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+5Wt80MnvIE0znbK8I7jBllvqgG0hhuDCqwJ2buV11M
+--- PASS: TestSessionAsyncRelay (2.96s)
+    --- PASS: TestSessionAsyncRelay/valid (1.14s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.69s)
+    --- PASS: TestSessionAsyncRelay/closed (0.58s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8UpByXbLiL9iIMHwCy6DuiJGrrtTrnQQi2cnrErGfzo
+2026/12/29 22:19:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8UpByXbLiL9iIMHwCy6DuiJGrrtTrnQQi2cnrErGfzo
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/N10GR0ErtTHew9h1VdMZjg4zHGnhc+a0VYE5q03GWw
+2026/12/29 22:19:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:/N10GR0ErtTHew9h1VdMZjg4zHGnhc+a0VYE5q03GWw
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ztQVglnqJHan0zZ0ao2z5giPzOEEBxAWfRh2yB6ZnTA
+2026/12/29 22:19:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ztQVglnqJHan0zZ0ao2z5giPzOEEBxAWfRh2yB6ZnTA
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8pXCs62Z+H4mvp9JIifnbRN1Qra8Dt1d4MFOCyq60ng
+2026/12/29 22:19:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8pXCs62Z+H4mvp9JIifnbRN1Qra8Dt1d4MFOCyq60ng
+--- PASS: TestSessionAsyncRelay (2.85s)
+    --- PASS: TestSessionAsyncRelay/valid (1.15s)
+    --- PASS: TestSessionAsyncRelay/release (0.53s)
+    --- PASS: TestSessionAsyncRelay/switch (0.64s)
+    --- PASS: TestSessionAsyncRelay/closed (0.53s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GD5f567S2qPESwA26gdTzT5g8d9J6NIlUEs3kxUW180
+2026/12/29 22:19:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GD5f567S2qPESwA26gdTzT5g8d9J6NIlUEs3kxUW180
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:pan9KQe4SqttXEmP+6Kd1/ot755wdtoq0/h4WIZUr/E
+2026/12/29 22:19:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:pan9KQe4SqttXEmP+6Kd1/ot755wdtoq0/h4WIZUr/E
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:K9C1xun1y5d4P2vMNRGlyh4dUcjLbPzi7CfONMtQT7A
+2026/12/29 22:19:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:K9C1xun1y5d4P2vMNRGlyh4dUcjLbPzi7CfONMtQT7A
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oWlXhg22Yvwg8JZfOMnKkddNQKXsYwZgazqb6Yw/lYs
+2026/12/29 22:19:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:oWlXhg22Yvwg8JZfOMnKkddNQKXsYwZgazqb6Yw/lYs
+--- PASS: TestSessionAsyncRelay (2.91s)
+    --- PASS: TestSessionAsyncRelay/valid (1.10s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.70s)
+    --- PASS: TestSessionAsyncRelay/closed (0.56s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:c1Of2IbX9sqek9CCpU2Bt+joQpWa8AHzUKkzD5aVYmQ
+2026/12/29 22:19:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:c1Of2IbX9sqek9CCpU2Bt+joQpWa8AHzUKkzD5aVYmQ
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nw5XGBdhj9kQ1ALscxyAQBCqzcpOLqfYXm1GzcUxu9I
+2026/12/29 22:19:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:nw5XGBdhj9kQ1ALscxyAQBCqzcpOLqfYXm1GzcUxu9I
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZoH/Tq2g9TNEO8DwKfhIpKNbT6dc1T9oDJF7+U6kFUU
+2026/12/29 22:19:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZoH/Tq2g9TNEO8DwKfhIpKNbT6dc1T9oDJF7+U6kFUU
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rvEOJq5NCzOdNvi4sJXcc0DAqBsd0P7IMEj9FGl7zJw
+2026/12/29 22:19:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:rvEOJq5NCzOdNvi4sJXcc0DAqBsd0P7IMEj9FGl7zJw
+--- PASS: TestSessionAsyncRelay (3.20s)
+    --- PASS: TestSessionAsyncRelay/valid (1.13s)
+    --- PASS: TestSessionAsyncRelay/release (0.57s)
+    --- PASS: TestSessionAsyncRelay/switch (0.86s)
+    --- PASS: TestSessionAsyncRelay/closed (0.64s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZCaJfqpbd7sLoVKX6alj1UVyqyrfRmuSRmGFC33DMYo
+2026/12/29 22:19:34 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZCaJfqpbd7sLoVKX6alj1UVyqyrfRmuSRmGFC33DMYo
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HEguyr+taJtDOWFG0/0zYvxgAcGdqQ9dz5NpzZ3pbpw
+2026/12/29 22:19:35 INFO connected target=node user=ops hops=1 fingerprint=SHA256:HEguyr+taJtDOWFG0/0zYvxgAcGdqQ9dz5NpzZ3pbpw
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Xm4AM+Fzxgbjgluh+o6gnWb4kjX6g0cwna9zXrnRpwY
+2026/12/29 22:19:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Xm4AM+Fzxgbjgluh+o6gnWb4kjX6g0cwna9zXrnRpwY
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:XP5NtHxFS5u28GMtqBQM9mBgO3XmKwaSM9Inf8r444Q
+2026/12/29 22:19:36 INFO connected target=node user=ops hops=1 fingerprint=SHA256:XP5NtHxFS5u28GMtqBQM9mBgO3XmKwaSM9Inf8r444Q
+--- PASS: TestSessionAsyncRelay (3.02s)
+    --- PASS: TestSessionAsyncRelay/valid (1.21s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.67s)
+    --- PASS: TestSessionAsyncRelay/closed (0.59s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9c1T+ArMR9kJg/iDkvHFaL88+6dMFVLJb8z5JPtyurs
+2026/12/29 22:19:37 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9c1T+ArMR9kJg/iDkvHFaL88+6dMFVLJb8z5JPtyurs
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TaD7cGa3ju5fgj1v8yqgEMP2ZyJouzs4fxCFwoOi6r0
+2026/12/29 22:19:38 INFO connected target=node user=ops hops=1 fingerprint=SHA256:TaD7cGa3ju5fgj1v8yqgEMP2ZyJouzs4fxCFwoOi6r0
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZTUza2L0mCz7Nk3wYoxCGMsyXcgNpiLFYM/7Mks1D4c
+2026/12/29 22:19:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ZTUza2L0mCz7Nk3wYoxCGMsyXcgNpiLFYM/7Mks1D4c
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:UgDmMU96iqnGi8JrOTjMvBM46u4voxiFH6pEr46YAy4
+2026/12/29 22:19:39 INFO connected target=node user=ops hops=1 fingerprint=SHA256:UgDmMU96iqnGi8JrOTjMvBM46u4voxiFH6pEr46YAy4
+--- PASS: TestSessionAsyncRelay (2.99s)
+    --- PASS: TestSessionAsyncRelay/valid (1.20s)
+    --- PASS: TestSessionAsyncRelay/release (0.58s)
+    --- PASS: TestSessionAsyncRelay/switch (0.64s)
+    --- PASS: TestSessionAsyncRelay/closed (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QdqlwdghJs1ot7iVODnRAqsTykvps3IEQRQ1/GqgODA
+2026/12/29 22:19:40 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QdqlwdghJs1ot7iVODnRAqsTykvps3IEQRQ1/GqgODA
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kS1ETD3iEob4VSOKFApxo5WZ9j9c6A9bMSOIHOYQVzI
+2026/12/29 22:19:41 INFO connected target=node user=ops hops=1 fingerprint=SHA256:kS1ETD3iEob4VSOKFApxo5WZ9j9c6A9bMSOIHOYQVzI
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+/mMLms/KnjfKHvtVxh/QrnDjRW9M8rk1Py1OVI7XHc
+2026/12/29 22:19:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:+/mMLms/KnjfKHvtVxh/QrnDjRW9M8rk1Py1OVI7XHc
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:dJQl/Y0w2fbS+trn5XjsyWCBbwQgNk3DT4GKOshafHA
+2026/12/29 22:19:42 INFO connected target=node user=ops hops=1 fingerprint=SHA256:dJQl/Y0w2fbS+trn5XjsyWCBbwQgNk3DT4GKOshafHA
+--- PASS: TestSessionAsyncRelay (2.93s)
+    --- PASS: TestSessionAsyncRelay/valid (1.14s)
+    --- PASS: TestSessionAsyncRelay/release (0.58s)
+    --- PASS: TestSessionAsyncRelay/switch (0.66s)
+    --- PASS: TestSessionAsyncRelay/closed (0.55s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:LrJjpXr/pR0wec1QGPnUsUCmgJO1jWWHJY0g3L7hwc8
+2026/12/29 22:19:43 INFO connected target=node user=ops hops=1 fingerprint=SHA256:LrJjpXr/pR0wec1QGPnUsUCmgJO1jWWHJY0g3L7hwc8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ef3afubnXwRFeKkeE1OSg/USNg+bJKJFWVTqyxu0V3E
+2026/12/29 22:19:44 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Ef3afubnXwRFeKkeE1OSg/USNg+bJKJFWVTqyxu0V3E
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8dqSyBqpeit8kfU9S6PMZgGHHqD4tytfXKoznh1G+fQ
+2026/12/29 22:19:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:8dqSyBqpeit8kfU9S6PMZgGHHqD4tytfXKoznh1G+fQ
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:n2d86I6R3HJuXmwqDnP3dZKYKw6LqWcPllLDDdjYrqk
+2026/12/29 22:19:45 INFO connected target=node user=ops hops=1 fingerprint=SHA256:n2d86I6R3HJuXmwqDnP3dZKYKw6LqWcPllLDDdjYrqk
+--- PASS: TestSessionAsyncRelay (2.88s)
+    --- PASS: TestSessionAsyncRelay/valid (1.12s)
+    --- PASS: TestSessionAsyncRelay/release (0.57s)
+    --- PASS: TestSessionAsyncRelay/switch (0.64s)
+    --- PASS: TestSessionAsyncRelay/closed (0.54s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Sj5qgmSTA94QoScq3F5HmW4Ys9mdV13FX4Ab3wqagDo
+2026/12/29 22:19:46 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Sj5qgmSTA94QoScq3F5HmW4Ys9mdV13FX4Ab3wqagDo
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lrLuV7MS6DRP4+jh5o/aWYPoLV/XW+DyWwkdN6VrXR0
+2026/12/29 22:19:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:lrLuV7MS6DRP4+jh5o/aWYPoLV/XW+DyWwkdN6VrXR0
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RBbvIVO4fmYsxyG2funKkb3vP78skzeBFnticWvVEto
+2026/12/29 22:19:47 INFO connected target=node user=ops hops=1 fingerprint=SHA256:RBbvIVO4fmYsxyG2funKkb3vP78skzeBFnticWvVEto
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ilMkHUb69zHhsvD2EjIMhxsG0r7DLya2+FoCemI7MrA
+2026/12/29 22:19:48 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ilMkHUb69zHhsvD2EjIMhxsG0r7DLya2+FoCemI7MrA
+--- PASS: TestSessionAsyncRelay (2.87s)
+    --- PASS: TestSessionAsyncRelay/valid (1.11s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.64s)
+    --- PASS: TestSessionAsyncRelay/closed (0.57s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:49 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ynA0qyrmAOIO4fMsnGbY9V4FyHCmakDqjj+Jvuk2Pe8
+2026/12/29 22:19:49 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ynA0qyrmAOIO4fMsnGbY9V4FyHCmakDqjj+Jvuk2Pe8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QyQQXOqwNc1pLQZHwvkR9Xvoj333cxHJlpQ3+LkslCc
+2026/12/29 22:19:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:QyQQXOqwNc1pLQZHwvkR9Xvoj333cxHJlpQ3+LkslCc
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sRo3dww2aCQ0PEKiP04P6tNxx1mOTsnt2umH3lA9P+E
+2026/12/29 22:19:50 INFO connected target=node user=ops hops=1 fingerprint=SHA256:sRo3dww2aCQ0PEKiP04P6tNxx1mOTsnt2umH3lA9P+E
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:OkPxrN4kG64UInMsTS0DbLJNxMrBIlLqUpD3kBoTYJo
+2026/12/29 22:19:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:OkPxrN4kG64UInMsTS0DbLJNxMrBIlLqUpD3kBoTYJo
+--- PASS: TestSessionAsyncRelay (2.87s)
+    --- PASS: TestSessionAsyncRelay/valid (1.14s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.64s)
+    --- PASS: TestSessionAsyncRelay/closed (0.54s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:51 INFO connected target=node user=ops hops=1 fingerprint=SHA256:V9+7rLHB4+MI+wAgXiuHnOKBjemKwxppjEuAyQFYub8
+2026/12/29 22:19:52 INFO connected target=node user=ops hops=1 fingerprint=SHA256:V9+7rLHB4+MI+wAgXiuHnOKBjemKwxppjEuAyQFYub8
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6e2EDSnK6aUKgcTYGXdqdGRBOYpvKneBiMyBc73NKPE
+2026/12/29 22:19:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:6e2EDSnK6aUKgcTYGXdqdGRBOYpvKneBiMyBc73NKPE
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:aNGmCIhmuqtyE3bHZXjzR0WVHLXyPEJhz9Wz+HLnOsE
+2026/12/29 22:19:53 INFO connected target=node user=ops hops=1 fingerprint=SHA256:aNGmCIhmuqtyE3bHZXjzR0WVHLXyPEJhz9Wz+HLnOsE
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PkpX6gMAhNYT6F1SRW6qEvcZKZ7L291uygG7/+awSpQ
+2026/12/29 22:19:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:PkpX6gMAhNYT6F1SRW6qEvcZKZ7L291uygG7/+awSpQ
+--- PASS: TestSessionAsyncRelay (2.81s)
+    --- PASS: TestSessionAsyncRelay/valid (1.11s)
+    --- PASS: TestSessionAsyncRelay/release (0.53s)
+    --- PASS: TestSessionAsyncRelay/switch (0.63s)
+    --- PASS: TestSessionAsyncRelay/closed (0.54s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9qiP5fXVDWqbMgiqrfMND+DA7UR2jS3HEkIJPew+jCU
+2026/12/29 22:19:54 INFO connected target=node user=ops hops=1 fingerprint=SHA256:9qiP5fXVDWqbMgiqrfMND+DA7UR2jS3HEkIJPew+jCU
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fEP2Dfc1JVrUt/ZBCPg6q2oZ4mX58GyGPtl2BxfFpyY
+2026/12/29 22:19:55 INFO connected target=node user=ops hops=1 fingerprint=SHA256:fEP2Dfc1JVrUt/ZBCPg6q2oZ4mX58GyGPtl2BxfFpyY
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ILjk9k7zoGDWu3SCh10kbdxYswnffo2NI49BWUPySME
+2026/12/29 22:19:56 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ILjk9k7zoGDWu3SCh10kbdxYswnffo2NI49BWUPySME
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:19:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GOVNrQIcnPnwL7HzHTPnX4KXTWtneN124SRNJkIeRgg
+2026/12/29 22:19:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:GOVNrQIcnPnwL7HzHTPnX4KXTWtneN124SRNJkIeRgg
+--- PASS: TestSessionAsyncRelay (2.89s)
+    --- PASS: TestSessionAsyncRelay/valid (1.12s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.65s)
+    --- PASS: TestSessionAsyncRelay/closed (0.56s)
+=== RUN   TestSessionAsyncRelay
+=== RUN   TestSessionAsyncRelay/valid
+2026/12/29 22:19:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qyLeTqVUsqQ0Kc56M0grqurh2c3svoONXB621JiOarY
+2026/12/29 22:19:57 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qyLeTqVUsqQ0Kc56M0grqurh2c3svoONXB621JiOarY
+=== RUN   TestSessionAsyncRelay/release
+2026/12/29 22:19:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qn/+5dWM4GJO2XEypd293i2BDEMWDnzlgzurOqjpyDg
+2026/12/29 22:19:58 INFO connected target=node user=ops hops=1 fingerprint=SHA256:qn/+5dWM4GJO2XEypd293i2BDEMWDnzlgzurOqjpyDg
+=== RUN   TestSessionAsyncRelay/switch
+2026/12/29 22:19:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mZEf+MbwV5+xXCIFHUqXZ7orPeOZaz8VPD/249uNrVQ
+2026/12/29 22:19:59 INFO connected target=node user=ops hops=1 fingerprint=SHA256:mZEf+MbwV5+xXCIFHUqXZ7orPeOZaz8VPD/249uNrVQ
+=== RUN   TestSessionAsyncRelay/closed
+2026/12/29 22:20:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:j1P6x2mHZlCFx2mRSQ42nDnz1nMj/iLLH9PITAWwJpk
+2026/12/29 22:20:00 INFO connected target=node user=ops hops=1 fingerprint=SHA256:j1P6x2mHZlCFx2mRSQ42nDnz1nMj/iLLH9PITAWwJpk
+--- PASS: TestSessionAsyncRelay (2.92s)
+    --- PASS: TestSessionAsyncRelay/valid (1.15s)
+    --- PASS: TestSessionAsyncRelay/release (0.55s)
+    --- PASS: TestSessionAsyncRelay/switch (0.65s)
+    --- PASS: TestSessionAsyncRelay/closed (0.57s)
+PASS
+ok  	mssh/internal/app	58.658s
+EXIT=0

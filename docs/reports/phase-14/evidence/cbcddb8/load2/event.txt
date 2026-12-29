@@ -1,0 +1,22 @@
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1570 delivered + 25 dropped, want 1600
+    concurrent_test.go:133: seq 1596 neither delivered nor reported dropped
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1486 delivered + 113 dropped, want 1600
+    concurrent_test.go:133: seq 1600 neither delivered nor reported dropped
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1570 delivered + 26 dropped, want 1600
+    concurrent_test.go:133: seq 1597 neither delivered nor reported dropped
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1546 delivered + 53 dropped, want 1600
+    concurrent_test.go:133: seq 1600 neither delivered nor reported dropped
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1589 delivered + 10 dropped, want 1600
+    concurrent_test.go:133: seq 1600 neither delivered nor reported dropped
+--- FAIL: TestConcurrent_PublishersAndSubscribers (0.01s)
+    concurrent_test.go:114: subscriber 0: 1597 delivered + 2 dropped, want 1600
+    concurrent_test.go:133: seq 1600 neither delivered nor reported dropped
+FAIL
+FAIL	mssh/internal/event	2.515s
+FAIL
+EXIT=1
