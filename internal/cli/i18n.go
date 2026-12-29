@@ -6,8 +6,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/spf13/cobra"
 	"mssh/internal/i18n"
+
+	"github.com/spf13/cobra"
 )
 
 // Help runs before Cobra's PersistentPreRunE, so resolve the flag here too.

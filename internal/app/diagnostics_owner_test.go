@@ -1,11 +1,12 @@
 package app
 
 import (
+	"testing"
+
 	"mssh/internal/errcode"
 	"mssh/internal/policy"
 	"mssh/internal/transfer"
 	"mssh/internal/wire"
-	"testing"
 )
 
 func TestCaptureIsolatedByRegistration(t *testing.T) {

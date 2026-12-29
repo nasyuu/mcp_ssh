@@ -237,7 +237,7 @@ func (e *env) newLogCmd() *cobra.Command {
 			return e.render(res)
 		}
 		if res.Truncated {
-			fmt.Fprintln(e.stderr, "Log discovery truncated; narrow the search")
+			_, _ = fmt.Fprintln(e.stderr, "Log discovery truncated; narrow the search")
 		}
 		return e.render(res.Locations, "kind", "name", "user", "path")
 	}}

@@ -1,10 +1,11 @@
 package tui
 
 import (
-	"mssh/internal/i18n"
-	"mssh/internal/wire"
 	"strings"
 	"testing"
+
+	"mssh/internal/i18n"
+	"mssh/internal/wire"
 )
 
 func TestRenderLanguage(t *testing.T) {

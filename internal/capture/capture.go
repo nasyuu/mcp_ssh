@@ -204,7 +204,7 @@ func NewManager(opts Options) (*Manager, error) {
 			if err := json.Unmarshal(data, &saved); err != nil || saved.ID == "" {
 				continue
 			}
-			saved.Capture.owner = saved.Owner
+			saved.owner = saved.Owner
 			m.captures[saved.ID] = &saved.Capture
 		}
 	}

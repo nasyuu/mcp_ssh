@@ -263,7 +263,7 @@ func (r *ApprovalRepo) settle(ctx context.Context, id string, p settleParams) (A
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("storage: settle approval %q: %w", id, err)
 	}
-	if rec.Status != StatusPending && !(p.status == StatusRevoked && rec.Status == StatusApproved) {
+	if rec.Status != StatusPending && (p.status != StatusRevoked || rec.Status != StatusApproved) {
 		_ = tx.Rollback()
 		return ApprovalRecord{}, fmt.Errorf("%w: approval %q is %s", ErrNotPending, id, rec.Status)
 	}

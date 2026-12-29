@@ -2,11 +2,12 @@ package backup
 
 import (
 	"context"
-	"mssh/internal/storage"
 	"os"
 	"path/filepath"
 	"runtime"
 	"testing"
+
+	"mssh/internal/storage"
 )
 
 func TestModularBackup(t *testing.T) {
@@ -62,7 +63,11 @@ func TestSnapshotSpecialPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer st.Close()
+	defer func() {
+		if err := st.Close(); err != nil {
+			t.Errorf("close snapshot: %v", err)
+		}
+	}()
 	if value, err := st.GetKV(ctx, "greeting"); err != nil || string(value) != "original" {
 		t.Fatalf("snapshot: %s %v", value, err)
 	}

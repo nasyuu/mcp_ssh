@@ -1,9 +1,10 @@
 package repl
 
 import (
-	"mssh/internal/i18n"
 	"strings"
 	"testing"
+
+	"mssh/internal/i18n"
 )
 
 func TestPromptLanguage(t *testing.T) {
