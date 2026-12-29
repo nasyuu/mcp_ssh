@@ -602,6 +602,7 @@ Options:
 
 func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 	j := i + 1
+Options:
 	for j < len(ws) && !ws[j].expansion {
 		t := ws[j].text
 		if t == "--" {
@@ -614,7 +615,10 @@ func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 		if strings.HasPrefix(t, "--") {
 			name, _, hasVal := splitLong(t)
 			switch name {
-			case "rcfile", "init-file", "noprofile", "norc", "posix":
+			case "rcfile", "init-file":
+				// Only these long options take a separate value word.
+				// The boolean --noprofile/--norc/--posix flags must not
+				// swallow the following -c flag or script path.
 				j = longValue(ws, j, hasVal)
 			}
 			j++
@@ -630,7 +634,7 @@ func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 			case 'o', 'O':
 				j, _ = shortValue(ws, j, k, body)
 				j++
-				continue
+				continue Options
 			}
 		}
 		j++

@@ -132,7 +132,7 @@ func buildRules() map[string]cmdRule {
 		"update-initramfs", "mkinitramfs", "dracut", "hwclock", "depmod", "systemd-tmpfiles",
 		"update-alternatives", "openrc", "rc-service", "rc-update", "mkinitcpio", "iptables-restore",
 		"ip6tables-restore", "partx", "fio", "badblocks", "hdparm", "sdparm", "smartctl", "nvme",
-		"sg_format", "sg_dd", "diskutil", "fsck", "e2fsck", "tune2fs", "sgdisk", "virsh",
+		"sg_format", "sg_dd", "diskutil", "fsck", "e2fsck", "tune2fs", "virsh",
 		"ansible", "ansible-playbook", "ansible-pull", "puppet", "chef", "salt", "salt-call",
 		"terraform", "packer", "vagrant")
 	add(r, high(ReasonProcessControl), "pkill", "killall", "skill", "snice", "xkill")
