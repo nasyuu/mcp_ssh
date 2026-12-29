@@ -39,5 +39,5 @@
 |Q216 六客户端原生兼容|仅本机 MCP 配置生成（7 客户端）与协议/CLI 测试；Codex、内部 Agent 等原生完整核心场景未执行（NOT VERIFIED）|逐客户端固定版本复跑登录、查询、Capture、Diff、Pod 诊断、上传、重启、拒绝与恢复|
 |Q217–Q218 Agent 模型评测|未执行 ≥50 条自然语言用例及预设/输出模式/上下文消耗/调用次数对比（NOT VERIFIED）|固定模型/客户端/预设/Schema/Skills/夹具版本，按测试计划统计正确率、越权与泄露；区分模型/Skill/Schema/执行错误|
 |真实平台/环境|真实 Linux/Windows 原生运行、多 Shell、系统钥匙串、用户级服务注册、真实容器 daemon、真实 K8s/Helm/Kustomize 集群、正式签名私钥、在线发布服务器均 NOT VERIFIED|在对应隔离环境复跑 POC/验收套件并记录证据；签名与远程发布另获授权|
-|已知功能缺口|Q38/Q41 stdin/PTY 任务、Q92 容器/Pod 文件接口、Q103–Q105 容器持久 Shell/进程/挂载/网络、Q100/Q98 容器本地原生 API 与 K8s 发行版探测、SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力|按需求优先级补齐实现、测试与追踪后再提交独立验收；不在本报告中标记完成|
+|已知功能缺口|Q38/Q41 stdin/PTY 任务、Q92 容器/Pod 文件接口、Q103/Q105 容器持久 Shell/挂载与网络、Q100/Q98 容器本地原生 API 与 K8s 发行版探测、SCP/rsync/容器传输通道、一对多/多对一、多跳逐跳能力|按需求优先级补齐实现、测试与追踪后再提交独立验收；不在本报告中标记完成|
 |独立验收|14d 未开始，Q221/Q222/Q224 待独立验收 Agent 签收|按 `docs/reports/phase-14/README.md` 第 10 节复跑并更新 `docs/tasks/progress.md`|

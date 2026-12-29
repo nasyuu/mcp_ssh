@@ -26,6 +26,7 @@ case "$1 $2" in
   "ps --no-trunc") if [ "$3" = "--format" ]; then echo '{"ID":"abc","Names":"web","Image":"nginx:1.25","Command":"nginx","State":"running","Status":"Up 1 minute","Ports":"0.0.0.0:8080->80/tcp"}'; fi ;;
   "inspect web") echo '[{"Id":"abc","Name":"/web","Config":{"Image":"nginx:1.25","Env":["TOKEN=secret","APP_ENV=prod"],"Labels":{"app":"web"}},"State":{"Status":"running","Running":true}}]' ;;
   "stats --no-stream") echo '{"Name":"web","CPUPerc":"1.00%","MemUsage":"1MiB / 10MiB","MemPerc":"10%","NetIO":"1kB / 2kB","BlockIO":"0B / 0B","PIDs":"3"}' ;;
+  "top web") printf 'PID PPID USER STAT ELAPSED %%CPU %%MEM COMMAND\n1 0 root S 00:01 0.0 0.1 /bin/sh\n42 1 app R 00:00 1.5 2.0 worker --token=topsecret\n' ;;
   "logs --tail") echo "hello line" ;;
   exec*) echo "exec-ok" ;;
   "images --format") echo '{"ID":"sha256:x","Repository":"nginx","Tag":"1.25","Size":"1MB","Digest":"<none>"}' ;;
@@ -103,6 +104,20 @@ func TestContainersFacadeLocalRuntime(t *testing.T) {
 	}
 	if got, err := a.Containers().ContainerLogs(ctx, agent, "local", "", "web", 10, false, ""); err != nil || !strings.Contains(got, "hello line") {
 		t.Fatalf("logs = %q, %v", got, err)
+	}
+	pl, err := a.Containers().ContainerProcesses(ctx, agent, "local", "", "web", "")
+	if err != nil || len(pl.Processes) != 2 || pl.Processes[0].PID != 1 {
+		t.Fatalf("processes = %+v, %v", pl, err)
+	}
+	if strings.Contains(pl.Processes[1].Args, "topsecret") || !strings.Contains(pl.Processes[1].Args, "[REDACTED]") {
+		t.Fatalf("process args not redacted: %q", pl.Processes[1].Args)
+	}
+	series, err := a.Containers().ContainerStatsSeries(ctx, agent, "local", "", "web", 2, 0, "")
+	if err != nil || len(series.Samples) != 2 || series.Samples[0].CPUPerc != "1.00%" {
+		t.Fatalf("samples = %+v, %v", series, err)
+	}
+	if _, err := a.Containers().ContainerStatsSeries(ctx, agent, "local", "", "web", 61, 0, ""); errcode.Code(err) != errcode.CodeInvalidArgument {
+		t.Fatalf("oversized series should be invalid, got %v", err)
 	}
 	// privileged runs need an explicit container.privileged grant
 	_, err = a.Containers().ContainerRun(ctx, agent, "local", "", container.RunRequest{Name: "p", Image: "alpine", Privileged: true}, "")

@@ -45,6 +45,14 @@ func (s *API) containerExecute(ctx context.Context, who policy.ClientInfo, req w
 		var st container.Stats
 		st, err = c.ContainerStats(ctx, who, req.Host, req.Runtime, req.ID, req.ApprovalID)
 		resp.Stats = &st
+	case "container.processes":
+		var processes container.ProcessList
+		processes, err = c.ContainerProcesses(ctx, who, req.Host, req.Runtime, req.ID, req.ApprovalID)
+		resp.Processes = &processes
+	case "container.samples":
+		var series container.StatsSeries
+		series, err = c.ContainerStatsSeries(ctx, who, req.Host, req.Runtime, req.ID, req.Count, req.IntervalMS, req.ApprovalID)
+		resp.Samples = series.Samples
 	case "container.logs":
 		resp.Logs, err = c.ContainerLogs(ctx, who, req.Host, req.Runtime, req.ID, req.Tail, req.Timestamps, req.ApprovalID)
 	case "container.run":

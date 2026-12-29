@@ -4,10 +4,12 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"strings"
 	"sync"
+	"time"
 
 	"mssh/internal/connect"
 	"mssh/internal/container"
@@ -278,6 +280,49 @@ func (c *Containers) ContainerStats(ctx context.Context, client policy.ClientInf
 		return container.Stats{}, classifyContainerError(err)
 	}
 	return st, nil
+}
+
+// ContainerProcesses returns the process snapshot of a container through the
+// target runtime. Command lines are redacted before leaving the process.
+func (c *Containers) ContainerProcesses(ctx context.Context, client policy.ClientInfo, hostName, runtimeName, id string, approvalID string) (container.ProcessList, error) {
+	s, err := c.openRuntime(ctx, client, hostName, runtimeName, policy.ActionContainerRead, id, map[string]string{"operation": "processes"}, approvalID)
+	if err != nil {
+		return container.ProcessList{}, err
+	}
+	defer s.Close()
+	pl, err := s.client.Processes(ctx, id)
+	if err != nil {
+		return container.ProcessList{}, classifyContainerError(err)
+	}
+	for i := range pl.Processes {
+		pl.Processes[i].Args = c.a.Redactor().Text(pl.Processes[i].Args)
+	}
+	return pl, nil
+}
+
+// ContainerStatsSeries samples resource usage count times, waiting
+// intervalMS milliseconds between samples. Counts are bounded by
+// container.MaxStatsSamples.
+func (c *Containers) ContainerStatsSeries(ctx context.Context, client policy.ClientInfo, hostName, runtimeName, id string, count, intervalMS int, approvalID string) (container.StatsSeries, error) {
+	if count < 1 || count > container.MaxStatsSamples {
+		return container.StatsSeries{}, errcode.New(errcode.CodeInvalidArgument, fmt.Sprintf("sample count must be between 1 and %d", container.MaxStatsSamples))
+	}
+	if intervalMS < 0 {
+		return container.StatsSeries{}, errcode.New(errcode.CodeInvalidArgument, "sample interval must not be negative")
+	}
+	s, err := c.openRuntime(ctx, client, hostName, runtimeName, policy.ActionContainerRead, id, map[string]string{"operation": "stats.samples", "count": fmt.Sprintf("%d", count)}, approvalID)
+	if err != nil {
+		return container.StatsSeries{}, err
+	}
+	defer s.Close()
+	series, err := s.client.StatsSeries(ctx, id, count, time.Duration(intervalMS)*time.Millisecond)
+	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return series, err
+		}
+		return series, classifyContainerError(err)
+	}
+	return series, nil
 }
 
 // ContainerLogs returns redacted container logs.

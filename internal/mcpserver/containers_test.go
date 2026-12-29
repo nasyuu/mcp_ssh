@@ -43,6 +43,13 @@ func TestContainerToolFlattensRunAndDispatches(t *testing.T) {
 		t.Fatalf("request = %+v", f.containerReq)
 	}
 
+	// Sampling requests carry the bounded count and interval to the backend.
+	f.containerResp = wire.ContainerResponse{Samples: []container.Stats{{Container: "web", CPUPerc: "1.00%"}}}
+	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "container.samples", "host": "node", "id": "web", "count": 5, "interval_ms": 250})
+	if !res.OK || f.containerReq.Action != "container.samples" || f.containerReq.Count != 5 || f.containerReq.IntervalMS != 250 {
+		t.Fatalf("samples request = %+v, res %+v", f.containerReq, res)
+	}
+
 	// Backend errors surface with their code and the tool never silently succeeds.
 	f.containerErr = errcode.New(errcode.CodePermissionDenied, "denied by policy")
 	res, _ = h.callTool(t, "mssh_container", map[string]any{"action": "compose.up", "compose": map[string]any{"project": "app", "file": "/srv/app/compose.yaml"}})

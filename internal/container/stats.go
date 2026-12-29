@@ -3,10 +3,26 @@ package container
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
 )
+
+// MaxStatsSamples is the upper bound for one sampling series so a single
+// request cannot monopolise a target host (Q104).
+const MaxStatsSamples = 60
+
+// StatsSeries is a bounded sequence of resource samples for one container.
+// Every sample carries its own Missing list; Missing here is the union of
+// fields absent from at least one sample.
+type StatsSeries struct {
+	Container   string    `json:"container"`
+	IntervalMS  int       `json:"interval_ms"`
+	Samples     []Stats   `json:"samples"`
+	CollectedAt time.Time `json:"collected_at"`
+	Missing     []string  `json:"missing,omitempty"`
+}
 
 // Stats is a resource snapshot for a running container (Q104). Fields that the
 // runtime did not report are listed in Missing rather than defaulted silently.
@@ -74,6 +90,49 @@ func (c *Client) ContainerStats(ctx context.Context, id string) (Stats, error) {
 		st.Missing = append(st.Missing, "pids")
 	}
 	return st, nil
+}
+
+// StatsSeries takes count resource samples separated by interval. The count is
+// bounded by MaxStatsSamples and the wait between samples honours ctx.
+func (c *Client) StatsSeries(ctx context.Context, id string, count int, interval time.Duration) (StatsSeries, error) {
+	id = strings.TrimSpace(id)
+	if id == "" {
+		return StatsSeries{}, fmt.Errorf("container id is required")
+	}
+	if count < 1 || count > MaxStatsSamples {
+		return StatsSeries{}, fmt.Errorf("sample count must be between 1 and %d", MaxStatsSamples)
+	}
+	if interval < 0 {
+		return StatsSeries{}, fmt.Errorf("sample interval must not be negative")
+	}
+	series := StatsSeries{
+		Container: id, IntervalMS: int(interval / time.Millisecond),
+		Samples: make([]Stats, 0, count), CollectedAt: time.Now().UTC(),
+	}
+	seen := map[string]bool{}
+	for i := 0; i < count; i++ {
+		if i > 0 && interval > 0 {
+			timer := time.NewTimer(interval)
+			select {
+			case <-ctx.Done():
+				timer.Stop()
+				return series, ctx.Err()
+			case <-timer.C:
+			}
+		}
+		st, err := c.ContainerStats(ctx, id)
+		if err != nil {
+			return series, err
+		}
+		series.Samples = append(series.Samples, st)
+		for _, m := range st.Missing {
+			if !seen[m] {
+				seen[m] = true
+				series.Missing = append(series.Missing, m)
+			}
+		}
+	}
+	return series, nil
 }
 
 func emptyDash(s string) string {

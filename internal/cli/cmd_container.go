@@ -90,14 +90,34 @@ func (e *env) newContainerCmd() *cobra.Command {
 		c.Flags().BoolVar(&timestamps, "timestamps", false, "include timestamps")
 	})
 	_ = logs
+	var samples, intervalMS int
 	stats := add(&cobra.Command{Use: "stats <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+		if samples > 1 {
+			res, err := run(cmd, "container.samples", func(r *wire.ContainerRequest) {
+				r.ID, r.Count, r.IntervalMS = args[0], samples, intervalMS
+			})
+			if err != nil {
+				return err
+			}
+			return e.render(res.Samples)
+		}
 		res, err := run(cmd, "container.stats", func(r *wire.ContainerRequest) { r.ID = args[0] })
 		if err != nil {
 			return err
 		}
 		return e.render(res.Stats)
-	}})
+	}}, func(c *cobra.Command) {
+		c.Flags().IntVar(&samples, "samples", 1, "number of resource samples (container.samples when > 1)")
+		c.Flags().IntVar(&intervalMS, "interval-ms", 1000, "milliseconds between samples")
+	})
 	_ = stats
+	add(&cobra.Command{Use: "processes <id>", Aliases: []string{"top"}, Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
+		res, err := run(cmd, "container.processes", func(r *wire.ContainerRequest) { r.ID = args[0] })
+		if err != nil {
+			return err
+		}
+		return e.render(res.Processes)
+	}})
 	for _, verb := range []string{"start", "stop", "kill", "pause", "unpause", "restart", "remove"} {
 		v := verb
 		add(&cobra.Command{Use: v + " <id>", Args: cobra.ExactArgs(1), RunE: func(cmd *cobra.Command, args []string) error {

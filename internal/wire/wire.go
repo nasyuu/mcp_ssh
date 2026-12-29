@@ -599,6 +599,8 @@ type ContainerRequest struct {
 	Exec       *container.ExecOptions `json:"exec,omitempty"`
 	Compose    *container.ComposeFile `json:"compose,omitempty"`
 	Services   []string               `json:"services,omitempty"`
+	Count      int                    `json:"count,omitempty"`
+	IntervalMS int                    `json:"interval_ms,omitempty"`
 	ApprovalID string                 `json:"approval_id,omitempty"`
 }
 
@@ -608,6 +610,8 @@ type ContainerResponse struct {
 	Containers []container.Summary           `json:"containers,omitempty"`
 	Inspect    *container.Inspect            `json:"inspect,omitempty"`
 	Stats      *container.Stats              `json:"stats,omitempty"`
+	Processes  *container.ProcessList        `json:"processes,omitempty"`
+	Samples    []container.Stats             `json:"samples,omitempty"`
 	Logs       string                        `json:"logs,omitempty"`
 	ID         string                        `json:"id,omitempty"`
 	Exec       *container.ExecResult         `json:"exec,omitempty"`

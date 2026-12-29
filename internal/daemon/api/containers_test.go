@@ -24,6 +24,8 @@ case "$1 $2" in
   "compose version") echo "v2.24.0" ;;
   "ps --no-trunc") echo '{"ID":"abc","Names":"web","Image":"nginx:1.25","State":"running","Status":"Up"}' ;;
   "inspect web") echo '[{"Id":"abc","Name":"/web","Config":{"Image":"nginx:1.25","Env":["TOKEN=secret","APP_ENV=prod"]},"State":{"Status":"running","Running":true}}]' ;;
+  "stats --no-stream") echo '{"Name":"web","CPUPerc":"1.00%","MemUsage":"1MiB / 10MiB","MemPerc":"10%","NetIO":"1kB / 2kB","BlockIO":"0B / 0B","PIDs":"3"}' ;;
+  "top web") printf 'PID PPID USER STAT ELAPSED %%CPU %%MEM COMMAND\n1 0 root S 00:01 0.0 0.1 /bin/sh\n42 1 app R 00:00 1.5 2.0 worker --token=topsecret\n' ;;
   *) echo "" ;;
 esac
 `
@@ -68,6 +70,20 @@ func TestContainerRouteEndToEnd(t *testing.T) {
 	}
 	if insp.Inspect == nil || strings.Contains(strings.Join(insp.Inspect.Env, " "), "TOKEN=secret") {
 		t.Fatalf("inspect = %+v", insp.Inspect)
+	}
+	var proc wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.processes", Host: "local", ID: "web"}, &proc); err != nil {
+		t.Fatalf("container.processes: %v", err)
+	}
+	if proc.Processes == nil || len(proc.Processes.Processes) != 2 || strings.Contains(proc.Processes.Processes[1].Args, "topsecret") {
+		t.Fatalf("processes = %+v", proc.Processes)
+	}
+	var samples wire.ContainerResponse
+	if err := call(t, h.mcp, ctx, "container.execute", wire.ContainerRequest{Action: "container.samples", Host: "local", ID: "web", Count: 2}, &samples); err != nil {
+		t.Fatalf("container.samples: %v", err)
+	}
+	if len(samples.Samples) != 2 || samples.Samples[0].CPUPerc != "1.00%" {
+		t.Fatalf("samples = %+v", samples.Samples)
 	}
 
 	// Privileged container requests are denied unless explicitly granted.
