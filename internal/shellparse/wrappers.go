@@ -614,7 +614,10 @@ func takeShell(ws []wordInfo, i int) (nestedCmd, int) {
 		if strings.HasPrefix(t, "--") {
 			name, _, hasVal := splitLong(t)
 			switch name {
-			case "rcfile", "init-file", "noprofile", "norc", "posix":
+			case "rcfile", "init-file":
+				// Only these long options take a separate value word.
+				// The boolean --noprofile/--norc/--posix flags must not
+				// swallow the following -c flag or script path.
 				j = longValue(ws, j, hasVal)
 			}
 			j++
