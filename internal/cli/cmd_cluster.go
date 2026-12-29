@@ -88,10 +88,11 @@ func (e *env) newK8sCmd() *cobra.Command {
 	}
 	k.AddCommand(nsC)
 
-	var selector, fieldSelector string
+	var selector, fieldSelector, contToken string
 	var allNamespaces bool
+	var limit int
 	get := &cobra.Command{Use: "get <kind> [name...]", Short: "List or get resources", Args: cobra.MinimumNArgs(1), RunE: func(cmd *cobra.Command, args []string) error {
-		req := wire.ClusterRequest{Action: "get", ResourceKind: args[0], Selector: selector, FieldSelector: fieldSelector, AllNamespaces: allNamespaces}
+		req := wire.ClusterRequest{Action: "get", ResourceKind: args[0], Selector: selector, FieldSelector: fieldSelector, AllNamespaces: allNamespaces, Limit: limit, Continue: contToken}
 		if len(args) > 1 {
 			req.ResourceName = args[1]
 		}
@@ -108,6 +109,8 @@ func (e *env) newK8sCmd() *cobra.Command {
 	get.Flags().StringVar(&selector, "selector", "", "label selector")
 	get.Flags().StringVar(&fieldSelector, "field-selector", "", "field selector")
 	get.Flags().BoolVar(&allNamespaces, "all-namespaces", false, "all namespaces")
+	get.Flags().IntVar(&limit, "limit", 0, "maximum items per page")
+	get.Flags().StringVar(&contToken, "continue", "", "pagination continue token")
 	k.AddCommand(get)
 
 	desc := &cobra.Command{Use: "describe <kind> <name>", Args: cobra.ExactArgs(2), RunE: func(cmd *cobra.Command, args []string) error {

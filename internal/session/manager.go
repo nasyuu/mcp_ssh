@@ -424,8 +424,10 @@ func (m *Manager) remove(s *Session) {
 
 // setup opens the shell, applies tmux and runs the login steps.
 func (s *Session) setup(ctx context.Context, req OpenRequest) error {
-	if err := CheckTMUX(s.tmuxMode, firstNonEmpty(req.TmuxPath, s.m.opts.TmuxPath)); err != nil {
-		return err
+	if tmuxPath := firstNonEmpty(req.TmuxPath, s.m.opts.TmuxPath); tmuxPath != "" {
+		if err := CheckTMUX(s.tmuxMode, tmuxPath); err != nil {
+			return err
+		}
 	}
 	holder, tmuxSession, err := s.openShell(ctx)
 	if err != nil {

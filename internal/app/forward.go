@@ -329,7 +329,7 @@ func (f *Forward) openKubernetes(ctx context.Context, client policy.ClientInfo, 
 	if err != nil {
 		return nil, err
 	}
-	stop, err := f.startPortForward(ctx, client, hostName, isLocal, req.Kubeconfig, req.Context, namespace, pod.Name, localPort, req.Port)
+	dialer, stop, err := f.startPortForward(ctx, client, hostName, isLocal, req.Kubeconfig, req.Context, namespace, pod.Name, localPort, req.Port)
 	if err != nil {
 		return nil, err
 	}
@@ -341,9 +341,6 @@ func (f *Forward) openKubernetes(ctx context.Context, client policy.ClientInfo, 
 			stop()
 			f.forgetOwner(tunnelID)
 		},
-	}
-	dialer := func(dctx context.Context, network, addr string) (net.Conn, error) {
-		return (&net.Dialer{}).DialContext(dctx, network, addr)
 	}
 	info, err := f.mgr.Open(ctx, dialer, nil, freq)
 	if err != nil {
@@ -370,7 +367,7 @@ func freeLoopbackPort() (int, error) {
 // startPortForward launches kubectl port-forward locally or on the target
 // host and waits until it reports that forwarding is active. The returned
 // stop function terminates it.
-func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo, hostName string, isLocal bool, kubeconfig, kubecontext, namespace, pod string, localPort, remotePort int) (func(), error) {
+func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo, hostName string, isLocal bool, kubeconfig, kubecontext, namespace, pod string, localPort, remotePort int) (forward.Dialer, func(), error) {
 	argv := []string{"kubectl"}
 	if kubeconfig != "" {
 		argv = append(argv, "--kubeconfig", kubeconfig)
@@ -378,20 +375,20 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 	if kubecontext != "" {
 		argv = append(argv, "--context", kubecontext)
 	}
-	argv = append(argv, "-n", namespace, "port-forward", "pod/"+pod, fmt.Sprintf("127.0.0.1:%d:%d", localPort, remotePort), "--address", "127.0.0.1")
+	argv = append(argv, "-n", namespace, "port-forward", "pod/"+pod, fmt.Sprintf("%d:%d", localPort, remotePort), "--address", "127.0.0.1")
 	pctx, cancel := context.WithCancel(context.Background())
 	if isLocal {
 		cmd := exec.CommandContext(pctx, argv[0], argv[1:]...)
 		stdout, err := cmd.StdoutPipe()
 		if err != nil {
 			cancel()
-			return nil, errcode.Wrap(errcode.CodeUnavailable, "kubectl port-forward failed", err)
+			return nil, nil, errcode.Wrap(errcode.CodeUnavailable, "kubectl port-forward failed", err)
 		}
 		var stderr bytes.Buffer
 		cmd.Stderr = &stderr
 		if err := cmd.Start(); err != nil {
 			cancel()
-			return nil, errcode.Wrap(errcode.CodeCapabilityUnavailable, "cannot start kubectl port-forward", err)
+			return nil, nil, errcode.Wrap(errcode.CodeCapabilityUnavailable, "cannot start kubectl port-forward", err)
 		}
 		ready := make(chan error, 1)
 		go scanForwardReady(stdout, ready)
@@ -403,21 +400,21 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 				cancel()
 				_ = cmd.Process.Kill()
 				<-done
-				return nil, errcode.New(errcode.CodeUnavailable, fmt.Sprintf("kubectl port-forward did not start: %s", strings.TrimSpace(stderr.String())))
+				return nil, nil, errcode.New(errcode.CodeUnavailable, fmt.Sprintf("kubectl port-forward did not start: %s", strings.TrimSpace(stderr.String())))
 			}
 		case <-done:
 			cancel()
-			return nil, errcode.New(errcode.CodeUnavailable, fmt.Sprintf("kubectl port-forward exited: %s", strings.TrimSpace(stderr.String())))
+			return nil, nil, errcode.New(errcode.CodeUnavailable, fmt.Sprintf("kubectl port-forward exited: %s", strings.TrimSpace(stderr.String())))
 		case <-time.After(15 * time.Second):
 			cancel()
 			_ = cmd.Process.Kill()
 			<-done
-			return nil, errcode.New(errcode.CodeCommandTimeout, "kubectl port-forward did not become ready")
+			return nil, nil, errcode.New(errcode.CodeCommandTimeout, "kubectl port-forward did not become ready")
 		case <-ctx.Done():
 			cancel()
 			_ = cmd.Process.Kill()
 			<-done
-			return nil, ctx.Err()
+			return nil, nil, ctx.Err()
 		}
 		var once sync.Once
 		stop := func() {
@@ -430,12 +427,15 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 				}
 			})
 		}
-		return stop, nil
+		localDialer := func(dctx context.Context, network, addr string) (net.Conn, error) {
+			return (&net.Dialer{}).DialContext(dctx, network, addr)
+		}
+		return localDialer, stop, nil
 	}
 	conn, err := f.a.Connect().Dial(ctx, hostName, host.Call{}, client)
 	if err != nil {
 		cancel()
-		return nil, err
+		return nil, nil, err
 	}
 	pr, pw := io.Pipe()
 	proc, err := conn.StartExec(pctx, container.Quote(argv), nil, sshx.WithStream(pw), sshx.WithMaxOutputBytes(64*1024))
@@ -444,7 +444,7 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 		_ = pw.Close()
 		_ = pr.Close()
 		_ = conn.Release()
-		return nil, err
+		return nil, nil, err
 	}
 	ready := make(chan error, 1)
 	go scanForwardReady(pr, ready)
@@ -456,22 +456,22 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 			cancel()
 			proc.Stop(2 * time.Second)
 			_ = conn.Release()
-			return nil, errcode.New(errcode.CodeUnavailable, "kubectl port-forward did not start")
+			return nil, nil, errcode.New(errcode.CodeUnavailable, "kubectl port-forward did not start")
 		}
 	case <-done:
 		cancel()
 		_ = conn.Release()
-		return nil, errcode.New(errcode.CodeUnavailable, "kubectl port-forward exited")
+		return nil, nil, errcode.New(errcode.CodeUnavailable, "kubectl port-forward exited")
 	case <-time.After(15 * time.Second):
 		cancel()
 		proc.Stop(2 * time.Second)
 		_ = conn.Release()
-		return nil, errcode.New(errcode.CodeCommandTimeout, "kubectl port-forward did not become ready")
+		return nil, nil, errcode.New(errcode.CodeCommandTimeout, "kubectl port-forward did not become ready")
 	case <-ctx.Done():
 		cancel()
 		proc.Stop(2 * time.Second)
 		_ = conn.Release()
-		return nil, ctx.Err()
+		return nil, nil, ctx.Err()
 	}
 	var once sync.Once
 	stop := func() {
@@ -483,7 +483,10 @@ func (f *Forward) startPortForward(ctx context.Context, client policy.ClientInfo
 			_ = conn.Release()
 		})
 	}
-	return stop, nil
+	remoteDialer := func(_ context.Context, _, addr string) (net.Conn, error) {
+		return conn.Conn.DialTCP(addr)
+	}
+	return remoteDialer, stop, nil
 }
 
 func scanForwardReady(r io.Reader, ready chan<- error) {

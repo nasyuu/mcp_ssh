@@ -990,9 +990,6 @@ func (s *Server) toolTask(ctx context.Context, args map[string]json.RawMessage) 
 		}
 		info, _ := s.backend.TaskGet(ctx, in.TaskID)
 		text := string(out.Bytes)
-		if in.Action == "follow" && !out.Done {
-			text = ""
-		}
 		meta := map[string]any{"cursor": out.NextCursor, "truncated": out.Truncated, "done": out.Done}
 		if info != nil {
 			meta["status"] = info.Status

@@ -589,11 +589,11 @@ func TestExecTaskFlow(t *testing.T) {
 	if !r.OK {
 		t.Fatalf("wait = %+v", r)
 	}
-	// a running task's follow call hides text until the task is finished
+	// a running task's follow call streams incremental text without dropping bytes
 	h.f.out = wire.TaskOutput{Bytes: []byte("partial"), NextCursor: 7, Done: false}
 	r, _ = h.call("mssh_task", map[string]any{"action": "follow", "task_id": "t-1"})
 	decodeData(t, r, &out)
-	if out.Output != "" || r.Meta["done"] != false {
+	if out.Output != "partial" || r.Meta["done"] != false || r.Meta["cursor"].(float64) != 7 {
 		t.Fatalf("follow of a running task = %+v / %+v", out, r.Meta)
 	}
 	r, _ = h.call("mssh_task", map[string]any{"action": "list"})
