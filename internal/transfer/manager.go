@@ -63,6 +63,11 @@ func Owner(ctx context.Context) string { id, _ := ctx.Value(ownerKey{}).(string)
 // OwnedBy limits IPC access to the original registration.
 func (j Job) OwnedBy(ctx context.Context) bool { return j.owner != "" && j.owner == Owner(ctx) }
 
+// OwnerID returns the authenticated registration ID recorded when the job was
+// submitted. It exists for server-side views (such as the generic task query)
+// and is never serialised into a client payload.
+func (j Job) OwnerID() string { return j.owner }
+
 // JobSpec describes one asynchronous transfer.
 type JobSpec struct {
 	// Cleanup removes only the private partial after cancellation, never on pause.

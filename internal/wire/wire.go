@@ -143,6 +143,27 @@ type TaskInfo struct {
 	OutputBytes int64      `json:"output_bytes"`
 	Detached    bool       `json:"detached"`
 	CompletedBy string     `json:"completed_by,omitempty"`
+	// Progress is present for tasks that report measurable byte progress,
+	// currently asynchronous transfers (Q88).
+	Progress *TaskProgress `json:"progress,omitempty"`
+}
+
+// TaskProgress is the unified progress view for long-running tasks. Transfer
+// jobs fill Kind, Label, Source and Destination; other backends may leave
+// them empty.
+type TaskProgress struct {
+	Kind        string  `json:"kind,omitempty"`
+	Label       string  `json:"label,omitempty"`
+	Source      string  `json:"source,omitempty"`
+	Destination string  `json:"destination,omitempty"`
+	Bytes       int64   `json:"bytes"`
+	Total       int64   `json:"total"`
+	Percent     float64 `json:"percent"`
+	SpeedBPS    float64 `json:"speed_bps"`
+	ETASeconds  int64   `json:"eta_seconds"`
+	SHA256      string  `json:"sha256,omitempty"`
+	Resumable   bool    `json:"resumable"`
+	Pausable    bool    `json:"pausable"`
 }
 
 // ExecRequest runs a command. Session and Target are mutually exclusive;

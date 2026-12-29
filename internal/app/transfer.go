@@ -147,6 +147,23 @@ func (a *App) CancelTransferJob(id string) (transfer.Job, error) {
 	return job, nil
 }
 
+// WaitTransferJob blocks until the job stops at a terminal or paused state,
+// the context ends, or the job does not exist. Context errors are preserved
+// so a bounded generic task wait can tell a timeout from a job failure.
+func (a *App) WaitTransferJob(ctx context.Context, id string) (transfer.Job, error) {
+	if a.jobs == nil {
+		return transfer.Job{}, errcode.New(errcode.CodeUnavailable, "transfer jobs are not available")
+	}
+	job, err := a.jobs.Wait(ctx, id)
+	if err == nil {
+		return job, nil
+	}
+	if errors.Is(err, context.DeadlineExceeded) || errors.Is(err, context.Canceled) {
+		return job, err
+	}
+	return transfer.Job{}, classifyJobError(err)
+}
+
 func classifyJobError(err error) error {
 	if errors.Is(err, transfer.ErrJobNotFound) {
 		return errcode.Wrap(errcode.CodeNotFound, "transfer job not found", err)
