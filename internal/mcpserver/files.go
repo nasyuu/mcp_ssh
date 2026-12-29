@@ -124,8 +124,8 @@ type fileToolArgs struct {
 	ApprovalID     string                `json:"approval_id"`
 }
 
-func validSessionTarget(t wire.FileTarget, read bool) bool {
-	return t.Session != "" && strings.TrimSpace(t.Session) == t.Session && strings.TrimSpace(t.Host) != "" && t.Host != "local" && t.Host != "localhost" && t.Port == 0 && (read || t.User == "") && t.Container == "" && t.Pod == ""
+func validSessionTarget(t wire.FileTarget, allowUser bool) bool {
+	return t.Session != "" && strings.TrimSpace(t.Session) == t.Session && strings.TrimSpace(t.Host) != "" && t.Host != "local" && t.Host != "localhost" && t.Port == 0 && (allowUser || t.User == "") && t.Container == "" && t.Pod == ""
 }
 
 func (s *Server) toolFile(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {

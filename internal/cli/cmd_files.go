@@ -457,8 +457,11 @@ func (e *env) addTransferCommands(root *cobra.Command) {
 	root.AddCommand(e.newFileDiffCmd(&user, &port, &ctx))
 }
 
-func validateFileSession(t wire.FileTarget, preview bool) error {
-	if t.Session == "" || strings.TrimSpace(t.Session) != t.Session || t.Host == "" || t.Host == "local" || t.Host == "localhost" || t.Port != 0 || (!preview && t.User != "") || t.Pod != "" || t.Container != "" {
+// validateFileSession accepts a session target without overrides. allowUser
+// is set for read/edit/structured-edit and transfers, where naming the
+// verified switched-layer user is meaningful; list/stat/search keep it empty.
+func validateFileSession(t wire.FileTarget, allowUser bool) error {
+	if t.Session == "" || strings.TrimSpace(t.Session) != t.Session || t.Host == "" || t.Host == "local" || t.Host == "localhost" || t.Port != 0 || (!allowUser && t.User != "") || t.Pod != "" || t.Container != "" {
 		return errcode.New(errcode.CodeInvalidArgument, "session requires a nonempty ID and a registered remote host without overrides")
 	}
 	return nil
@@ -507,12 +510,12 @@ func (f *transferFlags) bindSessions(cmd *cobra.Command) {
 	cmd.PreRunE = func(_ *cobra.Command, args []string) error {
 		req := f.copyRequest(args[0], args[1])
 		if src != "" && flags.Changed(src) {
-			if err := validateFileSession(req.Source, false); err != nil {
+			if err := validateFileSession(req.Source, true); err != nil {
 				return err
 			}
 		}
 		if dst != "" && flags.Changed(dst) {
-			return validateFileSession(req.Destination, false)
+			return validateFileSession(req.Destination, true)
 		}
 		return nil
 	}

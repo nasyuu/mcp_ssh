@@ -126,8 +126,8 @@ func (t Target) checkSession(supported bool) error {
 	if t.Session == "" {
 		return nil
 	}
-	if t.local() || strings.TrimSpace(t.Session) != t.Session || t.User != "" || t.Port != 0 {
-		return errcode.New(errcode.CodeInvalidArgument, "a session target requires a remote host and cannot override user or port")
+	if t.local() || strings.TrimSpace(t.Session) != t.Session || t.Port != 0 {
+		return errcode.New(errcode.CodeInvalidArgument, "a session target requires a remote host and cannot override port")
 	}
 	if supported && t.Container == "" && t.Pod == "" {
 		return nil
@@ -181,6 +181,9 @@ func (f *Files) authorize(ctx context.Context, client policy.ClientInfo, action 
 
 // openSession uses the original login connection and a lease-bound channel.
 func (f *Files) openSession(ctx context.Context, client policy.ClientInfo, t Target, action, op, approvalID string, fn func(files.FS, string) error) error {
+	if t.User != "" {
+		return f.openLayerSession(ctx, client, t, action, op, approvalID, fn)
+	}
 	if strings.TrimSpace(t.Path) == "" {
 		return errcode.ErrInvalidArgument
 	}
