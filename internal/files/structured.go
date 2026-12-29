@@ -741,7 +741,9 @@ func parseXMLDocument(data []byte) ([]*xmlNode, error) {
 	var top []*xmlNode
 	var stack []*xmlNode
 	for {
-		tok, err := dec.Token()
+		// RawToken keeps namespace prefixes unresolved so elements and
+		// attributes can be rendered back with their original prefixes.
+		tok, err := dec.RawToken()
 		if err != nil {
 			if errors.Is(err, io.EOF) {
 				break
@@ -759,7 +761,7 @@ func parseXMLDocument(data []byte) ([]*xmlNode, error) {
 			}
 			stack = append(stack, n)
 		case xml.EndElement:
-			if len(stack) == 0 {
+			if len(stack) == 0 || stack[len(stack)-1].name != t.Name {
 				return nil, fmt.Errorf("unexpected end element %s", t.Name.Local)
 			}
 			stack = stack[:len(stack)-1]
@@ -820,14 +822,11 @@ func renderXMLNode(buf *bytes.Buffer, n *xmlNode) {
 		_ = xml.EscapeText(buf, []byte(n.text))
 	case "element":
 		buf.WriteByte('<')
-		buf.WriteString(n.name.Local)
 		if n.name.Space != "" {
-			buf.WriteString(` xmlns="` + escapeAttr(n.name.Space) + `"`)
+			buf.WriteString(n.name.Space + ":")
 		}
+		buf.WriteString(n.name.Local)
 		for _, a := range n.attrs {
-			if a.Name.Space == "xmlns" && a.Name.Local == n.name.Space {
-				continue
-			}
 			buf.WriteByte(' ')
 			if a.Name.Space != "" {
 				buf.WriteString(a.Name.Space + ":")
@@ -842,7 +841,11 @@ func renderXMLNode(buf *bytes.Buffer, n *xmlNode) {
 		for _, c := range n.children {
 			renderXMLNode(buf, c)
 		}
-		buf.WriteString("</" + n.name.Local + ">")
+		buf.WriteString("</")
+		if n.name.Space != "" {
+			buf.WriteString(n.name.Space + ":")
+		}
+		buf.WriteString(n.name.Local + ">")
 	}
 }
 
