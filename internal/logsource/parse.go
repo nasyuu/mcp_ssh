@@ -49,12 +49,17 @@ type ParseOptions struct {
 const (
 	defaultMaxEventLines = 500
 	defaultMaxEventBytes = 256 * 1024
-	maxLineBytes         = 1024 * 1024
+	// MaxLineBytes bounds the memory used for one physical log line. Longer
+	// lines are cut to this size and their events are marked Truncated.
+	MaxLineBytes = 1024 * 1024
+	// MaxRangeBytes bounds one range or decompressed window read.
+	MaxRangeBytes = 4 * 1024 * 1024
 )
 
 type scanLine struct {
-	n    int
-	text string
+	n         int
+	text      string
+	truncated bool
 }
 
 // Parse decodes r into events. Failures keep the original raw text as an
@@ -137,33 +142,45 @@ func readLines(r io.Reader, firstLine int) ([]scanLine, error) {
 	n := firstLine
 	for {
 		var sb strings.Builder
-		truncated := false
+		sawAny := false
+		// Keep at most the content limit plus CR/LF so that an exactly
+		// MaxLineBytes line is not reported as truncated while a longer one
+		// never allocates more than a small constant beyond the bound.
+		const rawLimit = MaxLineBytes + 2
 		for {
-			frag, err := br.ReadString('\n')
-			if sb.Len()+len(frag) <= maxLineBytes {
-				sb.WriteString(frag)
-			} else if !truncated {
-				remain := maxLineBytes - sb.Len()
-				if remain > 0 {
-					sb.WriteString(frag[:remain])
+			frag, err := br.ReadSlice('\n')
+			if len(frag) > 0 {
+				sawAny = true
+				if remain := rawLimit - sb.Len(); remain > 0 {
+					if len(frag) > remain {
+						frag = frag[:remain]
+					}
+					_, _ = sb.Write(frag)
 				}
-				truncated = true
 			}
 			if err == nil {
 				break
+			}
+			if err == bufio.ErrBufferFull {
+				continue
 			}
 			if err == io.EOF {
 				break
 			}
 			return nil, fmt.Errorf("logsource: read: %w", err)
 		}
-		text := sb.String()
-		if sb.Len() == 0 {
+		if !sawAny {
 			break
 		}
+		text := sb.String()
 		text = strings.TrimSuffix(text, "\n")
 		text = strings.TrimSuffix(text, "\r")
-		out = append(out, scanLine{n: n, text: text})
+		truncated := false
+		if len(text) > MaxLineBytes {
+			text = text[:MaxLineBytes]
+			truncated = true
+		}
+		out = append(out, scanLine{n: n, text: text, truncated: truncated})
 		n++
 	}
 	return out, nil
@@ -325,6 +342,9 @@ func (p *parser) parseLines(lines []scanLine, fn lineParser, detectLevel bool) (
 		if detectLevel && ev.Level == "" {
 			ev.Level = levelFromText(ev.Raw)
 		}
+		if l.truncated {
+			ev.Truncated = true
+		}
 		out = append(out, ev)
 	}
 	return out, nil
@@ -363,7 +383,11 @@ func (p *parser) parseJSONL(lines []scanLine) ([]Event, error) {
 		}
 		var m map[string]any
 		if err := json.Unmarshal([]byte(t), &m); err != nil {
-			out = append(out, p.eventFromEntry(p.rawEntry(l)))
+			ev := p.eventFromEntry(p.rawEntry(l))
+			if l.truncated {
+				ev.Truncated = true
+			}
+			out = append(out, ev)
 			continue
 		}
 		e := Entry{Source: p.opts.Source, File: p.opts.File, Line: l.n, Raw: l.text, Fields: m, Parsed: true, TimeConfidence: TimeNone}
@@ -400,7 +424,11 @@ func (p *parser) parseJSONL(lines []scanLine) ([]Event, error) {
 		if e.Level == "" {
 			e.Level = levelFromText(e.Message)
 		}
-		out = append(out, p.eventFromEntry(e))
+		ev := p.eventFromEntry(e)
+		if l.truncated {
+			ev.Truncated = true
+		}
+		out = append(out, ev)
 	}
 	return out, nil
 }
@@ -606,7 +634,11 @@ func (p *parser) parseMultiline(lines []scanLine, start lineParser, cont func(st
 		isCont := cont != nil && cont(l.text) && cur >= 0 && !p.opts.NoMultiline
 		if !isCont {
 			if entry, ok := start(l); ok {
-				out = append(out, p.eventFromEntry(entry))
+				ev := p.eventFromEntry(entry)
+				if l.truncated {
+					ev.Truncated = true
+				}
+				out = append(out, ev)
 				cur = len(out) - 1
 				curLines = 1
 				curBytes = len(l.text)
@@ -631,6 +663,9 @@ func (p *parser) parseMultiline(lines []scanLine, start lineParser, cont func(st
 			ev.Lines = append(ev.Lines, e)
 			ev.Raw += "\n" + l.text
 			ev.EndLine = l.n
+			if l.truncated {
+				ev.Truncated = true
+			}
 			if ev.Level == "" {
 				if lv := levelFromText(l.text); lv != "" {
 					ev.Level = lv
@@ -642,6 +677,9 @@ func (p *parser) parseMultiline(lines []scanLine, start lineParser, cont func(st
 		}
 		// Not a continuation and not a valid start: raw event of its own.
 		ev := p.eventFromEntry(p.rawEntry(l))
+		if l.truncated {
+			ev.Truncated = true
+		}
 		out = append(out, ev)
 		cur = len(out) - 1
 		curLines = 1

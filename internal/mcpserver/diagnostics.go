@@ -26,6 +26,13 @@ func diagnosticCatalog(c map[string]toolDef) {
 			Prop("sources", "array", "log sources: objects with name, kind, path, format, timezone, command, system, container, namespace, pod").
 			Prop("filter", "object", "filter: keywords, regex, levels, exclude, json_fields, line_from, line_to, from, to, relative, last").
 			Prop("max_events", "integer", "cap on returned events").
+			Prop("mode", "string", "query: event (default) or line granularity", "event", "line").
+			Prop("context", "integer", "query: events or lines of context around each match").
+			Prop("before", "integer", "query: events or lines of context before each match").
+			Prop("after", "integer", "query: events or lines of context after each match").
+			Prop("page_size", "integer", "query: matches per page; use with cursor").
+			Prop("cursor", "integer", "query: next_cursor from the previous page").
+			Prop("max_bytes", "integer", "query: maximum retained text bytes per response").
 			Prop("watch_id", "string", "watch identifier returned by watch").
 			Prop("since_seq", "integer", "events: return events after this sequence").
 			Prop("limit", "integer", "events: maximum number of events").
@@ -84,6 +91,13 @@ type logToolArgs struct {
 	Sources             []logsource.Source     `json:"sources"`
 	Filter              logsource.Filter       `json:"filter"`
 	MaxEvents           int                    `json:"max_events"`
+	Mode                string                 `json:"mode"`
+	Context             int                    `json:"context"`
+	Before              int                    `json:"before"`
+	After               int                    `json:"after"`
+	PageSize            int                    `json:"page_size"`
+	Cursor              uint64                 `json:"cursor"`
+	MaxBytes            int                    `json:"max_bytes"`
 	WatchID             string                 `json:"watch_id"`
 	SinceSeq            uint64                 `json:"since_seq"`
 	Limit               int                    `json:"limit"`
@@ -109,11 +123,18 @@ func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (
 			Profile:   a.Profile,
 			Filter:    a.Filter,
 			MaxEvents: a.MaxEvents,
+			Mode:      a.Mode,
+			Context:   a.Context,
+			Before:    a.Before,
+			After:     a.After,
+			PageSize:  a.PageSize,
+			Cursor:    a.Cursor,
+			MaxBytes:  a.MaxBytes,
 		})
 		if err != nil {
 			return nil, nil, err
 		}
-		return res, map[string]any{"events": len(res.Events), "truncated": res.Truncated}, nil
+		return res, map[string]any{"events": len(res.Events), "truncated": res.Truncated, "has_more": res.HasMore, "next_cursor": res.NextCursor}, nil
 	}
 	action := a.Action
 	watchID := a.WatchID

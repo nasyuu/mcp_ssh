@@ -165,6 +165,9 @@ func (r *execRunner) Exec(ctx context.Context, command string) ([]byte, error) {
 	if res.ExitCode != nil && *res.ExitCode != 0 {
 		return nil, errcode.New(errcode.CodeConnectionFailed, fmt.Sprintf("log command exited with code %d: %s", *res.ExitCode, strings.TrimSpace(res.Stderr)))
 	}
+	if res.StdoutTruncated {
+		return nil, errcode.New(errcode.CodeConnectionFailed, "log command output exceeded the transfer limit; retry with a narrower log range")
+	}
 	return []byte(res.Stdout), nil
 }
 
@@ -348,42 +351,14 @@ func logProfileToLogsource(p config.LogProfile) logsource.Profile {
 }
 
 func (d *Diagnostics) querySources(ctx context.Context, runner *execRunner, _ string, sources []logsource.Source, filter logsource.Filter, maxEvents int) ([]logsource.Event, []string, bool, error) {
-	opener := logsource.CommandOpener{Runner: runner}
-	var all []logsource.Event
-	names := make([]string, 0, len(sources))
-	for _, src := range sources {
-		names = append(names, src.Name)
-		rc, err := opener.Open(ctx, src)
-		if err != nil {
-			return nil, names, false, errcode.Wrap(errcode.CodeConnectionFailed, "open log source "+src.Name, err)
-		}
-		opts := src.ParseOptions()
-		if opts.Source == "" {
-			opts.Source = src.Name
-		}
-		opts.Reference = d.a.now()
-		evs, perr := logsource.Parse(rc, opts)
-		_ = rc.Close()
-		if perr != nil {
-			return nil, names, false, errcode.Wrap(errcode.CodeInternal, "parse log source "+src.Name, perr)
-		}
-		for i := range evs {
-			if evs[i].Source == "" {
-				evs[i].Source = src.Name
-			}
-		}
-		all = append(all, evs...)
+	opts := logsource.QueryOptions{MaxEvents: maxEvents, MaxBytes: logsource.MaxQueryBytes}
+	if maxEvents == 0 {
+		// Diagnosis keeps its full-scan intent but remains bounded by the
+		// engine's hard limits and reports truncation explicitly.
+		opts.PageSize = logsource.MaxQueryEvents
 	}
-	filter.Now = d.a.now()
-	filtered, ferr := logsource.FilterEvents(all, filter)
-	if ferr != nil {
-		return nil, names, false, errcode.Wrap(errcode.CodeInvalidArgument, "invalid log filter", ferr)
-	}
-	if maxEvents > 0 && len(filtered) > maxEvents {
-		filtered = filtered[len(filtered)-maxEvents:]
-		return filtered, names, true, nil
-	}
-	return filtered, names, false, nil
+	res, names, err := d.querySourcesPage(ctx, runner, sources, filter, opts)
+	return res.Events, names, res.Truncated, err
 }
 
 // LogQuery reads historical logs from a host (Q58–Q62).
@@ -406,11 +381,21 @@ func (d *Diagnostics) LogQuery(ctx context.Context, client policy.ClientInfo, re
 	}
 	defer release()
 	runner := &execRunner{conn: conn}
-	events, names, truncated, err := d.querySources(ctx, runner, target.Name, sources, req.Filter, req.MaxEvents)
+	opts := logsource.QueryOptions{
+		Mode:      req.Mode,
+		Context:   req.Context,
+		Before:    req.Before,
+		After:     req.After,
+		PageSize:  req.PageSize,
+		Cursor:    req.Cursor,
+		MaxEvents: req.MaxEvents,
+		MaxBytes:  req.MaxBytes,
+	}
+	res, names, err := d.querySourcesPage(ctx, runner, sources, req.Filter, opts)
 	if err != nil {
 		return nil, err
 	}
-	return &wire.LogQueryResult{Host: target.Name, Sources: names, Events: events, Truncated: truncated}, nil
+	return &wire.LogQueryResult{Host: target.Name, Sources: names, Events: res.Events, Truncated: res.Truncated, NextCursor: res.NextCursor, HasMore: res.HasMore}, nil
 }
 
 // --- live log watch ------------------------------------------------------
@@ -873,13 +858,14 @@ func (d *Diagnostics) Diagnose(ctx context.Context, client policy.ClientInfo, re
 				return nil, err
 			}
 			runner := &execRunner{conn: conn}
-			evs, names, _, qerr := d.querySources(ctx, runner, target.Name, sources, req.Filter, req.MaxEvents)
+			evs, names, truncated, qerr := d.querySources(ctx, runner, target.Name, sources, req.Filter, req.MaxEvents)
 			release()
 			if qerr != nil {
 				return nil, qerr
 			}
 			events = evs
 			result.Sources = names
+			result.Truncated = truncated
 		}
 	}
 	if !req.SkipInspect && len(req.Sources) == 0 && req.Profile == "" {
@@ -933,6 +919,16 @@ func (o remoteOpener) ReadRange(ctx context.Context, src logsource.Source, off i
 		return nil, io.ErrUnexpectedEOF
 	}
 	return []byte(result.Stdout[padding : padding+size]), nil
+}
+
+// ReadArchiveRange reads a bounded range of a compressed archive's
+// decompressed content through the remote command opener (Q58, Q75).
+func (o remoteOpener) ReadArchiveRange(ctx context.Context, src logsource.Source, off int64, size int) ([]byte, error) {
+	if off < 0 || size <= 0 || size > logsource.MaxRangeBytes || !isWatchFile(src.Kind) || !logsource.IsCompressedSource(src) {
+		return nil, errcode.New(errcode.CodeInvalidArgument, "invalid log archive range")
+	}
+	src.Compressed = true
+	return (logsource.CommandOpener{Runner: o.runner}).ReadArchiveRange(ctx, src, off, size)
 }
 
 func isWatchFile(kind string) bool { return kind == "" || kind == "file" || kind == "rotated" }
