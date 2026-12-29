@@ -231,3 +231,17 @@ mssh credential list
 ```
 
 这里的 user 必须与已验证的当前用户一致。读取需要控制租约并重新按当前身份授权，需要审批时通过顶层 `approval_id` 携带批准记录。只允许已配置范围内的规范绝对路径，不接受符号链接。文件大小上限取 256 KiB 和配置读取上限中的较小值。远端需支持 sh、whoami、hostname、readlink -f、wc、head -c 和 base64。预览结果仅返回给调用方，终端订阅与回放不收录探测响应。切层后的编辑和传输尚未开放。
+
+### CLI 会话文件操作
+
+先确保同一个 CLI 客户端持有对应会话的控制租约。替换下列示例中的会话 ID 和主机名。
+
+```sh
+mssh file read lab:/var/log/app.log --session SESSION_ID --mode tail --lines 20
+mssh file read lab:/var/log/app.log --session SESSION_ID --user appuser --approval APPROVAL_ID
+mssh upload ./input.txt lab:/tmp/input.txt --session SESSION_ID --async
+mssh download lab:/tmp/input.txt ./copy.txt --session SESSION_ID
+mssh transfer copy lab:/tmp/input.txt sink:/tmp/copy.txt --source-session SOURCE_ID --destination-session DEST_ID --async
+```
+
+首层会话的 `file list`、`stat`、`search`、`edit`、`structured-edit` 也支持 `--session`。切换用户后只开放 `file read`，同时提供 `--user` 用于核对身份。首次提交可省略 `--approval`，按返回的审批流程处理。

@@ -23,12 +23,13 @@ func splitFileTarget(arg, user string, port int) wire.FileTarget {
 
 func (e *env) newFileCmd() *cobra.Command {
 	c := &cobra.Command{Use: "file", Short: "Read, search and edit files on local or remote hosts"}
-	var user string
+	var user, sessionID, readApproval string
 	var port int
 	var pod, namespace, kubeContext, kubeconfig, containerName, runtimeName string
 
 	target := func(arg string) wire.FileTarget {
 		t := splitTarget(arg, user, port)
+		t.Session = sessionID
 		t.Pod, t.Namespace, t.Context, t.Kubeconfig = pod, namespace, kubeContext, kubeconfig
 		t.Container, t.Runtime = containerName, runtimeName
 		return t
@@ -42,6 +43,16 @@ func (e *env) newFileCmd() *cobra.Command {
 		cmd.Flags().StringVar(&kubeconfig, "kubeconfig", "", "kubeconfig file on the kubectl host")
 		cmd.Flags().StringVar(&containerName, "container", "", "container filesystem, or container inside the Pod")
 		cmd.Flags().StringVar(&runtimeName, "runtime", "", "container runtime: docker, podman or nerdctl")
+	}
+
+	bindSession := func(cmd *cobra.Command) {
+		cmd.Flags().StringVar(&sessionID, "session", "", "use a verified session with an active control lease")
+		cmd.PreRunE = func(cmd *cobra.Command, args []string) error {
+			if !cmd.Flags().Changed("session") {
+				return nil
+			}
+			return validateFileSession(target(args[0]), cmd.Name() == "read")
+		}
 	}
 
 	// list
@@ -81,6 +92,7 @@ func (e *env) newFileCmd() *cobra.Command {
 	fs.IntVar(&limit, "limit", 0, "maximum entries")
 	fs.IntVar(&offset, "offset", 0, "skip the first entries")
 	bindTarget(list)
+	bindSession(list)
 	c.AddCommand(list)
 
 	// stat
@@ -101,6 +113,7 @@ func (e *env) newFileCmd() *cobra.Command {
 		},
 	}
 	bindTarget(stat)
+	bindSession(stat)
 	c.AddCommand(stat)
 
 	// read
@@ -112,7 +125,7 @@ func (e *env) newFileCmd() *cobra.Command {
 		Short: "Read a bounded preview of a file",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
-			req := wire.FilePreviewRequest{Target: target(args[0]), Mode: mode, Lines: lines, FromLine: fromLine, ToLine: toLine, Offset: byteOffset, Length: length, MaxBytes: maxBytes}
+			req := wire.FilePreviewRequest{Target: target(args[0]), ApprovalID: readApproval, Mode: mode, Lines: lines, FromLine: fromLine, ToLine: toLine, Offset: byteOffset, Length: length, MaxBytes: maxBytes}
 			var out *files.Preview
 			if err := e.withBackend(func(b wire.Backend) error {
 				var err error
@@ -139,6 +152,7 @@ func (e *env) newFileCmd() *cobra.Command {
 		},
 	}
 	rf := read.Flags()
+	rf.StringVar(&readApproval, "approval", "", "approval ID for this read")
 	rf.StringVar(&mode, "mode", "auto", "preview mode: auto, head, tail, lines, bytes")
 	rf.IntVar(&lines, "lines", 0, "number of lines")
 	rf.IntVar(&fromLine, "from-line", 0, "first line (1-based)")
@@ -147,6 +161,7 @@ func (e *env) newFileCmd() *cobra.Command {
 	rf.Int64Var(&length, "length", 0, "byte count for bytes mode")
 	rf.Int64Var(&maxBytes, "max-bytes", 0, "maximum bytes returned")
 	bindTarget(read)
+	bindSession(read)
 	c.AddCommand(read)
 
 	// search
@@ -196,6 +211,7 @@ func (e *env) newFileCmd() *cobra.Command {
 	sf.StringSliceVar(&exclude, "exclude", nil, "exclude file globs")
 	sf.BoolVar(&hiddenSearch, "hidden", false, "include hidden files and directories")
 	bindTarget(search)
+	bindSession(search)
 	c.AddCommand(search)
 
 	// edit
@@ -243,6 +259,7 @@ func (e *env) newFileCmd() *cobra.Command {
 	ef.BoolVar(&includeChanges, "include-changes", false, "return structured changes")
 	ef.StringVar(&approval, "approval", "", "approval id")
 	bindTarget(edit)
+	bindSession(edit)
 	c.AddCommand(edit)
 
 	// structured edit
@@ -279,6 +296,7 @@ func (e *env) newFileCmd() *cobra.Command {
 	sf2.BoolVar(&sChanges, "include-changes", false, "return structured changes")
 	sf2.StringVar(&sApproval, "approval", "", "approval id")
 	bindTarget(sedit)
+	bindSession(sedit)
 	c.AddCommand(sedit)
 
 	// delete
@@ -438,7 +456,15 @@ func (e *env) addTransferCommands(root *cobra.Command) {
 	root.AddCommand(e.newFileDiffCmd(&user, &port, &ctx))
 }
 
+func validateFileSession(t wire.FileTarget, preview bool) error {
+	if t.Session == "" || strings.TrimSpace(t.Session) != t.Session || t.Host == "" || t.Host == "local" || t.Host == "localhost" || t.Port != 0 || (!preview && t.User != "") || t.Pod != "" || t.Container != "" {
+		return errcode.New(errcode.CodeInvalidArgument, "session requires a nonempty ID and a registered remote host without overrides")
+	}
+	return nil
+}
+
 type transferFlags struct {
+	sourceSession, destinationSession                    string
 	overwrite, preserveMode, preserveTime, resume, async bool
 	maxBytes, rate                                       int64
 	retry                                                int
@@ -462,9 +488,40 @@ func (f *transferFlags) bindCopy(cmd *cobra.Command) {
 	fs.StringVar(&f.approval, "approval", "", "approval id")
 }
 
+func (f *transferFlags) bindSessions(cmd *cobra.Command) {
+	flags := cmd.Flags()
+	src, dst := "source-session", "destination-session"
+	switch cmd.Name() {
+	case "upload":
+		src, dst = "", "session"
+	case "download":
+		src, dst = "session", ""
+	}
+	if src != "" {
+		flags.StringVar(&f.sourceSession, src, "", "verified source session")
+	}
+	if dst != "" {
+		flags.StringVar(&f.destinationSession, dst, "", "verified destination session")
+	}
+	cmd.PreRunE = func(_ *cobra.Command, args []string) error {
+		req := f.copyRequest(args[0], args[1])
+		if src != "" && flags.Changed(src) {
+			if err := validateFileSession(req.Source, false); err != nil {
+				return err
+			}
+		}
+		if dst != "" && flags.Changed(dst) {
+			return validateFileSession(req.Destination, false)
+		}
+		return nil
+	}
+}
+
 func (f *transferFlags) copyRequest(src, dst string) wire.TransferCopyRequest {
+	source, destination := splitFileTarget(src, f.user, f.port), splitFileTarget(dst, f.user, f.port)
+	source.Session, destination.Session = f.sourceSession, f.destinationSession
 	return wire.TransferCopyRequest{
-		Source: splitFileTarget(src, f.user, f.port), Destination: splitFileTarget(dst, f.user, f.port),
+		Source: source, Destination: destination,
 		Overwrite: f.overwrite, PreserveMode: f.preserveMode, PreserveTime: f.preserveTime,
 		MaxBytes: f.maxBytes, RateLimit: f.rate, Resume: f.resume, Retry: f.retry, Async: f.async,
 		Label: f.label, ApprovalID: f.approval,
@@ -513,6 +570,7 @@ func (e *env) newTransferCmds() *cobra.Command {
 			},
 		}
 		f.bindCopy(cmd)
+		f.bindSessions(cmd)
 		return cmd
 	}
 	c.AddCommand(makeCopy("copy <source> <destination>", "Copy one file between local and remote targets"))
@@ -706,6 +764,7 @@ func (e *env) newUploadCmd() *cobra.Command {
 		},
 	}
 	f.bindCopy(cmd)
+	f.bindSessions(cmd)
 	return cmd
 }
 
@@ -723,6 +782,7 @@ func (e *env) newDownloadCmd() *cobra.Command {
 		},
 	}
 	f.bindCopy(cmd)
+	f.bindSessions(cmd)
 	return cmd
 }
 
