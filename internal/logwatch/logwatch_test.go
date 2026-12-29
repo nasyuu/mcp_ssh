@@ -507,3 +507,40 @@ func TestMillionRotatedRecords(t *testing.T) {
 		t.Fatalf("stats: %+v", stats)
 	}
 }
+
+func TestBoundedCommandWatchAndRestart(t *testing.T) {
+	run := &fakeRunner{out: "first\nsecond\nthird\n"}
+	cfg := Config{Name: "cmd", Sources: []logsource.Source{{Name: "cmd", Kind: "command", Command: "echo"}}, Opener: logsource.CommandOpener{Runner: run}, SeenLimit: 2}
+	w, err := New(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 2; i++ {
+		if err := w.PollOnce(t.Context()); err != nil {
+			t.Fatal(err)
+		}
+		if len(w.seen) > 2 {
+			t.Errorf("deduplication retained %d fingerprints", len(w.seen))
+		}
+	}
+	if events, _, _ := w.Events(0); len(events) != 3 {
+		t.Fatalf("static snapshot emitted %d events", len(events))
+	}
+	cp := w.Checkpoint()
+	resumed, _ := New(cfg)
+	resumed.Restore(cp)
+	run.out += "fourth\n"
+	if err := resumed.PollOnce(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	if events, _, _ := resumed.Events(0); len(events) != 1 {
+		t.Errorf("restart emitted %d events", len(events))
+	}
+	run.out = strings.Repeat("x", logsource.MaxRangeBytes+1)
+	if err := resumed.PollOnce(t.Context()); err == nil || !strings.Contains(err.Error(), "snapshot exceeds") {
+		t.Errorf("unbounded snapshot: %v", err)
+	}
+	if len(resumed.Gaps()) == 0 {
+		t.Error("expected gap on oversized input")
+	}
+}

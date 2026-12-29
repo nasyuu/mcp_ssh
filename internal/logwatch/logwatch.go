@@ -168,6 +168,8 @@ type Watcher struct {
 	gapSeq       uint64
 	seq          uint64
 	seen         map[string]int
+	seenFIFO     []string
+	seenNext     int
 	triggers     []*triggerRuntime
 	triggerByID  map[string]*triggerRuntime
 	disconnected map[string]bool
@@ -530,7 +532,10 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 		w.sourceFailedLocked(key, src, now, err)
 		return err
 	}
-	data, rerr := io.ReadAll(rc)
+	data, rerr := io.ReadAll(io.LimitReader(rc, logsource.MaxRangeBytes+1))
+	if rerr == nil && len(data) > logsource.MaxRangeBytes {
+		rerr = fmt.Errorf("log snapshot exceeds %d bytes", logsource.MaxRangeBytes)
+	}
 	_ = rc.Close()
 	if rerr != nil {
 		w.sourceFailedLocked(key, src, now, rerr)
@@ -603,15 +608,41 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 	}
 	var emitted uint64
 	lastID := ""
+	// A checkpoint can suppress an unchanged prefix even after the bounded
+	// fingerprint cache has evicted entries or the daemon restarted.
+	prefixLines := 0
+	if pos != nil && pos.Offset > 0 && pos.Offset <= int64(len(data)) {
+		prefix := data[:pos.Offset]
+		digest := sha256.Sum256(prefix)
+		if hex.EncodeToString(digest[:]) == pos.Fingerprint {
+			prefixLines = bytes.Count(prefix, []byte("\n"))
+			if len(prefix) == len(data) {
+				prefixLines++
+			}
+		}
+	}
 	occurrence := map[string]int{}
 	for _, ev := range events {
 		fp := ev.Fingerprint()
 		occurrence[fp]++
+		if _, exists := w.seen[fp]; !exists {
+			if len(w.seenFIFO) < w.cfg.SeenLimit {
+				w.seenFIFO = append(w.seenFIFO, fp)
+			} else {
+				delete(w.seen, w.seenFIFO[w.seenNext])
+				w.seenFIFO[w.seenNext] = fp
+				w.seenNext = (w.seenNext + 1) % w.cfg.SeenLimit
+			}
+		}
 		if occurrence[fp] <= w.seen[fp] {
 			w.duplicates++
 			continue
 		}
 		w.seen[fp] = occurrence[fp]
+		if ev.EndLine <= prefixLines {
+			w.duplicates++
+			continue
+		}
 		if w.deliverLocked(src, ev, now, false) {
 			emitted++
 			lastID = ev.ID
@@ -619,7 +650,6 @@ func (w *Watcher) pollSourceLocked(ctx context.Context, src logsource.Source, no
 	}
 	sum := sha256.Sum256(data)
 	fp := hex.EncodeToString(sum[:])
-	_ = tail
 	p := w.updatedPosition(pos, key, src, st, now, int64(len(data)), bytes.Count(data, []byte("\n")), emitted, lastID, &fp)
 	p.Tail = tail
 	w.positions[key] = p

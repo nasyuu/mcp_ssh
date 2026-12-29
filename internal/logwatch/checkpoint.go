@@ -30,6 +30,9 @@ func (w *Watcher) Restore(cp Checkpoint) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	w.positions = map[string]*Position{}
+	clear(w.seen)
+	w.seenFIFO = nil
+	w.seenNext = 0
 	for k, p := range cp.Positions {
 		pc := p
 		w.positions[k] = &pc
