@@ -45,3 +45,13 @@
   - `go test -race -count=1 ./...` → exit 0，73 个包 ok，0 DATA RACE（日志 `/tmp/race_full_final.log`）。
   - 全仓静态检查（gofmt/vet/staticcheck/golangci-lint）此前在 `39d0ec2` 全绿，本轮仅测试文件增加同步保护，`gofmt` 已格式化。
 - QA `b6d133b` 报告（`docs/reports/phase-14/independent-acceptance-b6d133b.md` 与 `evidence/b6d133b/`）已合并入库：其余门禁、`make acceptance` 9/9 PASS、Q201 覆盖率 PASS、D1–D8 全部关闭、D7/D2/D8 负载定向均通过；唯一阻断 D9 已按上述修复，待 QA 对当前 main 复核全仓 `-race` 与 D9 定向后签收。
+
+## 六、2026-12-30 01:45 追加修复：D10/D11/D12
+
+| 编号 | 现象 | 根因 | 修复与回归 |
+| --- | --- | --- | --- |
+| D10 | 全仓负载下切换用户登录偶发身份不符/探针超时（测试 `TestSwitchedSessionTransferAsyncPauseResume/download` 报 `identity verification failed: user is "ops", expected "appuser"`） | `loginPrompts` 把命令回显或空白 banner 的输出当作登录完成；在真正 password/MFA 提示到达前返回，后续 whoami wrapper 被 `su` 当作口令读走，探针超时后才重试 | `internal/login/login.go`：仅当出现非空白新输出、且凭据登录步骤已实际收到并回答 password 提示后才按安静窗口判定步骤完成；新增 `internal/login/prompt_race_test.go` 覆盖回显后迟到提示的场景（提交 `563b909`） |
+| D11 | 全仓负载下 `TestExecExecutorInterruptThroughEngine` 偶发 `context deadline exceeded`（10s） | `sshx.StartExec` 在 `sess.Run` 期间就发布 session；引擎取消时信号可早于服务端接受 exec 请求到达，被夹具/服务端拒绝后丢失，远端 sleep 不退出 | `internal/sshx/sshx.go` 增加 `ExecProcess.started`，在 `sess.Start` 成功后才关闭；`Signal` 先等待 `started`（受取消宽限/结束通道约束）再发送信号，保持 `ErrClosed` 语义；新增 `internal/sshx/sshx_test.go` 回归（提交 `c36fd10`） |
+| D12 | 全仓 `-race` 高并行负载下 workflow 第二步偶发 `UNAUTHORIZED` 外的 `sshx: connection failed: EOF` / `sshx: connection closed`（`TestBatchAndWorkflowAPIRoutes`） | `sshx.Dial` 启动 goroutine 监听调用方 ctx，建立连接后首个请求 ctx 取消（如第一步命令完成/超时）仍会异步 `Conn.Close()`，而连接池已把该连接作为可复用连接保存；下一次 `Acquire` 健康检查与随后 `NewSession` 之间存在关闭竞态 | 删除 `Dial` 中连接建立后按 ctx 关闭连接的 goroutine；ctx 只约束拨号过程，连接生命周期由 `Close`/keepalive/传输丢失决定，池化连接可跨请求复用；新增 `sshx_test.go::TestDialContextCancellationAfterConnectKeepsConn`（提交 `26ae22f`） |
+
+开发侧验证（main 含 `26ae22f`）：`go test -count=1 ./internal/sshx ./internal/connect` 通过；6 个并行进程各 `go test -race -count=20 -run '^TestBatchAndWorkflowAPIRoutes$' ./internal/daemon/api` 共 120 次全部 exit 0（修复前同负载 6 进程中 3 进程失败）。D10/D11 修复后待 qa-verifier 在同一 head 上复验全仓普通测试/race、D9/D10/D11/D12 定向及 `make acceptance`；结论以独立验收报告为准。
