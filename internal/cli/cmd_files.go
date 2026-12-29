@@ -51,7 +51,8 @@ func (e *env) newFileCmd() *cobra.Command {
 			if !cmd.Flags().Changed("session") {
 				return nil
 			}
-			return validateFileSession(target(args[0]), cmd.Name() == "read")
+			name := cmd.Name()
+			return validateFileSession(target(args[0]), name == "read" || name == "edit" || name == "structured-edit")
 		}
 	}
 

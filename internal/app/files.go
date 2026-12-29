@@ -568,7 +568,10 @@ type FileEditRequest struct {
 
 // FileStructuredEditRequest is a file-operation request handled by the file facade.
 type FileStructuredEditRequest struct {
-	Target         Target
+	Target Target
+	// KeyPath is the dotted path of the value inside the document. When empty
+	// the request keeps the historical behaviour of using Target.Path.
+	KeyPath        string
 	Value          any
 	Delete         bool
 	Format         string
@@ -729,6 +732,9 @@ func (f *Files) Search(ctx context.Context, client policy.ClientInfo, req FileSe
 // written when the content hash, syntax and validation checks pass; a backup
 // version is kept according to the request and configuration.
 func (f *Files) Edit(ctx context.Context, client policy.ClientInfo, req FileEditRequest) (*files.EditResult, error) {
+	if req.Target.Session != "" && req.Target.User != "" {
+		return f.editLayer(ctx, client, req)
+	}
 	var res files.EditResult
 	settings := f.settings()
 	err := f.open(ctx, client, req.Target, policy.ActionFileWrite, "edit", req.ApprovalID, func(fsys files.FS, _ string) error {
@@ -766,11 +772,18 @@ func (f *Files) Edit(ctx context.Context, client policy.ClientInfo, req FileEdit
 // StructuredEdit edits one value of a JSON, YAML, TOML, INI, properties,
 // XML or .env document while preserving formatting and comments.
 func (f *Files) StructuredEdit(ctx context.Context, client policy.ClientInfo, req FileStructuredEditRequest) (*files.EditResult, error) {
+	if req.Target.Session != "" && req.Target.User != "" {
+		return f.structuredEditLayer(ctx, client, req)
+	}
 	var res files.EditResult
 	settings := f.settings()
 	err := f.open(ctx, client, req.Target, policy.ActionFileWrite, "structured_edit", req.ApprovalID, func(fsys files.FS, _ string) error {
+		keyPath := req.KeyPath
+		if keyPath == "" {
+			keyPath = strings.TrimPrefix(req.Target.Path, "/")
+		}
 		r, eerr := files.StructuredEdit(ctx, fsys, req.Target.Path, files.StructuredEditRequest{
-			Path: strings.TrimPrefix(req.Target.Path, "/"), Value: req.Value, Delete: req.Delete, Format: req.Format,
+			Path: keyPath, Value: req.Value, Delete: req.Delete, Format: req.Format,
 			EditRequest: files.EditRequest{
 				ExpectedSHA256: req.ExpectedSHA256,
 				History:        f.history,
