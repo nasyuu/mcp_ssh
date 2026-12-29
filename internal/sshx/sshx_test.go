@@ -1152,3 +1152,28 @@ func TestExecStreamDeliversLiveOutput(t *testing.T) {
 type writerFunc func([]byte) (int, error)
 
 func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
+
+func TestExecWaitSharesReceipt(t *testing.T) {
+	_, _, c := dialFixture(t)
+	p, err := c.StartExec(t.Context(), "echo ready", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := p.Wait()
+	if err != nil || first.Stdout != "ready\n" {
+		t.Fatalf("first wait: %+v, %v", first, err)
+	}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		got, err := p.Wait()
+		if err != nil || got.Stdout != first.Stdout || got.DurationMS != first.DurationMS {
+			t.Errorf("repeat wait: %+v, %v", got, err)
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("repeat wait blocked")
+	}
+}

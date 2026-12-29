@@ -886,8 +886,9 @@ type ExecProcess struct {
 	stdinMu    sync.Mutex
 	stdin      io.WriteCloser
 	stdinDone  bool
-	runErr     chan error
-	finished   chan struct{} // closed once runErr holds the outcome
+	result     ExecResult
+	resultErr  error
+	finished   chan struct{} // closed after publishing the immutable receipt
 	closeOnce  sync.Once
 }
 
@@ -909,17 +910,19 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 		stderr:     &limitedBuffer{max: cfg.MaxStderrBytes},
 		sessionCh:  make(chan *ssh.Session, 1),
 		stdinReady: make(chan struct{}),
-		runErr:     make(chan error, 1),
 		finished:   make(chan struct{}),
 	}
 	// The session runs in its own goroutine so the caller can end a
 	// command that ignores signals; the session is published as soon as it
 	// exists so that Stop can signal it even while it is being set up.
 	go func() {
-		defer close(p.finished)
+		finish := func(err error) {
+			p.result, p.resultErr = finishExec(p.stdout, p.stderr, p.start, err, nil)
+			close(p.finished)
+		}
 		sess, err := c.NewSession()
 		if err != nil {
-			p.runErr <- err
+			finish(err)
 			return
 		}
 		p.sessionCh <- sess
@@ -939,13 +942,13 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 		sess.Stderr = p.stderr
 		if cfg.PTY {
 			if err := sess.RequestPty("xterm-256color", 24, 80, ssh.TerminalModes{ssh.ECHO: 0}); err != nil {
-				p.runErr <- err
+				finish(err)
 				return
 			}
 		}
 		stdin, err := sess.StdinPipe()
 		if err != nil {
-			p.runErr <- err
+			finish(err)
 			return
 		}
 		p.stdinMu.Lock()
@@ -969,7 +972,7 @@ func (c *Conn) StartExec(ctx context.Context, cmd string, env map[string]string,
 			}
 			p.stdinMu.Unlock()
 		}()
-		p.runErr <- sess.Run(cmd)
+		finish(sess.Run(cmd))
 	}()
 	return p, nil
 }
@@ -999,8 +1002,13 @@ func (c *Conn) Exec(ctx context.Context, cmd string, env map[string]string, opts
 // Wait blocks until the command has ended and returns its receipt. Wait
 // may be called more than once; every call returns the same result.
 func (p *ExecProcess) Wait() (ExecResult, error) {
-	runErr := <-p.runErr
-	return finishExec(p.stdout, p.stderr, p.start, runErr, nil)
+	<-p.finished
+	result := p.result
+	if result.ExitCode != nil {
+		code := *result.ExitCode
+		result.ExitCode = &code
+	}
+	return result, p.resultErr
 }
 
 // Signal sends an RFC 4254 signal request to the remote process
