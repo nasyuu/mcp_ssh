@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"mssh/internal/sshtest"
+	"mssh/internal/termx"
 )
 
 func TestRunFileProbeIgnoresLeadingChildSetpgidNoise(t *testing.T) {
@@ -34,5 +35,22 @@ func TestRunFileProbeIgnoresLeadingChildSetpgidNoise(t *testing.T) {
 	}
 	if !strings.HasPrefix(res.Output, "sh: child setpgid (x to 12)") {
 		t.Fatalf("non-diagnostic output was rewritten: %q", res.Output)
+	}
+
+	// The diagnostic can also land between real output lines, and ordinary
+	// (non-probe) runs such as identity checks must not see it either.
+	res, err = sh.RunFileProbe(ctx, "printf 'first\\nsh: child setpgid (11 to 12): Operation not permitted\\nlast\\n'", 64<<10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Output != "first\nlast\n" {
+		t.Fatalf("probe output %q, want the embedded setpgid diagnostic removed", res.Output)
+	}
+	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Output != "ops\nnode\n/home/ops\n" {
+		t.Fatalf("run output %q, want the trailing setpgid diagnostic removed", res.Output)
 	}
 }
