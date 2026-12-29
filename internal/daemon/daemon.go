@@ -285,6 +285,30 @@ func (d *Daemon) Start(ctx context.Context) error {
 // Addr returns the socket path.
 func (d *Daemon) Addr() string { return d.opts.SocketPath }
 
+// Clients returns the client store that authenticates IPC sessions.
+func (d *Daemon) Clients() ClientStore { return d.opts.Clients }
+
+// Info describes the running daemon for status reporting.
+type Info struct {
+	PID        int
+	Version    string
+	InstanceID string
+	// StartedAt is zero until Start.
+	StartedAt time.Time
+	Socket    string
+	DataDir   string
+}
+
+// Info returns the daemon's runtime identity. It is safe to call before
+// Start; InstanceID and StartedAt are zero then.
+func (d *Daemon) Info() Info {
+	info := Info{PID: os.Getpid(), Version: d.opts.Version, StartedAt: d.start, Socket: d.opts.SocketPath, DataDir: d.opts.DataDir}
+	if d.srv != nil {
+		info.InstanceID = d.srv.InstanceID()
+	}
+	return info
+}
+
 // Done closes when the daemon has stopped.
 func (d *Daemon) Done() <-chan struct{} { return d.done }
 
@@ -409,6 +433,16 @@ func (d *Daemon) sessionInfo(req *ipc.Request) SessionInfo {
 		return SessionInfo{}
 	}
 	return SessionInfo{Client: rec}
+}
+
+// Client resolves the authenticated client record behind an IPC session. The
+// unauthenticated registration channel has no client.
+func (d *Daemon) Client(req *ipc.Request) (ClientRecord, bool) {
+	info := d.sessionInfo(req)
+	if info.Control || info.Client.ID == "" {
+		return ClientRecord{}, false
+	}
+	return info.Client, true
 }
 
 func (d *Daemon) handle(ctx context.Context, req *ipc.Request) (any, error) {

@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"mssh/internal/approval"
+	"mssh/internal/config"
+	"mssh/internal/cred"
 	"mssh/internal/audit"
 	"mssh/internal/connect"
 	"mssh/internal/errcode"
@@ -321,6 +323,20 @@ func (a *App) Lock(reason string) error { return a.creds.Lock(reason) }
 
 // Locked reports whether the credential store is sealed.
 func (a *App) Locked() bool { return a.creds.Locked() }
+
+// Credentials exposes the credential service (metadata only; secrets are
+// resolved through the app's use cases).
+func (a *App) Credentials() *cred.Service { return a.creds }
+
+// Config returns a copy of the active configuration.
+func (a *App) Config() config.Config {
+	a.mu.RLock()
+	defer a.mu.RUnlock()
+	if a.snap == nil || a.snap.Config == nil {
+		return config.Config{}
+	}
+	return *a.snap.Config
+}
 
 // Events exposes the in-process event bus.
 func (a *App) Events() *event.Bus { return a.events }
