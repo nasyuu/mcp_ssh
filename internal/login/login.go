@@ -277,7 +277,18 @@ func verifyLayer(ctx context.Context, sh shell, expectedUser, expectedHost strin
 }
 
 func probe(ctx context.Context, sh shell, cmd string) (string, error) {
-	res, err := sh.Run(ctx, cmd, termx.RunOptions{Timeout: probeTimeout, StripProbeNoise: true})
+	var res termx.RunResult
+	var err error
+	for attempt := 0; ; attempt++ {
+		res, err = sh.Run(ctx, cmd, termx.RunOptions{Timeout: probeTimeout, StripProbeNoise: true})
+		// The wrapper line can be flushed by a newly started nested shell at
+		// startup (NeverStarted). The shell is idle by the time the recovery
+		// probe answers, so retry the idempotent probe once; a pending auth
+		// prompt that swallowed the line fails closed instead of passing.
+		if err != nil || !res.NeverStarted || attempt > 0 || ctx.Err() != nil {
+			break
+		}
+	}
 	if ctx.Err() != nil {
 		return "", ctx.Err()
 	}

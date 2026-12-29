@@ -560,6 +560,12 @@ func (s *Session) verify(ctx context.Context, sh *termx.Shell, expectedUser stri
 		return Layer{}, ErrNotReady
 	}
 	res, err := sh.Run(ctx, "whoami; hostname; pwd", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
+	if err == nil && res.NeverStarted && ctx.Err() == nil {
+		// A nested shell that just started may flush the wrapper line before
+		// it runs; the recovery probe answered without a start marker. Retry
+		// the idempotent identity probe once on the idle shell.
+		res, err = sh.Run(ctx, "whoami; hostname; pwd", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
+	}
 	if err != nil {
 		return Layer{}, errcode.Wrap(errcode.CodeConnectionFailed, "identity probe failed", err)
 	}

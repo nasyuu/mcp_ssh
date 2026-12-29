@@ -46,7 +46,7 @@ func TestRunFileProbeIgnoresLeadingChildSetpgidNoise(t *testing.T) {
 	if res.Output != "first\nlast\n" {
 		t.Fatalf("probe output %q, want the embedded setpgid diagnostic removed", res.Output)
 	}
-	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second, StripProbeNoise: true})
+	res, err = sh.Run(ctx, "printf 'ops\\nnode\\n/home/ops\\nsh: child setpgid (11 to 12): Operation not permitted\\n'", termx.RunOptions{Timeout: 10 * time.Second})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -72,13 +72,14 @@ func TestRunStripsLeadingSetpgidNoiseForStrictProbes(t *testing.T) {
 	if res.Output != "ops\nnode-a\n/home/ops\n" {
 		t.Fatalf("strict probe output %q, want the leading setpgid diagnostic removed", res.Output)
 	}
-	// Ordinary commands keep their output verbatim.
+	// The shell artifact is dropped from ordinary command output as well:
+	// a post-login whoami must not show a setpgid line.
 	res, err = sh.Run(ctx, noisy, termx.RunOptions{Timeout: 10 * time.Second})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.HasPrefix(res.Output, "sh: child setpgid (11 to 12)") {
-		t.Fatalf("ordinary command output was rewritten: %q", res.Output)
+	if res.Output != "ops\nnode-a\n/home/ops\n" {
+		t.Fatalf("ordinary command output %q, want setpgid diagnostic removed", res.Output)
 	}
 	// A compound strict probe runs several children, so the diagnostic can
 	// land between two real output lines; it is removed there as well.
@@ -90,12 +91,12 @@ func TestRunStripsLeadingSetpgidNoiseForStrictProbes(t *testing.T) {
 	if res.Output != "ops\nnode-a\n" {
 		t.Fatalf("interleaved diagnostic line was not removed: %q", res.Output)
 	}
-	// Ordinary commands still keep every line verbatim.
+	// Ordinary commands drop an interleaved diagnostic in the middle too.
 	res, err = sh.Run(ctx, late, termx.RunOptions{Timeout: 10 * time.Second})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if res.Output != "ops\nsh: child setpgid (11 to 12): Operation not permitted\nnode-a\n" {
-		t.Fatalf("ordinary command output was rewritten: %q", res.Output)
+	if res.Output != "ops\nnode-a\n" {
+		t.Fatalf("ordinary command output %q, want interleaved setpgid diagnostic removed", res.Output)
 	}
 }

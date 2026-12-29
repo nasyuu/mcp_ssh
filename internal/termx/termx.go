@@ -92,10 +92,9 @@ type RunOptions struct {
 	InterruptGrace time.Duration // time to wait for the marker after ^C; default 3s
 	MaxOutputBytes int           // captured output cap; default 8 MiB
 	RawOutput      bool          // keep ANSI escapes and \r\n; default false (plain text)
-	// StripProbeNoise removes cosmetic job-control diagnostics (bash setpgid)
-	// that the interactive shell may print before its child commands. Use it
-	// only for probes whose output is parsed strictly, such as identity
-	// checks; ordinary command output is never rewritten.
+	// StripProbeNoise is retained for callers that mark strict probes. Exact
+	// bash setpgid diagnostic lines are now removed from every Run result,
+	// because the artifact also pollutes ordinary command output.
 	StripProbeNoise bool
 	// Live, when set, receives the command's clean output as it arrives
 	// (line by line) in addition to the final RunResult.Output. Writes
@@ -118,7 +117,10 @@ type RunResult struct {
 	Truncated   bool
 	ShellExited bool // the login shell ended with this command (exit/exec); ExitCode is its status
 	Recovered   bool // the marker did not arrive; ExitCode is the status the shell reported right after the command
-	Duration    time.Duration
+	// NeverStarted is set when only the recovery probe answered: the wrapper
+	// line was lost, so the command did not run and its status is unknown.
+	NeverStarted bool
+	Duration     time.Duration
 }
 
 // Open requests a PTY, starts the login shell and waits until it answers a
@@ -428,9 +430,6 @@ func (s *Shell) Run(ctx context.Context, cmd string, opt RunOptions) (RunResult,
 	switch how {
 	case awaitCompleted:
 		res.Duration = time.Since(start)
-		if opt.StripProbeNoise {
-			res.Output = stripChildSetpgidNoiseLines(res.Output)
-		}
 		return res, nil
 	case awaitTimedOut:
 		return s.interrupt(ctx, r, res, start, grace, true)
@@ -1043,6 +1042,18 @@ func (r *runState) emitLiveLinesLocked() {
 	r.emitLiveLocked(r.liveSent, limit+1)
 }
 
+// hasEndMarkerForNonce reports whether buf already holds this run's end marker,
+// even when the start marker never arrived (recovery probe after a lost wrapper
+// line: the shell is idle but the original input was flushed at startup).
+func (r *runState) hasEndMarkerForNonce() bool {
+	for _, loc := range r.endRe().FindAllSubmatchIndex(r.buf, -1) {
+		if string(r.buf[loc[2]:loc[3]]) == r.nonce {
+			return true
+		}
+	}
+	return false
+}
+
 func (r *runState) endRe() *regexp.Regexp {
 	if r.markers == MarkersPrintable {
 		return endMarkerPrintableRe
@@ -1091,24 +1102,28 @@ func (r *runState) feed(p []byte) {
 			}
 			next := bytes.Index(r.buf[after:], startMarker)
 			if next < 0 {
-				return
+				idx = -1
+				break
 			}
 			idx = after + next
 		}
 		if idx < 0 {
-			return
+			if !r.hasEndMarkerForNonce() {
+				return
+			}
+		} else {
+			r.started = true
+			after := idx + len(startMarker)
+			// The marker is followed by \r\n (PTY ONLCR) or \n; both belong to
+			// the marker, not the command output.
+			if bytes.HasPrefix(r.buf[after:], []byte("\r\n")) {
+				after += 2
+			} else if bytes.HasPrefix(r.buf[after:], []byte("\n")) {
+				after++
+			}
+			r.buf = append([]byte(nil), r.buf[after:]...)
+			// The end marker may already be in this same chunk: fall through.
 		}
-		r.started = true
-		after := idx + len(startMarker)
-		// The marker is followed by \r\n (PTY ONLCR) or \n; both belong to
-		// the marker, not the command output.
-		if bytes.HasPrefix(r.buf[after:], []byte("\r\n")) {
-			after += 2
-		} else if bytes.HasPrefix(r.buf[after:], []byte("\n")) {
-			after++
-		}
-		r.buf = append([]byte(nil), r.buf[after:]...)
-		// The end marker may already be in this same chunk: fall through.
 	}
 	from := 0
 	loc := r.endRe().FindSubmatchIndex(r.buf[from:])
@@ -1133,11 +1148,25 @@ func (r *runState) feed(p []byte) {
 					res.Unknown = true
 				}
 			}
+			if !r.started {
+				// The command never began (its wrapper line was lost, e.g.
+				// flushed by a nested shell at startup); only the recovery
+				// probe answered. There is no trustworthy status for it.
+				res.Unknown = true
+				res.NeverStarted = true
+				res.ExitCode = nil
+			}
 			if r.opts.RawOutput {
 				res.Output = string(output)
 			} else {
 				res.Output = cleanOutput(output)
 			}
+			// bash (notably 3.2 on macOS) prints a cosmetic setpgid
+			// diagnostic whenever it forks a job child under job control.
+			// It is a shell artifact, not command output, and can land in
+			// front of or between ordinary command output lines; every Run
+			// result drops exact complete diagnostic lines.
+			res.Output = stripChildSetpgidNoiseLines(res.Output)
 			// Stream whatever the live tap has not seen yet (the last,
 			// possibly unterminated, line) before reporting completion.
 			r.emitLiveLocked(r.liveSent, len(output))

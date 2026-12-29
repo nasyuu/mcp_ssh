@@ -194,14 +194,30 @@ func (c *Conn) watch(ctx context.Context) (stop func()) {
 		return func() {}
 	}
 	finished := make(chan struct{})
+	var mu sync.Mutex
+	stopped := false
 	go func() {
 		select {
-		case <-ctx.Done():
-			_ = c.Close()
 		case <-finished:
+			return
+		case <-ctx.Done():
+			// stop racing with a cancellation that happens only after the
+			// read has already returned must not close a healthy connection.
+			// Last-minute cancellation of the Dial handshake (defer cancel)
+			// is exactly that case.
+			mu.Lock()
+			defer mu.Unlock()
+			if !stopped {
+				_ = c.Close()
+			}
 		}
 	}()
-	return func() { close(finished) }
+	return func() {
+		mu.Lock()
+		stopped = true
+		mu.Unlock()
+		close(finished)
+	}
 }
 
 func (c *Conn) readError(ctx context.Context, err error) error {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"runtime"
 	"testing"
 	"time"
 )
@@ -69,5 +70,28 @@ func TestSentinelErrorsStayReadOnly(t *testing.T) {
 	}
 	if *ErrClosed != want {
 		t.Fatalf("ErrClosed was modified: %+v, want %+v", *ErrClosed, want)
+	}
+}
+
+// TestConnWatchStopWinsOverLaterCancel guards the Dial handshake race: the
+// handshake context is cancelled by defer cancel after the welcome frame was
+// read. The read's watcher must already be retired, or it may observe the
+// now-closed context and tear down the freshly established connection.
+func TestConnWatchStopWinsOverLaterCancel(t *testing.T) {
+	for i := 0; i < 500; i++ {
+		pa, pb := net.Pipe()
+		c := NewConn(pa, 0)
+		ctx, cancel := context.WithCancel(context.Background())
+		stop := c.watch(ctx)
+		stop()
+		cancel()
+		runtime.Gosched()
+		select {
+		case <-c.Done():
+			t.Fatalf("iteration %d: connection closed after the watched read finished and its context was cancelled", i)
+		default:
+		}
+		_ = pb.Close()
+		_ = c.Close()
 	}
 }
