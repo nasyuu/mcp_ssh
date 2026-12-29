@@ -182,6 +182,11 @@ func ReadManifest(path string) (Manifest, error) {
 	if err != nil {
 		return Manifest{}, err
 	}
+	return ParseManifest(data)
+}
+
+// ParseManifest decodes the exact manifest bytes supplied for verification.
+func ParseManifest(data []byte) (Manifest, error) {
 	var m Manifest
 	if err := json.Unmarshal(data, &m); err != nil {
 		return Manifest{}, fmt.Errorf("invalid release manifest: %w", err)
@@ -344,6 +349,24 @@ func ParsePublicKey(data []byte) (ed25519.PublicKey, error) {
 // Sign signs data and returns the signature bytes.
 func Sign(priv ed25519.PrivateKey, data []byte) []byte {
 	return ed25519.Sign(priv, data)
+}
+
+// DecodeSignature reads the release tool's base64 text and accepts existing
+// raw and PEM signature files. Raw signatures may include whitespace bytes.
+func DecodeSignature(data []byte) ([]byte, error) {
+	if len(data) == ed25519.SignatureSize {
+		return data, nil
+	}
+	if block, rest := pem.Decode(data); block != nil && len(block.Bytes) == ed25519.SignatureSize && strings.TrimSpace(string(rest)) == "" {
+		return block.Bytes, nil
+	}
+	text := strings.TrimSpace(string(data))
+	for _, enc := range []*base64.Encoding{base64.StdEncoding.Strict(), base64.RawStdEncoding.Strict()} {
+		if sig, err := enc.DecodeString(text); err == nil && len(sig) == ed25519.SignatureSize {
+			return sig, nil
+		}
+	}
+	return nil, errors.New("invalid signature encoding")
 }
 
 // Verify checks an Ed25519 signature.

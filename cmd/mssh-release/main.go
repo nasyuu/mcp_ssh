@@ -5,9 +5,7 @@ package main
 
 import (
 	"context"
-	"encoding/base64"
 	"encoding/json"
-	"encoding/pem"
 	"flag"
 	"fmt"
 	"os"
@@ -132,7 +130,7 @@ func cmdVerify(args []string) error {
 		if err != nil {
 			return fmt.Errorf("signature required: %w", err)
 		}
-		sigBytes, err := decodeSignature(sig)
+		sigBytes, err := release.DecodeSignature(sig)
 		if err != nil {
 			return err
 		}
@@ -145,36 +143,39 @@ func cmdVerify(args []string) error {
 	} else if _, err := os.Stat(sigPath); err == nil {
 		fmt.Println("signature: present (not verified: pass --public-key)")
 	}
-	m, err := release.ReadManifest(manifestPath)
+	m, err := release.ParseManifest(manifestBytes)
 	if err != nil {
 		return err
 	}
+	if len(m.Artifacts) == 0 {
+		return fmt.Errorf("release manifest has no artifacts")
+	}
 	for _, a := range m.Artifacts {
+		if !filepath.IsLocal(a.Name) || filepath.Base(a.Name) != a.Name {
+			return fmt.Errorf("invalid artifact name %q", a.Name)
+		}
 		if err := release.VerifyChecksums(*dir, a.Name); err != nil {
 			return err
+		}
+		hash, size, err := release.HashFile(filepath.Join(*dir, a.Name))
+		if err != nil {
+			return err
+		}
+		if hash != a.SHA256 || size != a.Size {
+			return fmt.Errorf("artifact %s does not match release manifest", a.Name)
+		}
+	}
+	if m.SBOM != "" {
+		hash, _, err := release.HashFile(filepath.Join(*dir, "sbom.cdx.json"))
+		if err != nil {
+			return err
+		}
+		if hash != m.SBOM {
+			return fmt.Errorf("SBOM does not match release manifest")
 		}
 	}
 	fmt.Printf("manifest: OK (version %s, %d packages)\n", m.Version, len(m.Artifacts))
 	return nil
-}
-
-// decodeSignature accepts base64 signatures (".sig" files), including
-// base64-encoded PEM when produced by other tooling.
-func decodeSignature(data []byte) ([]byte, error) {
-	trimmed := string(data)
-	var s string
-	for len(trimmed) > 0 && (trimmed[len(trimmed)-1] == '\n' || trimmed[len(trimmed)-1] == '\r' || trimmed[len(trimmed)-1] == ' ') {
-		trimmed = trimmed[:len(trimmed)-1]
-	}
-	s = trimmed
-	// Release.Sign returns raw 64 bytes; store base64 in .sig files.
-	if b, err := decodeBase64(s); err == nil && len(b) == 64 {
-		return b, nil
-	}
-	if block, _ := pem.Decode(data); block != nil {
-		return block.Bytes, nil
-	}
-	return nil, fmt.Errorf("invalid signature encoding")
 }
 
 func cmdManifest(args []string) error {
@@ -260,11 +261,4 @@ func cmdSBOM(args []string) error {
 	}
 	fmt.Printf("SBOM written: %s (%d modules)\n", *out, len(modules))
 	return nil
-}
-
-func decodeBase64(s string) ([]byte, error) {
-	if b, err := base64.StdEncoding.DecodeString(s); err == nil {
-		return b, nil
-	}
-	return base64.RawStdEncoding.DecodeString(s)
 }

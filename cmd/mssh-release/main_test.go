@@ -57,7 +57,7 @@ func TestKeygenSignVerifyFlow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	decoded, err := decodeSignature(raw)
+	decoded, err := release.DecodeSignature(raw)
 	if err != nil || len(decoded) != 64 {
 		t.Fatalf("decodeSignature = %d bytes, %v", len(decoded), err)
 	}
@@ -84,23 +84,18 @@ func TestSignatureDecodingVariants(t *testing.T) {
 		[]byte(base64.RawStdEncoding.EncodeToString(sig)),
 		pem.EncodeToMemory(&pem.Block{Type: "SIGNATURE", Bytes: sig}),
 	} {
-		got, err := decodeSignature(data)
+		got, err := release.DecodeSignature(data)
 		if err != nil || len(got) != 64 {
-			t.Fatalf("decodeSignature(%q) = %v, %v", data, got, err)
+			t.Fatalf("release.DecodeSignature(%q) = %v, %v", data, got, err)
 		}
 	}
-	if _, err := decodeSignature([]byte("!!!")); err == nil {
+	if _, err := release.DecodeSignature([]byte("!!!")); err == nil {
 		t.Fatal("invalid signature must fail")
 	}
-	if _, err := decodeSignature([]byte(base64.StdEncoding.EncodeToString([]byte("short")))); err == nil {
+	if _, err := release.DecodeSignature([]byte(base64.StdEncoding.EncodeToString([]byte("short")))); err == nil {
 		t.Fatal("short non-PEM signature must fail")
 	}
-	if got, err := decodeBase64(base64.RawStdEncoding.EncodeToString([]byte("abc"))); err != nil || string(got) != "abc" {
-		t.Fatalf("decodeBase64 raw = %q, %v", got, err)
-	}
-	if _, err := decodeBase64("!!!"); err == nil {
-		t.Fatal("invalid base64 must fail")
-	}
+
 }
 
 func TestReleaseManifestAndVerifyCommands(t *testing.T) {
@@ -196,6 +191,13 @@ func TestReleaseManifestAndVerifyCommands(t *testing.T) {
 	}
 	if err := cmdVerify([]string{"-dir", dir, "-public-key", pub}); err == nil {
 		t.Fatal("verify tampered artifact must fail")
+	}
+	// Rebuilding an unsigned checksum list cannot supersede the signed manifest.
+	if err := release.WriteChecksums(dir); err != nil {
+		t.Fatal(err)
+	}
+	if err := cmdVerify([]string{"-dir", dir, "-public-key", pub}); err == nil {
+		t.Fatal("verify accepted artifact not matching signed manifest")
 	}
 	// Rebuild manifest with signing key that does not exist.
 	if err := cmdManifest([]string{"-dir", dir, "-version", "1.0.0", "-sign-key", filepath.Join(keyDir, "nope")}); err == nil {

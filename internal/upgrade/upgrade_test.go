@@ -4,6 +4,7 @@ import (
 	"archive/tar"
 	"compress/gzip"
 	"context"
+	"encoding/base64"
 	"errors"
 	"os"
 	"path/filepath"
@@ -201,5 +202,31 @@ func TestInstallRejectsDowngrade(t *testing.T) {
 	installDir, dataDir, archive := seedInstall(t)
 	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "2.0.0"}); err == nil || !strings.Contains(err.Error(), "downgrade") {
 		t.Fatalf("expected downgrade rejection, got %v", err)
+	}
+}
+
+// mssh-release writes a newline-terminated base64 signature, unlike the
+// legacy raw signature that the other fixtures exercise.
+func TestInstallReleaseCommandSignature(t *testing.T) {
+	installDir, dataDir, archive := seedInstall(t)
+	dir, pub := makeRelease(t, "1.0.0", scriptFor("1.0.0"), true)
+	path := filepath.Join(dir, release.SignatureName)
+	raw, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(base64.StdEncoding.EncodeToString(raw)+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	opts := Options{InstallDir: installDir, DataDir: dataDir, Archive: filepath.Join(dir, filepath.Base(archive)), PublicKey: pub, HealthCheck: func(context.Context, string, string) error { return nil }}
+	if _, err := Install(t.Context(), opts); err != nil {
+		t.Fatalf("install signed archive: %v", err)
+	}
+	raw[0] ^= 1
+	if err := os.WriteFile(path, []byte(base64.StdEncoding.EncodeToString(raw)+"\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Install(t.Context(), opts); err == nil || !strings.Contains(err.Error(), "signature") {
+		t.Fatalf("modified signature: %v", err)
 	}
 }

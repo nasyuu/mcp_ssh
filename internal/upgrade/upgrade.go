@@ -109,11 +109,12 @@ func Install(ctx context.Context, opts Options) (Result, error) {
 		if err != nil {
 			return Result{}, errcode.Wrap(errcode.CodeInvalidArgument, "release signature is required when a public key is configured", err)
 		}
-		if err := release.Verify(pub, manifestBytes, sig); err != nil {
+		decoded, err := release.DecodeSignature(sig)
+		if err != nil || release.Verify(pub, manifestBytes, decoded) != nil {
 			return Result{}, errcode.New(errcode.CodeInvalidArgument, "release signature verification failed")
 		}
 	}
-	m, err := release.ReadManifest(manifestPath)
+	m, err := release.ParseManifest(manifestBytes)
 	if err != nil {
 		return Result{}, errcode.Wrap(errcode.CodeInvalidArgument, "invalid release manifest", err)
 	}
