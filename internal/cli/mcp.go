@@ -17,6 +17,7 @@ import (
 
 	"mssh/internal/config"
 	"mssh/internal/daemonclient"
+	"mssh/internal/errcode"
 	"mssh/internal/mcpconfig"
 	"mssh/internal/mcpserver"
 )
@@ -34,12 +35,16 @@ func newMCPCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 
 func newMCPServeCmd(g *globalFlags) *cobra.Command {
 	var name, preset string
+	var tools []string
 	var httpAddr, httpToken, httpCert, httpKey string
 	cmd := &cobra.Command{
 		Use:   "serve",
 		Short: "Serve MSSH tools over MCP stdio (connects to the local daemon)",
 		Args:  cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
+			if err := mcpserver.ValidateToolSelection(preset, tools); err != nil {
+				return errcode.New(errcode.CodeInvalidArgument, err.Error())
+			}
 			ctx, stop := signal.NotifyContext(cmd.Context(), syscall.SIGINT, syscall.SIGTERM)
 			defer stop()
 			// MCP hosts are automation clients: no policy grants them human
@@ -56,7 +61,7 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 				return err
 			}
 			defer func() { _ = cl.Close() }()
-			srv, err := mcpserver.New(mcpserver.Options{Backend: cl, Preset: preset, Version: Version})
+			srv, err := mcpserver.New(mcpserver.Options{Backend: cl, Preset: preset, Custom: tools, Version: Version})
 			if err != nil {
 				return err
 			}
@@ -101,6 +106,7 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&name, "name", "mcp", "client name registered with the daemon")
+	cmd.Flags().StringArrayVar(&tools, "tool", nil, "tool name for --preset custom (repeatable)")
 	cmd.Flags().StringVar(&preset, "preset", mcpserver.DefaultPreset, "tool preset: "+strings.Join(mcpserver.Presets(), ", "))
 	cmd.Flags().StringVar(&httpAddr, "http-addr", "", "optional Streamable HTTP listen address (disabled by default; loopback uses http, other addresses require TLS)")
 	cmd.Flags().StringVar(&httpToken, "http-token", "", "bearer token for Streamable HTTP (generated when omitted)")
@@ -111,12 +117,18 @@ func newMCPServeCmd(g *globalFlags) *cobra.Command {
 
 func newMCPConfigCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 	var client, command, preset string
-	var args []string
+	var args, tools []string
 	cmd := &cobra.Command{
 		Use:   "config",
 		Short: "Print the MCP client configuration snippet",
 		Args:  cobra.NoArgs,
 		RunE: func(_ *cobra.Command, _ []string) error {
+			if err := mcpserver.ValidateToolSelection(preset, tools); err != nil {
+				return errcode.New(errcode.CodeInvalidArgument, err.Error())
+			}
+			if len(tools) > 0 && len(args) > 0 {
+				return errcode.New(errcode.CodeInvalidArgument, "--tool cannot be combined with --arg")
+			}
 			launchCommand := command
 			if launchCommand == "" {
 				launchCommand = "mssh"
@@ -131,6 +143,9 @@ func newMCPConfigCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 					launchArgs = append(launchArgs, "--preset", preset)
 				}
 			}
+			for _, name := range tools {
+				launchArgs = append(launchArgs, "--tool", name)
+			}
 			out, err := mcpconfig.Generate(client, mcpconfig.Options{Command: launchCommand, Args: launchArgs})
 			if err != nil {
 				return err
@@ -142,6 +157,7 @@ func newMCPConfigCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 	cmd.Flags().StringVar(&client, "client", mcpconfig.ClientGeneric, "target client: "+strings.Join(mcpconfig.Clients(), ", "))
 	cmd.Flags().StringVar(&command, "command", "", "command used to launch MSSH (default mssh)")
 	cmd.Flags().StringArrayVar(&args, "arg", nil, "override the launch arguments (repeatable)")
+	cmd.Flags().StringArrayVar(&tools, "tool", nil, "tool name for --preset custom (repeatable)")
 	cmd.Flags().StringVar(&preset, "preset", "", "tool preset passed to mcp serve")
 	return cmd
 }

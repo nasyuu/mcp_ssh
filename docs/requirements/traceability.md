@@ -154,9 +154,9 @@
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
 |[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
 |[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
-|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
+|[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
 |[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
-|[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|
+|[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|
 |[Q154](decisions.md#q154)|REQ-154|[06a](../tasks/phase-06.md#t06a)|AT-154|待验收|4a19c63；统一结果 structuredContent + 文本 + isError（TestErrorEnvelopeCarriesStableCodes）|
 |[Q155](decisions.md#q155)|REQ-155|[06a](../tasks/phase-06.md#t06a)|AT-155|待验收|4a19c63；detail compact/summary/normal/verbose（TestDetailLevelsShapeTheText）|
 |[Q156](decisions.md#q156)|REQ-156|[06a](../tasks/phase-06.md#t06a)|AT-156|待验收|4a19c63；稳定错误码/可重试/恢复建议（TestErrorEnvelopeCarriesStableCodes）|
@@ -171,7 +171,7 @@
 |[Q165](decisions.md#q165)|REQ-165|[12a](../tasks/phase-12.md#t12a)|AT-165|待验收|fc28be0；`internal/render` table/text/json/jsonl/yaml/csv/markdown/quiet 输出并拒绝未知格式（6 测试）；CLI 结果走 stdout、进度/错误走 stderr，`TestOutputStrictlySeparated`|
 |[Q166](decisions.md#q166)|REQ-166|[12a](../tasks/phase-12.md#t12a)|AT-166|待验收|fc28be0；`internal/cli/completion.go` 生成 zsh/bash/fish/PowerShell 补全脚本，`connect`/`exec` 主机与别名（经后端 HostList 权限过滤）及 `--user` 允许用户上下文，会话命令 ID 补全；`TestCompletionContextsAndShells`|
 |[Q167](decisions.md#q167)|REQ-167|[12a](../tasks/phase-12.md#t12a)|AT-167|待验收|fc28be0；非交互模式有界等待（`--timeout`、`--non-interactive` 不等待人工），退出码由 `errcode.ExitCode` 稳定映射，远端命令码独立不在退出码中；`internal/cli/cli.go`/`root.go`/`cmd_core.go`|
-|[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
+|[Q168](decisions.md#q168)|REQ-168|[06b](../tasks/phase-06.md#t06b)|AT-168|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：9499313；`internal/mcpconfig` 7 客户端（3 测试）、CLI `mssh mcp config`（JSON/TOML/claude mcp add）|
 |[Q169](decisions.md#q169)|REQ-169|[06b](../tasks/phase-06.md#t06b)|AT-169|待验收|9499313；`internal/doctor` 7 测试、CLI `mssh doctor`（协议/权限/工具/凭据/登录路径，远程探测 --remote-probe 显式开启）|
 |[Q170](decisions.md#q170)|REQ-170|[06c](../tasks/phase-06.md#t06c)|AT-170|待验收|9499313、72aff97；stdio 默认，`mssh mcp serve --http-addr` 显式开启 Streamable HTTP（非回环需 TLS），独立 Bearer 令牌（TestHTTPTransportIsOptInAndTokenProtected）|
 |[Q171](decisions.md#q171)|REQ-171|[13a](../tasks/phase-13.md#t13a)|AT-171|待验收|`scripts/release.sh` 单 `mssh` 可执行文件（`mcp-ssh` 为可选 MCP 启动别名）；`internal/skills` 内嵌六套 Skills 经 `mssh mcp skills` 安装；配置/迁移/帮助/模板在二进制内，运行数据独立（`internal/cli/release_cli_test.go`、`internal/skills/skills_test.go`）|

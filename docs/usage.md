@@ -160,3 +160,13 @@ args = ["mcp", "serve", "--preset", "minimal"]
 退出前检查任务和传输状态，关闭不再使用的会话。用 `mssh daemon lock` 锁定凭据库，或用 `mssh daemon stop` 停止服务。紧急情况下 `mssh daemon emergency-stop` 会冻结调度、撤销租约并尝试停止任务，仍需核对远端结果。
 
 **验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启停、列表查询及 Codex 配置生成。未连接真实主机或执行远端写入，未验证真实客户端接入。开发版尚未完成独立验收，详见[交付报告](reports/phase-14/README.md)和[规模复测](reports/phase-14/scale.md)。
+
+### 自定义 MCP 工具集合
+
+按需只发布指定工具，以下命令生成 Codex 配置。直接启动时可将 `mcp config --client codex` 换为 `mcp serve`。
+
+```sh
+mssh mcp config --client codex --preset custom --tool mssh_discover --tool mssh_task
+```
+
+每个工具使用一个 `--tool`。自定义集合至少包含一个已知工具，不允许重复，也不能与覆盖启动参数的 `--arg` 混用。预设只决定工具清单，不改变 Daemon 授权或资源权限。

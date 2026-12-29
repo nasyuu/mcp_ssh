@@ -181,8 +181,36 @@ type Server struct {
 	watchDone   chan struct{}
 }
 
+// ValidateToolSelection checks custom tool names before opening a daemon connection.
+func ValidateToolSelection(preset string, names []string) error {
+	if preset != PresetCustom {
+		if len(names) > 0 {
+			return fmt.Errorf("tool selection requires --preset custom")
+		}
+		return nil
+	}
+	if len(names) == 0 {
+		return fmt.Errorf("custom preset requires at least one tool")
+	}
+	known := catalog()
+	seen := make(map[string]bool, len(names))
+	for _, name := range names {
+		if _, ok := known[name]; !ok {
+			return fmt.Errorf("unknown tool %q", name)
+		}
+		if seen[name] {
+			return fmt.Errorf("duplicate tool %q", name)
+		}
+		seen[name] = true
+	}
+	return nil
+}
+
 // New builds the MCP server with the tools of the selected preset.
 func New(opts Options) (*Server, error) {
+	if err := ValidateToolSelection(opts.Preset, opts.Custom); err != nil {
+		return nil, err
+	}
 	preset := opts.Preset
 	if preset == "" {
 		preset = DefaultPreset

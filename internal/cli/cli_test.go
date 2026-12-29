@@ -226,3 +226,23 @@ func TestMCPServeDefaultPreset(t *testing.T) {
 		t.Fatalf("serve must default to debug: %d %s %s", code, out, stderr)
 	}
 }
+
+func TestCustomToolSelection(t *testing.T) {
+	code, out, stderr := run(t, "mcp", "config", "--client", "codex", "--preset", "custom", "--tool", "mssh_discover", "--tool", "mssh_task")
+	if code != 0 || !strings.Contains(out, `"--preset", "custom", "--tool", "mssh_discover", "--tool", "mssh_task"`) {
+		t.Errorf("custom config = %q %q", out, stderr)
+	}
+	for _, args := range [][]string{
+		{"--preset", "custom"},
+		{"--preset", "custom", "--tool", "unknown"},
+		{"--tool", "mssh_task"},
+		{"--preset", "custom", "--tool", "mssh_task", "--tool", "mssh_task"},
+	} {
+		for _, command := range []string{"serve", "config"} {
+			code, out, stderr := run(t, append([]string{"--data-dir", t.TempDir(), "mcp", command}, args...)...)
+			if code == 0 || out != "" || !strings.Contains(stderr, "tool") {
+				t.Errorf("%s %v: %d %q %q", command, args, code, out, stderr)
+			}
+		}
+	}
+}
