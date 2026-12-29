@@ -169,3 +169,57 @@ func TestFilesPodStoreLifecycleAndMissingContainer(t *testing.T) {
 		t.Fatalf("writable pod mount write: %v", err)
 	}
 }
+
+func TestFilesContainerTransferCopyRelay(t *testing.T) {
+	root := t.TempDir()
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
+	rwDir := filepath.Join(root, "rw")
+	roDir := filepath.Join(root, "ro")
+	for _, d := range []string{rwDir, roDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("RO_DIR", roDir)
+	t.Setenv("RW_DIR", rwDir)
+	installFakeBin(t, "docker", fakeDockerFilesScript)
+
+	a := localApp(t)
+	ctx := context.Background()
+	who := policy.ClientInfo{Kind: "cli", Name: "tester", Human: true}
+	localSrc := filepath.Join(root, "upload.bin")
+	payload := []byte("container-channel-transfer\n")
+	if err := os.WriteFile(localSrc, payload, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	containerDst := Target{Host: "local", Container: "web", Path: filepath.Join(rwDir, "uploaded.bin")}
+	res, err := a.Files().TransferCopy(ctx, who, TransferCopyRequest{
+		Source: Target{Host: "local", Path: localSrc}, Destination: containerDst, Overwrite: true,
+	})
+	if err != nil {
+		t.Fatalf("copy local -> container: %v", err)
+	}
+	if res.Result.Bytes != int64(len(payload)) || res.Result.SHA256 == "" {
+		t.Fatalf("container transfer result = %+v", res.Result)
+	}
+	got, err := os.ReadFile(containerDst.Path)
+	if err != nil || string(got) != string(payload) {
+		t.Fatalf("container destination = %q, %v", got, err)
+	}
+	localDst := filepath.Join(root, "download.bin")
+	res, err = a.Files().TransferCopy(ctx, who, TransferCopyRequest{
+		Source: containerDst, Destination: Target{Host: "local", Path: localDst}, Overwrite: true,
+	})
+	if err != nil {
+		t.Fatalf("copy container -> local: %v", err)
+	}
+	if res.Result.Bytes != int64(len(payload)) {
+		t.Fatalf("container download result = %+v", res.Result)
+	}
+	back, err := os.ReadFile(localDst)
+	if err != nil || string(back) != string(payload) {
+		t.Fatalf("local download = %q, %v", back, err)
+	}
+}
