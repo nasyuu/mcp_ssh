@@ -238,3 +238,145 @@ func TestInvalidRulesAreRejected(t *testing.T) {
 		t.Fatal("unknown action must be rejected at load")
 	}
 }
+
+func TestRuleMatchesAllNarrowingFields(t *testing.T) {
+	now := time.Date(2026, 12, 29, 10, 0, 0, 0, time.UTC) // Tuesday
+	rule := config.Policy{Name: "narrow", Effect: "allow", Match: config.Match{
+		Clients:     []string{"claude-*"},
+		Kinds:       []string{"mcp"},
+		Identities:  []string{"ops"},
+		Hosts:       []string{"web*"},
+		Groups:      []string{"prod"},
+		Actions:     []string{"file.*"},
+		Resources:   []string{"/etc/*"},
+		Credentials: []string{"prod-*"},
+		Time:        &config.TimeWindow{From: "09:00", To: "17:00", Days: []string{"tue"}, Timezone: "UTC"},
+	}}
+	e := engine(t, config.ModeAutomation, rule)
+	e.SetClock(func() time.Time { return now })
+	req := agentRequest("file.write")
+	req.Resource = "/etc/nginx.conf"
+	req.Credential = "prod-key"
+	if d := e.Decide(req); d.Effect != policy.Allow || d.Policy != "narrow" {
+		t.Fatalf("matching rule should allow: %+v", d)
+	}
+	mismatches := []struct {
+		name string
+		edit func(*policy.Request)
+	}{
+		{"client", func(r *policy.Request) { r.Client.Name = "other" }},
+		{"kind", func(r *policy.Request) { r.Client.Kind = "cli" }},
+		{"identity", func(r *policy.Request) { r.Identity = "app" }},
+		{"host", func(r *policy.Request) { r.Host.Name = "db1" }},
+		{"group", func(r *policy.Request) { r.Host.Groups = []string{"dev"} }},
+		{"action", func(r *policy.Request) { r.Action = "host.write" }},
+		{"resource", func(r *policy.Request) { r.Resource = "/var/log/x" }},
+		{"credential", func(r *policy.Request) { r.Credential = "dev-key" }},
+	}
+	for _, tc := range mismatches {
+		r := req
+		tc.edit(&r)
+		if d := e.Decide(r); d.Effect != policy.Deny {
+			t.Errorf("%s mismatch must not match the rule: %+v", tc.name, d)
+		}
+	}
+	e.SetClock(func() time.Time { return time.Date(2026, 12, 29, 18, 0, 0, 0, time.UTC) })
+	if d := e.Decide(req); d.Effect != policy.Deny {
+		t.Errorf("outside time window must not match: %+v", d)
+	}
+	e.SetClock(func() time.Time { return time.Date(2026, 12, 30, 10, 0, 0, 0, time.UTC) })
+	if d := e.Decide(req); d.Effect != policy.Deny {
+		t.Errorf("wrong weekday must not match: %+v", d)
+	}
+}
+
+func TestTimeWindowBranches(t *testing.T) {
+	now := func(s string) time.Time {
+		tm, err := time.Parse(time.RFC3339, s)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tm
+	}
+	cases := []struct {
+		name string
+		win  config.TimeWindow
+		at   time.Time
+		want policy.Effect
+	}{
+		{"empty bounds match", config.TimeWindow{Timezone: "UTC"}, now("2026-12-29T03:00:00Z"), policy.Allow},
+		{"same-day inside", config.TimeWindow{From: "09:00", To: "17:00", Timezone: "UTC"}, now("2026-12-29T10:00:00Z"), policy.Allow},
+		{"same-day before", config.TimeWindow{From: "09:00", To: "17:00", Timezone: "UTC"}, now("2026-12-29T08:59:00Z"), policy.Deny},
+		{"wraps midnight late", config.TimeWindow{From: "22:00", To: "06:00", Timezone: "UTC"}, now("2026-12-29T23:00:00Z"), policy.Allow},
+		{"wraps midnight early", config.TimeWindow{From: "22:00", To: "06:00", Timezone: "UTC"}, now("2026-12-29T05:59:00Z"), policy.Allow},
+		{"wraps midnight outside", config.TimeWindow{From: "22:00", To: "06:00", Timezone: "UTC"}, now("2026-12-29T12:00:00Z"), policy.Deny},
+		{"invalid timezone", config.TimeWindow{From: "09:00", To: "17:00", Timezone: "No/Such"}, now("2026-12-29T10:00:00Z"), policy.Deny},
+		{"invalid from", config.TimeWindow{From: "25:00", To: "17:00", Timezone: "UTC"}, now("2026-12-29T10:00:00Z"), policy.Deny},
+		{"invalid to text", config.TimeWindow{From: "09:00", To: "bad", Timezone: "UTC"}, now("2026-12-29T10:00:00Z"), policy.Deny},
+		{"days match", config.TimeWindow{From: "09:00", To: "17:00", Days: []string{"tue"}, Timezone: "UTC"}, now("2026-12-29T10:00:00Z"), policy.Allow},
+		{"days mismatch", config.TimeWindow{From: "09:00", To: "17:00", Days: []string{"mon"}, Timezone: "UTC"}, now("2026-12-29T10:00:00Z"), policy.Deny},
+	}
+	for _, tc := range cases {
+		win := tc.win
+		e := engine(t, config.ModeAutomation, config.Policy{Name: "window", Effect: "allow", Match: config.Match{Actions: []string{"file.write"}, Time: &win}})
+		at := tc.at
+		e.SetClock(func() time.Time { return at })
+		if d := e.Decide(agentRequest("file.write")); d.Effect != tc.want {
+			t.Errorf("%s: got %+v want %s", tc.name, d, tc.want)
+		}
+	}
+}
+
+func TestRuleShellLevelDoesNotBroadenAccess(t *testing.T) {
+	e := engine(t, config.ModeOperations, config.Policy{
+		Name: "deny-l2", Effect: "deny", Match: config.Match{Actions: []string{"file.write"}}, Shell: config.ShellLevel(policy.L2),
+	})
+	for _, tc := range []struct {
+		shell policy.ShellLevel
+		want  policy.Effect
+	}{
+		{policy.L1, policy.Deny},
+		{policy.L2, policy.Deny},
+		{policy.L3, policy.Allow},
+		{"", policy.Deny},
+		{policy.ShellLevel("unknown"), policy.Deny},
+	} {
+		r := agentRequest("file.write")
+		r.Shell = tc.shell
+		if d := e.Decide(r); d.Effect != tc.want {
+			t.Errorf("shell %q: got %s want %s", tc.shell, d.Effect, tc.want)
+		}
+	}
+}
+
+func TestPolicyCompilationAndPrivilegeDenials(t *testing.T) {
+	cfg := config.Defaults()
+	cfg.Policies = []config.Policy{{Name: "bad", Effect: "maybe"}}
+	if _, err := policy.NewEngine(cfg); err == nil {
+		t.Fatal("unknown effect must be rejected")
+	}
+	r := agentRequest("file.write")
+	r.Privilege = policy.PrivilegeSudo
+	if d := engine(t, config.ModeReadonly).Decide(r); d.Effect != policy.Deny {
+		t.Errorf("sudo in readonly must be denied: %+v", d)
+	}
+	for _, mode := range []config.Mode{config.ModeAutomation, config.ModeReadonly} {
+		r = agentRequest("file.write")
+		r.Privilege = policy.PrivilegeRoot
+		if d := engine(t, mode).Decide(r); d.Effect != policy.Deny {
+			t.Errorf("root in %s must be denied: %+v", mode, d)
+		}
+	}
+	// An explicit allow rule satisfies an approval-requiring baseline.
+	e := engine(t, config.ModeDebug, config.Policy{Name: "allow-restart", Effect: "allow", Match: config.Match{Actions: []string{"service.restart"}}})
+	d := e.Decide(agentRequest("service.restart"))
+	if d.Effect != policy.Allow || d.Approvable {
+		t.Errorf("explicit allow must not stay approvable: %+v", d)
+	}
+	// An ask rule on a baseline allow makes the decision approvable.
+	e = engine(t, config.ModeOperations, config.Policy{Name: "ask-restart", Effect: "ask", Match: config.Match{Actions: []string{"service.restart"}}})
+	d = e.Decide(agentRequest("service.restart"))
+	if d.Effect != policy.Ask || !d.Approvable {
+		t.Errorf("ask rule must be approvable: %+v", d)
+	}
+}
