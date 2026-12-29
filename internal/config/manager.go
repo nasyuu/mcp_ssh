@@ -234,7 +234,7 @@ func (l *Loader) ChangedSince(snap *Snapshot) (bool, error) {
 		return true, nil
 	}
 	for i, d := range docs {
-		if !sameSource(d.src, snap.Sources[i]) {
+		if !sameSource(d.source(), snap.Sources[i]) {
 			return true, nil
 		}
 	}

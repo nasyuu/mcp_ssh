@@ -100,6 +100,16 @@ type document struct {
 	src   Source
 }
 
+// source returns the provenance of the document. Synthetic layers (builtin,
+// env, cli) have no file source but still identify their layer.
+func (d document) source() Source {
+	s := d.src
+	if s.Layer == "" {
+		s.Layer = d.layer
+	}
+	return s
+}
+
 // Load builds a snapshot from every available layer. Any parse or validation
 // error in any layer aborts the load with a source-specific error.
 func (l *Loader) Load(ctx context.Context) (*Snapshot, error) {
@@ -120,11 +130,7 @@ func (l *Loader) Load(ctx context.Context) (*Snapshot, error) {
 	applyCeilings(cfg, docs)
 	snap := &Snapshot{Config: cfg, Warnings: warnings, LoadedAt: now()}
 	for _, d := range docs {
-		if d.src.Layer == "" {
-			snap.Sources = append(snap.Sources, Source{Layer: d.layer})
-			continue
-		}
-		snap.Sources = append(snap.Sources, d.src)
+		snap.Sources = append(snap.Sources, d.source())
 	}
 	snap.Revision = revision(snap.Sources, cfg)
 	return snap, nil
@@ -159,7 +165,7 @@ func (l *Loader) documents(_ context.Context) ([]document, []string, error) {
 	// User layer: single file plus modular section directories.
 	dataDir := l.opt.DataDir
 	if dataDir != "" {
-		uds, err := readDirDocuments(LayerUser, dataDir)
+		uds, err := readDirDocuments(dataDir)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -222,9 +228,9 @@ func readDocument(layer Layer, path string) (*document, error) {
 
 // readDirDocuments reads <dir>/config.yaml and the modular section
 // directories (hosts/, profiles/, policies/, clients/, groups/, ...).
-func readDirDocuments(layer Layer, dir string) ([]document, error) {
+func readDirDocuments(dir string) ([]document, error) {
 	var docs []document
-	d, err := readDocument(layer, filepath.Join(dir, "config.yaml"))
+	d, err := readDocument(LayerUser, filepath.Join(dir, "config.yaml"))
 	if err != nil {
 		return nil, err
 	}
@@ -254,7 +260,7 @@ func readDirDocuments(layer Layer, dir string) ([]document, error) {
 		files = append(files, yml...)
 		sort.Strings(files)
 		for _, f := range files {
-			d, err := readDocument(layer, f)
+			d, err := readDocument(LayerUser, f)
 			if err != nil {
 				return nil, err
 			}
