@@ -9,7 +9,7 @@
 |你要做的事|先读|产出|
 |---|---|---|
 |启动或继续全项目开发|[全项目自主开发指令](docs/project/autonomous-development.md)|持续推进 Phase 01～14，交付实现、自测证据和独立验收材料|
-|分派开发|[交接单](docs/project/handover.md) · [路线与依赖](docs/plans/roadmap.md)|首项 01a 的责任人和范围|
+|分派开发|[Agent 接手提示词](docs/project/agent-prompts.md) · [交接单](docs/project/handover.md) · [剩余计划](docs/plans/remaining-v1.md) · [路线与依赖](docs/plans/roadmap.md)|单 Agent 续开发、并行分工与独立验收|
 |实现一个任务|[AGENTS.md](AGENTS.md) · [任务规则](docs/tasks/README.md) · [进度](docs/tasks/progress.md)|可复现测试、提交和脱敏证据|
 |确认需求|[PRD](docs/requirements/PRD.md) · [249 项决策](docs/requirements/decisions.md) · [术语](GLOSSARY.md)|用 Q 编号定位共识|
 |评审设计|[架构](docs/architecture/overview.md) · [ADR](docs/adr/README.md) · [未决项](docs/project/open-questions.md)|原型结论和决策变更|
