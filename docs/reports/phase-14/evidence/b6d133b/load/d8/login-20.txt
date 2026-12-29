@@ -1,0 +1,43 @@
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (1.40s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.78s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.77s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.76s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.79s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.78s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.78s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.82s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.81s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.79s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.81s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.81s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.81s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.81s)
+=== RUN   TestRunSwitchesUserWithPasswordAndMFA
+--- PASS: TestRunSwitchesUserWithPasswordAndMFA (0.80s)
+PASS
+ok  	mssh/internal/login	16.844s
+LOGIN_EXIT=0

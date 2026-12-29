@@ -1,0 +1,18 @@
+CMD: go test -count=1 -run ^TestPOC03_MultiLevelLogin$ -v ./internal/termx
+=== RUN   TestPOC03_MultiLevelLogin
+    poc_test.go:217: POC	03	tunnel path: jump → node-b identity verified	PASS	ops
+        node-b
+    poc_test.go:246: POC	03	su with password + verification code; secrets never echoed	PASS	appuser
+        /var/folders/xx/24ynqfy57y986551vmrmxv640000gn/T/TestPOC03_MultiLevelLogin951262949/001/home/appuser (history redacted)
+    poc_test.go:255: POC	03	exit one layer and re-verify identity	PASS	whoami=ops
+    poc_test.go:285: POC	03	interactive path: ssh second hop → node-b identity verified	PASS	ops
+        node-b
+    poc_test.go:294: POC	03	return through the interactive hop to node-a	PASS	hostname=node-a
+    poc_test.go:312: POC	03	identity unknown (auth pending): command refused, reported unknown	PASS	exit=<nil> unknown=true output="su: Sorry\n[ops@node-a]$" err=<nil>
+--- PASS: TestPOC03_MultiLevelLogin (5.46s)
+PASS
+ok  	mssh/internal/termx	5.594s
+real 5.75
+user 0.24
+sys 0.37
+EXIT=0

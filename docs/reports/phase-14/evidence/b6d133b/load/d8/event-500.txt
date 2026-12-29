@@ -1,0 +1,2 @@
+ok  	mssh/internal/event	4.904s
+EVENT_EXIT=0

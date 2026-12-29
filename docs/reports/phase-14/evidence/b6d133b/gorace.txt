@@ -1,0 +1,292 @@
+ok  	mssh/cmd/mcp-ssh	2.532s
+ok  	mssh/cmd/mssh	2.524s
+ok  	mssh/cmd/mssh-acceptance	3.341s
+ok  	mssh/cmd/mssh-release	1.403s
+ok  	mssh/internal/alias	1.310s
+ok  	mssh/internal/app	195.050s
+ok  	mssh/internal/approval	1.388s
+ok  	mssh/internal/audit	3.174s
+ok  	mssh/internal/backup	1.779s
+ok  	mssh/internal/batch	1.366s
+ok  	mssh/internal/bench	1.341s [no tests to run]
+ok  	mssh/internal/capture	1.455s
+ok  	mssh/internal/changeplan	1.319s
+==================
+WARNING: DATA RACE
+Write at 0x00c00017f3e0 by goroutine 127:
+  bytes.(*Buffer).grow()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:169 +0x228
+  bytes.(*Buffer).Write()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:197 +0xb4
+  fmt.Fprintln()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/fmt/print.go:298 +0x84
+  mssh/internal/cli.newDaemonRunCmd.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/daemon.go:241 +0xc00
+  github.com/spf13/cobra.(*Command).execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1015 +0xbb0
+  github.com/spf13/cobra.(*Command).ExecuteC()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148 +0x548
+  github.com/spf13/cobra.(*Command).Execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071 +0x34
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x18
+
+Previous read at 0x00c00017f3e0 by goroutine 126:
+  bytes.(*Buffer).String()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:77 +0x554
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:159 +0x50c
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 127 (running) created at:
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x4dc
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 126 (running) created at:
+  testing.(*T).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x7bc
+  testing.runTests.func1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2744 +0x74
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.runTests()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2742 +0x7a0
+  testing.(*M).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2602 +0xb38
+  main.main()
+      _testmain.go:338 +0x100
+==================
+==================
+WARNING: DATA RACE
+Write at 0x00c00017f3f8 by goroutine 127:
+  bytes.(*Buffer).grow()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:172 +0x2e0
+  bytes.(*Buffer).Write()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:197 +0xb4
+  fmt.Fprintln()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/fmt/print.go:298 +0x84
+  mssh/internal/cli.newDaemonRunCmd.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/daemon.go:241 +0xc00
+  github.com/spf13/cobra.(*Command).execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1015 +0xbb0
+  github.com/spf13/cobra.(*Command).ExecuteC()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148 +0x548
+  github.com/spf13/cobra.(*Command).Execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071 +0x34
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x18
+
+Previous read at 0x00c00017f3f8 by goroutine 126:
+  bytes.(*Buffer).String()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:77 +0x544
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:159 +0x50c
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 127 (running) created at:
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x4dc
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Goroutine 126 (running) created at:
+  testing.(*T).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x7bc
+  testing.runTests.func1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2744 +0x74
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.runTests()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2742 +0x7a0
+  testing.(*M).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2602 +0xb38
+  main.main()
+      _testmain.go:338 +0x100
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c00017f3e0 by goroutine 126:
+  bytes.(*Buffer).String()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:77 +0x554
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:159 +0x50c
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Previous write at 0x00c00017f3e0 by goroutine 127:
+  bytes.(*Buffer).grow()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:173 +0x310
+  bytes.(*Buffer).Write()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:197 +0xb4
+  fmt.Fprintln()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/fmt/print.go:298 +0x84
+  mssh/internal/cli.newDaemonRunCmd.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/daemon.go:241 +0xc00
+  github.com/spf13/cobra.(*Command).execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1015 +0xbb0
+  github.com/spf13/cobra.(*Command).ExecuteC()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148 +0x548
+  github.com/spf13/cobra.(*Command).Execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071 +0x34
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x18
+
+Goroutine 126 (running) created at:
+  testing.(*T).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x7bc
+  testing.runTests.func1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2744 +0x74
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.runTests()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2742 +0x7a0
+  testing.(*M).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2602 +0xb38
+  main.main()
+      _testmain.go:338 +0x100
+
+Goroutine 127 (running) created at:
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x4dc
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+==================
+==================
+WARNING: DATA RACE
+Read at 0x00c000156190 by goroutine 126:
+  runtime.slicebytetostring()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/string.go:140 +0x0
+  bytes.(*Buffer).String()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:77 +0x588
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:159 +0x50c
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+
+Previous write at 0x00c000156190 by goroutine 127:
+  runtime.slicecopy()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/runtime/slice.go:392 +0x0
+  bytes.(*Buffer).Write()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/bytes/buffer.go:199 +0xfc
+  fmt.Fprintln()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/fmt/print.go:298 +0x84
+  mssh/internal/cli.newDaemonRunCmd.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/daemon.go:241 +0xc00
+  github.com/spf13/cobra.(*Command).execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1015 +0xbb0
+  github.com/spf13/cobra.(*Command).ExecuteC()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1148 +0x548
+  github.com/spf13/cobra.(*Command).Execute()
+      /Users/nasyuu/go/pkg/mod/github.com/spf13/cobra@v1.10.2/command.go:1071 +0x34
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile.func1()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x18
+
+Goroutine 126 (running) created at:
+  testing.(*T).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x7bc
+  testing.runTests.func1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2744 +0x74
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.runTests()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2742 +0x7a0
+  testing.(*M).Run()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2602 +0xb38
+  main.main()
+      _testmain.go:338 +0x100
+
+Goroutine 127 (running) created at:
+  mssh/internal/cli.TestCovCli2DaemonRunForegroundAndLogFile()
+      /Users/nasyuu/Code/mcp_ssh-wt/qa-b6d133b/internal/cli/coverage_cli2_daemon_test.go:156 +0x4dc
+  testing.tRunner()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2195 +0x164
+  testing.(*T).Run.gowrap1()
+      /opt/homebrew/Cellar/go/1.27.5/libexec/src/testing/testing.go:2260 +0x34
+==================
+--- FAIL: TestCovCli2DaemonRunForegroundAndLogFile (0.09s)
+    testing.go:1867: race detected during execution of test
+FAIL
+FAIL	mssh/internal/cli	4.893s
+ok  	mssh/internal/cluster	1.346s
+ok  	mssh/internal/config	1.777s
+ok  	mssh/internal/connect	43.366s
+ok  	mssh/internal/connpool	1.680s
+ok  	mssh/internal/container	1.419s
+ok  	mssh/internal/cred	6.778s
+ok  	mssh/internal/daemon	2.351s
+ok  	mssh/internal/daemon/api	27.797s
+ok  	mssh/internal/daemonclient	4.800s
+ok  	mssh/internal/diagnosis	1.328s
+ok  	mssh/internal/doctor	1.740s
+ok  	mssh/internal/encoding	1.351s
+ok  	mssh/internal/errcode	1.330s
+ok  	mssh/internal/event	1.729s
+ok  	mssh/internal/executor	8.330s
+ok  	mssh/internal/files	3.150s
+ok  	mssh/internal/filex	1.731s
+ok  	mssh/internal/forward	1.627s
+ok  	mssh/internal/host	1.330s
+ok  	mssh/internal/i18n	1.324s
+ok  	mssh/internal/inspect	1.329s
+ok  	mssh/internal/ipc	6.743s
+ok  	mssh/internal/lease	1.312s
+ok  	mssh/internal/login	11.950s
+ok  	mssh/internal/logsource	6.169s
+ok  	mssh/internal/logwatch	9.835s
+ok  	mssh/internal/logx	3.546s
+ok  	mssh/internal/mcpconfig	1.330s
+ok  	mssh/internal/mcpserver	8.314s
+ok  	mssh/internal/migrate	1.572s
+ok  	mssh/internal/mirror	1.425s
+ok  	mssh/internal/output	2.120s
+ok  	mssh/internal/peercred	1.321s
+ok  	mssh/internal/policy	1.327s
+ok  	mssh/internal/quickcmd	1.309s
+ok  	mssh/internal/redact	1.398s
+ok  	mssh/internal/release	1.407s
+ok  	mssh/internal/render	1.331s
+ok  	mssh/internal/repl	1.373s
+ok  	mssh/internal/rsync	1.452s
+ok  	mssh/internal/scp	2.135s
+ok  	mssh/internal/service	1.316s
+ok  	mssh/internal/session	42.278s
+ok  	mssh/internal/share	1.582s
+ok  	mssh/internal/shellparse	1.655s
+ok  	mssh/internal/simulator	1.343s
+ok  	mssh/internal/skills	1.300s
+ok  	mssh/internal/sshtest	2.440s
+ok  	mssh/internal/sshx	14.608s
+ok  	mssh/internal/storage	2.192s
+ok  	mssh/internal/task	1.744s
+ok  	mssh/internal/termkeys	1.308s
+ok  	mssh/internal/termx	23.952s
+ok  	mssh/internal/transfer	1.915s
+ok  	mssh/internal/tui	1.359s
+ok  	mssh/internal/upgrade	3.155s
+ok  	mssh/internal/userservice	1.352s
+ok  	mssh/internal/vault	14.302s
+?   	mssh/internal/wire	[no test files]
+ok  	mssh/internal/workflow	1.374s
+FAIL
+real 204.48
+user 303.89
+sys 53.29
+GORACE_EXIT=1

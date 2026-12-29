@@ -1,0 +1,16 @@
+CMD: go test -count=3 -run ^TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise$ -v ./internal/app
+=== RUN   TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise
+2026/12/30 00:49:10 INFO connected target=node user=ops hops=1 fingerprint=SHA256:1qSSph6vY3TYjCjkvp8nIeqlqYSn+8nsxYb3SGknIoE
+--- PASS: TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise (0.63s)
+=== RUN   TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise
+2026/12/30 00:49:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:b93SXmWj3WvAzrf3DXDc2u8hu0opN2j2TdI1hKEuAi0
+--- PASS: TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise (0.63s)
+=== RUN   TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise
+2026/12/30 00:49:11 INFO connected target=node user=ops hops=1 fingerprint=SHA256:ft7AlrYWyUPigk7J5+aE080er8tvwY0eDSaQ16wtGF8
+--- PASS: TestSessionIdentityProbeIgnoresInterleavedSetpgidNoise (0.62s)
+PASS
+ok  	mssh/internal/app	2.104s
+real 2.47
+user 0.78
+sys 0.83
+EXIT=0

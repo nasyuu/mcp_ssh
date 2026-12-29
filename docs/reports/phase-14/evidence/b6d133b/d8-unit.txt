@@ -1,0 +1,6 @@
+CMD: go test -count=50 -run ^TestRunStateAcceptsRecoveryEndMarkerWithoutStartMarker$ ./internal/termx
+ok  	mssh/internal/termx	0.351s
+real 0.53
+user 0.18
+sys 0.26
+EXIT=0

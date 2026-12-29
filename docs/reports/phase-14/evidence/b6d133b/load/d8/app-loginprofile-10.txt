@@ -1,0 +1,43 @@
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:25 INFO connected target=node user=ops hops=1 fingerprint=SHA256:Xz177akadOUOFmfahCrRxagR3Qo3UqbkLqwJxm/FWrM
+2026/12/30 01:02:26 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.98s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:26 INFO connected target=node user=ops hops=1 fingerprint=SHA256:FZrmNQ0n9lMiLRhqfk7YLX2SsM2U7BRHPm1WmYeqJzE
+2026/12/30 01:02:27 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.77s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:27 INFO connected target=node user=ops hops=1 fingerprint=SHA256:YUjBVjROhouVbYvzNWzME/DejAELeNjNBvRRhQGSknE
+2026/12/30 01:02:28 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.76s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:28 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uTRsn7fTmNPxTJjCFTNps1KWiNsOjsn0mA442BVqxRQ
+2026/12/30 01:02:29 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.80s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:NeSDjeQxFGgLehEX9h29QLnv1wv5DPghCF6SLffgcG4
+2026/12/30 01:02:29 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.78s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:29 INFO connected target=node user=ops hops=1 fingerprint=SHA256:MbM9P6vGIxC7y7lbURe+CRnMrwoTZM/oUyr9E4Eom58
+2026/12/30 01:02:30 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.78s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:30 INFO connected target=node user=ops hops=1 fingerprint=SHA256:xeyz7e5ZDTJLKLzTUR/mCZOjDGWlYq7C/wLAGtcbc0E
+2026/12/30 01:02:31 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.79s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:31 INFO connected target=node user=ops hops=1 fingerprint=SHA256:J5YnnL9vlLZwlnyJIlRXPdZZoaxxnkJ4wmZGxJxVIT0
+2026/12/30 01:02:32 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.78s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:32 INFO connected target=node user=ops hops=1 fingerprint=SHA256:s5tVfemt/Afz4lI5kUjwKfpijW+5lPL9CgeCYMd+vuw
+2026/12/30 01:02:33 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.80s)
+=== RUN   TestNewSessionAppliesLoginProfile
+2026/12/30 01:02:33 INFO connected target=node user=ops hops=1 fingerprint=SHA256:uGCnIvpnMSTCbMBRsKVbP/xCuSepPdlXXLa7M+FNT/o
+2026/12/30 01:02:33 INFO login: finished steps=1 layers=2
+--- PASS: TestNewSessionAppliesLoginProfile (0.79s)
+PASS
+ok  	mssh/internal/app	8.444s
+APP_EXIT=0
