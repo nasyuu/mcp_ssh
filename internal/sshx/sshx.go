@@ -307,7 +307,10 @@ type Conn struct {
 // Dial establishes the connection path and authenticates to every hop. Each
 // hop gets at most Timeout for its TCP connect, its handshake and, for
 // tunnelled hops, the direct-tcpip dial through the previous hop; a context
-// deadline or cancellation ends a dial in progress. On failure every
+// deadline or cancellation ends a dial in progress. Once Dial succeeds the
+// connection's lifetime is independent of ctx: it ends only through Close,
+// keepalive failure or loss of the transport, so a pooled connection is not
+// closed when the first request that dialled it finishes. On failure every
 // connection established so far is closed and the error is a *HopError.
 func Dial(ctx context.Context, opt Options) (*Conn, error) {
 	logger := opt.Logger
@@ -342,14 +345,6 @@ func Dial(ctx context.Context, opt Options) (*Conn, error) {
 			err = errors.New("connection closed")
 		}
 		_ = c.shutdown(fmt.Errorf("%w: %v", ErrConnectionLost, err))
-	}()
-	// Stop when the context is cancelled.
-	go func() {
-		select {
-		case <-ctx.Done():
-			_ = c.Close()
-		case <-c.done:
-		}
 	}()
 	return c, nil
 }

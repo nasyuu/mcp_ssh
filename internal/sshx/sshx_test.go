@@ -431,6 +431,31 @@ func goroutinesSettle(t *testing.T, baseline int) {
 	}
 }
 
+// TestDialContextCancellationAfterConnectKeepsConn verifies that cancelling the
+// dial context after Dial returned does not close the established connection:
+// a pooled connection outlives the request that dialled it.
+func TestDialContextCancellationAfterConnectKeepsConn(t *testing.T) {
+	env, s := newEnv(t)
+	ctx, cancel := context.WithCancel(context.Background())
+	conn, err := sshx.Dial(ctx, sshx.Options{
+		Target: target(t, s, "ops", passwordAuth("ops")), Secrets: secrets("ops", "ops-pass"), KnownHostsFile: knownHosts(t, env),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = conn.Close() }()
+	cancel()
+	select {
+	case <-conn.Done():
+		t.Fatal("cancelling the dial context closed an established connection")
+	case <-time.After(100 * time.Millisecond):
+	}
+	res, err := conn.Exec(context.Background(), "echo still-alive", nil)
+	if err != nil || res.ExitCode == nil || *res.ExitCode != 0 || !strings.Contains(res.Stdout, "still-alive") {
+		t.Fatalf("exec after dial context cancelled = %+v, %v", res, err)
+	}
+}
+
 // dialFixture dials the default fixture server; the connection is closed when
 // the test ends.
 func dialFixture(t *testing.T) (*sshtest.Env, *sshtest.Server, *sshx.Conn) {
