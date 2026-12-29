@@ -12,18 +12,37 @@ import (
 // group is correct.
 var childSetpgidNoise = regexp.MustCompile(`^[^\s:]+: child setpgid \([0-9]+ to [0-9]+\): Operation not permitted$`)
 
-// stripChildSetpgidNoise removes leading setpgid diagnostics from a bounded
-// file probe response. Only leading complete matching lines are dropped;
-// anything else is left untouched so protocol data is never rewritten.
+// stripChildSetpgidNoise removes setpgid diagnostic lines from a command
+// response. The child prints the diagnostic whenever bash forks a job under
+// job control, so it may lead the response or sit between output lines.
+// Only exact, complete matching lines are dropped; anything else is left
+// untouched so command data is never rewritten.
 func stripChildSetpgidNoise(out string) string {
-	for {
-		line, rest, ok := strings.Cut(out, "\n")
-		if !ok {
-			return out
-		}
-		if !childSetpgidNoise.MatchString(strings.TrimSuffix(line, "\r")) {
-			return out
-		}
-		out = rest
+	if !strings.Contains(out, "child setpgid (") {
+		return out
 	}
+	var b strings.Builder
+	b.Grow(len(out))
+	changed := false
+	rest := out
+	for len(rest) > 0 {
+		line, tail, ok := strings.Cut(rest, "\n")
+		if !ok {
+			// Keep a final unterminated line as-is.
+			b.WriteString(rest)
+			break
+		}
+		if childSetpgidNoise.MatchString(strings.TrimSuffix(line, "\r")) {
+			changed = true
+			rest = tail
+			continue
+		}
+		b.WriteString(line)
+		b.WriteByte('\n')
+		rest = tail
+	}
+	if !changed {
+		return out
+	}
+	return b.String()
 }
