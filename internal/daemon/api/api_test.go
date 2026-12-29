@@ -618,3 +618,31 @@ policies:
 		t.Fatalf("host counts MCP=%d CLI=%d", len(hidden), len(visible))
 	}
 }
+
+func TestCredentialInventory(t *testing.T) {
+	for _, tc := range []struct {
+		name, rule string
+		want       int
+	}{
+		{"allowed", "", 1},
+		{"hidden-host", "actions: [host.read]", 0},
+		{"hidden-reference", "actions: [session.open]\n      credentials: [\"password:node-pw\"]", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			extra := ""
+			if tc.rule != "" {
+				extra = "policies:\n  - name: restricted\n    effect: deny\n    match:\n      kinds: [mcp]\n      " + tc.rule + "\n"
+			}
+			h := startHarnessWithPolicy(t, extra)
+			var refs []wire.CredentialInfo
+			mustCall(t, h.mcp, t.Context(), "credential.list", nil, &refs)
+			if len(refs) != tc.want || len(refs) > 0 && refs[0].Name != "node-pw" {
+				t.Fatalf("expected %d visible references, got %d", tc.want, len(refs))
+			}
+			if err := h.app.Lock("manual"); err != nil {
+				t.Fatal(err)
+			}
+			wantCode(t, call(t, h.mcp, t.Context(), "credential.list", nil, &refs), errcode.CodeCredentialLocked)
+		})
+	}
+}

@@ -17,7 +17,7 @@
 |[Q11](decisions.md#q11)|REQ-11|[03b](../tasks/phase-03.md#t03b)|AT-11|待验收|ca73731；`cred.Rotate`（TestRotationIsVisibleToTheNextConnection）|
 |[Q12](decisions.md#q12)|REQ-12|[03a](../tasks/phase-03.md#t03a)|AT-12|待验收|7a7d482；最具体匹配、歧义停止（host_test）|
 |[Q13](decisions.md#q13)|REQ-13|[03b](../tasks/phase-03.md#t03b)|AT-13|待验收|ca73731；原生钥匙串优先 + 离线加密库（vault）；系统钥匙串 Linux/Windows NOT VERIFIED|
-|[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|待验收|ca73731；`cred.Describe` 仅元数据（TestDescribeNeverExposesSecrets）|
+|[Q14](decisions.md#q14)|REQ-14|[03b](../tasks/phase-03.md#t03b)|AT-14|待验收|补缺 04 MCP 支持按目标和阶段查询授权凭据元数据。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：ca73731；`cred.Describe` 仅元数据（TestDescribeNeverExposesSecrets）|
 |[Q15](decisions.md#q15)|REQ-15|[04a](../tasks/phase-04.md#t04a)|AT-15|待验收|`internal/login`（Login Profile 步骤 ssh/su/sudo/expect/wait/manual，31 测试）；9c78d9c|
 |[Q16](decisions.md#q16)|REQ-16|[04a](../tasks/phase-04.md#t04a)|AT-16|待验收|`internal/login`（隧道与交互两条路径，expect 分支/超时/人工介入）；9c78d9c|
 |[Q17](decisions.md#q17)|REQ-17|[04a](../tasks/phase-04.md#t04a)|AT-17|待验收|`internal/login`（敏感输入绑定可信阶段，步骤字段校验 `internal/config`）；9c78d9c|
@@ -137,7 +137,7 @@
 |[Q131](decisions.md#q131)|REQ-131|[11a](../tasks/phase-11.md#t11a)|AT-131|待验收|`internal/batch.Digest` 目标+内容计划绑定（`TestFreezeAndDigest`）；`internal/workflow.Digest`（`TestExecuteCancellationAndDigest`）；`internal/app.TestBatchFacade`/`TestWorkflowFacade` 计划摘要变化重审与已授权回滚；审批 `approval` 绑定 plan hash|
 |[Q132](decisions.md#q132)|REQ-132|[11a](../tasks/phase-11.md#t11a)|AT-132|待验收|`internal/batch.Execute` 策略处理模式暂停/跳过/终止（`TestPolicyHandlingModes`/`TestFailureThresholdStopsDispatch`）；`internal/app` 自动化入口策略越界审批/拒绝|
 |[Q133](decisions.md#q133)|REQ-133|[05d](../tasks/phase-05.md#t05d)|AT-133|待验收|619647f；`internal/task/emergency.go` EmergencyStop/StopClient/Freeze/Resume 与 unknown/unconfirmed 列表、`internal/lease.RevokeHolder/RevokeAll`、`internal/session.RevokeClient/RevokeAllLeases`、`client.revoke` 联动、`daemon.emergency_stop/resume` API 与 CLI；测试 `internal/task.TestEmergencyStop*`、`TestStopClient*`、`internal/lease.TestRevoke*`、`internal/session.TestRevokeClientAndAllLeases`、`internal/daemon/api.TestEmergencyStop*`/`TestClientRevokeStops*` 通过；客户端显式暂停与断连联动（bc0e715）：`task.Engine.PauseClient/PauseClientOnDisconnect/ResumeClient/ResumeClientAuto`、daemon `client.pause/client.resume` 人工专属 API 与 CLI `client pause/resume`、IPC 最后会话断开自动暂停并在重连时仅清除自动暂停（显式暂停保持）；测试 `internal/task.TestPauseClient*`/`TestDisconnectAutoPause*`、`internal/daemon/api.TestClientPause*`/`TestClientDisconnect*`/`TestReconnectAuto*` 通过|
-|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|待验收|ca73731；绑定取自实际目标/用户/阶段（TestResolveBindsCredentialToActualTargetUserAndStage）|
+|[Q134](decisions.md#q134)|REQ-134|[03b](../tasks/phase-03.md#t03b)|AT-134|待验收|补缺 04 MCP 支持按目标和阶段查询授权凭据元数据。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：ca73731；绑定取自实际目标/用户/阶段（TestResolveBindsCredentialToActualTargetUserAndStage）|
 |[Q135](decisions.md#q135)|REQ-135|[03c](../tasks/phase-03.md#t03c)|AT-135|待验收|a33e7e0；逐跳 known_hosts、首连人工确认、变更阻断（connect_test）；主机 CA（@cert-authority）未验证|
 |[Q136](decisions.md#q136)|REQ-136|[03b](../tasks/phase-03.md#t03b)|AT-136|待验收|ca73731；无人值守拒绝交互解锁（TestUnattendedModeRejectsInteractiveUnlock）|
 |[Q137](decisions.md#q137)|REQ-137|[03c](../tasks/phase-03.md#t03c)|AT-137|待验收|a33e7e0；密码/私钥/加密私钥/Agent/交互+MFA（sshx_test、connect_test）；证书仅 sshx 单元级，Agent 转发默认关于会话层落实|
@@ -153,7 +153,7 @@
 |[Q147](decisions.md#q147)|REQ-147|[02a](../tasks/phase-02.md#t02a)|AT-147|待验收|dc2c4b9；`internal/cli`（mcp-ssh 别名二进制 cmd/mcp-ssh）|
 |[Q148](decisions.md#q148)|REQ-148|[06a](../tasks/phase-06.md#t06a)|AT-148|待验收|4a19c63；8 个高频独立工具 + discover 领域 action（TestPresetsPublishOnlyTheirTools）|
 |[Q149](decisions.md#q149)|REQ-149|[06a](../tasks/phase-06.md#t06a)|AT-149|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；minimal/debug 预设（TestPresetsPublishOnlyTheirTools）；按评测优化留 Phase 14|
-|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|补缺 03 mssh_host 支持可见主机和分组查询，写操作仍待实现。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
+|[Q150](decisions.md#q150)|REQ-150|[06b](../tasks/phase-06.md#t06b)|AT-150|未验证|补缺 04 MCP 支持按目标和阶段查询授权凭据元数据。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：补缺 03 mssh_host 支持可见主机和分组查询，写操作仍待实现。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63、9499313；首版 8 核心工具已发布；16 个扩展工具随 Phase 07–11 领域模块补齐（未完成）|
 |[Q151](decisions.md#q151)|REQ-151|[06a](../tasks/phase-06.md#t06a)|AT-151|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；8 个预设 minimal/debug/diagnosis/deployment/container/kubernetes/full/custom，默认 debug（TestPresetsPublishOnlyTheirTools）|
 |[Q152](decisions.md#q152)|REQ-152|[06a](../tasks/phase-06.md#t06a)|AT-152|待验收|补缺 01 MCP 默认预设统一为 debug，发现结果显示实际预设。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；discover overview/describe/search/example（TestDiscoverOverviewDescribeSearch）|
 |[Q153](decisions.md#q153)|REQ-153|[06a](../tasks/phase-06.md#t06a)|AT-153|待验收|补缺 02 自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [复测](../plans/remaining-v1.md#开发复测)。历史记录：4a19c63；严格 JSON Schema 必填/枚举/未知字段（TestArgumentsAreValidatedStrictly）|

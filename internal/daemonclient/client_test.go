@@ -206,7 +206,9 @@ func TestDaemonClientRegistersPersistsAndCallsBackend(t *testing.T) {
 		t.Fatalf("hosts = %+v, err = %v", hosts, err)
 	}
 	creds, err := c.CredentialList(ctx)
-	if err != nil || len(creds) != 2 {
+	// MCP cannot claim Human by setting the client option. The second
+	// reference requires su approval and is not visible to this client.
+	if err != nil || len(creds) != 1 || creds[0].Name != "node-pw" || creds[0].Stage != "ssh" {
 		t.Fatalf("credentials = %+v, err = %v", creds, err)
 	}
 	approvals, err := c.ApprovalList(ctx)

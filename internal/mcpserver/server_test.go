@@ -20,17 +20,19 @@ import (
 // daemon so the adapter's contract is tested in isolation.
 type fakeBackend struct {
 	wire.Backend
-	status   wire.DaemonStatus
-	hosts    []wire.HostInfo
-	hostErr  error
-	connect  wire.SessionInfo
-	exec     wire.TaskInfo
-	out      wire.TaskOutput
-	execReq  wire.ExecRequest
-	inputReq wire.TaskInputRequest
-	connectE error
-	execE    error
-	calls    []string
+	status         wire.DaemonStatus
+	hosts          []wire.HostInfo
+	hostErr        error
+	credentialRefs []wire.CredentialInfo
+	credentialErr  error
+	connect        wire.SessionInfo
+	exec           wire.TaskInfo
+	out            wire.TaskOutput
+	execReq        wire.ExecRequest
+	inputReq       wire.TaskInputRequest
+	connectE       error
+	execE          error
+	calls          []string
 
 	containerReq  wire.ContainerRequest
 	containerResp wire.ContainerResponse
@@ -75,7 +77,7 @@ func (f *fakeBackend) HostList(_ context.Context) ([]wire.HostInfo, error) {
 }
 func (f *fakeBackend) CredentialList(_ context.Context) ([]wire.CredentialInfo, error) {
 	f.record("credential.list", nil)
-	return nil, nil
+	return f.credentialRefs, f.credentialErr
 }
 func (f *fakeBackend) ApprovalList(_ context.Context) ([]wire.ApprovalInfo, error) {
 	f.record("approval.list", nil)

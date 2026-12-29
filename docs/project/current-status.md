@@ -1,4 +1,5 @@
 # 当前状态
+补缺 04 已自测，待验收。MCP 支持按目标和阶段查询授权凭据元数据。 [计划](../plans/remaining-v1.md)
 补缺 03 已自测，待验收。mssh_host 支持可见主机和分组查询，写操作仍待实现。 [计划](../plans/remaining-v1.md)
 补缺 02 已自测，待验收。自定义 MCP 预设支持重复传入 --tool 选择不同工具。 [计划](../plans/remaining-v1.md)
 补缺 01 已自测，待验收。MCP 默认预设统一为 debug，发现结果显示实际预设。 [计划](../plans/remaining-v1.md)

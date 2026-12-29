@@ -180,3 +180,7 @@ mssh mcp config --client codex --preset custom --tool mssh_discover --tool mssh_
 ```
 
 `list` 返回可见主机，`group` 返回去重排序的分组名称。可用 `name` 精确匹配登记名，`group` 匹配直接分组及上级分组。先筛选后分页，默认每页 50 项，最多 500 项，`total` 为筛选后的总数。Daemon 的 `host.list` 按客户端的 `host.read` 权限过滤，无法查看的跳板链不会展示。
+
+### MCP 查询凭据引用
+
+在 `full` 或显式选用 `mssh_credential_list` 的自定义预设中，可传 `{"target":"lab","stage":"ssh","offset":0,"limit":20}`。目标和认证阶段均可省略。结果仅含授权引用的名称、类型、目标、用户、阶段和更新时间。锁定时返回 `CREDENTIAL_LOCKED`。未绑定、主机不可见、需要另行审批或被拒绝的引用不会因列表查询而获得授权。该工具不接受密码、密钥或写操作。

@@ -45,3 +45,28 @@ func TestHostInventory(t *testing.T) {
 		t.Fatalf("denial: %+v", r)
 	}
 }
+
+func TestCredentialMetadataTool(t *testing.T) {
+	h := start(t, "full")
+	if !contains(h.srv.Tools(), "mssh_credential_list") {
+		t.Fatal("credential tool missing")
+	}
+	h.f.credentialRefs = []wire.CredentialInfo{{Name: "login", Target: "lab", Stage: "ssh", Kind: "password"}, {Name: "alternate", Target: "lab", Stage: "su"}, {Name: "other", Target: "test", Stage: "ssh"}}
+	r, _ := h.call("mssh_credential_list", map[string]any{"target": "lab", "stage": "ssh"})
+	var page struct {
+		Credentials []wire.CredentialInfo
+		Total       int
+	}
+	decodeData(t, r, &page)
+	if page.Total != 1 || len(page.Credentials) != 1 || page.Credentials[0].Name != "login" {
+		t.Fatalf("unexpected page: %+v", page)
+	}
+	if r, _ := h.call("mssh_credential_list", map[string]any{"secret": "forbidden"}); r.OK {
+		t.Fatal("secret parameter accepted")
+	}
+	h.f.credentialErr = errcode.New(errcode.CodeCredentialLocked, "locked")
+	r, res := h.call("mssh_credential_list", map[string]any{})
+	if !res.IsError || r.Error == nil || r.Error.Code != errcode.CodeCredentialLocked || len(r.Data) != 0 {
+		t.Fatalf("locked: %+v", r)
+	}
+}

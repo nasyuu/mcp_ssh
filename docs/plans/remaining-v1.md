@@ -15,7 +15,7 @@
 |01 待验收|06a Q149、151、152|统一 CLI、服务端和发现结果的默认预设|省略参数得到 debug 的 12 项，显式 full、minimal 保持有效，未知预设报错|
 |02 待验收|06a Q151、153|CLI 自定义工具选择|依赖 01。custom 可以显式选择工具，空集、未知项及错误组合拒绝，工具选择不改变授权|
 |03 待验收|06b Q150、152|mssh_host 主机和分组只读查询|复用已授权主机列表，按名称和组过滤，空结果、分页及后端错误可复验|
-|04|06b Q150、134|mssh_credential_list 元数据查询|按目标、用途和客户端权限筛选，未授权引用不可见，结果、错误和日志不含秘密|
+|04 待验收|06b Q150、134|mssh_credential_list 元数据查询|按目标、用途和客户端权限筛选，未授权引用不可见，结果、错误和日志不含秘密|
 |05|03b、12a Q134、136、137、143|可信本地终端新增凭据|绑定真实主机、用户和阶段，隐藏输入，锁定或非人工拒绝，验证重新打开后可用|
 |06|03b、12a Q134、143、144|凭据轮换|依赖 05。旧引用不扩权，写入失败保留旧值，审计只记录元数据|
 |07|03b、12a Q134、143|凭据删除|依赖 05。显示引用影响，拒绝误删使用中条目，删除后无法再次解析|
@@ -53,3 +53,5 @@
 - 02（起点 1eb830a）。TestCustomToolSelection 原报未知参数；现在 Codex 配置保留顺序，空集、未知工具、重复或非 custom 使用均拒绝。TestPresetsPublishOnlyTheirTools 验证工具注册。CLI、mcpserver、mcpconfig 的 race、vet、staticcheck、golangci-lint 通过。
 
 - 03（起点 79344f3）。TestInventoryAccess 原因 MCP 与 CLI 都得到 1 台主机而失败，修复后拒绝组为 0、人工为 1。TestHostInventory 验证注册、筛选、分页、空结果、错误透传与非法参数。TestGroupsForIncludesAncestors 覆盖继承。host、app、daemon/api、mcpserver 通过 race、vet、staticcheck、golangci-lint。
+
+- 04（起点 df9c027）。TestCredentialInventory 修复前各组均返回 2 项，修复后普通 MCP 仅 1 项、主机拒绝和引用拒绝均为 0，锁定返回错误。TestCredentialMetadataTool 验证筛选及拒绝秘密字段。原 daemonclient 断言要求返回需 su 审批的第二项，现严格核对仅返回 ssh 引用，人工两项原测试仍保留。daemon/api、mcpserver、daemonclient 通过 race、vet、staticcheck、golangci-lint。

@@ -367,8 +367,8 @@ func (s *API) routes() {
 	s.route("host.list", false, func(_ context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.hostList(who), nil
 	})
-	s.route("credential.list", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
-		return s.credentialList(ctx)
+	s.route("credential.list", false, func(ctx context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
+		return s.credentialList(ctx, who)
 	})
 	s.route("approval.list", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.approvalList(ctx)
@@ -515,7 +515,10 @@ func cloneTags(tags map[string]string) map[string]string {
 	return out
 }
 
-func (s *API) credentialList(ctx context.Context) ([]wire.CredentialInfo, error) {
+func (s *API) credentialList(ctx context.Context, who policy.ClientInfo) ([]wire.CredentialInfo, error) {
+	if err := s.a.Credentials().CheckLock(); err != nil {
+		return nil, errcode.New(errcode.CodeCredentialLocked, "credential store is locked")
+	}
 	metas, err := s.a.Credentials().Describe(ctx)
 	if err != nil {
 		if errors.Is(err, vault.ErrLocked) {
@@ -524,7 +527,11 @@ func (s *API) credentialList(ctx context.Context) ([]wire.CredentialInfo, error)
 		return nil, err
 	}
 	out := make([]wire.CredentialInfo, 0, len(metas))
+	reg, engine := s.a.InventoryPolicy()
 	for _, m := range metas {
+		if !who.Human && !visibleCredential(reg, engine, who, m.Ref) {
+			continue
+		}
 		out = append(out, wire.CredentialInfo{
 			Name:      m.Ref.Name,
 			Kind:      string(m.Ref.Kind),
@@ -973,4 +980,74 @@ func controlRequestInfo(r session.ControlRequest) wire.ControlRequestInfo {
 		CreatedAt: r.CreatedAt,
 		ExpiresAt: r.ExpiresAt,
 	}
+}
+
+// visibleCredential checks the stored binding, never client-supplied filters.
+// Enumeration is read-only and must not enqueue an approval.
+func visibleCredential(reg *host.Registry, engine *policy.Engine, who policy.ClientInfo, ref vault.Ref) bool {
+	if reg == nil || engine == nil || ref.Target == "" || ref.User == "" || ref.Name == "" {
+		return false
+	}
+	h, ok := reg.Get(ref.Target)
+	if !ok {
+		return false
+	}
+	req := policy.Request{Action: policy.ActionHostRead, Client: who, Host: policy.HostInfo{Name: h.Name, Address: h.Address, Groups: reg.GroupsFor(h.Name)}, Identity: h.User}
+	if engine.Decide(req).Effect != policy.Allow {
+		return false
+	}
+	req.Identity = ref.User
+	req.Credential = string(ref.Kind) + ":" + ref.Name
+	req.Resource = ref.Stage
+	switch ref.Stage {
+	case "ssh":
+		t, err := reg.Resolve(ref.Target, host.Call{User: ref.User})
+		if err != nil {
+			return false
+		}
+		refs := t.CredentialRefs
+		switch ref.Kind {
+		case vault.KindPassword:
+			if ref.Name != refs.Password && ref.Name != refs.Interactive {
+				return false
+			}
+			if ref.Name == refs.Interactive {
+				req.Credential = "interactive:" + ref.Name
+			}
+		case vault.KindKeyboardInteractive:
+			if ref.Name != refs.Interactive {
+				return false
+			}
+			req.Credential = "interactive:" + ref.Name
+		case vault.KindPrivateKey:
+			if ref.Name != refs.PrivateKey {
+				return false
+			}
+		case vault.KindKeyPassphrase:
+			if ref.Name != refs.KeyPassphrase {
+				return false
+			}
+		case vault.KindToken:
+			switch ref.Name {
+			case refs.MFA:
+				req.Credential = "mfa:" + ref.Name
+			case refs.Certificate:
+				req.Credential = "certificate:" + ref.Name
+			default:
+				return false
+			}
+		default:
+			return false
+		}
+		req.Action = policy.ActionSessionOpen
+	case "su", "sudo":
+		if ref.Stage == "su" {
+			req.Action, req.Privilege = policy.ActionPrivilegeSu, policy.PrivilegeSu
+		} else {
+			req.Action, req.Privilege = policy.ActionPrivilegeSudo, policy.PrivilegeSudo
+		}
+	default:
+		return false
+	}
+	return engine.Decide(req).Effect == policy.Allow
 }

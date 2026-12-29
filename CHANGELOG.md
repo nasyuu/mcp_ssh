@@ -3,6 +3,7 @@
 遵循 Keep a Changelog 与 SemVer；条目引用任务与 Q 编号。
 
 ## [Unreleased]
+- 06b Q14、Q134、Q150 MCP 支持按目标和阶段查询授权凭据元数据。
 - 06b Q8、Q124、Q150 mssh_host 支持可见主机和分组查询，写操作仍待实现。
 - 06a Q151、Q153、Q168 自定义 MCP 预设支持重复传入 --tool 选择不同工具。
 - 06a Q149、Q151、Q152 MCP 默认预设统一为 debug，发现结果显示实际预设。
