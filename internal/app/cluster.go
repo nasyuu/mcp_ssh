@@ -1088,6 +1088,10 @@ func redactAnyMap(v any, redact func(string) string) {
 				redactAnyMap(val, redact)
 			}
 		}
+	case []map[string]any:
+		for _, item := range m {
+			redactAnyMap(item, redact)
+		}
 	case []any:
 		for i := range m {
 			if s, ok := m[i].(string); ok {
