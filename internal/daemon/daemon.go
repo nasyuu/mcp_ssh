@@ -34,9 +34,6 @@ var (
 	ErrClientNotFound = errors.New("daemon: client not found")
 )
 
-// SocketPath returns the IPC endpoint inside a data directory.
-func SocketPath(dataDir string) string { return filepath.Join(dataDir, "run", "mssh.sock") }
-
 // LockDir is the directory holding the single-instance lock and pid file.
 func LockDir(dataDir string) string { return filepath.Join(dataDir, "run") }
 
@@ -231,7 +228,7 @@ func New(opts Options) (*Daemon, error) {
 	d.route("daemon.status", false, d.handleStatus)
 	d.route("daemon.stop", true, d.handleStop)
 	d.route("client.register", false, d.handleRegister)
-	d.route("client.list", false, d.handleClientList)
+	d.route("client.list", true, d.handleClientList)
 	d.route("client.revoke", true, d.handleRevoke)
 	d.route("approval.request", false, d.handleApprovalRequest)
 	d.route("approval.list", false, d.handleApprovalList)
@@ -726,6 +723,15 @@ func (d *Daemon) handleRegister(ctx context.Context, req *ipc.Request, raw json.
 	if err := p.validate(); err != nil {
 		return nil, &ipc.Error{Code: ipc.CodeInvalidParams, Message: err.Error()}
 	}
+	// Reject registering a duplicate active client name so same-UID callers
+	// cannot spoof another active client's policy/approval/session identity (SEC-3).
+	if existing, err := d.opts.Clients.List(ctx); err == nil {
+		for _, rec := range existing {
+			if rec.Active() && rec.Name == p.Name {
+				return nil, &ipc.Error{Code: ipc.CodeInvalidParams, Message: "client name is already registered"}
+			}
+		}
+	}
 	token, err := newToken()
 	if err != nil {
 		return nil, err
@@ -856,23 +862,34 @@ func (d *Daemon) handleApprovalRequest(ctx context.Context, req *ipc.Request, ra
 	return fromItem(it), nil
 }
 
-func (d *Daemon) handleApprovalList(ctx context.Context, _ *ipc.Request, _ json.RawMessage) (any, error) {
+func canAccessApproval(client ClientRecord, it approval.Item) bool {
+	if client.Human {
+		return true
+	}
+	return it.Requester == client.ID || it.Requester == client.Name
+}
+
+func (d *Daemon) handleApprovalList(ctx context.Context, req *ipc.Request, _ json.RawMessage) (any, error) {
 	svc, err := d.approvals()
 	if err != nil {
 		return nil, err
 	}
+	client, _ := d.RequestClient(ctx, req)
 	items, err := svc.Pending(ctx)
 	if err != nil {
 		return nil, err
 	}
 	out := make([]ApprovalItem, 0, len(items))
 	for _, it := range items {
+		if !canAccessApproval(client, it) {
+			continue
+		}
 		out = append(out, fromItem(it))
 	}
 	return out, nil
 }
 
-func (d *Daemon) handleApprovalGet(ctx context.Context, _ *ipc.Request, raw json.RawMessage) (any, error) {
+func (d *Daemon) handleApprovalGet(ctx context.Context, req *ipc.Request, raw json.RawMessage) (any, error) {
 	svc, err := d.approvals()
 	if err != nil {
 		return nil, err
@@ -886,6 +903,10 @@ func (d *Daemon) handleApprovalGet(ctx context.Context, _ *ipc.Request, raw json
 	it, err := svc.Get(ctx, p.ID)
 	if err != nil {
 		return nil, notFoundOrInternal(err)
+	}
+	client, _ := d.RequestClient(ctx, req)
+	if !canAccessApproval(client, it) {
+		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "approval belongs to another client"}
 	}
 	return fromItem(it), nil
 }
@@ -918,7 +939,7 @@ func (d *Daemon) handleApprovalDecide(ctx context.Context, req *ipc.Request, raw
 	if err != nil {
 		return nil, notFoundOrInternal(err)
 	}
-	if item.Requester == client.Name {
+	if item.Requester == client.ID || item.Requester == client.Name {
 		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "cannot decide own approval"}
 	}
 	it, err := svc.Decide(ctx, p.ID, approval.Approver{ID: client.ID, Human: client.Human}, p.Approve, p.Reason)
@@ -967,7 +988,7 @@ func (d *Daemon) handleApprovalCancel(ctx context.Context, req *ipc.Request, raw
 	return fromItem(it), nil
 }
 
-func (d *Daemon) handleApprovalWait(ctx context.Context, _ *ipc.Request, raw json.RawMessage) (any, error) {
+func (d *Daemon) handleApprovalWait(ctx context.Context, req *ipc.Request, raw json.RawMessage) (any, error) {
 	svc, err := d.approvals()
 	if err != nil {
 		return nil, err
@@ -978,6 +999,14 @@ func (d *Daemon) handleApprovalWait(ctx context.Context, _ *ipc.Request, raw jso
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
 	}
+	existing, err := svc.Get(ctx, p.ID)
+	if err != nil {
+		return nil, notFoundOrInternal(err)
+	}
+	client, _ := d.RequestClient(ctx, req)
+	if !canAccessApproval(client, existing) {
+		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "approval belongs to another client"}
+	}
 	it, err := svc.Wait(ctx, p.ID)
 	if err != nil {
 		return nil, notFoundOrInternal(err)
@@ -985,7 +1014,7 @@ func (d *Daemon) handleApprovalWait(ctx context.Context, _ *ipc.Request, raw jso
 	return fromItem(it), nil
 }
 
-func (d *Daemon) handleApprovalConsume(ctx context.Context, _ *ipc.Request, raw json.RawMessage) (any, error) {
+func (d *Daemon) handleApprovalConsume(ctx context.Context, req *ipc.Request, raw json.RawMessage) (any, error) {
 	svc, err := d.approvals()
 	if err != nil {
 		return nil, err
@@ -996,6 +1025,14 @@ func (d *Daemon) handleApprovalConsume(ctx context.Context, _ *ipc.Request, raw 
 	}
 	if err := decodeParams(raw, &p); err != nil {
 		return nil, err
+	}
+	existing, err := svc.Get(ctx, p.ID)
+	if err != nil {
+		return nil, notFoundOrInternal(err)
+	}
+	client, _ := d.RequestClient(ctx, req)
+	if !canAccessApproval(client, existing) {
+		return nil, &ipc.Error{Code: ipc.CodeUnauthorized, Message: "approval belongs to another client"}
 	}
 	it, err := svc.Consume(ctx, p.ID, p.PlanHash)
 	if err != nil {

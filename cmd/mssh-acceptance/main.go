@@ -49,10 +49,13 @@ type UnverifiedItem struct {
 }
 
 var unverified = []UnverifiedItem{
+	{Q: "Q204", Item: "模块化容器与轻量 K8s 集成环境", Reason: "仓库尚无 docker-compose/kind/k3d/minikube 可启停集成夹具"},
 	{Q: "Q205", Item: "远端 Linux/Windows 原生运行与多 Shell 矩阵", Reason: "本机为 macOS 隔离夹具；未接入真实 Linux/Windows 主机与多 Shell 目标"},
 	{Q: "Q205", Item: "Docker/Podman/containerd 原生守护进程与真实运行时", Reason: "容器测试使用隔离假 Runner/CLI；未接入真实 daemon"},
 	{Q: "Q209", Item: "真实 Kubernetes/Helm/Kustomize 集群部署失败与回滚", Reason: "使用隔离假 kubectl/helm 夹具；未接入真实集群"},
 	{Q: "Q212", Item: "RC 连续 72 小时稳定性与资源趋势", Reason: "72 小时连续运行超出本次开发会话时长；仅提供可重复的短期压测入口"},
+	{Q: "Q213", Item: "Daemon 资源、冷启动与本地 MCP P95 延迟校准", Reason: "当前仅有微基准与 CLI version 启动采样，缺少 Daemon/会话/MCP 延迟全套校准"},
+	{Q: "Q214", Item: "千级主机与多客户端混合并发基准", Reason: "当前仅本地 20 路监听短测，缺少 1,000 主机/50 同连/100 Shell 等混合压力基准"},
 	{Q: "Q215", Item: "20GB 文件/日志、10,000 文件目录与百万记录大数据量", Reason: "隔离环境磁盘与时长限制；仅执行小规模基准与限额测试"},
 	{Q: "Q216", Item: "六客户端原生兼容矩阵", Reason: "仅测试配置生成与标准 MCP 客户端接入；未逐一安装运行六种客户端"},
 	{Q: "Q217", Item: "至少 50 条自然语言 Agent 评测用例", Reason: "未配置固定模型版本与付费模型调用；不伪造模型评测通过"},
@@ -85,15 +88,19 @@ type SuiteResult struct {
 }
 
 type Summary struct {
-	Suites     int `json:"suites"`
-	Passed     int `json:"passed_suites"`
-	Failed     int `json:"failed_suites"`
-	Skipped    int `json:"skipped_suites"`
-	Tests      int `json:"tests"`
-	TestPassed int `json:"tests_passed"`
-	TestFailed int `json:"tests_failed"`
-	TestSkip   int `json:"tests_skipped"`
-	Unverified int `json:"unverified_items"`
+	Suites        int `json:"suites"`
+	Passed        int `json:"passed_suites"`
+	Failed        int `json:"failed_suites"`
+	Skipped       int `json:"skipped_suites"`
+	Tests         int `json:"tests"`
+	TestPassed    int `json:"tests_passed"`
+	TestFailed    int `json:"tests_failed"`
+	TestSkip      int `json:"tests_skipped"`
+	UniqueTests   int `json:"unique_tests"`
+	UniquePassed  int `json:"unique_passed"`
+	UniqueFailed  int `json:"unique_failed"`
+	UniqueSkipped int `json:"unique_skipped"`
+	Unverified    int `json:"unverified_items"`
 }
 
 type Report struct {
@@ -261,6 +268,10 @@ func runSuite(goBin string, s Suite, verbose bool) SuiteResult {
 			tc.Output = "benchmark executed"
 		}
 	}
+	if serr := sc.Err(); serr != nil {
+		res.Failed++
+		res.Tests = append(res.Tests, TestCase{Name: "<scanner>", Action: "fail", Output: "go test JSON stream truncated: " + serr.Error()})
+	}
 	for _, key := range order {
 		tc := tests[key]
 		res.Tests = append(res.Tests, *tc)
@@ -323,6 +334,7 @@ func appendUnique(list []string, v string) []string {
 
 func summarize(rep *Report) {
 	s := Summary{Suites: len(rep.Suites), Unverified: len(rep.Unverified)}
+	uniq := map[string]string{}
 	for _, sr := range rep.Suites {
 		switch sr.Status {
 		case "PASS":
@@ -336,6 +348,24 @@ func summarize(rep *Report) {
 		s.TestPassed += sr.Passed
 		s.TestFailed += sr.Failed
 		s.TestSkip += sr.Skipped
+		for _, tc := range sr.Tests {
+			k := tc.Package + "\x00" + tc.Name
+			// Sticky fail ensures a failure in any suite is preserved in unique summary.
+			if prev, ok := uniq[k]; !ok || tc.Action == "fail" || (prev == "skip" && tc.Action == "pass") {
+				uniq[k] = tc.Action
+			}
+		}
+	}
+	s.UniqueTests = len(uniq)
+	for _, act := range uniq {
+		switch act {
+		case "pass":
+			s.UniquePassed++
+		case "fail":
+			s.UniqueFailed++
+		case "skip":
+			s.UniqueSkipped++
+		}
 	}
 	rep.Summary = s
 }
@@ -377,7 +407,7 @@ func writeMarkdown(path string, rep Report) error {
 	for _, sr := range rep.Suites {
 		fmt.Fprintf(&b, "| %s | %s | %d | %d | %d | %.2f | %s |\n", sr.Name, sr.Status, sr.Passed, sr.Failed, sr.Skipped, sr.Duration, mdEsc(sr.Reason))
 	}
-	fmt.Fprintf(&b, "\n- 套件：%d，通过 %d，失败 %d，跳过 %d\n- 用例：%d（通过 %d，失败 %d，跳过 %d）\n- 环境限制未验证项：%d（不计入通过）\n\n", rep.Summary.Suites, rep.Summary.Passed, rep.Summary.Failed, rep.Summary.Skipped, rep.Summary.Tests, rep.Summary.TestPassed, rep.Summary.TestFailed, rep.Summary.TestSkip, rep.Summary.Unverified)
+	fmt.Fprintf(&b, "\n- 套件：%d，通过 %d，失败 %d，跳过 %d\n- 套件累计用例：%d（通过 %d，失败 %d，跳过 %d）\n- 去重唯一用例：%d（通过 %d，失败 %d，跳过 %d）\n- 环境限制未验证项：%d（不计入通过）\n\n", rep.Summary.Suites, rep.Summary.Passed, rep.Summary.Failed, rep.Summary.Skipped, rep.Summary.Tests, rep.Summary.TestPassed, rep.Summary.TestFailed, rep.Summary.TestSkip, rep.Summary.UniqueTests, rep.Summary.UniquePassed, rep.Summary.UniqueFailed, rep.Summary.UniqueSkipped, rep.Summary.Unverified)
 	for _, sr := range rep.Suites {
 		if len(sr.Benchmarks) > 0 {
 			fmt.Fprintf(&b, "## %s 基准输出\n\n```\n%s\n```\n\n", sr.Name, strings.Join(sr.Benchmarks, "\n"))

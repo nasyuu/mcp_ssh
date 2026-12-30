@@ -414,3 +414,37 @@ func TestUnacceptedTransferExpiresAndReverts(t *testing.T) {
 		t.Fatalf("owner reclaim: %v", err)
 	}
 }
+
+func TestReleaseControlEnforcesTransferAuthAndUpdatesClientInfo(t *testing.T) {
+	f := newFixture(t)
+	m := newManager(t, f)
+	owner := policy.ClientInfo{ID: "id-a", Name: "agent-a", Kind: "mcp"}
+	denied := policy.ClientInfo{ID: "id-b", Name: "agent-b", Kind: "mcp"}
+	allowed := policy.ClientInfo{ID: "id-c", Name: "agent-c", Kind: "mcp"}
+	m.SetTransferAuthorizer(func(_ context.Context, _, to policy.ClientInfo) error {
+		if to.Name == "agent-b" {
+			return errcode.New(errcode.CodePermissionDenied, "not authorized")
+		}
+		return nil
+	})
+	s := openOwned(t, m, owner, "s1")
+	defer func() { _ = s.Close() }()
+	a := attach(t, m, s, owner, true)
+	defer a.Detach()
+	if _, err := m.RequestControl(s.ID, denied, "unauth"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := m.RequestControl(s.ID, allowed, "auth"); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.ReleaseControl(s.ID, owner); err != nil {
+		t.Fatal(err)
+	}
+	// Unauthorized agent-b must be skipped; authorized agent-c receives lease and full ClientInfo.
+	if got := s.Client(); got.Name != "agent-c" || got.ID != "id-c" {
+		t.Fatalf("session Client() after release = %+v, want agent-c (id-c)", got)
+	}
+	if _, err := m.Observe(s.ID, denied); err == nil {
+		t.Fatal("unauthorized agent-b gained access after release")
+	}
+}

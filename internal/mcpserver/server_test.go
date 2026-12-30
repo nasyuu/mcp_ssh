@@ -496,7 +496,7 @@ func TestErrorEnvelopeCarriesStableCodes(t *testing.T) {
 	}
 	h.f.connectE = errors.New("plain failure")
 	r, _ = h.call("mssh_connect", map[string]any{"host": "node"})
-	if r.Error == nil || r.Error.Code != "INTERNAL_ERROR" || !r.Error.Retryable || r.Error.Message != "plain failure" {
+	if r.Error == nil || r.Error.Code != "INTERNAL_ERROR" || r.Error.Retryable || r.Error.Message != "plain failure" {
 		t.Fatalf("plain error = %+v", r)
 	}
 	h.f.connectE = errcode.Wrap(errcode.CodeConnectionFailed, "", errors.New("dial tcp: refused"))
@@ -748,5 +748,22 @@ func TestDiscoverEffectivePreset(t *testing.T) {
 		if !r.OK || result.Preset != tc.want || len(result.Tools) != len(h.srv.Tools()) || tc.input == "" && len(result.Tools) != 12 {
 			t.Errorf("requested %q got %q, %d tools", tc.input, result.Preset, len(result.Tools))
 		}
+	}
+}
+
+func TestErrorInfoResultUnknownAndUnclassifiedNotRetryable(t *testing.T) {
+	h := start(t, "debug")
+	h.f.connectE = errcode.New(errcode.CodeResultUnknown, "transport dropped")
+	r, _ := h.call("mssh_connect", map[string]any{"host": "node"})
+	if r.Error == nil || r.Error.Code != "RESULT_UNKNOWN" || r.Error.Retryable {
+		t.Fatalf("RESULT_UNKNOWN must not be retryable: %+v", r)
+	}
+	if !strings.Contains(strings.ToLower(r.Error.Recovery), "mssh_task") || !strings.Contains(strings.ToLower(r.Error.Recovery), "verify") {
+		t.Fatalf("RESULT_UNKNOWN missing recovery guidance: %+v", r.Error)
+	}
+	h.f.connectE = errors.New("unexpected internal failure")
+	r, _ = h.call("mssh_connect", map[string]any{"host": "node"})
+	if r.Error == nil || r.Error.Code != "INTERNAL_ERROR" || r.Error.Retryable {
+		t.Fatalf("unclassified INTERNAL_ERROR must not default to retryable: %+v", r)
 	}
 }

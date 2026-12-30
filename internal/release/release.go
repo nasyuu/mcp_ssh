@@ -243,6 +243,9 @@ func VerifyChecksums(dir, name string) error {
 		if len(parts) != 2 {
 			return fmt.Errorf("malformed checksum line %q", line)
 		}
+		if !filepath.IsLocal(parts[1]) || filepath.Base(parts[1]) != parts[1] {
+			return fmt.Errorf("invalid checksum file name %q", parts[1])
+		}
 		if name != "" && parts[1] != name {
 			continue
 		}
@@ -251,7 +254,7 @@ func VerifyChecksums(dir, name string) error {
 		if err != nil {
 			return err
 		}
-		if hash != parts[0] {
+		if !strings.EqualFold(hash, parts[0]) {
 			return fmt.Errorf("checksum mismatch for %s", parts[1])
 		}
 	}

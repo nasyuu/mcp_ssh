@@ -189,3 +189,35 @@ func TestExecFSMkdirExistingNonRecursive(t *testing.T) {
 		t.Fatalf("mkdir all existing: %v", err)
 	}
 }
+
+func TestExecFSWriteRejectsTrailingSymlinkEscape(t *testing.T) {
+	ctx := context.Background()
+	root := realTempDir(t)
+	outside := realTempDir(t)
+	fsys := NewExec(localExecCall, []string{root}, nil)
+	outsideFile := filepath.Join(outside, "secret.txt")
+	if err := os.WriteFile(outsideFile, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(root, "escape-write")
+	if err := os.Symlink(outsideFile, link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fsys.Write(ctx, link, strings.NewReader("pwn"), WriteOptions{}); !errors.Is(err, ErrNotAuthorized) {
+		t.Fatalf("ExecFS.Write through symlink = %v, want ErrNotAuthorized", err)
+	}
+	if b, _ := os.ReadFile(outsideFile); string(b) != "keep" {
+		t.Fatalf("outside file modified: %q", b)
+	}
+	dangling := filepath.Join(outside, "created.txt")
+	dlink := filepath.Join(root, "escape-dangling")
+	if err := os.Symlink(dangling, dlink); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fsys.Write(ctx, dlink, strings.NewReader("pwn"), WriteOptions{}); !errors.Is(err, ErrNotAuthorized) {
+		t.Fatalf("ExecFS.Write through dangling symlink = %v, want ErrNotAuthorized", err)
+	}
+	if _, err := os.Stat(dangling); !os.IsNotExist(err) {
+		t.Fatalf("outside dangling target created: %v", err)
+	}
+}

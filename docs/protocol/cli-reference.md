@@ -47,5 +47,5 @@ mssh task list
 ## 17 已实现的主机导入与增删改命令
 
 - `mssh host import FILE`、`mssh host add FILE`、`mssh host update FILE`、`mssh host delete NAME` 通过 Daemon 的 `host.preview`/`host.apply` 工作。第一次调用只返回差异、配置修订、预览哈希和审批提示，不写入配置。
-- 带上 `--approval-id ID --hash HASH --revision REV`（地址可用 `--address URL` 显式指定或按默认规则连接）重新执行同一命令时，只应用与原预览完全一致的变化；执行前复核可信人工审批、`host.write`/`host.delete` 权限与配置修订。配置版本变化或目标主机不在托管目录中（只存在于外部配置文件）时返回 `CONFIG_CONFLICT`，不覆盖。参数非法、审批未绑定到预览或审批被拒绝时分别返回 `INVALID_ARGUMENT`、`APPROVAL_REQUIRED`、`PERMISSION_DENIED`。
+- 带上 `--approval ID` 重新执行同一命令时，只应用与原预览完全一致的变化；执行前复核可信人工审批、`host.write`/`host.delete` 权限与配置修订。配置版本变化或目标主机不在托管目录中（只存在于外部配置文件）时返回 `CONFIG_CONFLICT`，不覆盖。参数非法、审批未绑定到预览或审批被拒绝时分别返回 `INVALID_ARGUMENT`、`APPROVAL_REQUIRED`、`PERMISSION_DENIED`。
 - 主机文件使用严格 YAML：拒绝未知字段和多余文档。MCP 工具 `mssh_host` 的 `import`/`add`/`update`/`delete` 动作与 CLI 共用同一套预览和应用逻辑，`mssh_discover` 等只读动作保持原样。

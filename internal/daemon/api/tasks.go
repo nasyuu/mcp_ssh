@@ -30,7 +30,7 @@ func (s *API) taskRoutes() {
 		if err != nil {
 			return nil, err
 		}
-		return s.taskGet(ctx, p.TaskID, who.Name)
+		return s.taskGetFor(ctx, p.TaskID, who)
 	})
 	s.route("task.list", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[wire.TaskFilter](raw)
@@ -141,8 +141,11 @@ func (s *API) taskInput(ctx context.Context, who policy.ClientInfo, req wire.Tas
 		return nil, errcode.New(errcode.CodeInvalidArgument, "input is required")
 	}
 	if eng := s.a.Tasks(); eng != nil {
+		if t, ok := eng.Get(task.ID(req.TaskID)); ok && !canAccessTask(t, who) {
+			return nil, errcode.New(errcode.CodePermissionDenied, "task "+req.TaskID+" belongs to another client")
+		}
 		if err := eng.Input(ctx, task.ID(req.TaskID), req.Input, req.Secret); err == nil {
-			return s.taskGet(ctx, req.TaskID, who.Name)
+			return s.taskGetFor(ctx, req.TaskID, who)
 		} else if !errors.Is(err, task.ErrNotFound) {
 			if errors.Is(err, task.ErrInvalidState) || errors.Is(err, task.ErrInvalidSpec) {
 				return nil, errcode.Wrap(errcode.CodeInvalidArgument, "task "+req.TaskID+" does not accept input", err)
@@ -160,12 +163,22 @@ func (s *API) taskInput(ctx context.Context, who policy.ClientInfo, req wire.Tas
 	return nil, notFound("task " + req.TaskID + " not found")
 }
 
-func (s *API) taskGet(ctx context.Context, id, client string) (*wire.TaskInfo, error) {
+func canAccessTask(t task.Task, who policy.ClientInfo) bool {
+	if who.Human {
+		return true
+	}
+	return t.Client == who.Name || (who.ID != "" && t.Client == who.ID)
+}
+
+func (s *API) taskGetFor(ctx context.Context, id string, who policy.ClientInfo) (*wire.TaskInfo, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
 	}
 	if eng := s.a.Tasks(); eng != nil {
 		if t, ok := eng.Get(task.ID(id)); ok {
+			if !canAccessTask(t, who) {
+				return nil, errcode.New(errcode.CodePermissionDenied, "task "+id+" belongs to another client")
+			}
 			info := taskInfo(t)
 			return &info, nil
 		}
@@ -173,7 +186,7 @@ func (s *API) taskGet(ctx context.Context, id, client string) (*wire.TaskInfo, e
 	if job, ok, err := s.transferJobForTask(ctx, id); err != nil {
 		return nil, err
 	} else if ok {
-		return transferTaskInfo(job, client), nil
+		return transferTaskInfo(job, who.Name), nil
 	}
 	return nil, notFound("task " + id + " not found")
 }
@@ -183,6 +196,9 @@ func (s *API) taskList(ctx context.Context, who policy.ClientInfo, f wire.TaskFi
 	if eng := s.a.Tasks(); eng != nil {
 		tasks := eng.List(task.Filter{Client: f.Client, Target: f.Target, Status: task.Status(f.Status)})
 		for _, t := range tasks {
+			if !canAccessTask(t, who) {
+				continue
+			}
 			out = append(out, taskInfo(t))
 		}
 	}
@@ -202,11 +218,14 @@ func (s *API) taskList(ctx context.Context, who policy.ClientInfo, f wire.TaskFi
 	return out
 }
 
-func (s *API) taskOutput(ctx context.Context, _ policy.ClientInfo, p taskOutputParams) (*wire.TaskOutput, error) {
+func (s *API) taskOutput(ctx context.Context, who policy.ClientInfo, p taskOutputParams) (*wire.TaskOutput, error) {
 	if p.TaskID == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "task_id is required")
 	}
 	if eng := s.a.Tasks(); eng != nil {
+		if t, ok := eng.Get(task.ID(p.TaskID)); ok && !canAccessTask(t, who) {
+			return nil, errcode.New(errcode.CodePermissionDenied, "task "+p.TaskID+" belongs to another client")
+		}
 		mode := p.Spec.Mode
 		if mode == "" {
 			mode = task.ViewTail
@@ -256,6 +275,9 @@ func (s *API) taskCancel(ctx context.Context, who policy.ClientInfo, req wire.Ca
 		mode = task.ModeInterrupt
 	}
 	if eng := s.a.Tasks(); eng != nil {
+		if t, ok := eng.Get(task.ID(req.TaskID)); ok && !canAccessTask(t, who) {
+			return nil, errcode.New(errcode.CodePermissionDenied, "task "+req.TaskID+" belongs to another client")
+		}
 		t, err := eng.Cancel(ctx, task.ID(req.TaskID), mode)
 		if err == nil {
 			info := taskInfo(t)
@@ -309,6 +331,9 @@ func (s *API) taskWait(ctx context.Context, who policy.ClientInfo, id string, ti
 	wctx, cancel := context.WithTimeout(ctx, time.Duration(timeoutSeconds)*time.Second)
 	defer cancel()
 	if eng := s.a.Tasks(); eng != nil {
+		if t, ok := eng.Get(task.ID(id)); ok && !canAccessTask(t, who) {
+			return nil, errcode.New(errcode.CodePermissionDenied, "task "+id+" belongs to another client")
+		}
 		t, err := eng.Wait(wctx, task.ID(id))
 		if err == nil {
 			info := taskInfo(t)

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"mssh/internal/capture"
+	"mssh/internal/diagnosis"
 	"mssh/internal/errcode"
 	"mssh/internal/logsource"
 	"mssh/internal/logwatch"
@@ -25,7 +26,7 @@ func diagnosticCatalog(c map[string]toolDef) {
 			Prop("discovery", "object", "discover: mode (directory/config/process/service), path, max_depth, max_files, max_age_minutes").
 			Prop("profile", "string", "log profile name").
 			Prop("sources", "array", "log sources: objects with name, kind, path, format, timezone, command, system, container, namespace, pod").
-			Prop("filter", "object", "filter: keywords, regex, levels, exclude, json_fields, line_from, line_to, from, to, relative, last").
+			Prop("filter", "object", "filter: keywords, match_any, regex, regex_match_any, levels, exclude, json_fields, line_from, line_to, from, to, relative, last").
 			Prop("max_events", "integer", "cap on returned events").
 			Prop("mode", "string", "query: event (default) or line granularity", "event", "line").
 			Prop("context", "integer", "query: events or lines of context around each match").
@@ -62,6 +63,14 @@ func diagnosticCatalog(c map[string]toolDef) {
 			Prop("omit_raw", "boolean", "export: omit raw log text").
 			Prop("ignore_fields", "array", "compare: fields to ignore").
 			Prop("sources", "array", "start: capture sources (node, source, kind, timezone)").
+			ArrayOfObjects("events", "add_events: timeline events to append to the capture", map[string]any{
+				"timestamp": map[string]any{"type": "string", "description": "RFC3339 event timestamp"},
+				"node":      map[string]any{"type": "string", "description": "source host/node"},
+				"source":    map[string]any{"type": "string", "description": "source name or path"},
+				"kind":      map[string]any{"type": "string", "description": "event kind"},
+				"level":     map[string]any{"type": "string", "description": "severity level"},
+				"message":   map[string]any{"type": "string", "description": "event message"},
+			}).
 			Prop("detail", "string", "compact, summary, normal or verbose", "compact", "summary", "normal", "verbose").
 			Require("action").Build(),
 		handler: (*Server).toolCapture,
@@ -124,7 +133,7 @@ type logToolArgs struct {
 func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var a logToolArgs
 	if err := parse(args, &a); err != nil {
-		return nil, nil, err
+		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolLog, err)
 	}
 	if !actionAllowed(ToolLog, a.Action) {
 		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown log action "+a.Action)
@@ -184,16 +193,17 @@ func (s *Server) toolLog(ctx context.Context, args map[string]json.RawMessage) (
 }
 
 type captureToolArgs struct {
-	Action       string   `json:"action"`
-	CaptureID    string   `json:"capture_id"`
-	CompareID    string   `json:"compare_id"`
-	Name         string   `json:"name"`
-	Purpose      string   `json:"purpose"`
-	Format       string   `json:"format"`
-	OutDir       string   `json:"out_dir"`
-	FileName     string   `json:"file_name"`
-	OmitRaw      bool     `json:"omit_raw"`
-	IgnoreFields []string `json:"ignore_fields"`
+	Action       string                    `json:"action"`
+	CaptureID    string                    `json:"capture_id"`
+	CompareID    string                    `json:"compare_id"`
+	Name         string                    `json:"name"`
+	Purpose      string                    `json:"purpose"`
+	Format       string                    `json:"format"`
+	OutDir       string                    `json:"out_dir"`
+	FileName     string                    `json:"file_name"`
+	OmitRaw      bool                      `json:"omit_raw"`
+	IgnoreFields []string                  `json:"ignore_fields"`
+	Events       []diagnosis.TimelineEvent `json:"events"`
 	Sources      []struct {
 		Node     string `json:"node"`
 		Source   string `json:"source"`
@@ -205,7 +215,7 @@ type captureToolArgs struct {
 func (s *Server) toolCapture(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var a captureToolArgs
 	if err := parse(args, &a); err != nil {
-		return nil, nil, err
+		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolCapture, err)
 	}
 	if !actionAllowed(ToolCapture, a.Action) {
 		return nil, nil, errcode.New(errcode.CodeInvalidArgument, "unknown capture action "+a.Action)
@@ -221,6 +231,7 @@ func (s *Server) toolCapture(ctx context.Context, args map[string]json.RawMessag
 		FileName:     a.FileName,
 		OmitRaw:      a.OmitRaw,
 		IgnoreFields: a.IgnoreFields,
+		Events:       a.Events,
 	}
 	for _, src := range a.Sources {
 		req.Sources = append(req.Sources, capture.SourceInfo{Node: src.Node, Source: src.Source, Kind: src.Kind, Timezone: src.Timezone})
@@ -247,7 +258,7 @@ type diagnoseToolArgs struct {
 func (s *Server) toolDiagnose(ctx context.Context, args map[string]json.RawMessage) (any, map[string]any, error) {
 	var a diagnoseToolArgs
 	if err := parse(args, &a); err != nil {
-		return nil, nil, err
+		return nil, nil, errcode.Wrap(errcode.CodeInvalidArgument, ToolDiagnose, err)
 	}
 	res, err := s.backend.Diagnose(ctx, wire.DiagnoseRequest{
 		Host:        a.Host,

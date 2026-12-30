@@ -271,7 +271,7 @@ mssh mcp skills install --dir /absolute/path/to/client/skills
 
 退出前检查任务和传输状态，关闭不再使用的会话。用 `mssh daemon lock` 锁定凭据库，或用 `mssh daemon stop` 停止服务。紧急情况下 `mssh daemon emergency-stop` 会冻结调度、撤销租约并尝试停止任务，仍需核对远端结果。
 
-**验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启停、列表查询及 Codex 配置生成。未连接真实主机或执行远端写入，未验证真实客户端接入。隔离测试候选曾通过独立验收；当前工作树及真实客户端、真实 Windows/Linux 等环境仍须复验。源码仓库中的验收报告位于 docs/reports/phase-14/。
+**验证范围**　已在 macOS arm64 临时目录验证源码构建、初始化、示例配置校验、文件凭据后端的 Daemon 启动与状态查询、列表查询、MCP stdio 零污染协议协商及 Codex 配置生成。注意：涉及人工专属管理的 RPC（`daemon stop`/`unlock`/`emergency-stop`、`approval approve/deny`、`client revoke`、`credential add/rotate/delete` 等）在生产 Daemon 中强制要求通过操作系统级人工确认（`vault.VerifySystemOperator`），无交互桌面确认时会被拒绝（前台运行的 `mssh daemon run` 可通过 `SIGINT`/`SIGTERM` 优雅停止）。未连接真实主机或执行远端写入，未验证真实客户端接入与真实 Windows/Linux 环境。源码仓库中的验收报告位于 docs/reports/phase-14/。
 
 ### 自定义 MCP 工具集合
 
@@ -383,7 +383,7 @@ mssh file structured-edit lab:/home/appuser/config.json name --session SESSION_I
 {"action":"structured_edit","host":"lab","session":"SESSION_ID","user":"appuser","path":"/home/appuser/config.json","key_path":"name","value":"new","backup":true,"approval_id":"APPROVAL_ID"}
 ```
 
-调用 `mssh_transfer` 在两个会话间异步中继，使用返回的作业 ID 查询进度（查询、暂停、恢复、取消沿用 `transfer_job` 动作）。切换层后的会话在目标对象中提供与已验证层一致的 `user` / `to_user`；任一端不匹配、层已退出、重连后深层未重新进入或租约失效都会拒绝，不回退到 SSH 登录用户。
+调用 `mssh_transfer` 在两个会话间异步中继，使用返回的作业 ID 查询进度（使用 `jobs`、`job_get`、`job_pause`、`job_resume`、`job_cancel` 动作）。切换层后的会话在目标对象中提供与已验证层一致的 `user` / `to_user`；任一端不匹配、层已退出、重连后深层未重新进入或租约失效都会拒绝，不回退到 SSH 登录用户。
 
 ```json
 {"action":"copy","host":"lab","session":"SOURCE_ID","path":"/home/appuser/input.bin","to_host":"sink","to_session":"DEST_ID","to_user":"appuser","to_path":"/home/appuser/copy.bin","async":true,"resume":true,"rate_limit":1048576,"overwrite":true,"approval_id":"APPROVAL_ID"}

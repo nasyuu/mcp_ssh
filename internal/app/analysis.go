@@ -71,7 +71,12 @@ func analyzeSpec(spec task.Spec) commandAnalysis {
 named:
 	if len(argv) > 0 {
 		an := shellparse.AnalyzeProgram(argv[0], argv[1:])
-		out.HighRisk = an.Risk == shellparse.RiskCritical
+		out.Level = shellLevel(an)
+		priv, high := escalation(an)
+		if priv != "" {
+			out.Priv = priv
+		}
+		out.HighRisk = high
 		out.Summary = truncateRunes(strings.Join(argv, " "), maxSummaryRunes)
 	}
 	return out

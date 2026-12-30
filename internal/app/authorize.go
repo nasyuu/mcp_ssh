@@ -325,12 +325,12 @@ type grant struct {
 // GrantContext returns a context that carries an authorization made by
 // Authorize for the given request and subject.
 func GrantContext(ctx context.Context, req policy.Request, subject Subject) context.Context {
-	return context.WithValue(ctx, grantKey{}, grant{action: req.Action, target: subject.Target, client: req.Client.Name})
+	return context.WithValue(ctx, grantKey{}, grant{action: req.Action, target: subject.Target, client: req.Client.Principal()})
 }
 
 func granted(ctx context.Context, req policy.Request, target string) bool {
 	g, ok := ctx.Value(grantKey{}).(grant)
-	return ok && g.action == req.Action && g.target == target && g.client == req.Client.Name
+	return ok && g.action == req.Action && g.target == target && g.client == req.Client.Principal()
 }
 
 // planGrantKey marks a context in which the actions declared by an approved
@@ -341,12 +341,12 @@ type planGrantKey struct{}
 // PlanGrantContext returns a context carrying the approval of a whole plan
 // for one client.
 func PlanGrantContext(ctx context.Context, client policy.ClientInfo) context.Context {
-	return context.WithValue(ctx, planGrantKey{}, client.Name)
+	return context.WithValue(ctx, planGrantKey{}, client.Principal())
 }
 
 func planGranted(ctx context.Context, req policy.Request) bool {
-	name, ok := ctx.Value(planGrantKey{}).(string)
-	return ok && name != "" && name == req.Client.Name
+	id, ok := ctx.Value(planGrantKey{}).(string)
+	return ok && id != "" && id == req.Client.Principal()
 }
 
 // ConfirmHuman lets a trusted human approve an ASK decision of their own
@@ -383,12 +383,19 @@ func (a *App) approvePrivilege(ctx context.Context, s *session.Session, req sess
 		kind, action = policy.PrivilegeRoot, policy.ActionPrivilegeRoot
 	}
 	hostName := s.Snapshot().Host
+	hostInfo := policy.HostInfo{Name: hostName}
+	if a.hosts != nil {
+		if h, err := a.hosts.Resolve(hostName, host.Call{}); err == nil && h != nil {
+			hostInfo.Groups = append([]string(nil), h.Groups...)
+			hostInfo.Address = h.Address
+		}
+	}
 	pr := policy.Request{
 		Action:    action,
 		Privilege: kind,
 		Identity:  req.User,
 		Client:    s.Client(),
-		Host:      policy.HostInfo{Name: hostName},
+		Host:      hostInfo,
 		Shell:     policy.L2,
 	}
 	dec := a.engine.Decide(pr)

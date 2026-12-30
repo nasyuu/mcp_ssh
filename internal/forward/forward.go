@@ -164,6 +164,14 @@ func (m *Manager) Open(_ context.Context, dialer Dialer, remote RemoteListener, 
 			cancel()
 			return Info{}, err
 		}
+		if req.LocalTarget == "" {
+			cancel()
+			return Info{}, errcode.New(errcode.CodeInvalidArgument, "remote forwarding requires local_target")
+		}
+		if err := checkScope(req, req.LocalTarget); err != nil {
+			cancel()
+			return Info{}, err
+		}
 		ln, err := remote(sctx, req.RemoteListen)
 		if err != nil {
 			cancel()

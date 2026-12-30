@@ -305,19 +305,28 @@ func addPlaceholder(seen map[string]bool, list *[]string, ref string) {
 	*list = append(*list, ref)
 }
 
+// CategoryDiff summarises additions, modifications and unchanged items for
+// one configuration category in a share preview (Q181).
+type CategoryDiff struct {
+	Added   []string `json:"added,omitempty"`
+	Changed []string `json:"changed,omitempty"`
+	Same    []string `json:"same,omitempty"`
+}
+
 // Preview compares a bundle with an existing configuration without writing
 // anything.
 type Preview struct {
-	Path         string         `json:"path"`
-	Format       string         `json:"format"`
-	Manifest     Manifest       `json:"manifest"`
-	NewHosts     []string       `json:"new_hosts,omitempty"`
-	ChangedHosts []string       `json:"changed_hosts,omitempty"`
-	SameHosts    []string       `json:"same_hosts,omitempty"`
-	NewGroups    []string       `json:"new_groups,omitempty"`
-	Placeholders []string       `json:"placeholders,omitempty"`
-	Counts       map[string]int `json:"counts"`
-	Config       *config.Config `json:"-"`
+	Path         string                  `json:"path"`
+	Format       string                  `json:"format"`
+	Manifest     Manifest                `json:"manifest"`
+	NewHosts     []string                `json:"new_hosts,omitempty"`
+	ChangedHosts []string                `json:"changed_hosts,omitempty"`
+	SameHosts    []string                `json:"same_hosts,omitempty"`
+	NewGroups    []string                `json:"new_groups,omitempty"`
+	Categories   map[string]CategoryDiff `json:"categories,omitempty"`
+	Placeholders []string                `json:"placeholders,omitempty"`
+	Counts       map[string]int          `json:"counts"`
+	Config       *config.Config          `json:"-"`
 	configBytes  []byte
 }
 
@@ -344,7 +353,10 @@ func Read(bundlePath string) (*Preview, error) {
 		return nil, fmt.Errorf("share: bundle is missing %s", ConfigFile)
 	}
 	sum := sha256.Sum256(configBytes)
-	if got := hex.EncodeToString(sum[:]); manifest.ConfigSHA256 != "" && !strings.EqualFold(got, manifest.ConfigSHA256) {
+	if manifest.ConfigSHA256 == "" {
+		return nil, errors.New("share: manifest is missing config_sha256")
+	}
+	if got := hex.EncodeToString(sum[:]); !strings.EqualFold(got, manifest.ConfigSHA256) {
 		return nil, fmt.Errorf("share: configuration checksum mismatch (manifest %s, got %s)", manifest.ConfigSHA256, got)
 	}
 	imported, err := config.ParseImport(configBytes)
@@ -448,7 +460,50 @@ func (p *Preview) Diff(cfgPath string) error {
 	sort.Strings(p.ChangedHosts)
 	sort.Strings(p.SameHosts)
 	sort.Strings(p.NewGroups)
+	p.Categories = map[string]CategoryDiff{
+		"hosts":          {Added: append([]string(nil), p.NewHosts...), Changed: append([]string(nil), p.ChangedHosts...), Same: append([]string(nil), p.SameHosts...)},
+		"groups":         diffCategory(nilIfNil(existing, func(c *config.Config) []config.Group { return c.Groups }), p.Config.Groups, func(g config.Group) string { return g.Name }),
+		"login_profiles": diffCategory(nilIfNil(existing, func(c *config.Config) []config.LoginProfile { return c.LoginProfiles }), p.Config.LoginProfiles, func(x config.LoginProfile) string { return x.Name }),
+		"log_profiles":   diffCategory(nilIfNil(existing, func(c *config.Config) []config.LogProfile { return c.LogProfiles }), p.Config.LogProfiles, func(x config.LogProfile) string { return x.Name }),
+		"policies":       diffCategory(nilIfNil(existing, func(c *config.Config) []config.Policy { return c.Policies }), p.Config.Policies, func(x config.Policy) string { return x.Name }),
+		"commands":       diffCategory(nilIfNil(existing, func(c *config.Config) []config.QuickCommand { return c.Commands }), p.Config.Commands, func(x config.QuickCommand) string { return x.Name }),
+		"services":       diffCategory(nilIfNil(existing, func(c *config.Config) []config.ServiceProfile { return c.Services }), p.Config.Services, func(x config.ServiceProfile) string { return x.Name }),
+		"workflows":      diffCategory(nilIfNil(existing, func(c *config.Config) []config.Workflow { return c.Workflows }), p.Config.Workflows, func(x config.Workflow) string { return x.Name }),
+	}
 	return nil
+}
+
+func nilIfNil[T any](cfg *config.Config, fn func(*config.Config) []T) []T {
+	if cfg == nil {
+		return nil
+	}
+	return fn(cfg)
+}
+
+func diffCategory[T any](existing, incoming []T, name func(T) string) CategoryDiff {
+	var d CategoryDiff
+	old := make(map[string]string, len(existing))
+	for _, item := range existing {
+		b, _ := yaml.Marshal(item)
+		old[name(item)] = string(b)
+	}
+	for _, item := range incoming {
+		k := name(item)
+		b, _ := yaml.Marshal(item)
+		prev, ok := old[k]
+		switch {
+		case !ok:
+			d.Added = append(d.Added, k)
+		case prev != string(b):
+			d.Changed = append(d.Changed, k)
+		default:
+			d.Same = append(d.Same, k)
+		}
+	}
+	sort.Strings(d.Added)
+	sort.Strings(d.Changed)
+	sort.Strings(d.Same)
+	return d
 }
 
 func hostFingerprints(hosts []config.Host) map[string]string {

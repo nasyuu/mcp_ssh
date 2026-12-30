@@ -11,6 +11,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 
@@ -148,6 +149,10 @@ func (j *eventJournal) recordDropped(n int) {
 
 // page returns the events after cursor, oldest first.
 func (j *eventJournal) page(cursor string, limit int) (*wire.EventPage, error) {
+	return j.pageFiltered(cursor, limit, nil)
+}
+
+func (j *eventJournal) pageFiltered(cursor string, limit int, allow func(event.Event) bool) (*wire.EventPage, error) {
 	var after uint64
 	if cursor != "" {
 		v, err := strconv.ParseUint(cursor, 10, 64)
@@ -176,8 +181,11 @@ func (j *eventJournal) page(cursor string, limit int) (*wire.EventPage, error) {
 		if e.seq <= after {
 			continue
 		}
-		out.Events = append(out.Events, eventInfo(e.ev))
 		out.Cursor = strconv.FormatUint(e.seq, 10)
+		if allow != nil && !allow(e.ev) {
+			continue
+		}
+		out.Events = append(out.Events, eventInfo(e.ev))
 		if len(out.Events) >= limit {
 			break
 		}
@@ -292,7 +300,7 @@ func (s *API) routes() {
 	s.route("daemon.status", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return s.status(ctx), nil
 	})
-	s.route("daemon.lock", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("daemon.lock", true, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			Reason string `json:"reason"`
 		}](raw)
@@ -385,19 +393,19 @@ func (s *API) routes() {
 	s.route("credential.backend", true, func(_ context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
 		return map[string]string{"backend": s.a.CredentialBackend()}, nil
 	})
-	s.route("approval.list", false, func(ctx context.Context, _ policy.ClientInfo, _ json.RawMessage) (any, error) {
-		return s.approvalList(ctx)
+	s.route("approval.list", false, func(ctx context.Context, who policy.ClientInfo, _ json.RawMessage) (any, error) {
+		return s.approvalList(ctx, who)
 	})
-	s.route("approval.get", false, func(ctx context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("approval.get", false, func(ctx context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			ID string `json:"id"`
 		}](raw)
 		if err != nil {
 			return nil, err
 		}
-		return s.approvalGet(ctx, p.ID)
+		return s.approvalGet(ctx, who, p.ID)
 	})
-	s.route("events", false, func(_ context.Context, _ policy.ClientInfo, raw json.RawMessage) (any, error) {
+	s.route("events", false, func(_ context.Context, who policy.ClientInfo, raw json.RawMessage) (any, error) {
 		p, err := decode[struct {
 			Cursor string `json:"cursor"`
 			Limit  int    `json:"limit"`
@@ -405,7 +413,7 @@ func (s *API) routes() {
 		if err != nil {
 			return nil, err
 		}
-		return s.journal.page(p.Cursor, p.Limit)
+		return s.eventsFor(who, p.Cursor, p.Limit)
 	})
 
 	s.sessionRoutes()
@@ -562,7 +570,47 @@ func (s *API) credentialList(ctx context.Context, who policy.ClientInfo) ([]wire
 	return out, nil
 }
 
-func (s *API) approvalList(ctx context.Context) ([]wire.ApprovalInfo, error) {
+func (s *API) canSeeEvent(who policy.ClientInfo, ev event.Event) bool {
+	if who.Human {
+		return true
+	}
+	if c, ok := ev.Payload["client"].(string); ok && c != "" {
+		return c == who.Name || (who.ID != "" && c == who.ID)
+	}
+	if strings.HasPrefix(ev.Stream, "session:") {
+		sid := session.ID(strings.TrimPrefix(ev.Stream, "session:"))
+		if sess, err := s.a.Sessions().Get(sid); err == nil {
+			c := sess.Client()
+			return c.Name == who.Name || (who.ID != "" && c.ID == who.ID)
+		}
+		return false
+	}
+	if strings.HasPrefix(ev.Stream, "task:") {
+		tid := task.ID(strings.TrimPrefix(ev.Stream, "task:"))
+		if eng := s.a.Tasks(); eng != nil {
+			if t, ok := eng.Get(tid); ok {
+				return t.Client == who.Name || (who.ID != "" && t.Client == who.ID)
+			}
+		}
+		return false
+	}
+	return false
+}
+
+func (s *API) eventsFor(who policy.ClientInfo, cursor string, limit int) (*wire.EventPage, error) {
+	return s.journal.pageFiltered(cursor, limit, func(ev event.Event) bool {
+		return s.canSeeEvent(who, ev)
+	})
+}
+
+func canAccessApprovalInfo(who policy.ClientInfo, it approval.Item) bool {
+	if who.Human {
+		return true
+	}
+	return it.Requester == who.Name || (who.ID != "" && it.Requester == who.ID)
+}
+
+func (s *API) approvalList(ctx context.Context, who policy.ClientInfo) ([]wire.ApprovalInfo, error) {
 	ap := s.a.Approvals()
 	if ap == nil {
 		return []wire.ApprovalInfo{}, nil
@@ -573,12 +621,15 @@ func (s *API) approvalList(ctx context.Context) ([]wire.ApprovalInfo, error) {
 	}
 	out := make([]wire.ApprovalInfo, 0, len(items))
 	for _, it := range items {
+		if !canAccessApprovalInfo(who, it) {
+			continue
+		}
 		out = append(out, approvalInfo(it))
 	}
 	return out, nil
 }
 
-func (s *API) approvalGet(ctx context.Context, id string) (*wire.ApprovalInfo, error) {
+func (s *API) approvalGet(ctx context.Context, who policy.ClientInfo, id string) (*wire.ApprovalInfo, error) {
 	if id == "" {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "approval id is required")
 	}
@@ -592,6 +643,9 @@ func (s *API) approvalGet(ctx context.Context, id string) (*wire.ApprovalInfo, e
 			return nil, notFound("approval " + id + " not found")
 		}
 		return nil, err
+	}
+	if !canAccessApprovalInfo(who, it) {
+		return nil, errcode.New(errcode.CodePermissionDenied, "approval belongs to another client")
 	}
 	info := approvalInfo(it)
 	return &info, nil
@@ -710,7 +764,14 @@ func (s *API) sessionRoutes() {
 // refused before any credential resolution takes place.
 func (s *API) connect(ctx context.Context, who policy.ClientInfo, req wire.ConnectRequest) (*wire.SessionInfo, error) {
 	call := host.Call{User: req.User, Port: req.Port, Jump: req.Jump, LoginProfile: req.LoginProfile}
+	// Resolve accepts temporary raw IPs only when a credential reference is
+	// already populated on call (Q7-1). Pre-populate for unregistered IPs so
+	// temporary connections do not fail before we inspect target.Temporary.
 	target, err := s.a.Hosts().Resolve(req.Spec, call)
+	if errors.Is(err, host.ErrCredentialRequired) && req.Credential != "" {
+		call.Credential.Password = req.Credential
+		target, err = s.a.Hosts().Resolve(req.Spec, call)
+	}
 	if err != nil {
 		return nil, connect.ClassifyTargetError(err)
 	}

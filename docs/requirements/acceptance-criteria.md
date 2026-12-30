@@ -22,4 +22,4 @@ P0 涉及秘密、越权、错主机、数据破坏。P1 包括核心不可用�
 - [ ] 六架构原生检查、离线双模式、升级回退、数据恢复、CLI/TUI/REPL、MCP 与 Skills 验证完成。
 - [ ] 六包、版本、签名、校验、SBOM、变更与升级说明、示例、维护和使用手册齐全。
 
-目标入口 make acceptance 和 Windows 等效命令，支持 test-ssh、test-session、test-transfer、test-log、test-container、test-k8s、test-mcp、test-security、test-performance。输出 Markdown、JSON、JUnit XML，分别汇总失败、跳过和未验证。Phase 0 尚无上述执行入口。
+目标入口 make acceptance 和 Windows 等效命令，支持 test-ssh、test-session、test-transfer、test-log、test-container、test-k8s、test-mcp、test-security、test-performance。输出 Markdown、JSON、JUnit XML，分别汇总失败、跳过和未验证。

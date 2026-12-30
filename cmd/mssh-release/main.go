@@ -5,12 +5,13 @@ package main
 
 import (
 	"context"
-	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sort"
+	"strings"
 	"time"
 
 	"mssh/internal/release"
@@ -231,30 +232,40 @@ func cmdSBOM(args []string) error {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "go", "list", "-m", "-json", "all")
+	targets := []string{"./cmd/mssh", "./cmd/mcp-ssh"}
+	if _, err := os.Stat(filepath.Join(*moduleDir, "cmd", "mssh")); err != nil {
+		targets = []string{"./..."}
+	}
+	goArgs := append([]string{"list", "-deps", "-f", "{{if and .Module (not .Standard)}}{{.Module.Path}}\t{{.Module.Version}}{{end}}"}, targets...)
+	cmd := exec.CommandContext(ctx, "go", goArgs...)
 	cmd.Dir = *moduleDir
 	cmd.Stderr = os.Stderr
-	stdout, err := cmd.StdoutPipe()
+	rawOut, err := cmd.Output()
 	if err != nil {
 		return err
 	}
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	dec := json.NewDecoder(stdout)
-	var modules []release.Module
-	for {
-		var m release.Module
-		if err := dec.Decode(&m); err != nil {
-			if err.Error() == "EOF" {
-				break
-			}
-			return err
+	seen := map[string]string{}
+	for _, line := range strings.Split(string(rawOut), "\n") {
+		line = strings.TrimSpace(line)
+		if line == "" {
+			continue
 		}
-		modules = append(modules, m)
+		path, ver, ok := strings.Cut(line, "\t")
+		if !ok || path == "" {
+			continue
+		}
+		if _, exists := seen[path]; !exists {
+			seen[path] = ver
+		}
 	}
-	if err := cmd.Wait(); err != nil {
-		return err
+	paths := make([]string, 0, len(seen))
+	for p := range seen {
+		paths = append(paths, p)
+	}
+	sort.Strings(paths)
+	modules := make([]release.Module, 0, len(paths))
+	for _, p := range paths {
+		modules = append(modules, release.Module{Path: p, Version: seen[p]})
 	}
 	if err := release.WriteSBOM(*out, *version, modules); err != nil {
 		return err

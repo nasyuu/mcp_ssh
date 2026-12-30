@@ -105,6 +105,10 @@ func (e *env) taskResult(t *wire.TaskInfo) error {
 		return errcode.New(errcode.CodeHumanRequired, fmt.Sprintf("task %s is %s; resolve the pending request and inspect task %s", t.ID, t.Status, t.ID))
 	case "denied":
 		return errcode.New(errcode.CodePermissionDenied, fmt.Sprintf("task %s was denied: %s", t.ID, t.Error))
+	case "timed_out":
+		return errcode.New(errcode.CodeCommandTimeout, fmt.Sprintf("task %s timed out", t.ID))
+	case "unknown":
+		return errcode.New(errcode.CodeResultUnknown, fmt.Sprintf("task %s result is unknown; verify remote state before retrying", t.ID))
 	}
 	return nil
 }

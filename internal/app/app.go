@@ -227,6 +227,11 @@ func Open(ctx context.Context, opts Options) (*App, error) {
 		_ = a.Close()
 		return nil, err
 	}
+	if a.sessions != nil {
+		if recs := a.sessions.Recover(); len(recs) > 0 {
+			a.log.Info("app: marked persisted sessions interrupted after restart", "count", len(recs))
+		}
+	}
 	if recovered, err := a.Recover(); err != nil {
 		a.log.Warn("app: task recovery failed", "err", err)
 	} else if len(recovered) > 0 {
@@ -321,7 +326,19 @@ func (a *App) rebind(snap *config.Snapshot) error {
 }
 
 // taskLimits maps the configured concurrency ceilings to task engine
-// limits. Unset values (0) take the engine defaults.
+// limits. Unset values (0) take the engine defaults (Q52).
 func taskLimits(l config.Limits) task.Limits {
-	return task.Limits{GlobalRunning: l.MaxConcurrentTasks}
+	out := task.Limits{
+		GlobalRunning: l.MaxConcurrentTasks,
+		PerHost:       l.MaxTasksPerHost,
+		PerClient:     l.MaxTasksPerClient,
+		QueueMax:      l.MaxTaskQueue,
+	}
+	if len(l.MaxTasksPerBackend) > 0 {
+		out.PerBackend = make(map[task.Backend]int, len(l.MaxTasksPerBackend))
+		for k, v := range l.MaxTasksPerBackend {
+			out.PerBackend[task.Backend(k)] = v
+		}
+	}
+	return out
 }

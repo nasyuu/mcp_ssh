@@ -31,6 +31,7 @@ import (
 const (
 	TakeoverPending   = "pending"
 	TakeoverGranted   = "granted"
+	TakeoverDenied    = "denied"
 	TakeoverExpired   = "expired"
 	TakeoverCancelled = "cancelled"
 )
@@ -51,15 +52,16 @@ const (
 
 // ControlRequest is an agent's queued request for session control (Q31).
 type ControlRequest struct {
-	ID        string    `json:"id"`
-	Session   ID        `json:"session"`
-	Requester string    `json:"requester"`
-	Reason    string    `json:"reason,omitempty"`
-	Status    string    `json:"status"`
-	Mode      string    `json:"mode,omitempty"`
-	CreatedAt time.Time `json:"created_at"`
-	ExpiresAt time.Time `json:"expires_at"`
-	DecidedAt time.Time `json:"decided_at,omitzero"`
+	ID              string    `json:"id"`
+	Session         ID        `json:"session"`
+	Requester       string    `json:"requester"`
+	Reason          string    `json:"reason,omitempty"`
+	Status          string    `json:"status"`
+	Mode            string    `json:"mode,omitempty"`
+	CreatedAt       time.Time `json:"created_at"`
+	ExpiresAt       time.Time `json:"expires_at"`
+	DecidedAt       time.Time `json:"decided_at,omitzero"`
+	requesterClient policy.ClientInfo
 }
 
 // HandoverReport documents a control transfer: what was verified when the
@@ -175,7 +177,11 @@ func (m *Manager) RequestControl(id ID, who policy.ClientInfo, reason string) (*
 	}
 	now := m.opts.Now()
 	cur, has := s.leases.Current(string(id))
-	req := &ControlRequest{ID: newRequestID(), Session: id, Requester: who.Name, Reason: reason, Status: TakeoverGranted, CreatedAt: now}
+	req := &ControlRequest{
+		ID: newRequestID(), Session: id, Requester: who.Name, Reason: reason,
+		Status: TakeoverGranted, CreatedAt: now,
+		requesterClient: policy.ClientInfo{ID: who.ID, Name: who.Name, Kind: who.Kind, Human: false},
+	}
 	if accessErr != nil && has && !cur.Released && cur.Remaining(now) > 0 {
 		req.Status = TakeoverPending
 		req.Mode = TakeoverQueue
@@ -243,6 +249,17 @@ func (s *Session) grantNextLocked() {
 			r.DecidedAt = now
 			continue
 		}
+		if r.Requester != s.rec.Client && s.m.transferAuth != nil {
+			to := r.requesterClient
+			if to.Name == "" {
+				to = policy.ClientInfo{Name: r.Requester}
+			}
+			if err := s.m.transferAuth(context.Background(), s.info, to); err != nil {
+				r.Status = TakeoverDenied
+				r.DecidedAt = now
+				continue
+			}
+		}
 		if _, err := s.leases.Acquire(string(s.ID), r.Requester, s.m.leaseTTL()); err != nil {
 			continue
 		}
@@ -252,6 +269,11 @@ func (s *Session) grantNextLocked() {
 		// Releasing control to a queued requester is an explicit handover
 		// by the previous holder: ownership moves with it.
 		s.rec.Client = r.Requester
+		if r.requesterClient.Name != "" {
+			s.info = r.requesterClient
+		} else {
+			s.info = policy.ClientInfo{Name: r.Requester}
+		}
 		s.m.saveRecord(s.snapshotLocked())
 		return
 	}
@@ -395,6 +417,7 @@ func (m *Manager) AcceptHandover(id ID, reportID string, to policy.ClientInfo) e
 	s.transfer.Status = TransferAccepted
 	s.transfer.DecidedAt = m.opts.Now()
 	s.rec.Client = to.Name
+	s.info = policy.ClientInfo{ID: to.ID, Name: to.Name, Kind: to.Kind, Human: to.Human}
 	s.m.saveRecord(s.snapshotLocked())
 	return nil
 }

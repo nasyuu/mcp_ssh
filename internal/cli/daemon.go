@@ -25,6 +25,7 @@ import (
 	"mssh/internal/daemonclient"
 	"mssh/internal/errcode"
 	"mssh/internal/userservice"
+	"mssh/internal/vault"
 	"mssh/internal/wire"
 )
 
@@ -223,6 +224,12 @@ func newDaemonRunCmd(g *globalFlags, stdout io.Writer) *cobra.Command {
 				Clients:   a.ClientStore(),
 				Approvals: a.Approvals(),
 				Redact:    a.Redactor().Text,
+				VerifyHuman: func(ctx context.Context, _ string, required bool) bool {
+					if !required {
+						return false
+					}
+					return vault.VerifySystemOperator(ctx) == nil
+				},
 			})
 			if err != nil {
 				return err

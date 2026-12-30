@@ -193,7 +193,7 @@ func (a *App) privilegeApprover(target host.Target) login.PrivilegeApprover {
 		// session is not registered yet, so the request carries the
 		// opener's identity from the context.
 		client, _ := ctx.Value(clientKey{}).(policy.ClientInfo)
-		prReq := policy.Request{Action: action, Privilege: kind, Identity: pr.User, Client: client, Host: policy.HostInfo{Name: target.Name, Address: target.Address}, Shell: policy.L2}
+		prReq := policy.Request{Action: action, Privilege: kind, Identity: pr.User, Client: client, Host: policy.HostInfo{Name: target.Name, Groups: target.Groups, Address: target.Address}, Shell: policy.L2}
 		if engine != nil {
 			dec := engine.Decide(prReq)
 			switch dec.Effect {

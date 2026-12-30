@@ -246,6 +246,11 @@ func (s *Service) dial(ctx context.Context, spec string, call host.Call, client 
 		return nil, classifyDial(err)
 	}
 	if pool != nil && !pool.Track(key, conn) {
+		// If another concurrent dial won the same pool key, reuse it instead
+		// of returning a spurious host limit error (CON-3).
+		if existing, ok := pool.Acquire(key); ok {
+			return s.wrap(target, existing, key, decision, pool), nil
+		}
 		return nil, errcode.New(errcode.CodeUnavailable, "connection limit reached for host")
 	}
 	return s.wrap(target, conn, key, decision, pool), nil
@@ -469,7 +474,7 @@ func (s *Service) sshxOptions(ctx context.Context, target *host.Target) (sshx.Op
 			xt.Auth = append(xt.Auth, sshx.AuthMethod{Type: sshx.AuthPassword, CredentialRef: refName(i, vault.KindPassword, refs.Password)})
 		}
 		if refs.Interactive != "" {
-			xt.Auth = append(xt.Auth, sshx.AuthMethod{Type: sshx.AuthKeyboardInteractive, CredentialRef: refName(i, vault.KindPassword, refs.Interactive), Interactive: s.answerer(i, hops)})
+			xt.Auth = append(xt.Auth, sshx.AuthMethod{Type: sshx.AuthKeyboardInteractive, CredentialRef: refName(i, vault.KindKeyboardInteractive, refs.Interactive), Interactive: s.answerer(i, hops)})
 		}
 		if i == len(hops)-1 {
 			opts.Target = xt
@@ -514,7 +519,7 @@ func (s *Service) answerer(i int, hops []*host.Target) sshx.InteractiveAnswerer 
 			var ref string
 			if !passwordUsed {
 				passwordUsed = true
-				kind, ref = vault.KindPassword, hop.CredentialRefs.Interactive
+				kind, ref = vault.KindKeyboardInteractive, hop.CredentialRefs.Interactive
 			} else if hop.CredentialRefs.MFA != "" {
 				kind, ref = vault.KindToken, hop.CredentialRefs.MFA
 			} else {

@@ -142,6 +142,23 @@ func (s *SchemaBuilder) Prop(name, typ, desc string, enum ...string) *SchemaBuil
 	return s
 }
 
+// ArrayOfObjects declares an array property whose items are structured objects.
+func (s *SchemaBuilder) ArrayOfObjects(name, desc string, props map[string]any, required ...string) *SchemaBuilder {
+	item := map[string]any{"type": "object"}
+	if len(props) > 0 {
+		item["properties"] = props
+	}
+	if len(required) > 0 {
+		item["required"] = required
+	}
+	p := map[string]any{"type": "array", "items": item}
+	if desc != "" {
+		p["description"] = desc
+	}
+	s.props[name] = p
+	return s
+}
+
 // Require marks properties as required.
 func (s *SchemaBuilder) Require(names ...string) *SchemaBuilder {
 	s.required = append(s.required, names...)
@@ -302,7 +319,8 @@ func (s *Server) register(def toolDef) {
 			"additionalProperties": false,
 		},
 		Annotations: &mcp.ToolAnnotations{
-			Title: def.name, ReadOnlyHint: strings.Contains(def.name, "discover") || strings.Contains(def.name, "task") || strings.Contains(def.name, "approval"),
+			Title:        def.name,
+			ReadOnlyHint: def.name == ToolDiscover || def.name == ToolApprovalStatus || def.name == ToolCredentialList || def.name == ToolAudit || def.name == ToolDiagnose,
 		},
 	}
 	s.tools = append(s.tools, def.name)
@@ -362,7 +380,8 @@ func (s *Server) errorResult(err error) *mcp.CallToolResult {
 
 // errorInfo maps an error onto the stable envelope.
 func errorInfo(err error) ErrorInfo {
-	info := ErrorInfo{Code: errcode.CodeInternal, Message: err.Error(), Retryable: true}
+	// Unknown/unclassified errors are not assumed safe to retry (Q156).
+	info := ErrorInfo{Code: errcode.CodeInternal, Message: err.Error(), Retryable: false}
 	var ce *errcode.Error
 	if errors.As(err, &ce) {
 		info.Code = ce.Code
@@ -371,6 +390,10 @@ func errorInfo(err error) ErrorInfo {
 			info.Message = ce.Cause.Error()
 		}
 		info.Retryable = errcode.IsRetryable(err)
+	}
+	if info.Code == errcode.CodeResultUnknown {
+		info.Retryable = false
+		info.Recovery = "remote result is unknown; inspect task status/output with mssh_task and verify remote state before retrying"
 	}
 	if info.Code == errcode.CodeApprovalRequired {
 		info.ApprovalAvailable = true

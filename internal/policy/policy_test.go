@@ -386,3 +386,19 @@ func TestRegistrationPrincipal(t *testing.T) {
 		t.Fatal("requester must identify the registration")
 	}
 }
+
+func TestAllowRuleDoesNotBypassPrivilegeEscalationAsk(t *testing.T) {
+	e := engine(t, config.ModeDebug, config.Policy{
+		Name:   "allow-exec",
+		Effect: "allow",
+		Match:  config.Match{Actions: []string{policy.ActionTaskExec}},
+	})
+	for _, priv := range []policy.Privilege{policy.PrivilegeSu, policy.PrivilegeSudo, policy.PrivilegeRoot} {
+		r := agentRequest(policy.ActionTaskExec)
+		r.Privilege = priv
+		d := e.Decide(r)
+		if d.Effect != policy.Ask || !d.Approvable {
+			t.Fatalf("generic allow must not bypass %s escalation ask, got %+v", priv, d)
+		}
+	}
+}

@@ -290,10 +290,11 @@ func (o Options) LogValue() slog.Value { return slog.StringValue(o.String()) }
 
 // Conn is an established SSH connection to the final target of a path.
 type Conn struct {
-	client *ssh.Client
-	ident  Identity
-	path   []Identity
-	raw    []net.Conn // underlying connections of every hop, closed together
+	client  *ssh.Client
+	clients []*ssh.Client // all hop clients, closed in reverse order (CON-2)
+	ident   Identity
+	path    []Identity
+	raw     []net.Conn // underlying connections of every hop, closed together
 
 	mu            sync.Mutex
 	closed        bool
@@ -397,6 +398,7 @@ func dialHops(ctx context.Context, c *Conn, hops []Target, opt Options, timeout 
 		}
 		c.path = append(c.path, ident)
 		c.client = client
+		c.clients = append(c.clients, client)
 		c.raw = append(c.raw, rawConn)
 		hopAddr = addr
 	}
@@ -1252,18 +1254,24 @@ func (c *Conn) shutdown(reason error) error {
 	}
 	c.closed = true
 	c.closeErr = reason
-	client, raw, stop := c.client, c.raw, c.keepaliveStop
+	client, clients, raw, stop := c.client, c.clients, c.raw, c.keepaliveStop
 	c.mu.Unlock()
 	if stop != nil {
 		close(stop)
 	}
 	var first error
-	// Closing the client closes the transport's connection and, with the read
-	// loop ending, every direct-tcpip channel of a tunnelled hop, so the raw
-	// connections only need closing when there is no client to do it.
-	if client != nil {
+	// Close every hop's SSH client in reverse order so intermediate jump
+	// clients, read-loop goroutines, and TCP sockets do not leak (CON-2).
+	if len(clients) > 0 {
+		for i := len(clients) - 1; i >= 0; i-- {
+			if err := clients[i].Close(); err != nil && first == nil {
+				first = err
+			}
+		}
+	} else if client != nil {
 		first = client.Close()
-	} else {
+	}
+	if len(clients) == 0 && client == nil {
 		for _, r := range raw {
 			if err := r.Close(); err != nil && first == nil {
 				first = err

@@ -191,20 +191,20 @@ func (c *Client) RunArgs(req RunRequest) ([]string, error) {
 		}
 		switch typ {
 		case "bind":
-			opt := "rw"
+			spec := "type=bind,source=" + m.Source + ",target=" + m.Target
 			if m.ReadOnly {
-				opt = "ro"
+				spec += ",readonly"
 			}
 			if m.Propagation != "" {
-				opt += "," + m.Propagation
+				spec += ",bind-propagation=" + m.Propagation
 			}
-			args = append(args, "--mount", "type=bind,source="+m.Source+",target="+m.Target+","+opt)
+			args = append(args, "--mount", spec)
 		case "volume":
-			opt := "volume"
+			spec := "type=volume,source=" + m.Source + ",target=" + m.Target
 			if m.ReadOnly {
-				opt += ",readonly"
+				spec += ",readonly"
 			}
-			args = append(args, "--mount", "type=volume,source="+m.Source+",target="+m.Target+","+opt)
+			args = append(args, "--mount", spec)
 		case "tmpfs":
 			args = append(args, "--tmpfs", m.Target)
 		default:

@@ -250,13 +250,14 @@ func (f *Files) open(ctx context.Context, client policy.ClientInfo, t Target, ac
 			return err
 		}
 	}
-	return f.openNoAuth(ctx, t, fn)
+	return f.openNoAuth(WithClient(ctx, client), t, fn)
 }
 
 // openNoAuth resolves and opens the filesystem for an already-authorised
 // target. Asynchronous jobs call it with a fresh context after their
 // authorisation was checked at submission time.
 func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS, hostName string) error) error {
+	client, _ := ClientFromContext(ctx)
 	if err := t.checkSession(false); err != nil {
 		return err
 	}
@@ -288,7 +289,6 @@ func (f *Files) openNoAuth(ctx context.Context, t Target, fn func(fsys files.FS,
 		return classifyFileTargetError(err)
 	}
 	t.Host = resolved.Name
-	client := policy.ClientInfo{}
 	conn, err := f.a.Connect().Dial(ctx, t.Host, host.Call{User: t.User, Port: t.Port}, client)
 	if err != nil {
 		return err
@@ -363,6 +363,7 @@ func (f *Files) fileExecRunner(ctx context.Context, t Target) (container.Runner,
 	if t.local() {
 		return clusterRunner{}, "local", func() {}, nil
 	}
+	client, _ := ClientFromContext(ctx)
 	hosts := f.a.Hosts()
 	if hosts == nil {
 		return nil, "", nil, errcode.New(errcode.CodeUnavailable, "services not ready")
@@ -371,7 +372,7 @@ func (f *Files) fileExecRunner(ctx context.Context, t Target) (container.Runner,
 	if err != nil {
 		return nil, "", nil, classifyFileTargetError(err)
 	}
-	conn, err := f.a.Connect().Dial(ctx, resolved.Name, host.Call{User: t.User, Port: t.Port}, policy.ClientInfo{})
+	conn, err := f.a.Connect().Dial(ctx, resolved.Name, host.Call{User: t.User, Port: t.Port}, client)
 	if err != nil {
 		return nil, "", nil, err
 	}
@@ -753,6 +754,32 @@ func (f *Files) Search(ctx context.Context, client policy.ClientInfo, req FileSe
 	return &res, nil
 }
 
+// historyFor isolates versioned file backups by target identity (host,
+// container, pod, namespace, context) so identical paths on different hosts or
+// workloads never collide while history remains reachable after a session
+// closes (Q83).
+func (f *Files) historyFor(t Target) *files.History {
+	if t.local() && t.Session == "" {
+		return f.history.Scope("local")
+	}
+	hostName := t.Host
+	if hostName == "" && t.Session != "" && f.a != nil && f.a.Sessions() != nil {
+		if sess, err := f.a.Sessions().Get(session.ID(t.Session)); err == nil {
+			hostName = sess.Snapshot().Host
+		}
+	}
+	parts := []string{
+		"host=" + hostName,
+		"runtime=" + t.Runtime,
+		"container=" + t.Container,
+		"context=" + t.Context,
+		"namespace=" + t.Namespace,
+		"pod=" + t.Pod,
+		"kubeconfig=" + t.Kubeconfig,
+	}
+	return f.history.Scope(strings.Join(parts, "\x00"))
+}
+
 // Edit applies guarded text edits to a file (Q82, Q85). The file is only
 // written when the content hash, syntax and validation checks pass; a backup
 // version is kept according to the request and configuration.
@@ -773,7 +800,7 @@ func (f *Files) Edit(ctx context.Context, client policy.ClientInfo, req FileEdit
 			Overwrite:      req.Overwrite,
 			Content:        req.Content,
 			Validate:       validate,
-			History:        f.history,
+			History:        f.historyFor(req.Target),
 			Backup:         req.Backup,
 			IncludeChanges: req.IncludeChanges,
 			MaxBytes:       settings.MaxWriteBytes,
@@ -811,10 +838,11 @@ func (f *Files) StructuredEdit(ctx context.Context, client policy.ClientInfo, re
 			Path: keyPath, Value: req.Value, Delete: req.Delete, Format: req.Format,
 			EditRequest: files.EditRequest{
 				ExpectedSHA256: req.ExpectedSHA256,
-				History:        f.history,
+				History:        f.historyFor(req.Target),
 				Backup:         req.Backup,
 				IncludeChanges: req.IncludeChanges,
 				MaxBytes:       settings.MaxWriteBytes,
+				Redact:         f.a.Redactor().Text,
 			},
 		})
 		if eerr != nil {
@@ -895,7 +923,7 @@ func (f *Files) History(ctx context.Context, client policy.ClientInfo, req FileH
 	if err := f.authorize(ctx, client, policy.ActionFileRead, req.Target, map[string]string{"operation": "history"}, ""); err != nil {
 		return nil, err
 	}
-	versions, err := f.history.List(req.Target.Path)
+	versions, err := f.historyFor(req.Target).List(req.Target.Path)
 	if err != nil {
 		return nil, errcode.Wrap(errcode.CodeUnavailable, "read file history", err)
 	}
@@ -908,7 +936,7 @@ func (f *Files) Restore(ctx context.Context, client policy.ClientInfo, req FileR
 	var res files.EditResult
 	settings := f.settings()
 	err := f.open(ctx, client, req.Target, policy.ActionFileWrite, "restore", req.ApprovalID, func(fsys files.FS, _ string) error {
-		r, rerr := f.history.Restore(ctx, fsys, req.Target.Path, req.Version, func(b []byte) error {
+		r, rerr := f.historyFor(req.Target).Restore(ctx, fsys, req.Target.Path, req.Version, func(b []byte) error {
 			return files.ValidateSyntax(req.Target.Path, b)
 		})
 		if rerr != nil {
@@ -916,6 +944,9 @@ func (f *Files) Restore(ctx context.Context, client policy.ClientInfo, req FileR
 		}
 		if r.Bytes > settings.MaxWriteBytes {
 			return errcode.New(errcode.CodeInvalidArgument, "restored content exceeds the write limit")
+		}
+		if r.Diff != "" {
+			r.Diff = f.a.Redactor().Text(r.Diff)
 		}
 		res = r
 		return nil

@@ -172,6 +172,7 @@ func (h *taskHistory) follow(id task.ID, redactor output.Redactor, stop <-chan s
 	ticker := time.NewTicker(followPoll)
 	defer ticker.Stop()
 	for {
+		prevCursor := cursor
 		view, err := eng.Output(id, task.ViewSpec{Mode: task.ViewSince, Cursor: cursor, MaxBytes: 1 << 20})
 		if err == nil && len(view.Bytes) > 0 {
 			if spool != nil {
@@ -183,7 +184,7 @@ func (h *taskHistory) follow(id task.ID, redactor output.Redactor, stop <-chan s
 			total += int64(len(view.Bytes))
 		}
 		cur, ok := eng.Get(id)
-		if ok && cur.Status.Terminal() && (err != nil || view.NextCursor == cursor) {
+		if ok && cur.Status.Terminal() && (err != nil || view.NextCursor == prevCursor || !view.Truncated) {
 			h.writeRecord(cur, total)
 			if spool != nil {
 				_ = spool.Close()
@@ -192,8 +193,15 @@ func (h *taskHistory) follow(id task.ID, redactor output.Redactor, stop <-chan s
 		}
 		select {
 		case <-stop:
-			// Daemon stopping: the record is written as unknown; the
-			// engine's own Shutdown settles the in-memory task.
+			// Daemon stopping: persist non-terminal task as unknown so Recover
+			// surfaces it on restart (Q177-1).
+			if cur, ok := eng.Get(id); ok {
+				if !cur.Status.Terminal() {
+					cur.Status = task.StatusUnknown
+					cur.RemoteState = task.RemoteUnknown
+				}
+				h.writeRecord(cur, total)
+			}
 			if spool != nil {
 				_ = spool.Close()
 			}

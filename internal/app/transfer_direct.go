@@ -60,6 +60,9 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 printf '%s\n' "$1" > "$d/known_hosts"
 printf '%s\n' "$2" > "$d/id.pub"
+case "$d" in
+  *["' \\;\$&|<>(){}"*]*) echo "unsafe temp dir" >&2; exit 1 ;;
+esac
 port=$3
 user=$4
 shift 4
@@ -173,7 +176,7 @@ func (f *Files) transferDirect(ctx context.Context, client policy.ClientInfo, re
 	// still remove its staging file before the connections close (Q87).
 	connCtx, cancelConn := context.WithCancel(context.WithoutCancel(ctx))
 	defer cancelConn()
-	srcConn, err := f.a.Connect().DialFresh(connCtx, srcResolved.Name, host.Call{User: srcT.User, Port: srcT.Port}, policy.ClientInfo{})
+	srcConn, err := f.a.Connect().DialFresh(connCtx, srcResolved.Name, host.Call{User: srcT.User, Port: srcT.Port}, client)
 	if err != nil {
 		return TransferResult{}, classifyFileError(err)
 	}
@@ -181,7 +184,7 @@ func (f *Files) transferDirect(ctx context.Context, client policy.ClientInfo, re
 	if err := verifyTransferRoute(srcConn, srcResolved); err != nil {
 		return TransferResult{}, err
 	}
-	dstConn, err := f.a.Connect().DialFresh(connCtx, dstResolved.Name, host.Call{User: dstT.User, Port: dstT.Port}, policy.ClientInfo{})
+	dstConn, err := f.a.Connect().DialFresh(connCtx, dstResolved.Name, host.Call{User: dstT.User, Port: dstT.Port}, client)
 	if err != nil {
 		return TransferResult{}, classifyFileError(err)
 	}
@@ -281,9 +284,11 @@ func (f *Files) transferDirect(ctx context.Context, client policy.ClientInfo, re
 	if dstIdent.HostKey == nil {
 		return TransferResult{}, errcode.New(errcode.CodeCapabilityUnavailable, "direct transfer could not verify the destination host key")
 	}
-	if dstIdent.Port <= 0 || dstIdent.Port > 65535 || !safeSSHAtom(dstIdent.User) ||
-		dstIdent.Host == "" || strings.ContainsAny(dstIdent.Host, " \t\r\n'\"") {
+	if dstIdent.Port <= 0 || dstIdent.Port > 65535 || !safeSSHAtom(dstIdent.User) || !safeSSHAtom(dstIdent.Host) {
 		return TransferResult{}, errcode.New(errcode.CodeCapabilityUnavailable, "destination host identity cannot be used for direct transfer")
+	}
+	if !safeRemoteRsyncPath(srcReal) || !safeRemoteRsyncPath(path.Dir(dstReal)) {
+		return TransferResult{}, errcode.New(errcode.CodeInvalidArgument, "direct transfer path contains unsupported shell characters")
 	}
 	knownHostsLine := knownhosts.Line([]string{knownhosts.Normalize(net.JoinHostPort(dstIdent.Host, strconv.Itoa(dstIdent.Port)))}, dstIdent.HostKey)
 	publicKeyLine := strings.TrimSpace(string(ssh.MarshalAuthorizedKey(signer.PublicKey())))
@@ -468,6 +473,18 @@ func safeSSHAtom(s string) bool {
 	}
 	for _, r := range s {
 		if r <= 0x20 || r == 0x7f || strings.ContainsRune("'\"\\$`;&|<>(){}[]*?!~", r) {
+			return false
+		}
+	}
+	return true
+}
+
+func safeRemoteRsyncPath(p string) bool {
+	if p == "" || !strings.HasPrefix(p, "/") {
+		return false
+	}
+	for _, r := range p {
+		if r < 0x20 || r == 0x7f || strings.ContainsRune("'\"\\$`;&|<>(){}[]*?!~", r) {
 			return false
 		}
 	}

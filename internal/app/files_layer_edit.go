@@ -250,7 +250,7 @@ func (f *Files) runLayerEdit(ctx context.Context, client policy.ClientInfo, t Ta
 		return nil, err
 	}
 	if backup && meta.Exists && f.history != nil {
-		v, herr := f.history.Save(t.Path, original, os.FileMode(meta.Mode), "")
+		v, herr := f.historyFor(t).Save(t.Path, original, os.FileMode(meta.Mode), "")
 		if herr != nil {
 			return nil, errcode.Wrap(errcode.CodeUnavailable, "backup failed", herr)
 		}

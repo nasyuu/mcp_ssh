@@ -256,11 +256,16 @@ func TestCovMid1RestartStopAndStatus(t *testing.T) {
 	if got, err := m.Status(ctx); err != nil || got != "inactive" {
 		t.Errorf("darwin Status installed = %q, %v", got, err)
 	}
-	// Windows status success returns "active" regardless of output.
-	r = &cm1Runner{out: "TaskName: MSSH Daemon"}
+	// Windows status parses schtasks output instead of blindly returning "active".
+	r = &cm1Runner{out: "TaskName: MSSH Daemon\nStatus: Running\n"}
 	m, _ = cm1Manager(t, "windows", r)
 	if got, err := m.Status(ctx); err != nil || got != "active" {
-		t.Errorf("windows Status success = %q, %v", got, err)
+		t.Errorf("windows Status running = %q, %v", got, err)
+	}
+	r = &cm1Runner{out: "TaskName: MSSH Daemon\nStatus: Ready\n"}
+	m, _ = cm1Manager(t, "windows", r)
+	if got, err := m.Status(ctx); err != nil || got != "inactive" {
+		t.Errorf("windows Status ready = %q, %v", got, err)
 	}
 }
 

@@ -3,6 +3,8 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -184,7 +186,11 @@ func (e *env) newK8sCmd() *cobra.Command {
 	var manifestFile, dryRun, fieldManager string
 	var serverSide, force bool
 	apply := &cobra.Command{Use: "apply -f <file|manifest>", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error {
-		req := wire.ClusterRequest{Action: "apply", Manifests: manifestFile, DryRun: dryRun, ServerSide: serverSide, Force: force, FieldManager: fieldManager}
+		manifests, err := readClusterInput(manifestFile, cmd.InOrStdin())
+		if err != nil {
+			return err
+		}
+		req := wire.ClusterRequest{Action: "apply", Manifests: manifests, DryRun: dryRun, ServerSide: serverSide, Force: force, FieldManager: fieldManager}
 		t.apply(&req)
 		res, err := e.clusterCall(cmd.Context(), req)
 		if err != nil {
@@ -392,7 +398,11 @@ func (e *env) newHelmCmd() *cobra.Command {
 			if len(args) > 1 && chart == "" {
 				chart = args[1]
 			}
-			req := wire.ClusterRequest{Action: action, Release: release, Chart: chart, Values: values, ChartVersion: chartVersion, CreateNamespace: createNS, Wait: wait, Atomic: atomic, KeepHistory: keepHistory}
+			vals, err := readClusterInput(values, cmd.InOrStdin())
+			if err != nil {
+				return err
+			}
+			req := wire.ClusterRequest{Action: action, Release: release, Chart: chart, Values: vals, ChartVersion: chartVersion, CreateNamespace: createNS, Wait: wait, Atomic: atomic, KeepHistory: keepHistory}
 			if action == "helm.rollback" && revision > 0 {
 				req.Revision = revision
 			}
@@ -509,4 +519,33 @@ func (e *env) newTunnelCmd() *cobra.Command {
 		return e.render(res)
 	}})
 	return c
+}
+
+// readClusterInput loads inline YAML/values, stdin ("-"), or an existing local
+// file path so `mssh k8s apply -f file.yaml` and `mssh helm --values vals.yaml`
+// send file contents instead of a literal filename string (Q113-1).
+func readClusterInput(spec string, stdin io.Reader) (string, error) {
+	if spec == "" {
+		return "", nil
+	}
+	if spec == "-" {
+		b, err := io.ReadAll(io.LimitReader(stdin, 4<<20))
+		if err != nil {
+			return "", errcode.Wrap(errcode.CodeInvalidArgument, "read stdin", err)
+		}
+		return string(b), nil
+	}
+	if !strings.ContainsAny(spec, "\n\r") {
+		if info, err := os.Stat(spec); err == nil && !info.IsDir() {
+			if info.Size() > 4<<20 {
+				return "", errcode.New(errcode.CodeInvalidArgument, "input file exceeds 4 MiB limit")
+			}
+			b, err := os.ReadFile(spec)
+			if err != nil {
+				return "", errcode.Wrap(errcode.CodeInvalidArgument, "read input file", err)
+			}
+			return string(b), nil
+		}
+	}
+	return spec, nil
 }

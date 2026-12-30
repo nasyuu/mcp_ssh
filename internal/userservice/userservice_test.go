@@ -128,6 +128,10 @@ func TestLaunchdRenderAndLifecycle(t *testing.T) {
 	if err != nil || status != "active" {
 		t.Errorf("Status = %q, %v", status, err)
 	}
+	r.out = "gui/501/com.mssh.daemon = {state = not running}"
+	if st, err := m.Status(context.Background()); err != nil || st != "inactive" {
+		t.Errorf("exited darwin status = %q, %v; want inactive", st, err)
+	}
 	r.calls = nil
 	if err := m.Start(context.Background()); err != nil {
 		t.Fatal(err)
@@ -156,8 +160,20 @@ func TestWindowsRenderAndLifecycle(t *testing.T) {
 	if err := m.Install(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	if len(r.calls) != 1 || r.calls[0].name != "schtasks" || r.calls[0].args[0] != "/Create" {
+	if len(r.calls) != 2 || r.calls[0].name != "schtasks" || r.calls[0].args[0] != "/Create" || r.calls[1].args[0] != "/Run" {
 		t.Errorf("unexpected calls: %+v", r.calls)
+	}
+	r.out = "Status: Disabled\n"
+	if st, err := m.Status(context.Background()); err != nil || st != "disabled" {
+		t.Errorf("disabled windows status = %q, %v; want disabled", st, err)
+	}
+	r.out = "Status: Ready\n"
+	if st, err := m.Status(context.Background()); err != nil || st != "inactive" {
+		t.Errorf("ready windows status = %q, %v; want inactive", st, err)
+	}
+	r.out = "Status: Running\n"
+	if st, err := m.Status(context.Background()); err != nil || st != "active" {
+		t.Errorf("running windows status = %q, %v; want active", st, err)
 	}
 	r.calls = nil
 	if err := m.Start(context.Background()); err != nil {

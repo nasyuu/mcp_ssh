@@ -32,8 +32,8 @@
 ### 校验发布包
 
 ```sh
-# 校验清单中各包校验和（需在同一目录运行）
-mssh-release verify --dir dist --public-key release.pub --require-signature
+# 校验清单中各包校验和（发行包不含 mssh-release，请在源码仓库执行）
+go run ./cmd/mssh-release verify --dir dist --public-key release.pub --require-signature
 ```
 
 仅校验完整性可省略 `--public-key`；带公钥时强制验证 `manifest.json.sig`。

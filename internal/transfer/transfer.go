@@ -317,11 +317,11 @@ func CopyReader(ctx context.Context, r io.Reader, dstFS files.FS, dstPath string
 	tmpPath := dstPath + ".mssh-part-" + randomSuffix()
 	written, sum, werr := writeStream(ctx, r, dstFS, tmpPath, opt.Mode, opt)
 	if werr != nil {
-		_ = dstFS.Remove(ctx, tmpPath, false)
+		removeStage(ctx, dstFS, tmpPath)
 		return Result{}, werr
 	}
 	if rerr := dstFS.Rename(ctx, tmpPath, dstPath); rerr != nil {
-		_ = dstFS.Remove(ctx, tmpPath, false)
+		removeStage(ctx, dstFS, tmpPath)
 		return Result{}, rerr
 	}
 	return Result{DestPath: dstPath, Bytes: written, SHA256: sum}, nil

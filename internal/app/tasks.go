@@ -206,6 +206,9 @@ func (a *App) SubmitTask(ctx context.Context, client policy.ClientInfo, req Task
 	}
 	req.Spec = spec
 	req.Client = client.Name
+	if req.Domain == "" {
+		req.Domain = client.Principal() + "\x00" + string(spec.Backend) + "\x00" + target.Name
+	}
 	req.Approved = true
 	taskExec.RegisterClient(client)
 	ctx = WithClient(ctx, client)

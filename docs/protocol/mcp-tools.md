@@ -37,6 +37,7 @@
 |扩展|mssh_tunnel|open、status、close|授权端点、任务及期限|
 |扩展|mssh_plan|create、get、list、apply、cancel；kind=sync|冻结范围、差异、审批引用与单一终态|
 |扩展|mssh_approval_status|approval_id|只查询处理结果|
+|扩展|mssh_command|name、host、params、approval_id|执行已配置的快捷命令|
 |扩展|mssh_audit|since、until、class、host、task_id、session_id、approval_id、plan_id、correlation_id、offset、limit|授权范围内的脱敏分页记录；从不返回序号、哈希、文件路径或导出格式|
 
 ## 参数与兼容
@@ -58,7 +59,7 @@
 {"ok":false,"error":{"code":"PERMISSION_DENIED","retryable":false,"approval_available":false}}
 ```
 
-支持 mssh://hosts、mssh://sessions/s1、mssh://tasks/t1/output、mssh://captures/c1/summary、mssh://plans/p1/diff、mssh://services/backend。每读重新授权并提供等价 Tool。事件断开后按[游标续读](events.md)。错误映射见[错误码](error-codes.md)。
+当前已实现 3 类 Resources：`mssh://hosts`、`mssh://sessions/{session_id}`、`mssh://tasks/{task_id}/output`（每读重新授权并提供等价 Tool）。设计草案中提及的 `mssh://captures/{id}/summary`、`mssh://plans/{id}/diff`、`mssh://services/{name}` 尚未作为 MCP Resource 模板注册（请使用对应 `mssh_capture`、`mssh_plan`、`mssh_service` 工具）。事件断开后按[游标续读](events.md)。错误映射见[错误码](error-codes.md)。
 
 ## 配套交付
 

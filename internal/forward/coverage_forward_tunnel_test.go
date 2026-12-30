@@ -124,7 +124,7 @@ func TestCoverageForwardRemoteDialFailureAndListOrder(t *testing.T) {
 	info, err := m.Open(context.Background(), nil, remoteListener, forward.Request{
 		Mode: "remote", AllowRemote: true, RemoteListen: "127.0.0.1:0",
 		LocalTarget:  "127.0.0.1:1", // nothing listens here: the relay dial fails
-		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{80},
+		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{1},
 	})
 	if err != nil {
 		t.Fatalf("Open remote: %v", err)

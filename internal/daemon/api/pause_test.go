@@ -84,8 +84,8 @@ func TestClientDisconnectAutoPausesUntilResumed(t *testing.T) {
 	ctx := context.Background()
 	id, tok := register(t, h.d.Addr(), "drop-agent", "mcp", true)
 	c := mustDial(t, h.d.Addr(), id, tok)
-	if err := c.Call(ctx, "client.list", nil, nil); err != nil {
-		t.Fatalf("client.list: %v", err)
+	if err := c.Call(ctx, "ping", nil, nil); err != nil {
+		t.Fatalf("ping: %v", err)
 	}
 	if err := c.Close(); err != nil {
 		t.Fatalf("close client: %v", err)
@@ -127,8 +127,8 @@ func TestReconnectAutoResumesOnlyDisconnectPause(t *testing.T) {
 	ctx := context.Background()
 	id, tok := register(t, h.d.Addr(), "drop-agent", "mcp", true)
 	c := mustDial(t, h.d.Addr(), id, tok)
-	if err := c.Call(ctx, "client.list", nil, nil); err != nil {
-		t.Fatalf("client.list: %v", err)
+	if err := c.Call(ctx, "ping", nil, nil); err != nil {
+		t.Fatalf("ping: %v", err)
 	}
 	if err := c.Close(); err != nil {
 		t.Fatalf("close client: %v", err)
@@ -141,8 +141,8 @@ func TestReconnectAutoResumesOnlyDisconnectPause(t *testing.T) {
 		t.Fatal("disconnecting the last session did not auto-pause the client")
 	}
 	c2 := mustDial(t, h.d.Addr(), id, tok)
-	if err := c2.Call(ctx, "client.list", nil, nil); err != nil {
-		t.Fatalf("client.list after reconnect: %v", err)
+	if err := c2.Call(ctx, "ping", nil, nil); err != nil {
+		t.Fatalf("ping after reconnect: %v", err)
 	}
 	if h.app.Tasks().ClientPaused("drop-agent") {
 		t.Fatal("reconnect did not clear the automatic disconnect pause")
@@ -161,8 +161,8 @@ func TestReconnectAutoResumesOnlyDisconnectPause(t *testing.T) {
 	}
 	c3 := mustDial(t, h.d.Addr(), id, tok)
 	defer func() { _ = c3.Close() }()
-	if err := c3.Call(ctx, "client.list", nil, nil); err != nil {
-		t.Fatalf("client.list after explicit pause reconnect: %v", err)
+	if err := c3.Call(ctx, "ping", nil, nil); err != nil {
+		t.Fatalf("ping after explicit pause reconnect: %v", err)
 	}
 	if !h.app.Tasks().ClientPaused("drop-agent") || h.app.Tasks().PausedReason("drop-agent") != "operator pause" {
 		t.Fatalf("explicit pause after reconnect: paused=%v reason=%q", h.app.Tasks().ClientPaused("drop-agent"), h.app.Tasks().PausedReason("drop-agent"))

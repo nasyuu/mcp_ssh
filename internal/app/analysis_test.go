@@ -24,7 +24,7 @@ func TestAnalyzeSpecClassifiesShellCommands(t *testing.T) {
 		{"root shell", task.Spec{Command: "sudo -i"}, policy.L3, policy.PrivilegeRoot, false},
 		{"critical risk", task.Spec{Command: "rm -rf /etc/nginx"}, policy.L3, policy.NoPrivilege, true},
 		{"argv program", task.Spec{Argv: []string{"systemctl", "status", "nginx"}}, policy.L1, policy.NoPrivilege, false},
-		{"argv sudo", task.Spec{Argv: []string{"sudo", "-u", "postgres", "psql"}}, policy.L1, policy.PrivilegeSudo, false},
+		{"argv sudo", task.Spec{Argv: []string{"sudo", "-u", "postgres", "psql"}}, policy.L2, policy.PrivilegeSudo, false},
 		{"argv bare sudo", task.Spec{Argv: []string{"sudo", "-i"}}, policy.L1, policy.PrivilegeRoot, false},
 		{"unparsable fails closed", task.Spec{Command: "if then fi"}, policy.L3, policy.NoPrivilege, true},
 	}

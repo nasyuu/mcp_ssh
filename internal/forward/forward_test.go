@@ -4,6 +4,7 @@ import (
 	"context"
 	"io"
 	"net"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -163,6 +164,14 @@ func TestScopeRestrictsTargetsAndPorts(t *testing.T) {
 func TestRemoteForwardWithAllowedScope(t *testing.T) {
 	target, stop := startEcho(t)
 	defer stop()
+	_, portStr, err := net.SplitHostPort(target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	targetPort, err := strconv.Atoi(portStr)
+	if err != nil {
+		t.Fatal(err)
+	}
 	// A fake remote listener on loopback standing in for ssh remote Listen.
 	remoteListener := func(_ context.Context, _ string) (net.Listener, error) {
 		return net.Listen("tcp", "127.0.0.1:0")
@@ -170,7 +179,7 @@ func TestRemoteForwardWithAllowedScope(t *testing.T) {
 	m := forward.NewManager()
 	info, err := m.Open(context.Background(), nil, remoteListener, forward.Request{
 		Mode: "remote", RemoteListen: "127.0.0.1:0", LocalTarget: target,
-		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{80}, AllowRemote: true,
+		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{targetPort}, AllowRemote: true,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -190,5 +199,27 @@ func TestRemoteForwardWithAllowedScope(t *testing.T) {
 	m.CloseAll()
 	if len(m.List()) != 0 {
 		t.Fatalf("CloseAll left tunnels: %v", m.List())
+	}
+}
+
+func TestRemoteForwardEnforcesLocalTargetScope(t *testing.T) {
+	target, stop := startEcho(t)
+	defer stop()
+	remoteListener := func(_ context.Context, _ string) (net.Listener, error) {
+		return net.Listen("tcp", "127.0.0.1:0")
+	}
+	m := forward.NewManager()
+	defer m.CloseAll()
+	if _, err := m.Open(context.Background(), nil, remoteListener, forward.Request{
+		Mode: "remote", RemoteListen: "127.0.0.1:0", LocalTarget: target,
+		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{80}, AllowRemote: true,
+	}); err == nil {
+		t.Fatal("remote forward to disallowed port must be rejected")
+	}
+	if _, err := m.Open(context.Background(), nil, remoteListener, forward.Request{
+		Mode: "remote", RemoteListen: "127.0.0.1:0", LocalTarget: "",
+		AllowedHosts: []string{"127.0.0.1"}, AllowedPorts: []int{80}, AllowRemote: true,
+	}); err == nil {
+		t.Fatal("remote forward with empty local_target must be rejected")
 	}
 }

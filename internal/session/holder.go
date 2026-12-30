@@ -63,41 +63,57 @@ func (h *Holder) HideInput() { h.hidden.Add(1) }
 func (h *Holder) Attach() *Viewer {
 	src, cancel := h.sh.Subscribe()
 	ch := make(chan []byte, 64)
+	stop := make(chan struct{})
+	var once sync.Once
+	release := func() {
+		once.Do(func() {
+			close(stop)
+			cancel()
+		})
+	}
 	go func() {
 		defer close(ch)
 		var (
 			seen   = h.hidden.Load()
 			hidden bool
 		)
-		for b := range src {
-			if gen := h.hidden.Load(); gen != seen {
-				seen, hidden = gen, true
-			}
-			if hidden {
-				i := bytes.IndexByte(b, '\n')
-				if i < 0 {
-					continue
+		for {
+			select {
+			case <-stop:
+				return
+			case b, ok := <-src:
+				if !ok {
+					return
 				}
-				hidden = false
-				select {
-				case ch <- []byte(HiddenInput):
-				default:
+				if gen := h.hidden.Load(); gen != seen {
+					seen, hidden = gen, true
 				}
-				if rest := b[i+1:]; len(rest) > 0 {
+				if hidden {
+					i := bytes.IndexByte(b, '\n')
+					if i < 0 {
+						continue
+					}
+					hidden = false
 					select {
-					case ch <- rest:
+					case ch <- []byte(HiddenInput):
 					default:
 					}
+					if rest := b[i+1:]; len(rest) > 0 {
+						select {
+						case ch <- rest:
+						default:
+						}
+					}
+					continue
 				}
-				continue
-			}
-			select {
-			case ch <- b:
-			default:
+				select {
+				case ch <- b:
+				default:
+				}
 			}
 		}
 	}()
-	v := &Viewer{ch: ch, recent: h.sh.Recent, send: h.sh.Send, release: cancel}
+	v := &Viewer{ch: ch, recent: h.sh.Recent, send: h.sh.Send, release: release}
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	return v

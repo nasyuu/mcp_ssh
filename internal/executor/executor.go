@@ -75,7 +75,7 @@ func ExecCommand(spec task.Spec) (string, error) {
 			return "", fmt.Errorf("%w: env entry %q is not KEY=VALUE", task.ErrInvalidSpec, kv)
 		}
 		k, v := kv[:eq], kv[eq+1:]
-		if strings.ContainsAny(k, "'\" \t") {
+		if !isSafeEnvName(k) {
 			return "", fmt.Errorf("%w: invalid env name %q", task.ErrInvalidSpec, k)
 		}
 		keys = append(keys, fmt.Sprintf("export %s=%s\n", k, shQuote(v)))
@@ -107,6 +107,24 @@ func commandOf(spec task.Spec) (string, error) {
 }
 
 // shQuote quotes s as a single-quoted shell word.
+func isSafeEnvName(k string) bool {
+	if k == "" {
+		return false
+	}
+	for i := 0; i < len(k); i++ {
+		c := k[i]
+		isLetter := (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || c == '_'
+		isDigit := c >= '0' && c <= '9'
+		if i == 0 && !isLetter {
+			return false
+		}
+		if !isLetter && !isDigit {
+			return false
+		}
+	}
+	return true
+}
+
 func shQuote(s string) string {
 	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
@@ -227,7 +245,10 @@ func (e *Exec) run(ctx context.Context, spec task.Spec, stream io.Writer) (task.
 		out.ExitCode = &code
 	}
 	out.Signaled, out.Signal = res.Signaled, res.Signal
-	if (run.signaled != "" || runCtx.Err() != nil) && (res.ExitCode != nil || res.Signaled) {
+	e.mu.Lock()
+	wasSignaled := run.signaled != ""
+	e.mu.Unlock()
+	if (wasSignaled || runCtx.Err() != nil) && (res.ExitCode != nil || res.Signaled) {
 		// The task was interrupted or its deadline passed and the receipt
 		// proves the process ended.
 		out.ConfirmedStop = true
@@ -302,7 +323,9 @@ func (e *Exec) Interrupt(id task.ID, mode string) (bool, error) {
 	if err := run.proc.Signal(sig); err != nil {
 		return false, err
 	}
-	return true, nil
+	// Sending a signal requests interruption but does not confirm the remote
+	// process stopped; Exec.run sets ConfirmedStop once a receipt arrives (Q48).
+	return false, nil
 }
 
 // SendInput implements task.Inputter. It writes to the running exec
@@ -356,6 +379,7 @@ type Shell struct {
 type shellRun struct {
 	sh       ShellHandle
 	cancel   context.CancelFunc
+	done     chan struct{}
 	signaled bool
 }
 
@@ -399,11 +423,12 @@ func (s *Shell) run(ctx context.Context, spec task.Spec, live io.Writer) (task.R
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	id, _ := task.IDFromContext(ctx)
-	run := &shellRun{sh: sh, cancel: cancel}
+	run := &shellRun{sh: sh, cancel: cancel, done: make(chan struct{})}
 	s.mu.Lock()
 	s.runs[id] = run
 	s.mu.Unlock()
 	defer func() {
+		close(run.done)
 		s.mu.Lock()
 		delete(s.runs, id)
 		s.mu.Unlock()
@@ -451,7 +476,10 @@ func (s *Shell) run(ctx context.Context, spec task.Spec, live io.Writer) (task.R
 			out.Error = err
 		}
 	}
-	if run.signaled && res.ExitCode != nil {
+	s.mu.Lock()
+	wasSignaled := run.signaled
+	s.mu.Unlock()
+	if wasSignaled && res.ExitCode != nil {
 		out.ConfirmedStop = true
 	}
 	return out, nil
@@ -487,14 +515,32 @@ func (s *Shell) Interrupt(id task.ID, mode string) (bool, error) {
 	}
 	if mode == task.ModeKill {
 		go func() {
+			timer := time.NewTimer(s.grace())
+			defer timer.Stop()
 			select {
+			case <-run.done:
+				// Only close the shell if no subsequent task took over it (CON-9).
+				s.mu.Lock()
+				otherRunning := false
+				for otherID, otherRun := range s.runs {
+					if otherID != id && otherRun != run && otherRun.sh == run.sh {
+						otherRunning = true
+						break
+					}
+				}
+				s.mu.Unlock()
+				if !otherRunning {
+					_ = run.sh.Close()
+				}
 			case <-run.sh.Done():
-			case <-time.After(s.grace()):
+			case <-timer.C:
 				_ = run.sh.Close()
 			}
 		}()
 	}
-	return true, nil
+	// Writing ^C requests interruption but does not confirm the remote job
+	// stopped; Shell.run sets ConfirmedStop once a stop receipt arrives (Q48).
+	return false, nil
 }
 
 // secretShell is implemented by shells that support sensitive input.

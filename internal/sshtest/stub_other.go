@@ -34,17 +34,18 @@ type SuProfile struct {
 
 // Options configures one fixture server.
 type Options struct {
-	Hostname        string
-	Users           []User
-	Su              map[string]SuProfile
-	DisableSFTP     bool
-	DisableExec     bool
-	SFTPRoot        string
-	Motd            string
-	Logger          *slog.Logger
-	HostKey         ssh.Signer
-	InteractiveAuth bool
-	ExtraPath       []string
+	Hostname          string
+	Users             []User
+	Su                map[string]SuProfile
+	DisableSFTP       bool
+	DisableExec       bool
+	DisableForwarding bool
+	SFTPRoot          string
+	Motd              string
+	Logger            *slog.Logger
+	HostKey           ssh.Signer
+	InteractiveAuth   bool
+	ExtraPath         []string
 }
 
 // Env owns the temporary root directory shared by the servers of one test.

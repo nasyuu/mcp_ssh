@@ -214,7 +214,13 @@ func wantCode(t *testing.T, err error, code string) {
 }
 
 func TestSessionTaskAndHandoverFlow(t *testing.T) {
-	h := startHarness(t)
+	h := startHarnessWithPolicy(t, `
+policies:
+  - name: allow-agent-a-takeover
+    effect: allow
+    match:
+      actions: [session.takeover]
+`)
 	ctx := context.Background()
 
 	var st wire.DaemonStatus
@@ -313,9 +319,25 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 		t.Fatalf("task.wait = %+v", one)
 	}
 	var tasks []wire.TaskInfo
-	mustCall(t, h.mcp, ctx, "task.list", wire.TaskFilter{Status: "succeeded"}, &tasks)
+	mustCall(t, h.cli, ctx, "task.list", wire.TaskFilter{Status: "succeeded"}, &tasks)
 	if len(tasks) != 1 || tasks[0].ID != task.ID {
-		t.Fatalf("task.list = %+v", tasks)
+		t.Fatalf("cli task.list = %+v", tasks)
+	}
+	// Cross-client isolation (Q33): mcp cannot list, get, read, wait or cancel cli's task.
+	mustCall(t, h.mcp, ctx, "task.list", wire.TaskFilter{Status: "succeeded"}, &tasks)
+	if len(tasks) != 0 {
+		t.Fatalf("mcp must not list cli task: %+v", tasks)
+	}
+	wantCode(t, call(t, h.mcp, ctx, "task.get", map[string]any{"task_id": task.ID}, &one), errcode.CodePermissionDenied)
+	wantCode(t, call(t, h.mcp, ctx, "task.output", map[string]any{"task_id": task.ID, "spec": wire.OutputSpec{Mode: "tail"}}, &out), errcode.CodePermissionDenied)
+	wantCode(t, call(t, h.mcp, ctx, "task.wait", map[string]any{"task_id": task.ID, "timeout_seconds": 1}, &one), errcode.CodePermissionDenied)
+	wantCode(t, call(t, h.mcp, ctx, "task.cancel", wire.CancelRequest{TaskID: task.ID}, &one), errcode.CodePermissionDenied)
+	// Idempotency domain isolation (Q55): reusing cli's key from mcp must not return cli's task.
+	var ctask, mtask wire.TaskInfo
+	mustCall(t, h.cli, ctx, "task.exec", wire.ExecRequest{Target: "node", Command: "echo idem", Mode: "sync", Idempotency: "shared-idem-key"}, &ctask)
+	mustCall(t, h.mcp, ctx, "task.exec", wire.ExecRequest{Target: "node", Command: "echo idem", Mode: "sync", Idempotency: "shared-idem-key"}, &mtask)
+	if mtask.ID == ctask.ID {
+		t.Fatalf("idempotency key leaked across clients: both returned %s", mtask.ID)
 	}
 	wantCode(t, call(t, h.cli, ctx, "task.get", map[string]any{"task_id": "t-missing"}, &one), errcode.CodeNotFound)
 	wantCode(t, call(t, h.cli, ctx, "task.cancel", wire.CancelRequest{TaskID: task.ID}, &one), errcode.CodeInvalidArgument)
@@ -488,8 +510,9 @@ func TestSessionTaskAndHandoverFlow(t *testing.T) {
 		t.Fatalf("credential error = %v", err)
 	}
 
-	// Lock and unlock: automation may lock, only humans unlock.
-	mustCall(t, h.mcp, ctx, "daemon.lock", map[string]any{"reason": "idle"}, nil)
+	// Lock and unlock are human-only operator controls (SEC-7).
+	wantCode(t, call(t, h.mcp, ctx, "daemon.lock", map[string]any{"reason": "idle"}, nil), ipc.CodeUnauthorized)
+	mustCall(t, h.cli, ctx, "daemon.lock", map[string]any{"reason": "idle"}, nil)
 	mustCall(t, h.cli, ctx, "daemon.status", nil, &st)
 	if !st.Locked {
 		t.Fatalf("store must be locked")

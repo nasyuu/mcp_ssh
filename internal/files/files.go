@@ -362,6 +362,9 @@ func (l *LocalFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpt
 	if err != nil {
 		return 0, err
 	}
+	if info, lerr := os.Lstat(target); lerr == nil && info.Mode()&os.ModeSymlink != 0 {
+		return 0, ErrNotAuthorized
+	}
 	flags := os.O_CREATE | os.O_WRONLY
 	if opt.Append {
 		flags |= os.O_APPEND
@@ -777,14 +780,19 @@ func (s *SFTPFS) Write(ctx context.Context, p string, r io.Reader, opt WriteOpti
 		if err := s.checkStage(target); err != nil {
 			return 0, err
 		}
-	} else if s.UID != 0 {
-		parent := path.Dir(target)
-		info, err := s.client.Stat(parent)
-		if err != nil {
-			return 0, mapSFTPError(err)
+	} else {
+		if linfo, lerr := s.client.Lstat(target); lerr == nil && linfo.Mode()&os.ModeSymlink != 0 {
+			return 0, ErrNotAuthorized
 		}
-		if st, ok := info.Sys().(*sftp.FileStat); ok && st != nil && st.UID != s.UID {
-			return 0, errcode.New(errcode.CodePermissionDenied, fmt.Sprintf("file: directory %s is owned by uid %d, not %d", parent, st.UID, s.UID))
+		if s.UID != 0 {
+			parent := path.Dir(target)
+			info, err := s.client.Stat(parent)
+			if err != nil {
+				return 0, mapSFTPError(err)
+			}
+			if st, ok := info.Sys().(*sftp.FileStat); ok && st != nil && st.UID != s.UID {
+				return 0, errcode.New(errcode.CodePermissionDenied, fmt.Sprintf("file: directory %s is owned by uid %d, not %d", parent, st.UID, s.UID))
+			}
 		}
 	}
 	mode := opt.Mode

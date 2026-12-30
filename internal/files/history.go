@@ -48,6 +48,21 @@ func NewHistory(dir string, keep int) *History {
 // Dir returns the history directory.
 func (h *History) Dir() string { return h.dir }
 
+// Scope returns a view of this history store isolated under a deterministic
+// subdirectory for scope (for example host and user identity), so identical
+// absolute paths on different hosts never collide (Q83).
+func (h *History) Scope(scope string) *History {
+	if scope == "" {
+		return h
+	}
+	sum := sha256.Sum256([]byte(scope))
+	return &History{
+		dir:  filepath.Join(h.dir, "s-"+hex.EncodeToString(sum[:8])),
+		keep: h.keep,
+		now:  h.now,
+	}
+}
+
 func (h *History) pathDir(p string) string {
 	sum := sha256.Sum256([]byte(p))
 	return filepath.Join(h.dir, hex.EncodeToString(sum[:8]))
@@ -88,7 +103,8 @@ func (h *History) Save(p string, content []byte, mode os.FileMode, label string)
 	if h.keep > 0 {
 		versions, _ := h.List(p)
 		if len(versions) > h.keep {
-			for _, old := range versions[:len(versions)-h.keep] {
+			// versions is sorted newest-first (ID descending), so prune the tail.
+			for _, old := range versions[h.keep:] {
 				_ = os.Remove(filepath.Join(dir, old.ID+".json"))
 				_ = os.Remove(filepath.Join(dir, old.ID+".data"))
 			}

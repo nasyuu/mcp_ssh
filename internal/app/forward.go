@@ -299,6 +299,9 @@ func (f *Forward) openKubernetes(ctx context.Context, client policy.ClientInfo, 
 	if req.Port <= 0 {
 		return nil, errcode.New(errcode.CodeInvalidArgument, "port is required for kubernetes forwarding")
 	}
+	if cfg := f.a.Config().Forward; len(cfg.AllowedPorts) > 0 && !containsInt(cfg.AllowedPorts, req.Port) {
+		return nil, errcode.New(errcode.CodePermissionDenied, fmt.Sprintf("port %d is not in forward.allowed_ports", req.Port))
+	}
 	namespace := req.Namespace
 	if namespace == "" {
 		namespace = "default"
@@ -350,6 +353,15 @@ func (f *Forward) openKubernetes(ctx context.Context, client policy.ClientInfo, 
 	tunnelID = info.ID
 	f.setOwner(info.ID, client.Name)
 	return &wire.ForwardResponse{Tunnel: &info}, nil
+}
+
+func containsInt(list []int, v int) bool {
+	for _, x := range list {
+		if x == v {
+			return true
+		}
+	}
+	return false
 }
 
 func formatPort(p int) string { return fmt.Sprintf("%d", p) }

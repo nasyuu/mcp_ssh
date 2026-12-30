@@ -248,7 +248,7 @@ func TestCoverageConnectAnswerer(t *testing.T) {
 		t.Fatalf("Answer = %v, want %v", out, want)
 	}
 	calls := resolver.recorded()
-	if len(calls) != 2 || calls[0] != "box/password/mfa" || calls[1] != "box/token/mfa" {
+	if len(calls) != 2 || calls[0] != "box/keyboard_interactive/mfa" || calls[1] != "box/token/mfa" {
 		t.Fatalf("credential calls = %v", calls)
 	}
 
@@ -341,7 +341,7 @@ func TestCoverageConnectSSHXOptions(t *testing.T) {
 	if auth[3].Type != sshx.AuthPassword || auth[3].CredentialRef != refName(1, vault.KindPassword, "pw") {
 		t.Fatalf("password auth = %+v", auth[3])
 	}
-	if auth[4].Type != sshx.AuthKeyboardInteractive || auth[4].Interactive == nil || auth[4].CredentialRef != refName(1, vault.KindPassword, "ia") {
+	if auth[4].Type != sshx.AuthKeyboardInteractive || auth[4].Interactive == nil || auth[4].CredentialRef != refName(1, vault.KindKeyboardInteractive, "ia") {
 		t.Fatalf("interactive auth = %+v", auth[4])
 	}
 	calls := resolver.recorded()

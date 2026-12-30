@@ -7,6 +7,7 @@ package policy
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 	"strings"
 	"time"
@@ -349,11 +350,12 @@ func (e *Engine) decide(req Request) Decision {
 		}
 	}
 	// Escalation is a separate authorisation (Q128).
+	privilegeAsk := false
 	switch req.Privilege {
 	case PrivilegeSu, PrivilegeSudo:
 		switch e.cfg.Mode {
 		case config.ModeDebug, config.ModeOperations:
-			baseEffect, d.Approvable = Ask, true
+			baseEffect, d.Approvable, privilegeAsk = Ask, true, true
 		default:
 			d.Effect, d.Reason = Deny, string(req.Privilege)+" is not available in "+string(e.cfg.Mode)+" mode"
 			return d
@@ -361,7 +363,7 @@ func (e *Engine) decide(req Request) Decision {
 	case PrivilegeRoot:
 		switch e.cfg.Mode {
 		case config.ModeDebug, config.ModeOperations:
-			baseEffect, d.Approvable = Ask, true
+			baseEffect, d.Approvable, privilegeAsk = Ask, true, true
 		case config.ModeAutomation:
 			d.Effect, d.Reason = Deny, "root shell requires a human-approved rule"
 			return d
@@ -395,6 +397,14 @@ func (e *Engine) decide(req Request) Decision {
 		}
 	}
 	if best != "" {
+		if best == Allow && privilegeAsk && !isPrivilegeAction(req.Action) {
+			// A generic action allow rule cannot downgrade an explicit
+			// privilege-escalation approval requirement (Q124/Q128).
+			d.Effect, d.Policy = Ask, policy
+			d.Reason = fmt.Sprintf("privilege %s requires approval (rule %s cannot bypass escalation)", req.Privilege, policy)
+			d.Approvable = true
+			return d
+		}
 		d.Effect, d.Policy = best, policy
 		d.Reason = fmt.Sprintf("%s by rule %s", best, policy)
 		if best == Ask {
@@ -469,7 +479,7 @@ func (r compiledRule) matches(req Request, now time.Time) bool {
 	if len(m.Actions) > 0 && !matchAny(m.Actions, req.Action) {
 		return false
 	}
-	if len(m.Resources) > 0 && !matchAny(m.Resources, req.Resource) {
+	if len(m.Resources) > 0 && !matchResources(m.Resources, req.Resource) {
 		return false
 	}
 	if len(m.Credentials) > 0 && !matchAny(m.Credentials, req.Credential) {
@@ -484,6 +494,10 @@ func (r compiledRule) matches(req Request, now time.Time) bool {
 	return true
 }
 
+func isPrivilegeAction(action string) bool {
+	return action == ActionPrivilegeSu || action == ActionPrivilegeSudo || action == ActionPrivilegeRoot
+}
+
 func shellRank(l ShellLevel) int {
 	switch l {
 	case L1:
@@ -494,6 +508,33 @@ func shellRank(l ShellLevel) int {
 		return 3
 	}
 	return 0
+}
+
+func matchResources(patterns []string, value string) bool {
+	if value == "" {
+		return false
+	}
+	v := value
+	if strings.HasPrefix(v, "/") {
+		v = path.Clean(v)
+	}
+	for _, p := range patterns {
+		cp := p
+		if strings.HasPrefix(cp, "/") {
+			cp = path.Clean(cp)
+			// Directory wildcard "/dir/*" matches both direct entries and nested paths (SEC-9).
+			if strings.HasSuffix(cp, "/*") {
+				prefix := strings.TrimSuffix(cp, "*")
+				if strings.HasPrefix(v, prefix) || v == strings.TrimSuffix(prefix, "/") {
+					return true
+				}
+			}
+		}
+		if ok, _ := filepath.Match(cp, v); ok {
+			return true
+		}
+	}
+	return false
 }
 
 func matchAny(patterns []string, values ...string) bool {

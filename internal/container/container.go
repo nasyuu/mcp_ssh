@@ -11,6 +11,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"mssh/internal/errcode"
@@ -98,6 +99,7 @@ var Candidates = []string{"docker", "podman", "nerdctl"}
 
 // Detector probes runtimes and caches results per host.
 type Detector struct {
+	mu     sync.Mutex
 	Runner Runner
 	TTL    time.Duration
 	cache  map[string]cachedDetection
@@ -117,30 +119,42 @@ func NewDetector(runner Runner) *Detector {
 // while it is fresh (Q99).
 func (d *Detector) Detect(ctx context.Context, host string) []Probe {
 	now := time.Now()
+	d.mu.Lock()
 	if c, ok := d.cache[host]; ok && d.TTL > 0 && now.Sub(c.at) < d.TTL {
-		return append([]Probe(nil), c.result...)
+		res := append([]Probe(nil), c.result...)
+		d.mu.Unlock()
+		return res
 	}
+	runner := d.Runner
+	d.mu.Unlock()
 	out := make([]Probe, 0, len(Candidates))
 	for _, name := range Candidates {
-		out = append(out, d.probe(ctx, name, now))
+		out = append(out, d.probeWith(ctx, runner, name, now))
 	}
 	if len(out) > 0 && out[0].Available {
 		// Compose is part of the Docker CLI family; check once.
 		probe := &out[0]
-		probe.Compose = d.composeAvailable(ctx, probe.Runtime)
+		probe.Compose = d.composeAvailableWith(ctx, runner, probe.Runtime)
+	}
+	d.mu.Lock()
+	if d.cache == nil {
+		d.cache = map[string]cachedDetection{}
 	}
 	d.cache[host] = cachedDetection{at: now, result: out}
+	d.mu.Unlock()
 	return append([]Probe(nil), out...)
 }
 
 // Invalidate drops the cached detection for host.
 func (d *Detector) Invalidate(host string) {
+	d.mu.Lock()
 	delete(d.cache, host)
+	d.mu.Unlock()
 }
 
-func (d *Detector) probe(ctx context.Context, name string, now time.Time) Probe {
+func (d *Detector) probeWith(ctx context.Context, runner Runner, name string, now time.Time) Probe {
 	p := Probe{Runtime: name, DetectedAt: now.UTC().Format(time.RFC3339)}
-	c := NewClient(name, d.Runner)
+	c := NewClient(name, runner)
 	out, err := c.run(ctx, "version", "--format", "{{.Client.Version}}")
 	if err != nil {
 		alt, err2 := c.run(ctx, "--version")
@@ -169,12 +183,12 @@ func (d *Detector) probe(ctx context.Context, name string, now time.Time) Probe 
 	return p
 }
 
-func (d *Detector) composeAvailable(ctx context.Context, runtime string) bool {
-	c := NewClient(runtime, d.Runner)
+func (d *Detector) composeAvailableWith(ctx context.Context, runner Runner, runtime string) bool {
+	c := NewClient(runtime, runner)
 	if _, err := c.run(ctx, "compose", "version"); err == nil {
 		return true
 	}
-	_, _, exit, err := d.Runner.Run(ctx, []string{"docker-compose", "version"}, nil)
+	_, _, exit, err := runner.Run(ctx, []string{"docker-compose", "version"}, nil)
 	return err == nil && exit == 0
 }
 

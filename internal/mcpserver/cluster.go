@@ -80,6 +80,10 @@ func clusterCatalog(c map[string]toolDef) {
 		Prop("keep_history", "boolean", "helm uninstall: keep release history").
 		Prop("all_values", "boolean", "helm values: include computed defaults").
 		Prop("ingress", "string", "trace: ingress name").
+		Prop("resource_kind", "string", "resource kind override for targeted operations").
+		Prop("resource_name", "string", "resource name override for targeted operations").
+		Prop("max_bytes", "integer", "logs: maximum bytes returned").
+		Prop("exec_user", "string", "exec: Kubernetes API --as impersonation user (not container OS user)").
 		Prop("approval_id", "string", "approval id returned by a previous approval_required error").
 		Require("action").Build()
 	c[ToolCluster] = toolDef{

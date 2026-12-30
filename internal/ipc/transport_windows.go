@@ -370,8 +370,8 @@ func createNamedPipe(path string, first bool, securityAttributes *windows.Securi
 		uintptr(pipeUnlimitedInstances),
 		uintptr(pipeBufferSize),
 		uintptr(pipeBufferSize),
-		uintptr(unsafe.Pointer(securityAttributes)),
 		0,
+		uintptr(unsafe.Pointer(securityAttributes)),
 	)
 	if syscall.Handle(h) == syscall.InvalidHandle {
 		return 0, callErr

@@ -346,11 +346,15 @@ type Policy struct {
 	Shell  ShellLevel `yaml:"shell_level" json:"shell_level"`
 }
 
-// Limits bounds concurrency (Q56).
+// Limits bounds concurrency (Q52, Q56). Zero values keep engine defaults.
 type Limits struct {
-	MaxConcurrentTasks   int `yaml:"max_concurrent_tasks" json:"max_concurrent_tasks"`
-	MaxSessionsPerHost   int `yaml:"max_sessions_per_host" json:"max_sessions_per_host"`
-	MaxSessionsPerClient int `yaml:"max_sessions_per_client" json:"max_sessions_per_client"`
+	MaxConcurrentTasks   int            `yaml:"max_concurrent_tasks" json:"max_concurrent_tasks"`
+	MaxTasksPerHost      int            `yaml:"max_tasks_per_host,omitempty" json:"max_tasks_per_host,omitempty"`
+	MaxTasksPerClient    int            `yaml:"max_tasks_per_client,omitempty" json:"max_tasks_per_client,omitempty"`
+	MaxTasksPerBackend   map[string]int `yaml:"max_tasks_per_backend,omitempty" json:"max_tasks_per_backend,omitempty"`
+	MaxTaskQueue         int            `yaml:"max_task_queue,omitempty" json:"max_task_queue,omitempty"`
+	MaxSessionsPerHost   int            `yaml:"max_sessions_per_host" json:"max_sessions_per_host"`
+	MaxSessionsPerClient int            `yaml:"max_sessions_per_client" json:"max_sessions_per_client"`
 }
 
 // FileSettings bounds file management, transfers and synchronisation

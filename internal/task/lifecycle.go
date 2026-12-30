@@ -11,8 +11,20 @@ import (
 func (e *Engine) runner(ctx context.Context, rec *record, r *run) {
 	defer e.wg.Done()
 	defer r.cancel()
-
 	var timer *time.Timer
+	defer func() {
+		if timer != nil {
+			timer.Stop()
+		}
+		if pv := recover(); pv != nil {
+			e.log.Error("task: executor panic recovered", "id", rec.t.ID, "panic", fmt.Sprint(pv))
+			e.settle(rec.t.ID, Result{
+				Unknown: true,
+				Error:   fmt.Errorf("executor panic: %v", pv),
+			}, fmt.Errorf("executor panic: %v", pv))
+		}
+	}()
+
 	if d := rec.t.Spec.Timeout; d > 0 {
 		timer = time.AfterFunc(d, func() {
 			// The remote deadline elapsed: ask the executor to stop the

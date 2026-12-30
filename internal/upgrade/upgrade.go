@@ -31,6 +31,7 @@ type Options struct {
 	Archive        string
 	MetadataDir    string
 	PublicKey      string
+	AllowUnsigned  bool
 	CurrentVersion string
 	BackupDir      string
 	Now            func() time.Time
@@ -113,6 +114,8 @@ func Install(ctx context.Context, opts Options) (Result, error) {
 		if err != nil || release.Verify(pub, manifestBytes, decoded) != nil {
 			return Result{}, errcode.New(errcode.CodeInvalidArgument, "release signature verification failed")
 		}
+	} else if !opts.AllowUnsigned {
+		return Result{}, errcode.New(errcode.CodeInvalidArgument, "release signature verification is required: pass --public-key (or --allow-unsigned to override)")
 	}
 	m, err := release.ParseManifest(manifestBytes)
 	if err != nil {

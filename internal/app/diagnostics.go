@@ -912,7 +912,7 @@ func (d *Diagnostics) Diagnose(ctx context.Context, client policy.ClientInfo, re
 			result.Truncated = truncated
 		}
 	}
-	if !req.SkipInspect && len(req.Sources) == 0 && req.Profile == "" {
+	if !req.SkipInspect {
 		conn, target, release, err := d.dial(ctx, client, hostName)
 		if err != nil {
 			return nil, err

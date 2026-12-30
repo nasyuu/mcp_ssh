@@ -896,3 +896,35 @@ func TestDiagnosePod(t *testing.T) {
 		t.Fatalf("missing = %v", diag.Missing)
 	}
 }
+
+func TestLogsInitContainersDoesNotUseInvalidFlag(t *testing.T) {
+	const initPodJSON = `{"metadata":{"name":"init-pod","namespace":"app"},"spec":{"initContainers":[{"name":"init-a"},{"name":"init-b"}],"containers":[{"name":"app"}]}}`
+	f := &fakeExec{fn: func(argv []string, _ []byte) ([]byte, []byte, int, error) {
+		joined := strings.Join(argv, " ")
+		if strings.Contains(joined, "--init-containers") {
+			return nil, []byte("unknown flag: --init-containers"), 1, nil
+		}
+		switch {
+		case strings.Contains(joined, "get pod init-pod"):
+			return []byte(initPodJSON), nil, 0, nil
+		case strings.Contains(joined, "logs init-pod") && strings.Contains(joined, "-c init-a"):
+			return []byte("from-init-a\n"), nil, 0, nil
+		case strings.Contains(joined, "logs init-pod") && strings.Contains(joined, "-c init-b"):
+			return []byte("from-init-b\n"), nil, 0, nil
+		}
+		return nil, []byte("unexpected: " + joined), 1, nil
+	}}
+	c := NewClient(f.runner())
+	text, err := c.Logs(context.Background(), Target{}, "app", "init-pod", LogsOptions{Init: true})
+	if err != nil {
+		t.Fatalf("Logs(Init=true) failed: %v", err)
+	}
+	if !strings.Contains(text, "from-init-a") || !strings.Contains(text, "from-init-b") {
+		t.Fatalf("init logs = %q, want both init containers", text)
+	}
+	for _, call := range f.calls {
+		if strings.Contains(strings.Join(call.argv, " "), "--init-containers") {
+			t.Fatalf("must not invoke nonexistent --init-containers flag: %v", call.argv)
+		}
+	}
+}

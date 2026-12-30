@@ -173,7 +173,7 @@ func (e *env) newMigrateCmd() *cobra.Command {
 
 func (e *env) newUpdateCmd() *cobra.Command {
 	var fromDir, baseURL, publicKey, installDir string
-	var rollbackFlag, allowInsecure bool
+	var rollbackFlag, allowInsecure, allowUnsigned bool
 	c := &cobra.Command{
 		Use:   "update",
 		Short: "Verify and install a release package offline (or from an explicitly given URL)",
@@ -223,7 +223,7 @@ func (e *env) newUpdateCmd() *cobra.Command {
 			}
 			res, err := upgrade.Install(cmd.Context(), upgrade.Options{
 				InstallDir: dir, DataDir: dataDir, Archive: archive, MetadataDir: metaDir,
-				PublicKey: publicKey, CurrentVersion: Version,
+				PublicKey: publicKey, AllowUnsigned: allowUnsigned, CurrentVersion: Version,
 			})
 			if err != nil {
 				return err
@@ -241,6 +241,7 @@ func (e *env) newUpdateCmd() *cobra.Command {
 	c.Flags().StringVar(&installDir, "install-dir", "", "directory of the installed mssh binary (default: this executable)")
 	c.Flags().BoolVar(&rollbackFlag, "rollback", false, "restore the binary saved by the previous upgrade")
 	c.Flags().BoolVar(&allowInsecure, "allow-insecure", false, "allow plain HTTP for non-loopback update URLs")
+	c.Flags().BoolVar(&allowUnsigned, "allow-unsigned", false, "allow installing an archive without Ed25519 signature verification")
 	return c
 }
 
@@ -251,6 +252,9 @@ func findArchive(metaDir string) (string, error) {
 	}
 	for _, a := range m.Artifacts {
 		if a.OS == runtime.GOOS && a.Arch == runtime.GOARCH {
+			if !filepath.IsLocal(a.Name) || filepath.Base(a.Name) != a.Name {
+				return "", errcode.New(errcode.CodeInvalidArgument, "invalid release archive name "+a.Name)
+			}
 			p := filepath.Join(metaDir, a.Name)
 			if _, err := os.Stat(p); err != nil {
 				return "", errcode.Wrap(errcode.CodeInvalidArgument, "release package "+a.Name+" is missing", err)
@@ -274,6 +278,9 @@ func fetchRelease(ctx context.Context, base, dir string, allowInsecure bool) err
 	base = strings.TrimRight(base, "/")
 	client := &http.Client{Timeout: 60 * time.Second}
 	fetch := func(name string, optional bool) error {
+		if !filepath.IsLocal(name) || filepath.Base(name) != name {
+			return errcode.New(errcode.CodeInvalidArgument, "invalid release file name "+name)
+		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/"+url.PathEscape(name), nil)
 		if err != nil {
 			return err

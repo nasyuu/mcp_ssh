@@ -143,11 +143,11 @@ func Pack(ctx context.Context, dstFS files.FS, dstPath string, sources []Archive
 		return writeArchiveEntries(ctx, w, format, items)
 	})
 	if werr != nil {
-		_ = dstFS.Remove(ctx, tmpPath, false)
+		removeStage(ctx, dstFS, tmpPath)
 		return Result{}, werr
 	}
 	if rerr := dstFS.Rename(ctx, tmpPath, dstPath); rerr != nil {
-		_ = dstFS.Remove(ctx, tmpPath, false)
+		removeStage(ctx, dstFS, tmpPath)
 		return Result{}, rerr
 	}
 	return Result{DestPath: dstPath, Bytes: written, SHA256: sum}, nil
@@ -518,12 +518,12 @@ func Extract(ctx context.Context, srcFS files.FS, srcPath string, dstFS files.FS
 		written, _, werr := writeStream(ctx, io.LimitReader(r, opt.MaxBytes-total+1), dstFS, dest, ent.Mode.Perm(), Options{MaxBytes: opt.MaxBytes - total})
 		_ = r.Close()
 		if werr != nil {
-			_ = dstFS.Remove(ctx, dest, false)
+			removeStage(ctx, dstFS, dest)
 			return nil, werr
 		}
 		total += written
 		if total > opt.MaxBytes {
-			_ = dstFS.Remove(ctx, dest, false)
+			removeStage(ctx, dstFS, dest)
 			return nil, fmt.Errorf("%w: extracted size exceeds %d bytes", files.ErrLimit, opt.MaxBytes)
 		}
 		if ent.ModTime != (time.Time{}) {

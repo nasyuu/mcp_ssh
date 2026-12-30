@@ -125,7 +125,7 @@ func (a *App) CreatePlan(ctx context.Context, client policy.ClientInfo, req Plan
 		}
 		r := *req.Sync
 		r.ApprovalID = ""
-		plan, err := a.Files().SyncPreview(PlanGrantContext(ctx, client), client, r)
+		plan, err := a.Files().SyncPreview(ctx, client, r)
 		if err != nil {
 			return changeplan.Plan{}, err
 		}

@@ -25,15 +25,21 @@ for platform in $PLATFORMS; do
   os="${platform%/*}"
   arch="${platform#*/}"
   stage="$DIST/.stage/${os}_${arch}"
-  mkdir -p "$stage/examples/mcp" "$stage/docs/release" "$stage/docs/protocol" "$stage/internal/skills/mssh"
+  mkdir -p "$stage/examples/mcp" "$stage/docs/release" "$stage/docs/protocol" "$stage/internal/skills"
   ext=""
   if [ "$os" = "windows" ]; then ext=".exe"; fi
   echo "building ${os}/${arch}"
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS" -o "$stage/mssh${ext}" ./cmd/mssh
   CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -ldflags "$LDFLAGS" -o "$stage/mcp-ssh${ext}" ./cmd/mcp-ssh
-  cp README.md CHANGELOG.md "$stage/"
+  cp README.md CHANGELOG.md SECURITY.md "$stage/"
   cp docs/usage.md "$stage/docs/"
-  cp internal/skills/mssh/SKILL.md "$stage/internal/skills/mssh/"
+  for skill_dir in internal/skills/*/; do
+    skill_name="$(basename "$skill_dir")"
+    if [ -f "${skill_dir}SKILL.md" ]; then
+      mkdir -p "$stage/internal/skills/$skill_name"
+      cp "${skill_dir}SKILL.md" "$stage/internal/skills/$skill_name/"
+    fi
+  done
   cp docs/release/upgrade.md "$stage/docs/release/"
   cp docs/protocol/{mcp-tools,events,error-codes}.md "$stage/docs/protocol/"
   cp examples/mcp/* "$stage/examples/mcp/"

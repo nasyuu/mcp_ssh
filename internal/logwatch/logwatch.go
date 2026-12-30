@@ -904,11 +904,16 @@ func (w *Watcher) ResetTrigger(id string) error {
 	if !ok {
 		return fmt.Errorf("logwatch: unknown trigger %q", id)
 	}
+	wasFired := t.fired
 	t.fired = false
 	t.firedAt = time.Time{}
 	t.matches = nil
 	t.message = ""
-	t.done = make(chan struct{})
+	// Only allocate a new done channel if the previous one was already closed;
+	// replacing an open channel orphans concurrent WaitTrigger callers (CON-19).
+	if wasFired || t.done == nil {
+		t.done = make(chan struct{})
+	}
 	return nil
 }
 

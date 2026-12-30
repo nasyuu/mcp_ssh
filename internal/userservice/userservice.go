@@ -219,7 +219,10 @@ func (m *Manager) Install(ctx context.Context) error {
 		}
 		return m.run(ctx, "launchctl", "kickstart", "-k", domain+"/"+ServiceName)
 	case "windows":
-		return m.run(ctx, "schtasks", "/Create", "/TN", WindowsTask, "/XML", path, "/F")
+		if err := m.run(ctx, "schtasks", "/Create", "/TN", WindowsTask, "/XML", path, "/F"); err != nil {
+			return err
+		}
+		return m.run(ctx, "schtasks", "/Run", "/TN", WindowsTask)
 	}
 	return errcode.New(errcode.CodeCapabilityUnavailable, "user services are not supported on "+m.goos)
 }
@@ -290,7 +293,40 @@ func (m *Manager) Status(ctx context.Context) (string, error) {
 	if m.goos == "linux" {
 		return strings.TrimSpace(out), nil
 	}
+	if m.goos == "darwin" {
+		return parseLaunchdStatus(out), nil
+	}
+	if m.goos == "windows" {
+		return parseSchtasksStatus(out), nil
+	}
 	return "active", nil
+}
+
+func parseLaunchdStatus(out string) string {
+	low := strings.ToLower(out)
+	if strings.Contains(low, "state = running") {
+		return "active"
+	}
+	return "inactive"
+}
+
+func parseSchtasksStatus(out string) string {
+	for _, line := range strings.Split(out, "\n") {
+		low := strings.ToLower(strings.TrimSpace(line))
+		if !strings.HasPrefix(low, "status:") {
+			continue
+		}
+		val := strings.TrimSpace(strings.TrimPrefix(low, "status:"))
+		switch val {
+		case "running":
+			return "active"
+		case "disabled":
+			return "disabled"
+		default:
+			return "inactive"
+		}
+	}
+	return "inactive"
 }
 
 // Logs returns up to lines trailing log entries from the daemon log file.

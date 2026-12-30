@@ -338,10 +338,25 @@ func TestClientClaimAloneDoesNotAuthorizeManagement(t *testing.T) {
 	d := startDaemon(t, shortDataDir(t), func(o *daemon.Options) { o.VerifyHuman = nil })
 	id, tok := register(t, d.Addr(), "unverified", "cli", true)
 	c := mustDial(t, d.Addr(), id, tok)
-	if rec, ok := coverageFindClient(t, c, id); !ok || rec.Human {
-		t.Fatalf("unverified registration gained human role: found=%v human=%v", ok, rec.Human)
+	if err := c.Call(t.Context(), "client.list", nil, nil); err == nil {
+		t.Fatal("unverified client.list succeeded")
 	}
 	if err := c.Call(t.Context(), "daemon.stop", nil, nil); err == nil {
 		t.Fatal("unverified management request succeeded")
 	}
+}
+
+func TestRegisterRejectsDuplicateActiveName(t *testing.T) {
+	d := startDaemon(t, shortDataDir(t))
+	id1, _ := register(t, d.Addr(), "shared-name", "mcp", false)
+	ctrl, err := ipc.Dial(context.Background(), d.Addr(), ipc.Hello{Protocol: ipc.ProtocolVersion, ClientVersion: "test"}, ipc.DialOptions{Timeout: 2 * time.Second})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = ctrl.Close() }()
+	var res map[string]any
+	if err := ctrl.Call(context.Background(), "client.register", map[string]any{"name": "shared-name", "kind": "mcp"}, &res); err == nil {
+		t.Fatalf("duplicate active name registration succeeded: %+v", res)
+	}
+	_ = id1
 }

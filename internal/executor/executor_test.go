@@ -69,6 +69,11 @@ func TestExecCommand(t *testing.T) {
 	if _, err := executor.ExecCommand(task.Spec{Env: []string{"BAD"}}); !errors.Is(err, task.ErrInvalidSpec) {
 		t.Fatalf("invalid env: %v", err)
 	}
+	for _, bad := range []string{"FOO;id;#=1", "FOO$(id)=1", "FOO|cat=1", "FOO\nexport BAR=1", "1ABC=1", "A-B=1", "A`id`=1"} {
+		if _, err := executor.ExecCommand(task.Spec{Argv: []string{"echo", "ok"}, Env: []string{bad}}); !errors.Is(err, task.ErrInvalidSpec) {
+			t.Fatalf("env %q must be rejected as ErrInvalidSpec, got %v", bad, err)
+		}
+	}
 	if _, err := executor.ExecCommand(task.Spec{}); !errors.Is(err, task.ErrInvalidSpec) {
 		t.Fatalf("empty command: %v", err)
 	}

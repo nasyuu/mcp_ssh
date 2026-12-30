@@ -161,11 +161,11 @@ func TestCovMid1ExecInterruptModes(t *testing.T) {
 				t.Fatalf("bogus interrupt = %v, %v", got, err)
 			}
 			got, err = ex.Interrupt(tsk.ID, task.ModeInterrupt)
-			if !got || err != nil {
-				t.Fatalf("INT interrupt = %v, %v", got, err)
+			if got || err != nil {
+				t.Fatalf("INT interrupt = %v, %v (must wait for exit receipt)", got, err)
 			}
-		} else if !got || err != nil {
-			t.Fatalf("%s interrupt = %v, %v", mode, got, err)
+		} else if got || err != nil {
+			t.Fatalf("%s interrupt = %v, %v (must wait for exit receipt)", mode, got, err)
 		}
 		deadline := time.Now().Add(10 * time.Second)
 		for ex.InFlight(tsk.ID) {
@@ -377,8 +377,8 @@ func TestCovMid1ShellInFlightInputAndInterrupt(t *testing.T) {
 	if ok, err := s.Interrupt(task.ID(""), "bogus"); ok || !errors.Is(err, task.ErrNotCancellable) {
 		t.Fatalf("bogus interrupt = %v, %v", ok, err)
 	}
-	if ok, err := s.Interrupt(task.ID(""), task.ModeKill); !ok || err != nil {
-		t.Fatalf("kill interrupt = %v, %v", ok, err)
+	if ok, err := s.Interrupt(task.ID(""), task.ModeKill); ok || err != nil {
+		t.Fatalf("kill interrupt = %v, %v (must wait for exit receipt)", ok, err)
 	}
 	if sent := sh.sentBytes(); len(sent) == 0 || sent[0][0] != 0x03 {
 		t.Fatalf("interrupt did not send ^C: %v", sent)

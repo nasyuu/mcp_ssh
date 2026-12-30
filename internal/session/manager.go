@@ -253,11 +253,12 @@ type Session struct {
 
 // Manager owns every session of one daemon.
 type Manager struct {
-	opts Options
-	mu   sync.Mutex
-	sess map[ID]*Session
-	stop chan struct{}
-	wg   sync.WaitGroup
+	opts      Options
+	mu        sync.Mutex
+	sess      map[ID]*Session
+	stop      chan struct{}
+	closeOnce sync.Once
+	wg        sync.WaitGroup
 
 	transferAuth TransferAuthorizer
 }
@@ -907,8 +908,9 @@ func (m *Manager) Attach(id ID, opt AttachOptions) (*Attachment, error) {
 	}
 	s.mu.Lock()
 	h := s.holder
+	st := s.status
 	s.mu.Unlock()
-	if h == nil || s.status != StatusReady {
+	if h == nil || st != StatusReady {
 		return nil, errcode.Wrap(errcode.CodeSessionExpired, "", ErrNotReady)
 	}
 	v := h.Attach()
@@ -1111,9 +1113,19 @@ func (m *Manager) Reconnect(ctx context.Context, id ID, prepare PrepareFunc) (Re
 		return ReconnectReport{}, err
 	}
 	s.mu.Lock()
+	prevConn, prevRev := s.conn, s.loginRevision
 	s.loginRevision++
 	s.conn = conn
 	s.mu.Unlock()
+	committed := false
+	defer func() {
+		if !committed {
+			s.mu.Lock()
+			s.conn = prevConn
+			s.loginRevision = prevRev
+			s.mu.Unlock()
+		}
+	}()
 	holder, tmuxSession, err := s.openShell(ctx)
 	if err != nil {
 		_ = conn.Close()
@@ -1155,11 +1167,12 @@ func (m *Manager) Reconnect(ctx context.Context, id ID, prepare PrepareFunc) (Re
 	if oldConn != nil && oldConn != conn {
 		_ = oldConn.Close()
 	}
+	committed = true
 	s.mu.Lock()
 	s.holder = holder
 	s.layers = []Layer{base}
 	s.lostLayers = lost
-	s.paused = false
+	// Preserve any explicit/emergency write pause across reconnect (SEC-20).
 	s.status = StatusReady
 	s.rec.Status = StatusReady
 	s.rec.Layers = s.layers
@@ -1263,7 +1276,7 @@ func (m *Manager) Close() error {
 		m.persistLocked(s)
 	}
 	m.mu.Unlock()
-	close(m.stop)
+	m.closeOnce.Do(func() { close(m.stop) })
 	m.wg.Wait()
 	return nil
 }
@@ -1299,7 +1312,7 @@ type FileStore struct{ dir string }
 // NewFileStore creates a store rooted at dir.
 func NewFileStore(dir string) *FileStore { return &FileStore{dir: dir} }
 
-// Save writes the record atomically.
+// Save writes the record atomically using a unique temporary file (CON-13).
 func (f *FileStore) Save(r Record) error {
 	d := filepath.Join(f.dir, "sessions")
 	if err := os.MkdirAll(d, 0o700); err != nil {
@@ -1309,11 +1322,37 @@ func (f *FileStore) Save(r Record) error {
 	if err != nil {
 		return err
 	}
-	tmp := filepath.Join(d, string(r.ID)+".json.tmp")
-	if err := os.WriteFile(tmp, data, 0o600); err != nil {
+	tf, err := os.CreateTemp(d, string(r.ID)+".json.tmp-*")
+	if err != nil {
 		return err
 	}
-	return os.Rename(tmp, filepath.Join(d, string(r.ID)+".json"))
+	tmp := tf.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmp)
+		}
+	}()
+	if err := tf.Chmod(0o600); err != nil {
+		_ = tf.Close()
+		return err
+	}
+	if _, err := tf.Write(data); err != nil {
+		_ = tf.Close()
+		return err
+	}
+	if err := tf.Sync(); err != nil {
+		_ = tf.Close()
+		return err
+	}
+	if err := tf.Close(); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, filepath.Join(d, string(r.ID)+".json")); err != nil {
+		return err
+	}
+	cleanup = false
+	return nil
 }
 
 // List returns every stored record.

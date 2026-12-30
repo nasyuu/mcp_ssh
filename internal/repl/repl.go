@@ -425,9 +425,9 @@ func (e *Engine) remoteExec(ctx context.Context, s State, line string) error {
 	if e.Backend == nil {
 		return fmt.Errorf("repl: remote input needs a daemon connection")
 	}
-	req := wire.ExecRequest{Command: line, Mode: "sync", Target: s.Host}
+	req := wire.ExecRequest{Command: line, Mode: "sync", Target: s.Host, User: s.User}
 	if s.Session != "" {
-		req.Session, req.Target = s.Session, ""
+		req.Session, req.Target, req.User = s.Session, "", ""
 	}
 	task, err := e.Backend.Exec(ctx, req)
 	if err != nil {

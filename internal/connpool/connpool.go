@@ -183,7 +183,13 @@ func (p *Pool) Track(key Key, c *sshx.Conn) bool {
 		}
 		return false
 	}
-	if p.find(key) >= 0 {
+	if idx := p.find(key); idx >= 0 {
+		if p.entries[idx].conn != c {
+			// Another concurrent dial already populated this pool key; close the
+			// duplicate connection so it never leaks (CON-3).
+			_ = c.Close()
+			return false
+		}
 		return true
 	}
 	now := p.opts.Now()

@@ -10,7 +10,6 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
-	"syscall"
 	"testing"
 	"time"
 
@@ -49,7 +48,7 @@ case "$args" in
   " exec web -n prod -- echo hi") echo "hi TOKEN=ops-secret";;
   " get namespaces -o json "*) echo '{"metadata":{"resourceVersion":"1"},"items":[{"metadata":{"name":"prod"}}]}';;
   " kustomize "*) printf "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: demo\n";;
-  " port-forward "*) echo "Forwarding from 127.0.0.1:8080 -> 8080"; echo $$ > "$state/pf.pid"; trap 'exit 0' TERM; while true; do sleep 0.1; done;;
+  *" port-forward "*) echo "Forwarding from 127.0.0.1:8080 -> 8080"; echo $$ > "$state/pf.pid"; trap 'exit 0' TERM; while true; do sleep 0.1; done;;
   " apply "*) cat > /dev/null; echo "applied";;
   *) echo '{"metadata":{"resourceVersion":"7"},"items":[]}' ;;
 esac
@@ -306,7 +305,7 @@ func TestForwardKubernetesPodPortForward(t *testing.T) {
 	// address, so we inspect the eventual tunnel instead of passing a port.
 	resp, err := a.Forward().Execute(ctx, agent, wire.ForwardRequest{Action: "open", Namespace: "prod", Pod: "web", Port: 8080, TTLSeconds: 60})
 	if err != nil {
-		t.Skipf("kubectl port-forward fake did not reach ready (environment limitation): %v", err)
+		t.Fatalf("kubectl port-forward failed: %v", err)
 	}
 	if resp.Tunnel == nil || !strings.HasPrefix(resp.Tunnel.Listen, "127.0.0.1:") {
 		t.Fatalf("tunnel = %+v", resp.Tunnel)
@@ -324,7 +323,7 @@ func TestForwardKubernetesPodPortForward(t *testing.T) {
 			deadline := time.Now().Add(2 * time.Second)
 			alive := true
 			for time.Now().Before(deadline) {
-				if err := syscall.Kill(pid, 0); err != nil {
+				if err := killSignal0(pid); err != nil {
 					alive = false
 					break
 				}
@@ -340,4 +339,41 @@ func TestForwardKubernetesPodPortForward(t *testing.T) {
 func jsonMarshal(v any) (string, error) {
 	b, err := json.Marshal(v)
 	return string(b), err
+}
+
+func TestClusterGetSecretDeniedAndRedactsObjects(t *testing.T) {
+	ctx := context.Background()
+	a, bin := openClusterApp(t)
+	defer func() { _ = a.Close() }()
+	kpath := filepath.Join(bin, "kubectl")
+	script := `#!/bin/sh
+echo '{"apiVersion":"v1","kind":"List","items":[{"kind":"Secret","metadata":{"name":"db","namespace":"prod"},"data":{"password":"SUPERSECRETVALUE"}}]}'
+`
+	if err := os.WriteFile(kpath, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	client := policy.ClientInfo{ID: "c1", Name: "agent", Kind: "mcp", Human: false}
+	for _, kind := range []string{"secret", "secrets", "Secret", "v1/secret"} {
+		if _, err := a.Cluster().Execute(ctx, client, wire.ClusterRequest{
+			Action: "get", Kind: kind, Name: "db", Namespace: "prod",
+		}); errcode.Code(err) != errcode.CodePermissionDenied {
+			t.Fatalf("get %s = %v, want PERMISSION_DENIED", kind, err)
+		}
+	}
+	cmScript := `#!/bin/sh
+echo '{"apiVersion":"v1","kind":"List","items":[{"kind":"ConfigMap","metadata":{"name":"app","namespace":"prod"},"data":{"TOKEN":"my-secret-token-123456","HOST":"example.internal"}}]}'
+`
+	if err := os.WriteFile(kpath, []byte(cmScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	res, err := a.Cluster().Execute(ctx, client, wire.ClusterRequest{
+		Action: "get", Kind: "configmap", Name: "app", Namespace: "prod",
+	})
+	if err != nil {
+		t.Fatalf("get configmap: %v", err)
+	}
+	raw, _ := json.Marshal(res.List)
+	if strings.Contains(string(raw), "my-secret-token-123456") {
+		t.Fatalf("get configmap leaked secret value: %s", raw)
+	}
 }

@@ -175,7 +175,7 @@ func (f *Files) withRsync(ctx context.Context, client policy.ClientInfo, req Syn
 	if err := f.authorizeTransferHops(ctx, client, srcResolved); err != nil {
 		return err
 	}
-	conn, err := f.a.Connect().Dial(ctx, srcResolved.Name, host.Call{User: srcT.User, Port: srcT.Port}, policy.ClientInfo{})
+	conn, err := f.a.Connect().Dial(ctx, srcResolved.Name, host.Call{User: srcT.User, Port: srcT.Port}, client)
 	if err != nil {
 		return err
 	}

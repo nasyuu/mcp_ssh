@@ -65,6 +65,8 @@ func NewExec(exec ExecCall, roots []string, readOnly ReadOnlyCheck) *ExecFS {
 func execError(exit int, stderr []byte) error {
 	msg := strings.TrimSpace(string(stderr))
 	switch {
+	case strings.Contains(msg, "MSSH_E_NOTAUTHORIZED"):
+		return fmt.Errorf("%w: symlink write rejected", ErrNotAuthorized)
 	case strings.Contains(msg, "MSSH_E_NOTFOUND"):
 		return os.ErrNotExist
 	case strings.Contains(msg, "MSSH_E_PERMISSION"):
@@ -304,6 +306,7 @@ func (f *ExecFS) OpenRead(ctx context.Context, p string) (io.ReadCloser, error) 
 }
 
 const execWriteScript = `p="$1"; mode="$2"; append="$3"
+if [ -L "$p" ]; then echo MSSH_E_NOTAUTHORIZED >&2; exit 42; fi
 if [ -d "$p" ]; then echo MSSH_E_NOTREGULAR >&2; exit 46; fi
 existed=0; { [ -e "$p" ] || [ -L "$p" ]; } && existed=1
 if [ "$append" = 1 ]; then cat >> "$p"; else cat > "$p"; fi || { echo MSSH_E_PERMISSION >&2; exit 45; }

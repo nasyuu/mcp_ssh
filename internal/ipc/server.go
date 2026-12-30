@@ -544,7 +544,15 @@ func (s *Server) handleRequest(sess *Session, frame Frame) {
 	if s.opts.Handler == nil {
 		err = protocolError(CodeMethodNotFound, "no request handler configured")
 	} else {
-		result, err = s.opts.Handler.Handle(sess.ctx, req)
+		func() {
+			defer func() {
+				if r := recover(); r != nil {
+					s.log.Error("ipc: handler panic recovered", "method", frame.Method, "panic", fmt.Sprint(r))
+					err = protocolError(CodeInternal, "internal server error")
+				}
+			}()
+			result, err = s.opts.Handler.Handle(sess.ctx, req)
+		}()
 	}
 	if frame.ID == "" {
 		// Notifications never get a response, not even for errors.

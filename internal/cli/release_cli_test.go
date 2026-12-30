@@ -136,7 +136,10 @@ func TestUpdateCLIOfflineUpgradeAndRollback(t *testing.T) {
 	writeFile(t, filepath.Join(dataDir, "config.yaml"), "version: 1\n")
 	rel := makeCLIRelease(t, "9.9.9", newScript)
 	t.Setenv("MSSH_DATA_DIR", dataDir)
-	if code, out, errOut := run(t, "update", "--from", rel, "--install-dir", installDir); code != 0 {
+	if code, _, _ := run(t, "update", "--from", rel, "--install-dir", installDir); code == 0 {
+		t.Fatal("unsigned update without --allow-unsigned must fail")
+	}
+	if code, out, errOut := run(t, "update", "--from", rel, "--install-dir", installDir, "--allow-unsigned"); code != 0 {
 		t.Fatalf("update: %d %s %s", code, out, errOut)
 	}
 	cur, _ := os.ReadFile(filepath.Join(installDir, "mssh"))

@@ -102,7 +102,10 @@ func seedInstall(t *testing.T) (installDir, dataDir, archive string) {
 func TestInstallAndRollback(t *testing.T) {
 	ctx := context.Background()
 	installDir, dataDir, archive := seedInstall(t)
-	res, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "0.1.0-dev"})
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "0.1.0-dev"}); err == nil || !strings.Contains(err.Error(), "signature") {
+		t.Fatalf("unsigned install without AllowUnsigned must fail, got %v", err)
+	}
+	res, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, CurrentVersion: "0.1.0-dev"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -153,7 +156,7 @@ func TestInstallRejectsTamperingAndBadSignature(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: bad}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: bad, AllowUnsigned: true}); err == nil {
 		t.Fatal("tampered archive installed")
 	}
 	cur, _ := os.ReadFile(filepath.Join(installDir, binaryName()))
@@ -188,7 +191,7 @@ func TestInstallRestoresOnHealthFailure(t *testing.T) {
 		}
 		return nil
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, HealthCheck: hc, CurrentVersion: "0.1.0-dev"}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, HealthCheck: hc, CurrentVersion: "0.1.0-dev"}); err == nil {
 		t.Fatal("expected health failure")
 	}
 	cur, _ := os.ReadFile(filepath.Join(installDir, binaryName()))
@@ -200,7 +203,7 @@ func TestInstallRestoresOnHealthFailure(t *testing.T) {
 func TestInstallRejectsDowngrade(t *testing.T) {
 	ctx := context.Background()
 	installDir, dataDir, archive := seedInstall(t)
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "2.0.0"}); err == nil || !strings.Contains(err.Error(), "downgrade") {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, CurrentVersion: "2.0.0"}); err == nil || !strings.Contains(err.Error(), "downgrade") {
 		t.Fatalf("expected downgrade rejection, got %v", err)
 	}
 }

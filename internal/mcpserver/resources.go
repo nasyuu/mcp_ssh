@@ -166,15 +166,24 @@ func (s *Server) handleUnsubscribe(_ context.Context, req *mcp.UnsubscribeReques
 		return err
 	}
 	s.subMu.Lock()
-	defer s.subMu.Unlock()
 	if sessions := s.subs[uri]; sessions != nil {
 		delete(sessions, req.Session)
 		if len(sessions) == 0 {
 			delete(s.subs, uri)
 		}
 	}
-	if len(s.subs) == 0 {
-		s.stopWatcherLocked()
+	var cancel context.CancelFunc
+	var done chan struct{}
+	if len(s.subs) == 0 && s.watchCancel != nil {
+		cancel, done = s.watchCancel, s.watchDone
+		s.watchCancel, s.watchDone = nil, nil
+	}
+	s.subMu.Unlock()
+	if cancel != nil {
+		// Release subMu before cancelling and waiting to prevent AB-BA deadlock
+		// with watchEvents acquiring subMu in hasSubscribers/notify/dropSession (CON-1).
+		cancel()
+		<-done
 	}
 	return nil
 }
@@ -190,27 +199,29 @@ func (s *Server) startWatcherLocked() {
 	go s.watchEvents(ctx, done)
 }
 
-func (s *Server) stopWatcherLocked() {
-	if s.watchCancel == nil {
-		return
-	}
-	cancel, done := s.watchCancel, s.watchDone
-	s.watchCancel, s.watchDone = nil, nil
-	cancel()
-	<-done
-}
-
 func (s *Server) stopWatcher() {
 	s.subMu.Lock()
-	defer s.subMu.Unlock()
-	s.stopWatcherLocked()
+	cancel, done := s.watchCancel, s.watchDone
+	s.watchCancel, s.watchDone = nil, nil
+	s.subMu.Unlock()
+	if cancel != nil {
+		cancel()
+		<-done
+	}
 }
 
 // Close stops background subscriptions; Serve calls it on return.
 func (s *Server) Close() { s.stopWatcher() }
 
 func (s *Server) watchEvents(ctx context.Context, done chan struct{}) {
-	defer close(done)
+	defer func() {
+		s.subMu.Lock()
+		if s.watchDone == done {
+			s.watchCancel, s.watchDone = nil, nil
+		}
+		s.subMu.Unlock()
+		close(done)
+	}()
 	cursor := ""
 	for {
 		page, err := s.backend.Events(ctx, cursor, 200)

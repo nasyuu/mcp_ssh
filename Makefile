@@ -5,7 +5,8 @@ GOARCH_LIST ?= amd64 arm64
 LDFLAGS ?= -s -w
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 
-export GOFLAGS=-mod=mod
+GOFLAGS ?= -mod=mod
+export GOFLAGS
 
 .PHONY: all build test test-race test-integration coverage lint check fmt vet staticcheck tidy clean cross release check-local check-windows vendor acceptance test-ssh test-session test-transfer test-log test-container test-k8s test-mcp test-security test-performance coverage-report
 

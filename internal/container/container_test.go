@@ -5,6 +5,7 @@ import (
 	"errors"
 	"reflect"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -85,7 +86,7 @@ func TestRunArgsAndSensitiveChecks(t *testing.T) {
 	}
 	joined := strings.Join(argv, " ")
 	for _, want := range []string{"docker run -d --name web -u 1000 -w /app --restart unless-stopped --memory 1073741824 --cpus 2.00 --read-only -e A=1 --label app=web",
-		"--mount type=bind,source=/data,target=/data,ro", "--mount type=volume,source=cache,target=/cache,volume", "-p 8080:80 nginx:1.25 nginx -g daemon off;"} {
+		"--mount type=bind,source=/data,target=/data,readonly", "--mount type=volume,source=cache,target=/cache", "-p 8080:80 nginx:1.25 nginx -g daemon off;"} {
 		if !strings.Contains(joined, want) {
 			t.Errorf("argv missing %q: %s", want, joined)
 		}
@@ -339,4 +340,28 @@ func TestCommandErrorAndTransportError(t *testing.T) {
 	if _, err := c.ListContainers(context.Background(), true); err == nil {
 		t.Fatalf("expected transport error")
 	}
+}
+
+func TestDetectorConcurrentDetectAndInvalidate(_ *testing.T) {
+	runner := RunnerFunc(func(_ context.Context, argv []string, _ []byte) ([]byte, []byte, int, error) {
+		if len(argv) >= 2 && argv[1] == "version" {
+			return []byte("27.0.0\n"), nil, 0, nil
+		}
+		return nil, nil, 1, nil
+	})
+	d := NewDetector(runner)
+	var wg sync.WaitGroup
+	for i := 0; i < 8; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			for j := 0; j < 20; j++ {
+				_ = d.Detect(context.Background(), "host-a")
+				if (id+j)%5 == 0 {
+					d.Invalidate("host-a")
+				}
+			}
+		}(i)
+	}
+	wg.Wait()
 }

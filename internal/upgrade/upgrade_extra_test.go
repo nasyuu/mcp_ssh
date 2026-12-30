@@ -224,7 +224,7 @@ func TestRollbackErrorBranches(t *testing.T) {
 		t.Fatal("invalid state must fail")
 	}
 	// Install then break each rollback precondition.
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "0.1.0-dev"}); err != nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, CurrentVersion: "0.1.0-dev"}); err != nil {
 		t.Fatal(err)
 	}
 	// Health check failure for previous binary must not swap anything.
@@ -254,7 +254,7 @@ func TestRollbackErrorBranches(t *testing.T) {
 		t.Fatalf("rollback without current binary = %+v, %v", res, err)
 	}
 	// Restored binary failing health check is rolled back to the failed copy.
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, CurrentVersion: "0.1.0-dev"}); err != nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, CurrentVersion: "0.1.0-dev"}); err != nil {
 		t.Fatal(err)
 	}
 	bad := filepath.Join(installDir, binaryName()+".previous")
@@ -283,7 +283,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	}
 	installDir, dataDir, archive := seedInstall(t)
 	// Missing manifest.
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, MetadataDir: t.TempDir()}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, MetadataDir: t.TempDir()}); err == nil {
 		t.Fatal("missing manifest must fail")
 	}
 	// Bad manifest JSON and bad public key/missing signature.
@@ -291,7 +291,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(meta, release.ManifestName), []byte("{"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, MetadataDir: meta}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, MetadataDir: meta}); err == nil {
 		t.Fatal("invalid manifest must fail")
 	}
 	releaseDir, pub := makeRelease(t, "1.0.0", scriptFor("1.0.0"), true)
@@ -319,7 +319,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	if err := os.WriteFile(mPath, raw, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: badArchive}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: badArchive, AllowUnsigned: true}); err == nil {
 		t.Fatal("invalid manifest version must fail")
 	}
 	// Checksum mismatch/missing checksums.
@@ -328,7 +328,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	if err := os.Remove(filepath.Join(noSumDir, release.ChecksumsName)); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: noSumArchive}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: noSumArchive, AllowUnsigned: true}); err == nil {
 		t.Fatal("missing checksums must fail")
 	}
 	// Archive not listed in manifest.
@@ -341,14 +341,14 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	m["artifacts"] = []any{}
 	raw, _ = json.Marshal(m)
 	_ = os.WriteFile(mPath, raw, 0o600)
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: unlistedArchive}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: unlistedArchive, AllowUnsigned: true}); err == nil {
 		t.Fatal("unlisted archive must fail")
 	}
 	// Hash failure: archive removed after checksums are verified is hard to time;
 	// instead HealthCheck failure on the extracted binary.
 	hcDir, _ := makeRelease(t, "1.0.0", scriptFor("1.0.0"), false)
 	hcArchive := filepath.Join(hcDir, "mssh_1.0.0_"+runtime.GOOS+"_"+runtime.GOARCH+".tar.gz")
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: hcArchive, HealthCheck: func(context.Context, string, string) error { return errors.New("bad") }}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: hcArchive, AllowUnsigned: true, HealthCheck: func(context.Context, string, string) error { return errors.New("bad") }}); err == nil {
 		t.Fatal("first health check failure must fail")
 	}
 	// Backup failure: BackupDir points at a regular file.
@@ -356,11 +356,11 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	if err := os.WriteFile(backupFile, []byte("x"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, BackupDir: backupFile}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, BackupDir: backupFile}); err == nil {
 		t.Fatal("backup failure must fail")
 	}
 	// Missing install directory.
-	if _, err := Install(ctx, Options{InstallDir: filepath.Join(t.TempDir(), "missing"), DataDir: dataDir, Archive: archive}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: filepath.Join(t.TempDir(), "missing"), DataDir: dataDir, Archive: archive, AllowUnsigned: true}); err == nil {
 		t.Fatal("missing install dir must fail")
 	}
 	// State write failure: a directory blocks upgrade-state.json.
@@ -368,7 +368,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 	if err := os.Mkdir(filepath.Join(stateDirData, "upgrade-state.json"), 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := Install(ctx, Options{InstallDir: stateDirInstall, DataDir: stateDirData, Archive: stateArchive}); err == nil {
+	if _, err := Install(ctx, Options{InstallDir: stateDirInstall, DataDir: stateDirData, Archive: stateArchive, AllowUnsigned: true}); err == nil {
 		t.Fatal("state write failure must fail")
 	}
 	cur, _ := os.ReadFile(filepath.Join(stateDirInstall, binaryName()))
@@ -399,7 +399,7 @@ func TestInstallErrorBranchesAndDefaultHealth(t *testing.T) {
 		t.Fatal("failing health binary must error")
 	}
 	// Now non-empty would include version string; ensure timestamp behavior.
-	res, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, Now: func() time.Time { return time.Unix(100, 0) }})
+	res, err := Install(ctx, Options{InstallDir: installDir, DataDir: dataDir, Archive: archive, AllowUnsigned: true, Now: func() time.Time { return time.Unix(100, 0) }})
 	if err != nil || res.UpdatedAt.Unix() != 100 {
 		t.Fatalf("custom Now install = %+v, %v", res, err)
 	}

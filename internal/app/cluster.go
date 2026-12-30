@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"crypto/rand"
+	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -266,6 +267,9 @@ func (c *Cluster) Execute(ctx context.Context, client policy.ClientInfo, req wir
 		res.Namespaces = list
 		return res, nil
 	case "get", "describe":
+		if action == "get" && isSecretKind(req.Kind) {
+			return nil, errcode.New(errcode.CodePermissionDenied, "reading Kubernetes Secret contents via get is denied by default; use secret.metadata")
+		}
 		cl, t, release, err := c.openCluster(ctx, client, req, clusterAction(action), resourceLabel(req), action+" "+resourceLabel(req))
 		if err != nil {
 			return nil, err
@@ -276,6 +280,12 @@ func (c *Cluster) Execute(ctx context.Context, client policy.ClientInfo, req wir
 			list, err := cl.Get(ctx, t, ref)
 			if err != nil {
 				return nil, err
+			}
+			for i := range list.Items {
+				if kind, _ := list.Items[i]["kind"].(string); isSecretKind(kind) {
+					return nil, errcode.New(errcode.CodePermissionDenied, "reading Kubernetes Secret contents via get is denied by default; use secret.metadata")
+				}
+				list.Items[i] = c.redactMap(list.Items[i])
 			}
 			res.List = &list
 			return res, nil
@@ -585,6 +595,56 @@ func (c *Cluster) Execute(ctx context.Context, client policy.ClientInfo, req wir
 }
 
 var errClusterWatchDone = errors.New("watch limit reached")
+
+func isSecretKind(kind string) bool {
+	k := strings.ToLower(strings.TrimSpace(kind))
+	if idx := strings.LastIndexByte(k, '/'); idx >= 0 {
+		k = k[idx+1:]
+	}
+	return k == "secret" || k == "secrets"
+}
+
+func (c *Cluster) redactMap(m map[string]any) map[string]any {
+	if m == nil {
+		return nil
+	}
+	out := make(map[string]any, len(m))
+	for k, v := range m {
+		if looksSensitiveKey(k) {
+			out[k] = "[REDACTED]"
+			continue
+		}
+		out[k] = c.redactValue(v)
+	}
+	return out
+}
+
+func (c *Cluster) redactValue(v any) any {
+	switch tv := v.(type) {
+	case map[string]any:
+		return c.redactMap(tv)
+	case []any:
+		out := make([]any, len(tv))
+		for i, x := range tv {
+			out[i] = c.redactValue(x)
+		}
+		return out
+	case string:
+		return c.redact(tv)
+	default:
+		return v
+	}
+}
+
+func looksSensitiveKey(k string) bool {
+	lk := strings.ToLower(k)
+	for _, needle := range []string{"token", "password", "passwd", "secret", "apikey", "api_key", "private_key", "authorization", "credential"} {
+		if strings.Contains(lk, needle) {
+			return true
+		}
+	}
+	return false
+}
 
 func resourceLabel(req wire.ClusterRequest) string {
 	parts := []string{}
@@ -910,7 +970,10 @@ func (c *Cluster) configmapAction(ctx context.Context, client policy.ClientInfo,
 			return nil, clusterErr(errcode.CodeNotFound, "no history for configmap %q", req.Name)
 		}
 		target := snaps[len(snaps)-1]
-		if req.Revision > 0 && req.Revision <= int64(len(snaps)) {
+		if req.Revision != 0 {
+			if req.Revision < 1 || req.Revision > int64(len(snaps)) {
+				return nil, clusterErr(errcode.CodeInvalidArgument, "configmap revision %d out of range (1..%d)", req.Revision, len(snaps))
+			}
 			target = snaps[req.Revision-1]
 		}
 		current, err := cl.ConfigMaps(ctx, t, req.Namespace, req.Name)
@@ -988,7 +1051,10 @@ func copyMap(m map[string]string) map[string]string {
 }
 
 func (c *Cluster) historyPath(kind string, t cluster.Target, name string) string {
-	safe := fmt.Sprintf("%s-%s-%s-%s.json", kind, sanitizeFile(t.Host), sanitizeFile(t.Namespace), sanitizeFile(name))
+	// Include kubeconfig and context hash so identically named ConfigMaps on
+	// different clusters never collide in local history (Q114-1).
+	scopeSum := sha256.Sum256([]byte(t.Host + "\x00" + t.Kubeconfig + "\x00" + t.Context + "\x00" + t.Namespace + "\x00" + name))
+	safe := fmt.Sprintf("%s-%s-%s-%s-%s.json", kind, sanitizeFile(t.Host), sanitizeFile(t.Namespace), sanitizeFile(name), hex.EncodeToString(scopeSum[:6]))
 	return filepath.Join(c.historyDir(), safe)
 }
 

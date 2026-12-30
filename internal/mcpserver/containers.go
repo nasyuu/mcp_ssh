@@ -38,8 +38,18 @@ func containerCatalog(c map[string]toolDef) {
 		Prop("command", "array", "container.run/create/exec: command and arguments").
 		Prop("env", "array", "container.run/create: environment KEY=VALUE list").
 		Prop("labels", "array", "container.run/create: KEY=VALUE labels").
-		Prop("mounts", "array", "container.run/create: mounts (type, source, target, read_only)").
-		Prop("ports", "array", "container.run/create: port bindings (host_ip, host_port, container_port, protocol)").
+		ArrayOfObjects("mounts", "container.run/create: mounts (type, source, target, read_only)", map[string]any{
+			"type":      map[string]any{"type": "string", "description": "bind or volume"},
+			"source":    map[string]any{"type": "string", "description": "host path or volume name"},
+			"target":    map[string]any{"type": "string", "description": "container destination path"},
+			"read_only": map[string]any{"type": "boolean", "description": "mount read-only"},
+		}, "source", "target").
+		ArrayOfObjects("ports", "container.run/create: port bindings (host_ip, host_port, container_port, protocol)", map[string]any{
+			"host_ip":        map[string]any{"type": "string", "description": "optional bind IP (default 127.0.0.1)"},
+			"host_port":      map[string]any{"type": "integer", "description": "host port"},
+			"container_port": map[string]any{"type": "integer", "description": "container port"},
+			"protocol":       map[string]any{"type": "string", "description": "tcp or udp"},
+		}, "container_port").
 		Prop("user", "string", "run/create/exec: user or uid inside the container").
 		Prop("work_dir", "string", "run/create/exec: working directory inside the container").
 		Prop("network", "string", "run/create: network name").

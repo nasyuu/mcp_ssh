@@ -55,10 +55,10 @@ func (e *Engine) Input(ctx context.Context, id ID, data string, secret bool) err
 	err := in.SendInput(id, []byte(data), secret)
 	e.mu.Lock()
 	if err != nil {
-		if len(added) > 0 {
-			// Remove exactly the variants this call added.
-			rec.secrets = rec.secrets[:len(rec.secrets)-len(added)]
-		}
+		// Retain registered redaction variants rather than truncating from the
+		// tail, because concurrent Input calls may have appended secrets after
+		// ours (CON-8). Retaining extra variants never leaks and keeps the
+		// concurrent secret protected until the task completes.
 		e.mu.Unlock()
 		return err
 	}

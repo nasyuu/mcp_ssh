@@ -23,3 +23,8 @@ go test -count=1 -coverprofile="$profile" -covermode=atomic ./... >"$raw" 2>&1 |
   LC_ALL=C awk -f scripts/coverage-lines.awk "$profile" | LC_ALL=C sort
 } > "$out/coverage.txt"
 cat "$out/coverage.txt" | tail -8
+
+if [[ "${CHECK_THRESHOLDS:-1}" == "1" ]]; then
+  total_pct="$(go tool cover -func="$profile" | awk '/^total:/ {gsub(/%/, "", $3); print $3}')"
+  awk -v t="$total_pct" 'BEGIN { if (t + 0 < 85.0) { printf("FAIL: total statement coverage %.1f%% < 85.0%%\n", t); exit 1 } else { printf("PASS: total statement coverage %.1f%% >= 85.0%%\n", t) } }'
+fi

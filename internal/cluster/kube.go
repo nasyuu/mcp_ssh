@@ -615,6 +615,38 @@ func (c *Client) Logs(ctx context.Context, t Target, namespace, pod string, opts
 		return "", newErr(errcode.CodeInvalidArgument, "pod is required")
 	}
 	t = t.namespace(namespace)
+	if opts.Init && opts.Container == "" {
+		pr, err := c.getPod(ctx, t, pod)
+		if err != nil {
+			return "", err
+		}
+		if len(pr.Init) == 0 {
+			return "", nil
+		}
+		var b strings.Builder
+		for i, name := range pr.Init {
+			sub := opts
+			sub.Init = false
+			sub.Container = name
+			sub.AllContainers = false
+			chunk, err := c.Logs(ctx, t, "", pod, sub)
+			if err != nil {
+				return "", err
+			}
+			if len(pr.Init) > 1 {
+				if i > 0 {
+					b.WriteByte('\n')
+				}
+				fmt.Fprintf(&b, "==> initContainer: %s <==\n", name)
+			}
+			b.WriteString(chunk)
+		}
+		out := b.String()
+		if opts.MaxBytes > 0 && int64(len(out)) > opts.MaxBytes {
+			out = out[int64(len(out))-opts.MaxBytes:]
+		}
+		return out, nil
+	}
 	if opts.Container == "" && !opts.AllContainers {
 		pr, err := c.getPod(ctx, t, pod)
 		if err != nil {
@@ -633,9 +665,6 @@ func (c *Client) Logs(ctx context.Context, t Target, namespace, pod string, opts
 	}
 	if opts.Previous {
 		args = append(args, "--previous")
-	}
-	if opts.Init {
-		args = append(args, "--init-containers")
 	}
 	if opts.AllContainers {
 		args = append(args, "--all-containers=true", "--prefix")

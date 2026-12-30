@@ -51,6 +51,30 @@ func TestLocalFSConfinementAndSymlinks(t *testing.T) {
 	if err != nil || got.Content != "hello" {
 		t.Fatalf("preview via internal symlink: %+v %v", got, err)
 	}
+	// Writing through a trailing symlink (existing or dangling) escaping roots must fail.
+	outsideExisting := filepath.Join(outside, "existing.txt")
+	if err := os.WriteFile(outsideExisting, []byte("keep"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(outsideExisting, filepath.Join(root, "sym-existing")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fs.Write(ctx, filepath.Join(root, "sym-existing"), strings.NewReader("pwn"), WriteOptions{}); !errors.Is(err, ErrNotAuthorized) {
+		t.Fatalf("write through existing symlink escape = %v, want ErrNotAuthorized", err)
+	}
+	if b, _ := os.ReadFile(outsideExisting); string(b) != "keep" {
+		t.Fatalf("outside existing file modified: %q", b)
+	}
+	outsideDangling := filepath.Join(outside, "created.txt")
+	if err := os.Symlink(outsideDangling, filepath.Join(root, "sym-dangling")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fs.Write(ctx, filepath.Join(root, "sym-dangling"), strings.NewReader("pwn"), WriteOptions{}); !errors.Is(err, ErrNotAuthorized) {
+		t.Fatalf("write through dangling symlink escape = %v, want ErrNotAuthorized", err)
+	}
+	if _, err := os.Stat(outsideDangling); !os.IsNotExist(err) {
+		t.Fatalf("outside dangling symlink target was created: %v", err)
+	}
 }
 
 func TestListAndSearch(t *testing.T) {
